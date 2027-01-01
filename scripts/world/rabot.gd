@@ -190,8 +190,49 @@ static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary,
 			sol[k] = last[k]
 		if last.is_empty():
 			break
+	_teeth(hs, ws, base, water0, n, zone, sol, lock)
 	_hold(hs, ws, water0, watched, n, zone, sol, eau, lock)
 	return {"sol": sol, "eau": eau}
+
+
+static func _teeth(hs: PackedFloat32Array, ws: PackedFloat32Array, base: PackedFloat32Array, water0: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, lock: Callable) -> void:
+	## Le bord d'un lac d'où l'eau tombe de part et d'autre gardait parfois un piquet de terre d'un seul point, sans rive à ses côtés : il s'en va,
+	## et la cascade tombe d'un seul tenant.
+	var gone := func(k: int) -> bool: return absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004
+	var sides := [1, -1, n, -n]
+	for tour in 4:
+		var next := {}
+		for k in zone:
+			if ws[k] > SEC:
+				continue
+			var lv := SEC                # le lac que ce point retient
+			var to := -INF               # le plus haut des sols d'en bas
+			var near := gone.call(k) as bool
+			for o: int in sides:
+				if ws[k + o] > SEC and absf(hs[k] - ws[k + o]) < 1.05 and hs[k] > ws[k + o] - 0.10:
+					lv = maxf(lv, ws[k + o])
+				near = near or gone.call(k + o)
+			if lv <= SEC or not near:
+				continue
+			var alone_ := true
+			for o: int in sides:
+				if ws[k + o] > SEC and lv - ws[k + o] < 0.40:
+					continue
+				var h := hs[k + o] if ws[k + o] <= SEC else ws[k + o] + 0.04
+				alone_ = alone_ and h < lv - 0.10 and h < hs[k] - 0.45
+				to = maxf(to, h)
+			if not alone_ or to == -INF:
+				continue
+			for o: int in sides:         # de chaque côté où il y a le lac, l'eau tomberait-elle vraiment ?
+				if ws[k - o] > SEC and lv - ws[k - o] < 0.40:
+					alone_ = alone_ and EauDouce.tumbles(to, maxf(hs[k + o], ws[k + o]), maxf(hs[k + o * 2], ws[k + o * 2]), ws[k - o])
+			if alone_ and not (lock.is_valid() and lock.call(k, false, to)):
+				next[k] = to
+		for k: int in next:
+			hs[k] = next[k]
+			sol[k] = next[k]
+		if next.is_empty():
+			break
 
 
 static func _hold(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, watched: PackedByteArray, n: int, zone: PackedInt32Array, sol: Dictionary, eau: Dictionary, lock: Callable) -> void:

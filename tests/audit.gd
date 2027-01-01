@@ -119,7 +119,7 @@ func a_boutons() -> void:
 	var windows := _windows()
 	var mute := {}
 	for k: String in windows:
-		if where != "" and not k.begins_with(where):
+		if where != "" and not Array(where.split("+")).any(func(o: String) -> bool: return k.begins_with(o)):
 			continue
 		var n := 0
 		var total := 0
@@ -132,7 +132,8 @@ func a_boutons() -> void:
 			var p: Panneau = windows[k].call()
 			if p == null:
 				break
-			main._open_panel(p)
+			if p != main.panel:              # quelques fenêtres s'ouvrent elles-mêmes
+				main._open_panel(p)
 			await pause(0.45)
 			if main.panel == null:
 				break

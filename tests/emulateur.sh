@@ -271,7 +271,7 @@ duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène, réglages en plu
 # Le vrai serveur des rencontres. Fermé, ou arrivé au bout de sa journée gratuite, il n'empêche pas une nouvelle version : le
 # jeu se passe de lui. Ouvert, il doit marcher.
 internet() {
-  local ville accueil essai
+  local ville accueil essai ici en_ligne
   ville=$(python3 -I -c 'import json; print(json.load(open("data/serveur.json"))["ville"])')
   if [ -z "$ville" ]; then note "rencontres par internet : pas encore de serveur"; return; fi
   accueil=$(echo "$ville" | sed 's|^ws|http|; s|/ville$|/|')
@@ -280,12 +280,20 @@ internet() {
     return
   fi
   note "--- le serveur des rencontres : $accueil"
+  # avant sa mise en ligne, une nouvelle version parle encore au serveur d'avant : elle doit s'en contenter, mais il ne connaît pas ses nouveautés.
+  # Les essais complets du nouveau serveur se font sur une copie, puis en ligne, quand serveur.yml l'installe
+  ici=$(grep -oE 'EDITION = [0-9]+' serveur/src/index.js | grep -oE '[0-9]+')
+  en_ligne=$(curl -fsS --retry 3 --max-time 20 "$accueil" | grep -oE '"edition":[0-9]+' | grep -oE '[0-9]+')
+  if [ "${en_ligne:-0}" -lt "${ici:-0}" ]; then
+    note "le serveur en ligne est celui de la version d'avant (${en_ligne:-sans numéro}, ici $ici)"
+  else
   for essai in 1 2; do
     timeout 300 node serveur/essai/essai.mjs "${ville%/ville}" > /tmp/serveur.txt 2>&1
     tail -8 /tmp/serveur.txt | cut -c1-300 | tee -a $OUT/appareil.txt
     grep -q "^RELAIS .*echecs=0" /tmp/serveur.txt && break
   done
   grep -q "^RELAIS .*echecs=0" /tmp/serveur.txt || rate "le serveur des rencontres ne répond pas comme prévu"
+  fi
   # une ville à part : personne ne croise nos deux joueurs d'essai
   duo ami hote rencontre "relais=$ville salle=$((9000 + ${GITHUB_RUN_NUMBER:-0} % 900))"
 }

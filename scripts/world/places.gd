@@ -18,7 +18,7 @@ const SHIP := Vector2(-1.0, 8.85)    ## le paquebot, à quai
 const GANGWAY := Vector2(2.5, 4.25)  ## sa passerelle
 const HUT_AT := Vector2(3.5, 4.55)   ## la maison du port, à côté du ponton
 ## ce que les deux ports occupent, à terre puis sur la mer : [repère, milieu, demi-tailles]
-const LAND := [["quai", Vector2(0.0, 0.1), Vector2(7.8, 4.7)], ["quai", Vector2(3.9, -5.7), Vector2(3.4, 1.3)], ["ponton", Vector2(3.55, 4.55), Vector2(2.75, 3.15)]]
+const LAND := [["quai", Vector2(0.0, 0.1), Vector2(7.8, 4.7)], ["quai", Vector2(3.9, -5.7), Vector2(3.4, 1.3)], ["ponton", Vector2(3.55, 4.55), Vector2(2.75, 3.15)], ["ponton", Vector2(0.0, 4.7), Vector2(1.15, 5.5)]]
 const SEA := [["quai", Vector2(-0.5, 5.3), Vector2(14.0, 11.0)], ["ponton", Vector2(-1.0, 9.5), Vector2(5.4, 10.5)], ["", Vector2(0.6, 45.0), Vector2(4.6, 9.5)]]      ## le dernier : la plage où accoste la barque des visiteurs
 const DEDANS := {"quai": "grand_port", "ponton": "port"}      ## le bâtiment qui fait bloc avec ce repère
 ## les mêmes, en rectangles, sur une île neuve

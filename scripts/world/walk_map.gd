@@ -816,6 +816,65 @@ func find_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return out
 
 
+# --- le tracé d'une rue ---------------------------------------------------------------------------------------------------------------
+
+const DETOUR := 40.0                 ## une case d'eau ou de roche coûte à une rue autant que quarante mètres de détour
+
+var _costly := PackedInt32Array()
+
+
+func street_begin() -> void:
+	## Le temps de tracer une rue, l'eau et la roche se contournent : un chemin ne s'y voit pas. Les ponts et les quais restent des passages.
+	_costly.clear()
+	for id in _kind.size():
+		if _kind[id] != 2 or not _astar.has_point(id):
+			continue
+		@warning_ignore("integer_division")
+		var p := Vector2(id / _width - _half, id % _width - _half)
+		if data.zone(p.x, p.y) in [IslandData.Zone.EAU, IslandData.Zone.ROCHE] and floor_at(p.x, p.y) < -100.0:
+			_astar.set_point_weight_scale(id, DETOUR)
+			_costly.append(id)
+
+
+func street_end() -> void:
+	for id in _costly:
+		if _astar.has_point(id):
+			@warning_ignore("integer_division")
+			var p := Vector2(id / _width - _half, id % _width - _half)
+			_astar.set_point_weight_scale(id, 3.0 if data.height(p.x, p.y) < 0.02 else 1.25)
+	_costly.clear()
+
+
+func street(a: Vector2, b: Vector2) -> PackedVector2Array:
+	## De « a » à « b » à pied, par où une rue peut se dessiner (entre street_begin et street_end). Vide s'il n'y a pas de chemin du tout.
+	var s := nearest_free(a)
+	var e := nearest_free(b)
+	if s.x > 9000 or e.x > 9000:
+		return PackedVector2Array()
+	var pts := _astar.get_point_path(_id(s.x, s.y), _id(e.x, e.y), true)
+	var out := PackedVector2Array()
+	var cur := a
+	var i := 0
+	while i < pts.size():
+		var j := i
+		while j + 1 < pts.size() and _clear(cur, pts[j + 1]) and paved(cur, pts[j + 1]):
+			j += 1
+		out.append(pts[j])
+		cur = pts[j]
+		i = j + 1
+	return out
+
+
+func paved(a: Vector2, b: Vector2) -> bool:
+	## Une rue se verrait-elle tout du long, en ligne droite ?
+	var n := maxi(1, ceili(a.distance_to(b) / 0.5))
+	for k in range(1, n + 1):
+		var p := a.lerp(b, float(k) / n)
+		if data.zone(p.x, p.y) in [IslandData.Zone.EAU, IslandData.Zone.ROCHE] and floor_at(p.x, p.y) < -100.0:
+			return false
+	return true
+
+
 func _advance(a: Vector2, b: Vector2) -> Vector2:
 	## Va tout droit de « a » vers « b » et s'arrête juste avant le premier obstacle.
 	var n := ceili(a.distance_to(b) / 0.12)

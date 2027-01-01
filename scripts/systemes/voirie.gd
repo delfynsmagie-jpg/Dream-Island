@@ -181,21 +181,23 @@ static func link(main: Node, w: Dictionary, id: String, net: PackedByteArray) ->
 	goals.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var way := PackedVector2Array()
 	var least := INF
+	main.walk.street_begin()
 	for g: Array in goals:
 		if float(g[0]) >= least:
 			break                        # à vol d'oiseau, c'est déjà plus long
-		var path: PackedVector2Array = main.walk.find_path(door, g[1])
+		var path: PackedVector2Array = main.walk.street(door, g[1])
 		if path.is_empty() or path[-1].distance_to(g[1]) > 1.2:
 			continue
 		var l := 0.0
 		var at := door
 		for q in path:
-			l += at.distance_to(q)
+			l += at.distance_to(q) + (0.0 if main.walk.paved(at, q) else WalkMap.DETOUR)      # une rue coupée par l'eau ne sert que s'il n'y a rien d'autre
 			at = q
 		if l < least:
 			least = l
 			way = path
 			way.append(g[1])
+	main.walk.street_end()
 	if way.is_empty():
 		return none
 	# on sort droit devant la porte, puis on file vers la rue
@@ -211,7 +213,7 @@ static func link(main: Node, w: Dictionary, id: String, net: PackedByteArray) ->
 			var p := line[i].lerp(line[i + 1], float(s) / steps)
 			trace.append(p)
 			for q in _around(D, p, HALF):
-				if net[q] == 1 or D.zones[q] not in [IslandData.Zone.HERBE, IslandData.Zone.SABLE] or D.heights[q] < 0.2:
+				if net[q] == 1 or D.zones[q] not in [IslandData.Zone.HERBE, IslandData.Zone.SABLE, IslandData.Zone.BERGE] or D.heights[q] < 0.2:
 					continue
 				var c := pos(D, q)
 				@warning_ignore("integer_division")

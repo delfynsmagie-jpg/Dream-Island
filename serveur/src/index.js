@@ -43,6 +43,7 @@ export { Expo } from "./expo.js";
 export { Caisse } from "./galerie.js";
 export { Marche } from "./marche.js";
 
+const EDITION = 27; //             version du jeu qui a demandé la dernière nouveauté d'ici : un essai sait ainsi si le serveur en ligne est à jour
 const VILLES = 60; //              villes ouvertes en même temps, au plus
 const AMIS = 4; //                 places d'une ville que seul un ami, ou un groupe, peut prendre
 const RETENUE = 60e3; //           une place retenue le reste ce temps-là (ms)
@@ -63,7 +64,7 @@ export default {
 		const d_ou = request.headers.get("Origin");
 		const site = d_ou !== null && (env.SITES ?? "").split(",").includes(d_ou);
 		if (url.pathname === "/") {
-			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, classement: true, expo: true, marche: true, chantier: true, galerie: ouverte(env) });
+			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", edition: EDITION, iles: true, classement: true, expo: true, marche: true, chantier: true, galerie: ouverte(env) });
 		}
 		// la Galerie des Merveilles : voir galerie.js
 		if (url.pathname === "/galerie" || url.pathname.startsWith("/galerie/")) return galerie(request, env, url);

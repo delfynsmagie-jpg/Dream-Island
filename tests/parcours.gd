@@ -458,7 +458,8 @@ func shut() -> bool:
 
 
 func press_node(b: Control) -> void:
-	## Touche le centre d'un bouton précis.
+	## Touche le centre d'un bouton précis. Une fenêtre qui se referme garde les doigts pour elle un instant (Panneau._glaze) : on attend qu'elle parte.
+	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and not (c as Panneau)._want), 1.5)
 	await tap(b.get_global_transform() * (b.size * 0.5))
 
 
@@ -2327,6 +2328,31 @@ func _carry(list: String, id: String, aim: Vector3, to: Vector2) -> String:
 	return "" if ch._store(list).has(id) else "il a disparu"
 
 
+func _street_gaps(id: String) -> void:
+	## Pourquoi une rue s'arrête en route : le trajet à pied jusqu'à la rue la plus proche, et le sol de chaque point qui n'est pas un chemin.
+	var D := main.world.data
+	var W := Jeu.monde
+	var door := Voirie.door_of(W.batiments[id])
+	var net := Voirie.network(D, W)
+	var goal := Vector2.INF
+	for k in net.size():
+		if net[k] == 1 and (goal == Vector2.INF or Voirie.pos(D, k).distance_to(door) < goal.distance_to(door)):
+			goal = Voirie.pos(D, k)
+	var way := main.walk.find_path(door, goal)
+	var zones := {}
+	var gaps := []
+	var at := door
+	for q in way:
+		for s in maxi(1, ceili(at.distance_to(q) / 0.5)):
+			var p := at.lerp(q, s / maxf(1.0, ceilf(at.distance_to(q) / 0.5)))
+			var z := D.zone(p.x, p.y)
+			zones[z] = int(zones.get(z, 0)) + 1
+			if z != IslandData.Zone.CHEMIN and gaps.size() < 12 and (gaps.is_empty() or (gaps[-1][0] as Vector2).distance_to(p) > 2.0):
+				gaps.append([p.snapped(Vector2(0.1, 0.1)), z, snappedf(D.height(p.x, p.y), 0.1)])
+		at = q
+	log_line("   porte %s, rue %s, trajet de %d points qui finit en %s ; sols %s ; trous %s" % [door, goal, way.size(), way[-1] if not way.is_empty() else "rien", zones, gaps])
+
+
 func e_ports_partout() -> void:
 	## 0.27 : chaque port, posé tout autour de l'île : sa rue le suit partout, on y va à pied, et l'on revient en arrière.
 	await wait(playing, 6.0)
@@ -2361,14 +2387,22 @@ func e_ports_partout() -> void:
 			if not alone.is_empty() or cut != "":
 				bad.append([Places.at(id).snapped(Vector2(0.1, 0.1)), alone, cut])
 				log_line("%s en %s : sans rue %s, coupe de %s ; porte %s" % [id, Places.at(id), alone, cut, Voirie.door_of(W.batiments[main.batiments.find(Places.DEDANS[id])])])
+				if not alone.is_empty():
+					_street_gaps(alone[0])
+				if cut != "":
+					var l := []
+					for d in range(-10, 30):
+						var q2 := Places.at(id, Vector2(0, d * 0.25))
+						l.append("%.2f:%s%.2f/%.2f" % [d * 0.25, "X" if main.walk.blocked(q2, 0.15) else "", main.walk.height(q2.x, q2.y), main.world.data.height(q2.x, q2.y)])
+					log_line("   sur %s, du pied au bout (x : bloque ; plancher / sol) : %s" % [id, " ".join(l)])
 				await shot("port_%s_%d" % [id, k])
 		await check("%s : pose a %d endroits, sa rue le suit partout %s" % [id, done, bad], done >= 4 and bad.is_empty())
-	for k in 60:
-		if ch._undo.is_empty():
-			break
-		ch.undo()
-		await get_tree().process_frame
-	await check("tout annuler remet l'ile comme avant", JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true) == first)
+		for k in Chantier.UNDO_MAX + 1:
+			if ch._undo.is_empty():
+				break
+			ch.undo()
+			await get_tree().process_frame
+		await check("%s : tout annuler remet l'ile comme avant" % id, JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true) == first)
 	ch.close()
 	await wait(playing, 4.0)
 
@@ -2537,6 +2571,9 @@ func e_direct() -> void:
 	Jeu.state.pos = [-7.6, -0.4]
 	await _start_state()
 	await check("partie avancee chargee", playing() and Jeu.level() == 9)
+	main.news.clear()
+	main.town._fold_camp()               # Aubin nous laisse son campement : tout de suite, et pas au milieu de l'essai suivant
+	main.news.clear()
 
 
 func e_vitrine() -> void:
@@ -6670,6 +6707,20 @@ func e_traversee() -> void:
 	await check("%d habitants connus en ville" % Citadins.book().size(), Citadins.book().size() == 22)
 
 
+func _at_home() -> void:
+	## Dehors, sur son île, quoi qu'ait laissé l'étape d'avant.
+	await wait(playing, 8.0)
+	if main.inside:
+		await main._go_out("")
+		await wait(playing, 15.0)
+	if Jeu.in_town():
+		await main.city.leave()
+		await wait(func(): return not Jeu.in_town() and playing(), 90.0)
+	elif Jeu.away():
+		await main.travel.go("")
+		await wait(func(): return not Jeu.away() and playing(), 90.0)
+
+
 func _to_town(hour := 14.0) -> void:
 	await wait(playing, 8.0)
 	Jeu.set_flag("rencontre_aubin")
@@ -7850,12 +7901,14 @@ func e_ventre() -> void:
 	await check("la pomme nourrit (%.0f, %.0f)" % [Ventre.faim(), Ventre.soif()], Ventre.faim() > 8.0 and Ventre.soif() > 4.0 and Jeu.total("pomme") == 2)
 	if main.panel:
 		await shut()
-	# à la fontaine de la place
+	# à la fontaine : depuis la 0.27, le jeu n'en met plus sur l'île, c'est le joueur qui pose la sienne
 	var id := ""
-	for k: String in Jeu.monde.poses:
-		if Db.items[Jeu.monde.poses[k].i].get("action", "") == "boire":
-			id = k
-	await check("il y a une fontaine", id != "")
+	for t in 900:
+		var q := main.player.pos2() + Vector2.from_angle(t * 2.4) * sqrt(t) * 0.7
+		if main.outside.check("fontaine", q.x, q.y, 0.0) == "" and not main.walk.blocked(q + Vector2(0, 1.7), 0.3) and not main.walk.find_path(main.player.pos2(), q + Vector2(0, 1.7)).is_empty():
+			id = main.outside.add({"i": "fontaine", "x": snappedf(q.x, 0.01), "z": snappedf(q.y, 0.01), "r": 0.0, "v": 0, "h": 0.0})
+			break
+	await check("on pose une fontaine", id != "")
 	var o: Dictionary = Jeu.monde.poses[id]
 	main.player.teleport(main.walk.nearest_free(Vector2(o.x, o.z + 1.7)), Vector2(0, -1))
 	# un insecte se pose juste devant : « Boire » reste proposé à côté, et il marche
@@ -12442,7 +12495,7 @@ func e_stade() -> void:
 	main.defis.open_shop("stade")
 	await pause(0.8)
 	await shot("stade_boutique")
-	await check("six prix", main.panel is PointsPanel and main.panel.goods.size() == 6)
+	await check("tous les prix du stade", main.panel is PointsPanel and main.panel.goods.size() == Defis.prizes("stade").size() and Defis.prizes("stade").size() >= 7)
 	main.close_windows()
 	await wait(playing, 5.0)
 
@@ -13022,6 +13075,9 @@ func e_mode() -> void:
 func e_grand_panneau() -> void:
 	## Le grand panneau, à l'entrée de la ville : l'heure, ce qui se joue, ce qui vient, et le chemin jusqu'à la porte. Puis le passeport.
 	await _to_town(15.7)
+	if main.inside:                      # l'étape d'avant a pu finir dans une maison de la ville
+		await main._go_out("")
+		await wait(playing, 15.0)
 	var B := main.board
 	await check("le grand panneau est debout a l'entree", is_instance_valid(B._stand) and B._stand.get_node_or_null("Ecran") != null)
 	main.cam.yaw = 0.0
@@ -13388,8 +13444,10 @@ func e_studio_photo() -> void:
 	await shot("studio_encadrer")
 	await press_text("Encadrer celle-ci")
 	await pause(0.4)
+	# la quête de la photo peut finir pile à ce moment-là : ce qu'elle rapporte ne fausse pas le compte
+	var purse := int(Jeu.state.songes) - int(Jeu.state.stats.get("songes_gagnes", 0))
 	await talk_through([Db.items.cadre_photo.nom])
-	await check("le cadre est paye, et dans la reserve", await wait(func(): return Jeu.in_stock("cadre_photo") == 1, 5.0) and int(Jeu.state.songes) == 5000 - int(Cadres.PRIX.cadre_photo))
+	await check("le cadre est paye, et dans la reserve", await wait(func(): return Jeu.in_stock("cadre_photo") == 1, 5.0) and int(Jeu.state.songes) - int(Jeu.state.stats.get("songes_gagnes", 0)) == purse - int(Cadres.PRIX.cadre_photo))
 	await wait(playing, 6.0)
 	# chez soi : posé, il montre la photo choisie
 	var id := "essai_cadre"
@@ -13777,7 +13835,7 @@ func e_patinoire() -> void:
 func e_ballon_or() -> void:
 	## Le ballon d'or : il arrive à la cinquantième victoire ; on le sort de son sac, on court dedans, on tire, on marque, on le ramasse. Il ne
 	## se perd ni dans l'eau, ni au loin.
-	await wait(playing, 8.0)
+	await _at_home()
 	main.news.hold = true
 	Jeu.state.outils.erase("ballon_or")
 	Defis.mine().stade.gagnes = 49
@@ -14647,7 +14705,7 @@ func _land_faults(area: Rect2) -> Array:
 		var hf := Batiments.half_of(o.b) * 0.8
 		for q: Vector2 in [Vector2.ZERO, Vector2(hf.x, 0), Vector2(-hf.x, 0), Vector2(0, hf.y), Vector2(0, -hf.y)]:
 			var w := Batiments.local2(c, deg_to_rad(o.r), q.x, q.y)
-			if absf(D.height(w.x, w.y) - y) > 0.62 or D.level(w.x, w.y) > IslandData.SEC:
+			if absf(D.height(w.x, w.y) - y) > 0.76 or D.level(w.x, w.y) > IslandData.SEC:      # un bâtiment accepte 75 cm de pente (Batiments.check)
 				out.append("%s : le sol a bouge dessous (%.2f en %s)" % [o.b, D.height(w.x, w.y) - y, w])
 				break
 	return out
@@ -14730,7 +14788,7 @@ func e_modeler_hasard() -> void:
 	var slow := 0.0
 	var seen := {}
 	for g in many:
-		var c := Vector2(rng.randf_range(-58.0, 58.0), rng.randf_range(-36.0, 27.0))
+		var c := Vector2(rng.randf_range(-58.0, 58.0), rng.randf_range(-36.0, 27.0)) if rng.randf() < 0.5 else Vector2(rng.randf_range(-96.0, 96.0), rng.randf_range(-92.0, 27.0))      # les terres de la 0.27 aussi
 		var h0 := main.world.data.heights.duplicate()
 		var w0 := main.world.data.water.duplicate()
 		ch.focus.global_position = Vector3(c.x, main.world.data.height(c.x, c.y), c.y)

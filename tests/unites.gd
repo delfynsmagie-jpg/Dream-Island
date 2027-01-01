@@ -3402,6 +3402,59 @@ func t_formes() -> void:
 	W.root.queue_free()
 
 
+func t_piquets() -> void:
+	## Un lac perché se vide par plusieurs brèches voisines : pas de piquet de terre entre deux chutes, et le reste de la rive ne bouge pas.
+	var n := 40
+	var hs := PackedFloat32Array()
+	var ws := PackedFloat32Array()
+	hs.resize(n * n)
+	ws.resize(n * n)
+	hs.fill(1.8)
+	ws.fill(IslandData.SEC)
+	var base := hs.duplicate()
+	var dry := ws.duplicate()
+	var zone := PackedInt32Array()
+	for j in range(10, 31):
+		for i in range(8, 17):
+			hs[j * n + i] = 2.3 if i < 16 else 3.0
+			if i < 16:
+				ws[j * n + i] = 2.8
+			zone.append(j * n + i)
+	for j: int in [18, 20, 22]:
+		hs[j * n + 16] = 1.8
+	var was := hs.duplicate()
+	var sol := {}
+	Rabot._teeth(hs, ws, base, dry, n, zone, sol, Callable())
+	check("les deux piquets sont partis", is_equal_approx(hs[19 * n + 16], 1.8) and is_equal_approx(hs[21 * n + 16], 1.8))
+	check("rien d'autre n'a bouge (%s)" % [sol.keys()], sol.size() == 2 and hs[17 * n + 16] == was[17 * n + 16] and hs[23 * n + 16] == was[23 * n + 16])
+	# ce que l'on n'a pas le droit de toucher reste
+	hs = was.duplicate()
+	sol = {}
+	Rabot._teeth(hs, ws, base, dry, n, zone, sol, func(_k: int, _wet: bool, _to: float) -> bool: return true)
+	check("sous une maison, le piquet reste", sol.is_empty() and hs == was)
+	# au coin d'un lac : de l'eau de deux côtés, le vide des deux autres
+	hs.fill(1.8)
+	ws.fill(IslandData.SEC)
+	zone.clear()
+	for j in range(12, 28):
+		for i in range(12, 28):
+			zone.append(j * n + i)
+			if i >= 20 and j >= 20:
+				hs[j * n + i] = 2.3
+				ws[j * n + i] = 2.8
+	hs[20 * n + 20] = 3.0
+	ws[20 * n + 20] = IslandData.SEC
+	sol = {}
+	Rabot._teeth(hs, ws, base, dry, n, zone, sol, Callable())
+	check("le piquet du coin s'en va aussi (%.2f)" % hs[20 * n + 20], is_equal_approx(hs[20 * n + 20], 1.8) and sol.size() == 1)
+	# une vraie rive, même étroite, reste : ses voisins la tiennent
+	for i in range(20, 28):
+		hs[19 * n + i] = 3.0
+	sol = {}
+	Rabot._teeth(hs, ws, base, dry, n, zone, sol, Callable())
+	check("une rive d'un point de large reste debout %s" % [sol.keys()], sol.is_empty())
+
+
 func t_rabot() -> void:
 	## Ni pic, ni bout de falaise oublié, ni langue de terre en pointe : au chargement d'une vieille partie, puis à la fin de chaque geste.
 	var W := _world()
