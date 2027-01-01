@@ -28,7 +28,7 @@ const demander = async (chemin, d, ip = `10.3.${n_ip >> 8}.${n_ip++ & 255}`) => 
 };
 const jeton = () => randomBytes(8).toString("hex");
 const poser = (c, nom, objet, n, prix, j = jeton()) => demander("/marche/poser", { cle: c, nom, objet, n, prix, jeton: j });
-const voir = (c) => demander(`/marche${c ? `?moi=${numero(c)}` : ""}`);
+const voir = (c) => c ? demander("/marche/voir", { cle: c }) : demander("/marche");
 const acheter = (c, nom, lot, n, prix) => demander("/marche/acheter", { cle: c, nom, lot, n, prix });
 const avance = (h) => demander(`/marche/avance?heures=${h}`);
 
@@ -58,6 +58,8 @@ try {
 	r = await voir(B);
 	dit("un autre les voit", r.etals.length === 1 && r.etals[0][0] === numero(A) && r.etals[0][1] === "Mika" && r.etals[0][2][0][0] === lot);
 	dit("la cle ne sort jamais", !JSON.stringify(r).includes(A) && !JSON.stringify(r).includes(B));
+	r = await demander(`/marche?moi=${numero(A)}`);
+	dit("avec son seul numero, on ne voit rien de ses affaires", r.moi === null && r.etals.length === 1);
 	for (const [quoi, d, mot] of [["trop cher", ["Mika", "tomate", 1, 57], "prix"], ["trop peu", ["Mika", "tomate", 1, 27], "prix"], ["une chose qui ne se vend pas ici", ["Mika", "hache_or", 1, 400], "inconnu"],
 		["un objet invente", ["Mika", "__proto__", 1, 10], "inconnu"], ["trop a la fois", ["Mika", "tomate", 21, 40], "inconnu"], ["moins que rien", ["Mika", "tomate", 0, 40], "inconnu"], ["un prix a virgule", ["Mika", "tomate", 1, 30.5], "prix"],
 		["un nom qui ne va pas", ["http://x", "tomate", 1, 40], "nom"], ["un nom vide", ["", "tomate", 1, 40], "nom"]]) dit(`refuse : ${quoi}`, (await poser(C, ...d)).refus === mot);

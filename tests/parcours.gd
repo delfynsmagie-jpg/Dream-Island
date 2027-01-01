@@ -45,6 +45,7 @@ const LUNDIS := {"printemps": AVRIL, "ete": 21004, "automne": 21095, "hiver": 21
 var main: Main
 var out := "user://captures"
 var ranking := ""                    ## « http://… » : le serveur d'essai du classement (serveur/essai/classement.mjs --garder)
+var apart := false
 var fair := ""                       ## « http://… » : celui du Concours des Îles (serveur/essai/expo.mjs --garder)
 var steps: Array = ALL
 var quality := 1
@@ -70,6 +71,8 @@ func _ready() -> void:
 			ranking = a.trim_prefix("classement=")
 		elif a.begins_with("expo="):
 			fair = a.trim_prefix("expo=")
+		elif a == "seul=1":
+			apart = true                 # un autre essai tourne sur la même machine : on ne le rejoint pas en ville
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
 		elif a.begins_with("langue="):
@@ -95,6 +98,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Relais.apart = 9991                  # quoi qu'il arrive, un essai ne va pas dans la ville des vrais joueurs
 	Jeu.erase()
+	if apart:
+		Settings.set_v("ville_multi", false)
 	Settings.set_v("quality", quality)
 	if quality == 0:
 		Settings.set_v("shadows", false)
@@ -12153,9 +12158,12 @@ func e_marche_joueurs() -> void:
 	n0 = Jeu.total("tomate")
 	await press_node(mp._btns.get_child(1) as Control)
 	await check("il lui achete les six (%s)" % B.trouble, await wait(func(): return not B.busy and B._queue.is_empty() and Jeu.total("tomate") == n0 + 6, 20.0))
-	await check("pour deux cent quarante piecettes, et l'etal est vide", int(Jeu.state.songes) == 760 and B.stalls.is_empty())
+	# (une étape de quête peut offrir quelques piécettes au même moment)
+	await check("pour deux cent quarante piecettes, et l'etal est vide (%d)" % int(Jeu.state.songes), int(Jeu.state.songes) >= 760 and int(Jeu.state.songes) < 1000 and B.stalls.is_empty())
+	await pause(1.0)
+	var kept := int(Jeu.state.songes)
 	await _market_says(["voir"], func(): return true)
-	await check("le colis ne compte qu'une fois", Jeu.total("tomate") == n0 + 6 and int(Jeu.state.songes) == 760)
+	await check("le colis ne compte qu'une fois (%s)" % Clock.label(), Jeu.total("tomate") == n0 + 6 and int(Jeu.state.songes) == kept)
 	await shut()
 	# Léa revient
 	Settings.set_v("cle_marche", lea)

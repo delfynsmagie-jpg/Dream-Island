@@ -1,6 +1,7 @@
 // Le marché des joueurs de World of Living Lands. Chacun a son étal : il y pose ses récoltes et sa cuisine, les autres les achètent.
 //
-//   GET  /marche?moi=<numéro>                       { etals: [[numéro, nom, [[lot, objet, combien, prix]…]]…], moi: { lots, colis, jetons, poses, achats } }
+//   GET  /marche                                    { etals: [[numéro, nom, [[lot, objet, combien, prix]…]]…], moi: null }
+//   POST /marche/voir    { cle }                    pareil, avec moi: { lots, colis, jetons, poses, achats } : personne d'autre ne voit ces colis
 //   POST /marche/poser   { cle, nom, objet, n, prix, jeton }   { pose: <lot> }     prix : celui d'une pièce
 //   POST /marche/retirer { cle, lot }               { fait: true }       ce qui reste revient par un colis
 //   POST /marche/acheter { cle, nom, lot, n, prix } { fait: true }       ou { refus: "parti" } s'il n'y en a plus, « prix » si le prix a changé
@@ -47,11 +48,10 @@ export async function marche(request, env, url, d_ou) {
 	if (env.PORTE && !(await env.PORTE.limit({ key: `marche ${ip}` })).success) return rend({ refus: "plus_tard" }, 429);
 	const place = env.MARCHE.getByName("monde");
 	if (url.pathname === "/marche" && request.method === "GET") {
-		const moi = url.searchParams.get("moi") ?? "";
-		return moi !== "" && !NUMERO.test(moi) ? rend({ refus: "inconnu" }, 400) : rend(await place.montrer(moi));
+		return rend(await place.montrer(""));
 	}
 	const quoi = url.pathname.slice(8);
-	if (request.method !== "POST" || !["poser", "retirer", "acheter", "recu", "signaler", "oublier"].includes(quoi)) return rend({ refus: "inconnu" }, 404);
+	if (request.method !== "POST" || !["voir", "poser", "retirer", "acheter", "recu", "signaler", "oublier"].includes(quoi)) return rend({ refus: "inconnu" }, 404);
 	const texte = await request.text();
 	let d = null;
 	try {
@@ -63,6 +63,8 @@ export async function marche(request, env, url, d_ou) {
 	const id = (await empreinte(`marche|${d.cle}`)).slice(0, 24);
 	const nom = typeof d.nom === "string" ? d.nom.trim().replace(/\s+/g, " ") : "";
 	switch (quoi) {
+		case "voir":
+			return rend(await place.montrer(id));
 		case "poser": {
 			if (typeof d.objet !== "string" || typeof d.jeton !== "string" || !/^[0-9a-f]{16}$/.test(d.jeton)) return rend({ refus: "inconnu" }, 400);
 			if (!convient(nom)) return rend({ refus: "nom" });

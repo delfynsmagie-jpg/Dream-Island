@@ -6793,7 +6793,7 @@ func t_marche_joueurs() -> void:
 	Jeu.slot = ""
 	var one := Marche.key()
 	Jeu.slot = "_commune"
-	check("chaque partie a sa propre cle, et jamais celle du telephone", Marche.key() != one and one.length() == 64 and one != "0".repeat(64) and Marche.number().length() == 24)
+	check("chaque partie a sa propre cle, et jamais celle du telephone", Marche.key() != one and one.length() == 64 and one != "0".repeat(64))
 	Jeu.slot = slot
 	Settings.values.cle_marche = cle
 	# trois colis arrivent deux fois : ils ne comptent qu'une fois

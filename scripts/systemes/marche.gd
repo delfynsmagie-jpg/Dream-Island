@@ -118,10 +118,6 @@ static func known() -> bool:
 	return String(Settings.get_v("cle_marche")).length() == 64
 
 
-static func number() -> String:
-	return ("marche|" + key()).sha256_text().left(24)
-
-
 # --- demander au serveur -------------------------------------------------------------------------------------------------------------------
 
 func ask(q: Array) -> void:
@@ -142,7 +138,9 @@ func _next() -> void:
 	var body := {}
 	match _what[0]:
 		"voir":
-			url += "?moi=" + number() if known() else ""
+			if known():
+				url += "/voir"
+				body = {"cle": key()}
 		"poser":
 			url += "/poser"
 			var e: Array = mine().envois.get(_what[1], [])
