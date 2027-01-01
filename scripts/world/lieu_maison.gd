@@ -79,6 +79,8 @@ func _place() -> void:
 	way_out(Vector3(info.sortie[0], 0, info.sortie[1]))
 	if info.has("ascenseur"):
 		_lift(Vector2(info.ascenseur[0], info.ascenseur[1]), tints_)
+	if info.has("monument"):
+		_site()
 	if info.has("public"):
 		crowd(info.public, Vector3.ZERO, lieu.hash())
 	for e: Array in info.get("expo", []):
@@ -105,6 +107,30 @@ func arrival(from: String) -> Array:
 	if from == Appart.LIEU and info.has("ascenseur"):
 		return [to_world(Vector2(info.ascenseur[0], info.ascenseur[1]) + Vector2(0, 1.3)), Vector2(0, 1)]
 	return super(from)
+
+
+func _site() -> void:
+	## Le monument de la ville, pièce par pièce, et de quoi en apporter : devant le monument, aux deux tas, et à la plaque.
+	var c := Vector3(info.monument[0], 0, info.monument[1])
+	for q: String in Monument.QUELS:
+		for k in 5:
+			var n := prop("%s_%d" % [q, k], c)
+			n.visible = false
+			parts["%s_%d" % [q, k]] = n
+	parts["echafaudage"] = prop("echafaudage", c + Vector3(-1.9, 0, 1.9), deg_to_rad(38.0))
+	for x: Array in [[Vector2(c.x, c.z + 3.3), 1.4, "Apporter des matériaux", "marteau"], [Vector2(info.tas[0][0], info.tas[0][1] - 0.5), 1.3, "Apporter des bûches", "main"], [Vector2(info.tas[1][0], info.tas[1][1] - 0.4), 1.3, "Apporter des cailloux", "main"], [Vector2(info.plaque[0], info.plaque[1]), 1.3, "Lire la plaque", "lire"]]:
+		var p: Vector2 = x[0]
+		var i := Interactable.make("chantier_ville", ORIGIN + Vector3(p.x, 0.9, p.y), x[1], x[2], x[3], {}, 1)
+		i.stand = to_world(p)
+		inter.add(i)
+
+
+func monument(quel: String, stage: int, busy: bool) -> void:
+	## Ce qui est construit : 0, le tracé au sol ; puis une pièce de plus à chaque étape ; 4, c'est fini.
+	for q: String in Monument.QUELS:
+		for k in 5:
+			(parts["%s_%d" % [q, k]] as Node3D).visible = q == quel and (k == 0 and stage == 0 or k > 0 and k <= stage)
+	(parts["echafaudage"] as Node3D).visible = busy
 
 
 func prop(n: String, at := Vector3.ZERO, yaw := 0.0, tints_ := {}, shade := true) -> MeshInstance3D:

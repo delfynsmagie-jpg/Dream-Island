@@ -35,7 +35,7 @@ jobs:
       # la caisse s'essaie avec un faux Google avant de partir : aucun argent, aucune clé
       - name: Essayer la caisse et le classement
         working-directory: serveur
-        run: node essai/galerie.mjs && node essai/articles.mjs && node essai/classement.mjs && node essai/expo.mjs && node essai/marche.mjs
+        run: node essai/galerie.mjs && node essai/articles.mjs && node essai/classement.mjs && node essai/expo.mjs && node essai/marche.mjs && node essai/chantier.mjs
 
       - name: Installer le serveur
         env:

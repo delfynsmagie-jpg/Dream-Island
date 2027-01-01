@@ -49,6 +49,7 @@ var out := "user://captures"
 var ranking := ""                    ## « http://… » : le serveur d'essai du classement (serveur/essai/classement.mjs --garder)
 var apart := false
 var fair := ""                       ## « http://… » : celui du Concours des Îles (serveur/essai/expo.mjs --garder)
+var yard := ""                       ## et celui du grand chantier (serveur/essai/chantier.mjs --garder)
 var steps: Array = ALL
 var quality := 1
 var ok := 0
@@ -73,6 +74,8 @@ func _ready() -> void:
 			ranking = a.trim_prefix("classement=")
 		elif a.begins_with("expo="):
 			fair = a.trim_prefix("expo=")
+		elif a.begins_with("chantier="):
+			yard = a.trim_prefix("chantier=")
 		elif a == "seul=1":
 			apart = true                 # un autre essai tourne sur la même machine : on ne le rejoint pas en ville
 		elif a.begins_with("etapes="):
@@ -12451,6 +12454,112 @@ func e_mode() -> void:
 	await _house_end("podium_mode", had)
 
 
+func e_grand_chantier() -> void:
+	## Le grand chantier. Sans internet, on bâtit avec les habitants ; avec le serveur d'essai, c'est la vraie ville qui bâtit, et rien ne se
+	## perd quand la réponse se perd.
+	Porte.web_off = true
+	if not await _house_in("grand_chantier"):
+		return
+	Ville.store().erase("chantier")
+	main.site.d = {}
+	main.site.ask(["voir"])
+	var S := main.site
+	var r := main.room as LieuMaison
+	await check("un chantier tout neuf : le trace au sol, trois ouvriers", S.d.n == 1 and int(S.d.etape) == 0 and S._crew.size() == 3 and (r.parts["tour_0"] as Node3D).visible and not (r.parts["tour_1"] as Node3D).visible)
+	Jeu.state.bag = [["bois", 90], ["caillou", 90]]
+	for x: Array in [[Vector2(r.info.monument[0], r.info.monument[1] + 3.3), "au pied du monument"], [Vector2(r.info.tas[0][0], r.info.tas[0][1] - 0.5), "au tas de bois"], [Vector2(r.info.tas[1][0], r.info.tas[1][1] - 0.4), "au tas de pierres"], [Vector2(r.info.plaque[0], r.info.plaque[1]), "a la plaque"]]:
+		await check("on va a pied %s" % x[1], r.walk.connected(main.player.pos2(), r.to_world(x[0])) and r.walk.free_spot(r.to_world(x[0])).distance_to(r.to_world(x[0])) < 0.3)
+	main.player.teleport(r.to_world(Vector2(r.info.monument[0], r.info.monument[1] + 3.3)), Vector2(0, -1))
+	await pause(0.8)
+	await shot("chantier_debut")
+	await act()
+	await check("la feuille du chantier", await wait(func(): return main.panel is MonumentPanel, 5.0))
+	await pause(0.7)
+	await shot("chantier_feuille")
+	var had := int(Defis.mine().grand_chantier.pts)
+	await press_node(main.panel.find_child("Dix0", true, false))
+	await pause(0.3)
+	await check("dix buches : dans le monument, et plus dans le sac", int(S.d.la[0]) == 10 and Jeu.total("bois") == 80 and int(Defis.mine().grand_chantier.pts) == had + 4)
+	await check("le tampon du chantier", Passeport.has("grand_chantier"))
+	await press_node(main.panel.find_child("Tout1", true, false))
+	await pause(0.3)
+	await check("tous les cailloux qu'il faut, pas un de plus (%s)" % [S.d.la], int(S.d.la[1]) == 20 and Jeu.total("caillou") == 70)
+	await press_node(main.panel.find_child("Tout0", true, false))
+	await pause(0.3)
+	await check("l'etape est finie, et le reste du bois sert a la suivante (%d, %s)" % [int(S.d.etape), S.d.la], int(S.d.etape) == 1 and Jeu.total("bois") == 50 and int(S.left[0]) == 0)
+	await check("pas plus de quarante par jour", S.can_give(0) == 0 and not S.give(10, 0) and Jeu.total("bois") == 50)
+	await shot("chantier_etape")
+	main.panel.close()
+	await wait(playing, 5.0)
+	await check("les fondations sont la", (r.parts["tour_1"] as Node3D).visible and not (r.parts["tour_0"] as Node3D).visible and not (r.parts["tour_2"] as Node3D).visible)
+	# on finit en quelques jours
+	var purse := int(Jeu.state.songes)
+	for day in 12:
+		if int(S.d.n) > 1:
+			break
+		Monument.mine()["donne"] = [0, 0]
+		Jeu.state.bag = [["bois", 90], ["caillou", 90]]
+		S._read_here()
+		S.give(S.can_give(0), S.can_give(1))
+		await pause(0.1)
+		if int(S.d.etape) == 3:
+			S.show_site()
+			await pause(0.5)
+			await shot("chantier_presque")
+	await pause(0.6)
+	await check("le monument est fini : mille piecettes, et le suivant commence", int(S.d.n) == 2 and S.d.quel == "fontaine" and int(Jeu.state.songes) >= purse + 1000)
+	S.show_site()
+	await check("une journee, on garde celui qui vient d'etre fini", (r.parts["tour_4"] as Node3D).visible and not (r.parts["echafaudage"] as Node3D).visible)
+	await pause(1.0)
+	await shot("chantier_fini")
+	for q: String in ["fontaine", "arche"]:
+		r.monument(q, 4, false)
+		await pause(0.3)
+		await shot("chantier_" + q)
+	await check("les comptes sont ceux du serveur", Monument.needs(0, 1.5) == [36, 30] and Monument.add(Monument.begin(1, 1.0, 0.0), 24, 25) == [[24, 25], false])
+	# --- avec le serveur d'essai
+	if yard == "":
+		log_line("chantier : pas de serveur d'essai (chantier=http://127.0.0.1:8801)")
+		return
+	Porte.web_off = false
+	Settings.set_v("salon_internet", true)
+	Caisse.server = yard
+	S.absent = false
+	S.d = {}
+	S.ask(["voir"])
+	await check("le serveur repond", await wait(func(): return not S.d.is_empty() and not S.busy, 15.0) and S.online())
+	var n0 := int(S.d.la[0])
+	Monument.mine()["donne"] = [0, 0]
+	Jeu.state.bag = [["bois", 60], ["caillou", 60]]
+	var had_bois := Jeu.total("bois")
+	S.give(6, 4)
+	await check("six buches et quatre cailloux partent", Monument.mine().envois.size() == 1 and Jeu.total("bois") == had_bois - 6)
+	await check("la ville les a recus", await wait(func(): return Monument.mine().envois.is_empty() and not S.busy and S.given >= 10, 15.0) and int(S.d.la[0]) >= n0)
+	await check("mon nom est sur la plaque", S.d.noms.any(func(x: Array) -> bool: return x[1] == Jeu.state.name))
+	# la réponse se perd : le même envoi repart, et ne compte qu'une fois
+	var g0 := S.given
+	var j := "00112233445566%02x" % (randi() % 256)
+	Monument.mine().envois[j] = [3, 0]
+	S.ask(["donner", j])
+	await wait(func(): return Monument.mine().envois.is_empty() and not S.busy, 15.0)
+	Monument.mine().envois[j] = [3, 0]
+	S.ask(["voir"])
+	await wait(func(): return Monument.mine().envois.is_empty() and not S.busy, 15.0)
+	await pause(0.5)
+	await check("envoye deux fois, compte une seule (%d puis %d)" % [g0, S.given], S.given == g0 + 3)
+	# plus d'internet au milieu : rien ne se perd
+	Caisse.server = "http://127.0.0.1:9"
+	var b0 := Jeu.total("bois")
+	S.give(2, 0)
+	await wait(func(): return not S.busy, 20.0)
+	await check("sans reponse, l'envoi attend", Monument.mine().envois.size() == 1 and Jeu.total("bois") == b0 - 2 and S.trouble != "")
+	Caisse.server = yard
+	S.ask(["voir"])
+	await check("et il part tout seul quand internet revient", await wait(func(): return Monument.mine().envois.is_empty() and not S.busy and S.trouble == "", 20.0))
+	Caisse.server = ""
+	Porte.web_off = true
+
+
 func e_hauts_forme() -> void:
 	## Les Hauts-de-Forme : l'ascenseur, l'appartement témoin, l'achat, la décoration, et l'on retrouve tout en revenant.
 	if not await _house_in("hauts_forme"):
@@ -12598,6 +12707,7 @@ func e_studio_photo() -> void:
 	await wait(playing, 8.0)
 	# l'encadreur
 	Jeu.state.songes = 5000
+	Jeu.state.reserve.erase("cadre_photo")
 	main.defis._talk("studio_photo")
 	await talk_through(["Encadrer une photo"])
 	await check("l'album s'ouvre pour choisir", await wait(func(): return main.panel is AlbumPanel, 6.0))
