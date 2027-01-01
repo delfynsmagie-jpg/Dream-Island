@@ -12526,6 +12526,106 @@ func e_croix() -> void:
 		await wait(playing, 15.0)
 
 
+func _words_of(g: Object) -> Array:
+	## Ce que ce jeu lit dans les messages des autres : [clés, mots], tirés de son propre code et de celui dont il descend.
+	var keys := ["e", "p", "d", "n", "t", "b"]
+	var words := []
+	var s: Script = g.get_script()
+	while s != null and s.resource_path != "":
+		var code := FileAccess.get_file_as_string(s.resource_path)
+		for m in RegEx.create_from_string("\\.(?:get|has)\\(\"([A-Za-z_0-9]{1,12})\"").search_all(code):
+			if m.get_string(1) not in keys:
+				keys.append(m.get_string(1))
+		for m in RegEx.create_from_string("\"([a-z_]{1,14})\"").search_all(code):
+			if m.get_string(1) not in words:
+				words.append(m.get_string(1))
+		s = s.get_base_script()
+	return [keys, words]
+
+
+func _absurd(w: Array, rng: RandomNumberGenerator, deep := 0) -> Variant:
+	## N'importe quoi : ce qu'enverrait un jeu trafiqué ou abîmé.
+	match rng.randi() % (16 if deep < 3 else 12):
+		0: return null
+		1: return rng.randi() % 2 == 0
+		2: return -1
+		3: return rng.randi() % 14
+		4: return 1 << 40
+		5: return rng.randf_range(-9.0, 9.0)
+		6: return [INF, -INF, NAN, 1e30][rng.randi() % 4]
+		7: return ""
+		8: return w[1][rng.randi() % w[1].size()]
+		9: return "x".repeat(rng.randi() % 400)
+		10: return Vector2(rng.randf_range(-99.0, 99.0), INF if rng.randi() % 5 == 0 else 3.0)
+		11:
+			var b := PackedByteArray()
+			for i in rng.randi() % 60:
+				b.append(rng.randi() & 255)
+			return b
+		12: return 777
+		13: return str([1, 777, 3][rng.randi() % 3])
+		14:
+			var l := []
+			for i in rng.randi() % 7:
+				l.append(_absurd(w, rng, deep + 1))
+			return l
+	var d := {}
+	for i in rng.randi() % 6:
+		var k: Variant = w[0][rng.randi() % w[0].size()] if rng.randi() % 3 > 0 else _absurd(w, rng, 4)
+		d[k if k is String or k is int else "z"] = _absurd(w, rng, deep + 1)
+	return d
+
+
+func e_absurde() -> void:
+	## Pendant chaque partie de la ville, un autre joueur au jeu trafiqué envoie des milliers de messages absurdes, qu'il mène la partie ou non :
+	## rien ne casse, la croix répond toujours, et l'on reprend la main. Cet essai lit le code source : il ne marche pas sur un téléphone.
+	await _to_town()
+	main.news.hold = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 27
+	var l: Array = ["boxe2", "foot", "manoir", "labyrinthe", "bowling", "neige", "danse", "cuisine", "palet", "chaises", "golf", "mode", "voleur", "mystere", "dames", "quatre", "memory", "portrait"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("jeux="):
+			l = Array(a.trim_prefix("jeux=").split("+"))
+	for k: String in l:
+		for chief: bool in [true, false]:
+			if main.defis.house() != Defis.JEUX[k].lieu:
+				if main.inside:
+					await main._go_out("")
+					await wait(playing, 15.0)
+				await main._go_in(Defis.JEUX[k].lieu)
+				await wait(playing, 15.0)
+			main.defis.begin(k, 0, [1, 777] if chief else [777, 1])
+			if not await check("%s : la partie commence" % k, await wait(func(): return main.defis.game != null and main.defis.game.running, 25.0)):
+				continue
+			var g: PartieRecre = main.defis.game
+			var w := _words_of(g)
+			var sent := 0
+			for f in 240:
+				if not is_instance_valid(g) or main.defis.game != g:
+					break
+				for j in 20:
+					var d: Variant = _absurd(w, rng)
+					if d is Dictionary:
+						if rng.randi() % 2 == 0:
+							d["e"] = ["etape", "suite", "points", "fait"][rng.randi() % 4] if rng.randi() % 2 == 0 else w[1][rng.randi() % w[1].size()]
+						g.hears(777, d)
+						sent += 1
+						if not is_instance_valid(g) or main.defis.game != g:
+							break
+				await get_tree().process_frame
+			log_line("%s (%s) : %d messages absurdes" % [k, "je mene" if chief else "il mene", sent])
+			if is_instance_valid(g) and main.defis.game == g and g.running:
+				await _cross(g, "%s, %s" % [k, "je mene" if chief else "il mene"], false)
+			await pause(0.5)
+			if main.panel is ConcertPanel:
+				await pause(1.2)
+				await press_text("Terminer")
+			elif main.panel != null:
+				main.panel.close()
+			await check("%s : et l'on reprend la main" % k, await wait(func(): return main.defis.step == "" and playing(), 15.0))
+
+
 func _house_end(h: String, had: int) -> void:
 	## La page de la fin, les points, le tampon, et la boutique.
 	await check("%s : la page de la fin" % h, await wait(func(): return main.panel is ConcertPanel, 12.0))

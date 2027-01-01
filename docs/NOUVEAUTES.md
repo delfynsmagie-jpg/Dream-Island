@@ -2,6 +2,58 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.27
+
+**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée, et rien de ce que tu as posé ne bouge.
+
+**La grande ville : quatorze maisons de jeux**
+
+Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à plusieurs. Chacune a son hôte, ses points et ses prix.
+
+- **Qui a volé le chapeau ?** Un voleur se cache parmi les invités. Mène l'enquête, puis vote.
+- **La Boule à Neige** : six contre six, avec des murs de neige.
+- **Le Podium** : un thème, une minute et demie pour s'habiller, et toute la salle donne des étoiles.
+- **La Piste de danse** : touche la bonne flèche, pile en rythme.
+- **La Cuisine en Folie** : deux équipes, deux marmites, et un chef qui crie gentiment.
+- **Les Chaises Musicales**, **le Bowling** (six pistes), **le Mini-Golf Fou** (neuf trous), **la Patinoire** et son palet, trois contre trois.
+- **La Salle Mystère** : quatre mécanismes, et des indices que chacun est seul à connaître.
+- **Le Café des Jeux** : dames, quatre à la suite, memory.
+- **Le Studio Photo** : huit décors. Ta photo va dans ton album, et tu peux l'encadrer chez toi.
+- **Les Hauts-de-Forme** : un appartement à toi, en pleine ville. Les autres joueurs peuvent sonner et visiter.
+- **Le Grand Chantier** : toute la ville bâtit le même monument, chacun apporte du bois et des pierres.
+
+**On sait toujours quoi faire en ville**
+
+- **Un grand panneau** à l'entrée : l'heure, ce qui est ouvert, ce qui commence bientôt, et un bouton « Y aller ».
+- **La maison de l'heure** : pendant une heure, tout y compte double. C'est la même pour tout le monde.
+- **Un passeport à tampons** : un tampon par maison. Au quatorzième, la ville te donne sa clé d'or.
+- **Jusqu'à vingt joueurs** dans la même ville. Si elle est pleine, on change de ville tous ensemble. Tu peux rejoindre un ami en ville depuis ton téléphone.
+
+**Ton île**
+
+- **Elle est bien plus grande** : une grande prairie derrière la falaise, un lac, un petit bois, des plages, et deux côtes plus larges. L'île terminée est aménagée elle aussi.
+- **Tout se déplace** : les boutiques, la mairie, le pont, la Pierre d'aube, la cabane des visiteurs et les deux ports, qui glissent le long de la côte.
+- **« Tout enlever »**, dans Construire : tous tes objets vont dans ta réserve. Le jeu te demande d'abord si tu es sûr, et l'on peut tout remettre comme avant.
+- **Plus de décor ajouté par le jeu**, sauf pendant les fêtes : ce qu'il avait posé est dans ta réserve. Tu décores de A à Z.
+- **Modeler l'île** : plus de puits, de mottes ni de bords qui dépassent, même après des milliers de gestes.
+- **La lave** de l'île du Volcan et de la Forge coule pour de vrai. **Le Palais de glace** a une vraie porte, et l'on glisse sur sa glace.
+
+**Jouer sans être bloqué**
+
+- **La caméra ne bouge plus toute seule.** C'est toi qui la tournes. Un bâtiment collé devant ton personnage s'efface le temps de passer.
+- **Au restaurant**, tu cuisines pour de vrai : couper, mélanger, faire cuire. Puis tu t'approches du client, et il est servi. La caméra ne recule plus.
+- **Le skatepark est libre** : arrive en roulant et fais tes figures. À pied, on te prête une planche.
+- **La piscine** : on monte sur la terrasse et l'on en redescend de tous les côtés.
+- **Au stade**, on tire en courant. Cinquante matchs gagnés, et **le ballon d'or** est à toi, à sortir sur ton île.
+
+**Et aussi**
+
+- Le carnet et le téléphone ne se répètent plus : chaque page est à un seul endroit.
+- « Jours sur l'île » compte de vrais jours.
+- Chaque bâtiment a son propre décor autour de lui, à l'intérieur.
+- La scène de concert et cinquante autres modèles sont pleins de tous les côtés.
+- Le jeu entier est traduit en anglais et en espagnol, maisons comprises.
+
 ## 0.26
 
 **Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.

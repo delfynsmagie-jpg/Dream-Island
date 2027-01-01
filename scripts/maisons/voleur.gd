@@ -134,7 +134,7 @@ func _open_round(n: int) -> void:
 		var all := range(place.info.missions.size())
 		all.shuffle()
 		l[key] = all.slice(0, MISSIONS)
-	while thieves[n] not in keys():
+	if thieves[n] not in keys() and not keys().is_empty():
 		thieves[n] = keys().pick_random()      # celui qui devait l'être est parti
 	order("carte", {"n": n, "v": thieves[n], "m": l})
 

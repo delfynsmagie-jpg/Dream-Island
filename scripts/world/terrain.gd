@@ -64,13 +64,20 @@ func setup(w: IslandWorld, wm: WalkMap, l: Lumieres) -> void:
 	lights = l
 	_keep_original()
 	_ao = FileAccess.get_file_as_bytes("res://data/ile_ao.bin")
+	_fit()
+	world.sol_mat.set_shader_parameter("motifs", load("res://assets/textures/chemins.png"))
+
+
+func _fit() -> void:
+	## Les deux images du sol (les chemins, les retouches) ont un point par point du terrain : une île plus grande ou plus petite a les siennes.
+	if _img != null and _tex.get_width() == data.n:
+		return
 	_mask = Image.create(data.n, data.n, false, Image.FORMAT_RGB8)
 	_mask_tex = ImageTexture.create_from_image(_mask)
 	world.sol_mat.set_shader_parameter("retouches", _mask_tex)
 	_img = Image.create(data.n, data.n, false, Image.FORMAT_RG8)
 	_tex = ImageTexture.create_from_image(_img)
 	world.sol_mat.set_shader_parameter("chemins", _tex)
-	world.sol_mat.set_shader_parameter("motifs", load("res://assets/textures/chemins.png"))
 
 
 func change(d: IslandData) -> void:
@@ -82,6 +89,7 @@ func change(d: IslandData) -> void:
 	_slabs.clear()
 	data = d
 	_keep_original()
+	_fit()
 
 
 func _keep_original() -> void:
