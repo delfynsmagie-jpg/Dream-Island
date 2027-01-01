@@ -31,7 +31,7 @@ jobs:
           - { nom: ile, scenes: "commune atelier tenue droits nature nage" }
           - { nom: modes, scenes: "avancee creatif village jeux:2 arret" }
           - { nom: ville, scenes: "ville:2 recre groupe grotte motifs betes" }
-          - { nom: grands-jeux, scenes: "kiosque parade:2 labyrinthe" }
+          - { nom: grands-jeux, scenes: "kiosque parade:2 labyrinthe foule:5" }
           - { nom: aventures, scenes: "aventure mer abysses defis ensemble intrus" }
           - { nom: internet, scenes: "ws:prive ws:sortie ws:voyage ws:loin relais:internet relais:villes relais:rencontre" }
           - { nom: visites, scenes: "ws:appel ws:visite ws:carnet deux:enville ws:nouveau" }

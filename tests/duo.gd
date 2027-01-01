@@ -7183,3 +7183,53 @@ func ami_labyrinthe() -> void:
 	await must("la partie de Mika commence", await real_wait(func(): return d.game != null and d.game.running, 60.0))
 	await _maze_two(1)
 
+
+func hote_foule() -> void:
+	## Six téléphones dans la même partie de « 1, 2, 3, soleil » : tout le monde voit les mêmes points.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("cinq amis arrivent en ville", await real_wait(func(): return main.share.players() == 6, 300.0))
+	var r := main.recess
+	await _open_kiosk("soleil", "")
+	flag("a_ouvre")
+	await must("tous s'inscrivent (%s)" % str(r.room.get("eq", [])), await real_wait(func(): return r.room.get("eq", []).size() == 6, 90.0))
+	r._wait_ui.start.emit()
+	await must("la partie commence", await real_wait(func(): return r.step == "jeu" and r.game is UnDeuxTrois, 20.0))
+	var g := r.game as UnDeuxTrois
+	await check("six joueurs, et deux habitants pour completer", g.crew.size() == 6 and g.pals.size() == 2)
+	await _sun_robot(g)
+	flag("a_points", _rows(g))
+	for k in range(1, 6):
+		var said := await until("points_%d" % k, 90.0)
+		await check("le telephone %d compte comme moi (%s)" % [k, said], said == _rows(g))
+	await real_wait(func(): return main.panel is ConcertPanel, 12.0)
+	await _leave_kiosk()
+	flag("fin_foule")
+
+
+func ami_foule() -> void:
+	await _in_town(["Zoé", "Noa", "Lina", "Tom", "Max"][num - 1], {"skin": num, "hair": num + 1})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 300.0)
+	await get_tree().create_timer(num * 1.5).timeout
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 60.0))
+	var r := main.recess
+	await until("a_ouvre", 300.0)
+	await real_wait(func(): return not r.offer().is_empty(), 40.0)
+	await get_tree().create_timer(num * 0.8).timeout
+	r.join_soon()
+	await must("inscrit", await real_wait(func(): return r.step == "attente" and r.room.chef == 1, 40.0))
+	await must("la partie de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is UnDeuxTrois, 120.0))
+	var g := r.game as UnDeuxTrois
+	await check("six joueurs ici aussi", g.crew.size() == 6 and g.keys().size() == 8)
+	await _sun_robot(g)
+	flag("points_%d" % num, _rows(g))
+	await check("les memes points que Mika", await until("a_points", 90.0) == _rows(g))
+	await real_wait(func(): return main.panel is ConcertPanel, 12.0)
+	await _leave_kiosk()
+	await until("fin_foule", 120.0)
+
