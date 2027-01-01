@@ -13,7 +13,7 @@ const TRACKS := [
 ## airs joués sans pause ; les autres laissent respirer l'île entre deux passages
 const SANS_PAUSE := ["ocarina", "musique_titre", "musique_boutique", "musique_musee", "musique_cafe", "musique_fete", "musique_course", "musique_ville", "musique_ville_nuit", "musique_ville_fete"]
 const PISTES := ["Musique", "Ambiance", "Effets"]
-const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent", "sous_leau"]
+const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent", "sous_leau", "lave"]
 
 var chosen := ""                     ## air choisi au gramophone : il remplace la musique du lieu
 

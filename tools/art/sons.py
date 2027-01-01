@@ -234,6 +234,18 @@ def fire(dur=9):
     return norm(loopable(x, 1.0), 0.5)
 
 
+def lava(dur=12):
+    """La coulee du volcan : un grondement sourd, de grosses bulles qui montent et eclatent, et la croute qui craque."""
+    n = int((dur + 1.2) * SR); r = np.random.default_rng(57); t = np.arange(n) / SR
+    x = np.stack([lp(r.normal(size=n), 95, 3) * 5.5 * (0.75 + 0.25 * np.sin(2 * np.pi * t / 5.3 + k)) for k in (0.0, 1.1)], 1)
+    for _ in range(int(3.4 * dur)):                      # « blop » : une note grave qui remonte d'un coup, puis l'eclat
+        d = r.uniform(0.09, 0.26); m = int(d * SR); i = int(r.uniform(0, dur) * SR); u = np.arange(m) / m; f0 = r.uniform(62, 150)
+        fr = f0 * (1 + 1.5 * u ** 2.2); b = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.sin(np.pi * u ** 0.7) ** 1.3 * r.uniform(0.35, 1.0)
+        e = bp(r.normal(size=m), 300, 1500) * np.exp(-np.abs(u - 0.93) * 34) * 0.9 * r.uniform(0.2, 0.8); p = r.uniform(0.2, 0.8); m = min(m, n - i); x[i:i + m, 0] += (b + e)[:m] * (1 - p) * 1.5; x[i:i + m, 1] += (b + e)[:m] * p * 1.5
+    for _ in range(int(9 * dur)): i = int(r.integers(0, n - 3000)); d = int(r.uniform(0.001, 0.008) * SR) + 40; x[i:i + d] += (bp(r.normal(size=d), 1200, 6000) * np.exp(-np.arange(d) / d * 5) * r.uniform(0.15, 0.8))[:, None]
+    return norm(loopable(x, 1.0), 0.55)
+
+
 # --------------------------------------------------------------------------- bruitages
 def step(kind, k):
     r = np.random.default_rng(k * 17 + len(kind)); n = int(0.17 * SR); t = np.arange(n) / SR; nz = r.normal(size=n)
@@ -605,12 +617,13 @@ def sous_leau(dur=16):
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer", "abysses"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer", "abysses", "lave"]
     if "abysses" in what:
         for k, v in sfx_abysses().items(): write(k, v, 3, True)
         write("sous_leau", sous_leau(), 2)
     if "mer" in what:
         for k, v in sfx_mer().items(): write(k, v, 3, True)
+    if "lave" in what: write("lave", lava(), 2)
     if "mer" in what or "sifflet" in what:
         for k, v in sfx_sifflet().items(): write(k, v, 3, True)
     if "v025" in what:

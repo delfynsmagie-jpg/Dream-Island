@@ -482,14 +482,40 @@ static func display(item: String, v := 0) -> Node3D:
 	return n
 
 
+static var _flame: ArrayMesh
+static var _flame_mat: ShaderMaterial
+
+
+static func flame_mesh() -> ArrayMesh:
+	## Une goutte de feu, bien ronde : large en bas, fine en haut, 0,62 m.
+	if _flame == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(0)
+		const TOURS := 11
+		const COTES := 14
+		for r in TOURS + 1:
+			var h := float(r) / TOURS
+			var wide := 0.168 * pow(maxf(sin(PI * pow(h * 0.96 + 0.04, 0.62)), 0.0), 0.85)
+			for c in COTES:
+				st.add_vertex(Vector3(cos(TAU * c / COTES) * wide, h * 0.62, sin(TAU * c / COTES) * wide))
+		for r in TOURS:
+			for c in COTES:
+				var q := r * COTES + c
+				var s := r * COTES + (c + 1) % COTES
+				for v: int in [q, s, q + COTES, s, s + COTES, q + COTES]:
+					st.add_index(v)
+		st.generate_normals()
+		_flame = st.commit()
+		_flame_mat = ShaderMaterial.new()
+		_flame_mat.shader = preload("res://shaders/flamme.gdshader")
+	return _flame
+
+
 static func flame_node() -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = Modeles.mesh("decors", "flamme")
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.vertex_color_use_as_albedo = true
-	fm.disable_fog = true
-	m.material_override = fm
+	m.mesh = flame_mesh()
+	m.material_override = _flame_mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visibility_range_end = 60.0
 	return m

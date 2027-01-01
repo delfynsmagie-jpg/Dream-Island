@@ -4,6 +4,8 @@ extends Node3D
 
 const T := "res://assets/textures/"
 
+static var here: Effects             ## celui de la partie : un lieu à part s'en sert sans connaître le reste du jeu
+
 var data: IslandData
 var player: Node3D
 var amount := 1.0
@@ -21,6 +23,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func setup(d: IslandData, p: Node3D, k: float) -> void:
+	here = self
 	data = d
 	player = p
 	amount = k
@@ -107,7 +110,7 @@ static func _party() -> Gradient:
 
 
 func burst(kind: String, at: Vector3, count := 12) -> void:
-	## Gerbe unique : etoile, feuille, petale, coeur, poussiere, eau, bulle, etincelle, terre, neige, note, coton, confettis.
+	## Gerbe unique : etoile, feuille, petale, coeur, poussiere, eau, bulle, etincelle, terre, neige, lave, note, coton, confettis.
 	var cfg: Array = {
 		"etoile": ["p_etoile", Color("#ffe58a"), 0.20, 1.9, Vector3(0, -1.6, 0), 0.75, true],
 		"feuille": ["p_feuille", Color("#8fd06a"), 0.15, 1.2, Vector3(0, -2.2, 0), 1.5, false],
@@ -119,6 +122,7 @@ func burst(kind: String, at: Vector3, count := 12) -> void:
 		"etincelle": ["p_etoile", Color("#ffd98a"), 0.11, 2.4, Vector3(0, -5.0, 0), 0.45, true],
 		"terre": ["p_doux", Color(0.55, 0.40, 0.30, 0.9), 0.15, 1.7, Vector3(0, -5.5, 0), 0.55, false],
 		"neige": ["p_doux", Color(1, 1, 1, 0.95), 0.12, 0.9, Vector3(0, -1.2, 0), 0.9, false],
+		"lave": ["p_doux", Color("#ff7a22"), 0.15, 1.5, Vector3(0, -5.2, 0), 0.62, true],
 		"note": ["p_note", Color("#fff3c4"), 0.24, 0.5, Vector3(0, 0.45, 0), 1.9, false],
 		"coton": ["p_doux", Color(1.0, 0.93, 0.97, 0.85), 0.30, 0.8, Vector3(0, -0.35, 0), 1.3, false],
 		"confettis": ["p_petale", Color.WHITE, 0.13, 3.0, Vector3(0, -2.6, 0), 2.1, false],
@@ -275,13 +279,16 @@ func _process(delta: float) -> void:
 		var f := sin(_t * 17.0 + s) * 0.9 + 0.25
 		b.get_child(0).rotation.z = -f
 		b.get_child(1).rotation.z = f
+	var eye := get_viewport().get_camera_3d()
 	for i in _gulls.size():
 		var g := _gulls[i]
-		g.visible = h > 5.8 and h < 20.4
+		# tout près de l'objectif (en mode construction, on regarde de haut), une aile barrait l'image : elle s'efface en s'approchant
+		var near := smoothstep(6.5, 10.0, eye.global_position.distance_to(g.global_position)) if eye else 1.0
+		g.visible = h > 5.8 and h < 20.4 and near > 0.02
 		var a: float = g.get_meta("a") + _t * (0.075 - i * 0.008)
 		var r: float = g.get_meta("r")
 		g.position = Vector3(cos(a) * r, g.get_meta("h") + sin(_t * 0.4 + i) * 1.2, sin(a) * r)
-		g.rotation = Vector3(0, -a + PI, 0.28)
+		g.basis = Basis.from_euler(Vector3(0, -a + PI, 0.28)).scaled_local(Vector3.ONE * maxf(near, 0.02))
 		var glide := smoothstep(-0.2, 0.6, sin(_t * 0.5 + i * 2.0))
 		var fl := sin(_t * 6.5 + i) * 0.45 * glide + 0.10
 		g.get_child(0).rotation.z = -fl

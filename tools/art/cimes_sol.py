@@ -72,6 +72,21 @@ def froid():
     return s, g, L, dict(trees=[(["sapin"], 30, R.low, 1.8, 0.85, 1.3), (["sapin"], 16, lambda v, x, z: v("H", x, z) > 3.2 and v("d", x, z) > 4 and np.hypot(x + 1, z + 28) > 15.5, 1.8, 0.8, 1.15)], rocks_n=42, bushes_n=0, beds=[], mush_n=0, shore_n=24, drops_n=36)
 
 
+def creuser(g, L):
+    """Le vrai lit de la lave, une fois l'ile lissee et tout pose : elle coule un peu sous ses rives, passe sous les ponts, et tombe la ou le sol
+    tombe, meme si elle prend la falaise de biais. Sans cela le sol la recouvrait au pied des marches. Rend le trace, avec la hauteur du fond."""
+    H0 = g["H"]; P = np.array([[a, b] for a, b, _ in L["lave"]]); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); nx = np.stack([-T[:, 1], T[:, 0]], 1)
+    large = np.array([[float(sample(H0, *(p + q * c))[0]) for c in (-2.35, -2.0, 2.0, 2.35)] for p, q in zip(P, nx)])
+    ici = np.array([float(sample(H0, *p)[0]) for p in P]); s = np.minimum(large.min(1) - 0.30, ici + 0.58)          # le dessus de la lave
+    for x, z, yaw, h in L["ponts"]:
+        u = np.array([np.sin(np.radians(yaw)), np.cos(np.radians(yaw))]); d = P - [x, z]; s = np.where((np.abs(d @ [u[1], -u[0]]) < 2.1) & (np.abs(d @ u) < 3.4), np.minimum(s, h - 0.42), s)
+    s = np.minimum.accumulate(s); s = np.minimum(s, np.minimum.accumulate(ndi.gaussian_filter1d(s, 1.2))); fin = np.array([q for _, _, q in L["lave"]]) + 0.58; s = np.where(fin < 0.5, np.minimum(s, fin), s); fond = s - 0.58
+    dr, tr = seg_field(P); long_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); hb = np.interp(tr, long_ / long_[-1], fond); k = ss(2.22, 1.50, dr); bol = hb + 0.16 * np.clip(dr / 1.5, 0, 1) ** 2
+    H = H0 * (1 - k) + np.minimum(H0, bol) * k; g["H"] = H; gy, gx = np.gradient(H, STEP); g["slope"] = np.hypot(gx, gy); mien = np.abs(H - H0) > 0.01
+    g["rock"] = np.where(mien, np.maximum(g["rock"], (g["slope"] - 0.9) * 2.4), g["rock"]); g["zones"] = np.where(mien & (g["rock"] > 0) & (g["zones"] != 4), 3, g["zones"]).astype(np.uint8)
+    return [[round(float(a), 2), round(float(b), 2), round(float(q), 2)] for (a, b), q in zip(P, fond)]
+
+
 def garder(L, clairs):
     """Rien ne pousse devant les portes, sur la lave ou sous la montagne."""
     for k in ("arbres", "rochers", "buissons", "fleurs", "champignons"): L[k] = [q for q in L[k] if all(np.hypot(q["x"] - a, q["z"] - b) > r for a, b, r in clairs)]
@@ -90,6 +105,7 @@ def main(noms):
         clairs = [(L["cime"][0], L["cime"][1], 14.6), (L["porte"][0], L["porte"][1] + 2.5, 3.2), (L["maison"][0], L["maison"][1], 3.6)] + [(a, b, 2.4) for a, b in L.get("braseros", L.get("blocs", []))] + [(a, b, 1.9) for a, b, _ in L.get("lave", [])[::4]]
         if s.id == "froid": clairs.append((-4.5, 10.5, 7.2))
         garder(L, clairs)
+        if "lave" in L: L["lave"] = creuser(g, L)
         g["H"].astype("<f4").tofile(os.path.join(ROOT, "data/iles/%s_relief.bin" % s.id)); g["zones"].tofile(os.path.join(ROOT, "data/iles/%s_zones.bin" % s.id)); json.dump(L, open(os.path.join(ROOT, "data/iles/%s.json" % s.id), "w"), ensure_ascii=False, separators=(",", ":"))
         save_textures(g, "ile_%s_sols" % s.id, "ile_%s_eau" % s.id); ground_mesh(g, "ile_%s_sol" % s.id, 17000); I.save_water(g, "data/iles/%s" % s.id); carte(s.id, L, g)
         print(s.id, {k: len(L[k]) for k in ("arbres", "rochers", "rivage", "trouvailles")}, "ponton", L["ponton"], "depart h=%.2f" % sample(g["H"], *L["depart"])[0], "porte h=%.2f" % sample(g["H"], L["porte"][0], L["porte"][1] + 2)[0], "secret h=%.2f" % sample(g["H"], *L["secret"][:2])[0], "stele h=%.2f" % sample(g["H"], *L["stele"][:2])[0],

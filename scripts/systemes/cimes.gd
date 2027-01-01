@@ -30,6 +30,7 @@ const GLACE := Color("#a8e4ff")
 
 var _acts: Array[Interactable] = []
 var _node: Node3D
+var lava: Lave                       ## la coulée du volcan, quand on y est
 var _keys: Array[Dictionary] = []    ## les trois braseros, ou les trois cloches : {pos, feu, bloc, cloche, act}
 var _marks: Array[MeshInstance3D] = []      ## les trois lumières de la porte
 var _doors: Array[MeshInstance3D] = []
@@ -144,6 +145,7 @@ func clear() -> void:
 	if _node:
 		_node.queue_free()
 		_node = null
+		lava = null
 	if not _solid.is_empty():
 		main.batiments.others.erase(_solid)
 		_solid = {}
@@ -164,6 +166,8 @@ func load_world() -> void:
 	var y0 := main.data.height(gate.x, gate.y + 1.5)
 	# la montagne, et la caméra qui n'y entre jamais
 	_put(id, "cime", Vector3(peak.x, y0 - 0.25, peak.y), 0.0, hot if id == "volcan" else null)
+	if id == "volcan":
+		_put(id, "coulees", Vector3(peak.x, y0 - 0.25, peak.y), 0.0, Lave.matter("flanc")).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_solid = Batiments.solid("cime_" + id, Vector3(peak.x, y0 - 0.25, peak.y), 0.0)
 	if not _solid.is_empty():
 		main.batiments.others.append(_solid)
@@ -300,52 +304,11 @@ func _frost() -> StandardMaterial3D:
 
 
 func _lava(L: Dictionary) -> void:
-	## La coulée : un ruban qui suit le lit creusé dans la terre, de la montagne à la mer. On ne la traverse que par les ponts.
+	## La coulée (voir Lave) suit le lit creusé dans la terre, de la montagne à la mer. On ne la traverse que par les ponts.
 	var pts: Array = L.lave
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var far := 0.0
-	var last := pts.size() - 1
-	for k in pts.size():
-		if float(pts[k][2]) + 0.60 < -0.02:
-			last = k
-			break
-	for k in last + 1:
-		var a: Array = pts[maxi(k - 1, 0)]
-		var b: Array = pts[mini(k + 1, pts.size() - 1)]
-		var t := Vector2(b[0] - a[0], b[1] - a[1]).normalized()
-		var n := Vector2(-t.y, t.x)
-		if k > 0:
-			far += Vector2(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]).length()
-		var fade := clampf((last - k) / 5.0, 0.0, 1.0)
-		for s: float in [-1.0, -0.62, 0.0, 0.62, 1.0]:
-			st.set_uv(Vector2(0.5 + 0.5 * s, far))
-			st.set_color(Color(1, 1, 1, fade))
-			st.set_normal(Vector3.UP)
-			var x: float = pts[k][0] + n.x * s * 1.95
-			var z: float = pts[k][1] + n.y * s * 1.95
-			var y := float(pts[k][2]) + 0.58
-			if absf(s) > 0.9:
-				y = minf(y, main.data.height(x, z) + 0.07)      # les bords épousent la pente, jamais en l'air
-			for over: Array in L.ponts:
-				if Vector2(x - over[0], z - over[1]).length() < 3.4:
-					y = minf(y, float(over[3]) - 0.34)      # et elle passe sous les ponts
-			st.add_vertex(Vector3(x, y, z))
-		if k > 0:
-			var q := k * 5
-			for j in 4:
-				for v: int in [q - 5 + j, q - 4 + j, q + j, q - 4 + j, q + 1 + j, q + j]:
-					st.add_index(v)
-	var mi := MeshInstance3D.new()
-	mi.name = "Lave"
-	mi.mesh = st.commit()
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/lave.gdshader")
-	m.set_shader_parameter("vagues", preload("res://assets/textures/eau_vagues.png"))
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.layers = 1 | 2
-	_node.add_child(mi)
+	lava = Lave.new()
+	_node.add_child(lava)
+	var last := lava.flow(pts, L.ponts, main.data.height, main.fx)
 	# les ponts d'abord : là, rien ne barre le passage
 	var spans: Array[Vector2] = []
 	for b: Array in L.ponts:
@@ -363,7 +326,7 @@ func _lava(L: Dictionary) -> void:
 	for k in range(0, last + 1, 3):
 		var p := Vector2(pts[k][0], pts[k][1])
 		if spans.all(func(c: Vector2) -> bool: return c.distance_to(p) > 2.35):
-			main.walk.add_circle(p.x, p.y, 1.72)
+			main.walk.add_circle(p.x, p.y, 1.90)      # jusqu'au milieu du bourrelet
 	for k in range(6, last, 22):
 		main.lights.put("lave%d" % k, Vector3(pts[k][0], float(pts[k][2]) + 1.5, pts[k][1]), Color("#ff7a30"), 1.5, 7.0, 0.35)
 	# là où elle touche la mer, l'eau siffle

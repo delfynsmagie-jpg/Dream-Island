@@ -34,23 +34,59 @@ def peindre(m, bas, haut, creux=None, y0=0.0, y1=1.0):
 
 
 # ------------------------------------------------------------------------------------------------------------ le volcan, dehors
-def cime_volcan():
-    """Le cone : des cotes de lave figee, une bouche rouge, et l'entree creusee dans son flanc."""
-    H0 = 17.5
-    def fn(p):
-        r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 2], p[:, 0]); y = np.clip(p[:, 1] / H0, 0, 1.2); R = 8.3 * np.clip(1 - y, 0, None) ** 1.22 + 3.2 + 0.75 * np.sin(a * 7 + 1.2 * np.sin(a * 2)) * (1 - y * 0.7) + 0.35 * np.sin(a * 13 + y * 5)
-        d = (r - R) * 0.62; d = smax(d, p[:, 1] - H0 + 0.5 * np.sin(a * 3 + 0.8) + 0.3 * np.sin(a * 5), 0.5); d = smax(d, -(np.hypot(r / 2.7, (p[:, 1] - H0 - 0.7) / 3.3) - 1) * 2.4, 0.35)
-        d = d + bosses(p, 1.5, 4, 0.55); return smax(d, -sd_box(p, (0, 1.2, 10.9), (1.75, 2.3, 4.2), 0.5), 0.35)
-    m = sdf_mesh(fn, (-13.6, -1.5, -13.6), (13.6, 18.8, 13.6), 0.50, 6400, "objet", BLANC, ao=1.1, project=3); v = m.v; r = np.hypot(v[:, 0], v[:, 2]); a = np.arctan2(v[:, 2], v[:, 0]); y = np.clip(v[:, 1] / H0, 0, 1)
-    c = mixc(BASALTE_F, BASALTE_C, np.clip(0.25 + 0.75 * m.n[:, 1:2] + 0.25 * np.sin(a[:, None] * 9 + y[:, None] * 6), 0, 1)); c = mixc(c, A("#8C4A44"), np.clip((y[:, None] - 0.62) * 1.7, 0, 0.75)); m.c[:, :3] = c * m.c[:, :3] if m.c[:, :3].mean() < 0.99 else c
-    ms = [z2(m)]
-    R = lambda y_, a_: 8.3 * max(1 - y_, 0.0) ** 1.22 + 3.2 + 0.75 * np.sin(a_ * 7 + 1.2 * np.sin(a_ * 2)) * (1 - y_ * 0.7) + 0.35 * np.sin(a_ * 13 + y_ * 5)
-    # les coulees : elles debordent du cratere et suivent la pente, de plus en plus fines
-    for a0, bas, w in ((2.36, 0.0, 0.62), (0.75, 0.30, 0.46), (3.6, 0.22, 0.42), (5.2, 0.35, 0.40), (1.35, 0.55, 0.30)):
-        P = [];
-        for t in np.linspace(0, 1, 26): y_ = 0.985 + (bas - 0.985) * t; q = a0 + 0.10 * np.sin(t * 9 + a0) + 0.05 * t; g = R(y_, q) + 0.10; P.append((np.cos(q) * g, y_ * H0, np.sin(q) * g))
-        ms.append(Tu(P, list(np.interp(np.linspace(0, 1, 9), [0, 0.6, 1], [w, w * 0.7, w * 0.35])), 0, LAVE, 7, n=30, glow=1.0)); ms.append(Tu([(x * 1.012, y_ + 0.10, z * 1.012) for x, y_, z in P], list(np.interp(np.linspace(0, 1, 9), [0, 0.6, 1], [w * 0.55, w * 0.36, w * 0.15])), 0, LAVE_C, 6, n=30, glow=1.0))
+HAUT_VOLCAN = 17.5
+# les coulees du cratere : angle, ou elles s'arretent (0 : au pied), demi-largeur en haut, au milieu, en bas. La premiere nourrit la riviere de lave
+COULEES = ((2.376, -0.042, 0.70, 0.62, 1.72), (0.75, 0.30, 0.50, 0.40, 0.16), (3.6, 0.22, 0.46, 0.36, 0.15), (5.2, 0.35, 0.44, 0.34, 0.14), (1.35, 0.55, 0.34, 0.26, 0.12))
+
+
+def flanc_volcan(p):
+    """La forme du cone, en champ de distance."""
+    H0 = HAUT_VOLCAN; r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 2], p[:, 0]); y = np.clip(p[:, 1] / H0, 0, 1.2); R = 8.3 * np.clip(1 - y, 0, None) ** 1.22 + 3.2 + 0.75 * np.sin(a * 7 + 1.2 * np.sin(a * 2)) * (1 - y * 0.7) + 0.35 * np.sin(a * 13 + y * 5)
+    d = (r - R) * 0.62; d = smax(d, p[:, 1] - H0 + 0.5 * np.sin(a * 3 + 0.8) + 0.3 * np.sin(a * 5), 0.5); d = smax(d, -(np.hypot(r / 2.7, (p[:, 1] - H0 - 0.7) / 3.3) - 1) * 2.4, 0.35)
+    d = d + bosses(p, 1.5, 4, 0.55); return smax(d, -sd_box(p, (0, 1.2, 10.9), (1.75, 2.3, 4.2), 0.5), 0.35)
+
+
+def sur_le_flanc(q, y):
+    """Le point de la roche, vu de dehors, dans cette direction et a cette hauteur."""
+    rs = np.linspace(15.5, 1.0, 1160); d = flanc_volcan(np.stack([np.cos(q) * rs, np.full_like(rs, y), np.sin(q) * rs], 1)); k = int(np.argmax(d < 0)); k = max(k, 1)
+    g = rs[k - 1] + (rs[k] - rs[k - 1]) * np.clip(d[k - 1] / max(d[k - 1] - d[k], 1e-6), 0, 1); return np.array([np.cos(q) * g, y, np.sin(q) * g])
+
+
+def trace_coulee(a0, bas, n=46):
+    """Le milieu d'une coulee, de la levre du cratere jusqu'en bas : elle serpente un peu, collee a la roche."""
+    out = []
+    for t in np.linspace(0, 1, n):
+        y = (0.955 + (bas - 0.955) * t) * HAUT_VOLCAN; q = a0 + (0.085 * np.sin(t * 9 + a0) + 0.03 * np.sin(t * 21)) * min(1.0, (1 - t) * 4); out.append((t, q, sur_le_flanc(q, y)))
+    return out
+
+
+def coulees():
+    """Des rubans poses sur la roche, habilles par la matiere de la lave (shaders/lave.gdshader) : UV.y en metres, COLOR.g la pente, COLOR.a la force."""
+    ms = []; COUPE = (-1.0, -0.66, -0.33, 0.0, 0.33, 0.66, 1.0)
+    for a0, bas, w0, w1, w2 in COULEES:
+        V, C, UV = [], [], []; far = 0.0; last = None
+        for t, q, m in trace_coulee(a0, bas):
+            far += 0.0 if last is None else float(np.linalg.norm(m - last)) * 0.6; last = m; w = float(np.interp(t, [0, 0.55, 0.86, 1], [w0, w1, w1 * 1.1 if w2 > 1 else (w1 + w2) / 2, w2])); w *= 1 + 0.10 * np.sin(t * 31 + a0); g = np.hypot(m[0], m[2])
+            for c in COUPE:
+                p = sur_le_flanc(q + c * w / g, m[1]); o = p / max(np.linalg.norm(p * [1, 0, 1]), 1e-6) * [1, 0, 1]; V.append(p + (o * 0.9 + [0, 0.35, 0]) * (0.11 * (1 - c * c) + 0.02)); UV.append((0.5 + 0.5 * c, far)); C.append((1, 0.62 if t < 0.9 or w2 < 1 else 0.62 * (1 - t) * 10, 1, 1.0 if w2 > 1 else float(np.clip((1 - t) * 2.6, 0, 1))))
+        k = len(COUPE); F = []
+        for r in range(len(V) // k - 1):
+            for c in range(k - 1): q = r * k + c; F += [(q, q + k, q + 1), (q + 1, q + k, q + k + 1)]
+        V = np.array(V); F = np.array(F); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); mid = V[F].mean(1)
+        if ((mid * [1, 0, 1]) * n).sum() < 0: F = F[:, ::-1]
+        m = Mesh(V, F, uv=np.array(UV), c=np.array(C), mat="objet"); m.recompute_normals(); ms.append(m)
     return ms
+
+
+def cime_volcan():
+    """Le cone : des cotes de lave figee, une bouche rouge, et l'entree creusee dans son flanc. Les coulees sont a part (coulees)."""
+    H0 = HAUT_VOLCAN
+    m = sdf_mesh(flanc_volcan, (-13.6, -1.5, -13.6), (13.6, 18.8, 13.6), 0.50, 6400, "objet", BLANC, ao=1.1, project=3); v = m.v; a = np.arctan2(v[:, 2], v[:, 0]); y = np.clip(v[:, 1] / H0, 0, 1)
+    c = mixc(BASALTE_F, BASALTE_C, np.clip(0.25 + 0.75 * m.n[:, 1:2] + 0.25 * np.sin(a[:, None] * 9 + y[:, None] * 6), 0, 1)); c = mixc(c, A("#8C4A44"), np.clip((y[:, None] - 0.62) * 1.7, 0, 0.75))
+    for a0, bas, w0, w1, w2 in COULEES:                                                     # la roche rougit le long des coulees
+        pts = np.array([p for _, _, p in trace_coulee(a0, bas)]); d = np.min(np.linalg.norm(v[:, None, :] - pts[None], axis=2), axis=1); c = mixc(c, A("#9A3A26"), (0.72 * np.exp(-np.clip(d - w1, 0, None) / 0.75))[:, None] * (np.clip((v[:, 1:2] / H0 - bas) * 5 + 0.35, 0, 1)))
+    m.c[:, :3] = c * m.c[:, :3] if m.c[:, :3].mean() < 0.99 else c
+    return [z2(m)]
 
 
 def cratere():
@@ -536,7 +572,7 @@ def roc(k):
 
 
 DEHORS = {
-    "volcan": {"roc_1": lambda: roc(1), "roc_2": lambda: roc(2), "roc_3": lambda: roc(3), "cime": cime_volcan, "cratere": cratere, "facade": facade_volcan, "rune": rune, "battant": lambda: battant_pierre(BASALTE, BASALTE_C, BRONZE), "pont": pont_basalte, "brasero": brasero, "flamme": flamme, "colonnes_1": lambda: colonnes(1, 13, 1.0, 0.6, 2.7), "colonnes_2": lambda: colonnes(2, 19, 1.35, 0.8, 3.9), "colonnes_3": lambda: colonnes(3, 8, 0.72, 0.3, 1.3),
+    "volcan": {"roc_1": lambda: roc(1), "roc_2": lambda: roc(2), "roc_3": lambda: roc(3), "cime": cime_volcan, "coulees": coulees, "cratere": cratere, "facade": facade_volcan, "rune": rune, "battant": lambda: battant_pierre(BASALTE, BASALTE_C, BRONZE), "pont": pont_basalte, "brasero": brasero, "flamme": flamme, "colonnes_1": lambda: colonnes(1, 13, 1.0, 0.6, 2.7), "colonnes_2": lambda: colonnes(2, 19, 1.35, 0.8, 3.9), "colonnes_3": lambda: colonnes(3, 8, 0.72, 0.3, 1.3),
                "arbre_brule_1": lambda: arbre_brule(1, 2.3), "arbre_brule_2": lambda: arbre_brule(5, 3.0), "fumerolle": fumerolle, "forge": forge_dehors},
     "froid": {"cime": cime_froid, "facade": facade_froid, "etoile": etoile_porte, "battant": lambda: battant_pierre(GLACE, NEIGE, OR), "bloc": bloc_glace, "cloche": cloche_nord, "stalagmites_1": lambda: stalagmites(1, 7, 0.8, 2.2), "stalagmites_2": lambda: stalagmites(2, 11, 1.2, 3.4), "stalagmites_3": lambda: stalagmites(5, 5, 0.55, 1.1),
               "arche": arche_glace, "bonhomme": bonhomme, "igloo": igloo, "traineau": traineau},
@@ -547,7 +583,7 @@ DEDANS = {
     "glacier": {"pan": pan_g1, "pan_fenetre": pan_g2, "pan_portrait": pan_g3, "pan_porte": pan_g_porte, "battant": battant_g, "pan_bas": pan_g_bas, "dalle": dalle_g, "tapis_long": tapis_g, "bougies": lustre_g, "armure": statue_ours, "coffre": lambda: coffre_c(A("#6FA8D8"), NEIGE, A("#1E2C55"), (GLACE_C, A("#FFE08A"), A("#C79BFF"), BLANC)), "couvercle": lambda: couvercle_c(A("#8FC4EA"), NEIGE, A("#FFE08A")),
                 "fontaine": source_g, "buse": buse_g, "feu_froid": jet_g, "trone": trone_g, "boule": boule_neige, "lanceur": lanceur, "flocon": flocon_vole, "herisson": herisson_glace, "morse": morse_garde, "glaglagla": roi_glaglagla},
 }
-SANS_OMBRE = ("dalle", "tapis_long", "feu_froid", "buse", "flamme", "cratere", "rune", "etoile")
+SANS_OMBRE = ("coulees", "dalle", "tapis_long", "feu_froid", "buse", "flamme", "cratere", "rune", "etoile")
 
 
 def main(quoi=()):
