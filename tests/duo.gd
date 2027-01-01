@@ -7397,7 +7397,10 @@ func _around_marks() -> String:
 
 
 func hote_demenage() -> void:
+	## Dans une partie privée, l'ami déplace tout comme chez lui, même les boutiques et les ports (« ws:demenage »).
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
 	Jeu.state.day = 3
 	Clock.hour = 10.0
 	Jeu.state.eclats = Jeu.threshold(21)
@@ -7442,7 +7445,9 @@ func ami_demenage() -> void:
 	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_address(), int(c[1]), c[0])
+	Jeu.has_save = true
+	var why := await main.share.gate.enter({"code": c[0]})
+	await must("la porte s'ouvre avec le code (%s)" % why, why == "")
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await compare("depart")
 	var was := await until("autour0")

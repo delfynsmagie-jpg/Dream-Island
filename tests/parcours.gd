@@ -2305,6 +2305,52 @@ func _carry(list: String, id: String, aim: Vector3, to: Vector2) -> String:
 	return "" if ch._store(list).has(id) else "il a disparu"
 
 
+func e_ports_partout() -> void:
+	## 0.27 : chaque port, posé tout autour de l'île : sa rue le suit partout, on y va à pied, et l'on revient en arrière.
+	await wait(playing, 6.0)
+	Saison.force_meteo = "soleil"
+	on_day(AVRIL, 11.0)
+	var ch := main.chantier
+	main.news.clear()
+	await check("le mode construction s'ouvre", ch.open())
+	await pause(0.5)
+	var W := Jeu.monde
+	var first := JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true)
+	for id: String in ["ponton", "quai"]:
+		var bad := []
+		var done := 0
+		for k in 14:
+			var q := Vector2.from_angle(k * TAU / 14.0 + 0.1) * Vector2(62.0, 46.0)
+			ch.pick("reperes", id)
+			ch._move_to(q)
+			ch.let_go()
+			for t in 240:
+				if ch.ghost.is_empty() or ch.ghost.ok:
+					break
+				await get_tree().process_frame
+			if ch.ghost.is_empty() or not ch.ghost.ok:
+				ch.drop_ghost()
+				continue
+			ch.confirm()
+			await pause(0.15)
+			done += 1
+			var alone := Voirie.lonely(main.world.data, W)
+			var cut := ch.blocked_place()
+			if not alone.is_empty() or cut != "":
+				bad.append([Places.at(id).snapped(Vector2(0.1, 0.1)), alone, cut])
+				log_line("%s en %s : sans rue %s, coupe de %s ; porte %s" % [id, Places.at(id), alone, cut, Voirie.door_of(W.batiments[main.batiments.find(Places.DEDANS[id])])])
+				await shot("port_%s_%d" % [id, k])
+		await check("%s : pose a %d endroits, sa rue le suit partout %s" % [id, done, bad], done >= 4 and bad.is_empty())
+	for k in 60:
+		if ch._undo.is_empty():
+			break
+		ch.undo()
+		await get_tree().process_frame
+	await check("tout annuler remet l'ile comme avant", JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true) == first)
+	ch.close()
+	await wait(playing, 4.0)
+
+
 func e_tout_bouge() -> void:
 	## 0.27 : tout se déplace, au doigt : les boutiques, la mairie, la gare, le musée, les arbres, les rochers, les fleurs, le vieux pont,
 	## la Pierre d'aube, la cabane des visiteurs et les deux ports, le long de la côte. Les chemins suivent, on annule, on recharge.
