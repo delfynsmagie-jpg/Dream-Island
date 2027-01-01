@@ -11,7 +11,7 @@ const JEUX := {
 		"aide": "Tu fermes les yeux, ils filent se cacher. Regarde dans les buissons, les tonneaux, les cartons, les tas de feuilles et les tentes. Tends l'oreille : ils ont du mal à ne pas rire."},
 	"cache": {"nom": "Cache-cache : je me cache", "icone": "tente", "dit": "Un habitant te cherche. Tiens jusqu'au bout sans te faire voir.",
 		"aide": "Choisis une cachette avant la fin du compte. La lumière au sol montre ce qu'il regarde. S'il approche, sors et cours ailleurs. Ose ramasser les étoiles d'or quand il a le dos tourné."},
-	"soleil": {"nom": "1, 2, 3, soleil !", "icone": "soleil", "dit": "Un soleil géant, sur l'avenue. Cours tant qu'il dort, fige-toi quand il regarde.",
+	"soleil": {"nom": "1, 2, 3, soleil", "icone": "soleil", "dit": "Un soleil géant, sur l'avenue. Cours tant qu'il dort, fige-toi quand il regarde.",
 		"aide": "Le soleil compte jusqu'à trois, côté lune : cours vers lui. À « Soleil ! », il se retourne : lâche tout et ne bouge plus. S'il te voit bouger, tu recules. Trois manches, et des points pour ceux qui le touchent."},
 	"quiz": {"nom": "Le grand quiz", "icone": "question", "dit": "Une question, quatre dalles : cours sur la bonne réponse. Le dernier debout gagne.",
 		"aide": "Lis la question, puis cours te placer sur la dalle de ta réponse avant la fin du temps. Tu as trois cœurs : une erreur, un cœur de moins. Sans cœur, on peut encore répondre, pour les points."},
