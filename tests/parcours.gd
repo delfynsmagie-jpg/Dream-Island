@@ -12416,6 +12416,118 @@ func e_mode() -> void:
 	await _house_end("podium_mode", had)
 
 
+func e_mystere() -> void:
+	## La Chambre Close : on fouille, on lit les indices, et l'on résout les quatre mécanismes au doigt. Les erreurs comptent, le piège aussi.
+	if not await _house_in("mystere"):
+		return
+	var had := int(Defis.mine().mystere.pts)
+	var g := await _house_play("mystere", "mystere", 1) as ChambreClose
+	if g == null:
+		return
+	await wait(func(): return g.step_ == "jeu", 6.0)
+	await check("six indices dans huit cachettes, et un habitant qui cherche aussi", g.pieces.size() == 6 and g.stash.size() == 8 and g.pals.size() == 1)
+	for k in 8:
+		await check("cachette %d : on y va a pied" % k, g.place.walk.free_spot(g.place.to_world(g.spot(k))).distance_to(g.place.to_world(g.spot(k))) < 0.4 and g.place.walk.connected(main.player.pos2(), g.place.to_world(g.spot(k))))
+	await pause(0.8)
+	await shot("mystere_debut")
+	# une cachette au vrai doigt
+	var first: int = range(8).filter(func(k: int) -> bool: return g.stash[k] >= 0 and not g.found.has(k))[0]
+	main.player.teleport(g.place.to_world(g.spot(first)), Vector2(0, -1))
+	await pause(0.4)
+	await shot("mystere_fouille")
+	await tap(g.pad.center("main"))
+	await check("un indice trouve en fouillant", await wait(func(): return g.found.get(first, "") == g.my_key(), 3.0) and g.knows(g.stash[first]))
+	# puis tout le reste, lui et moi
+	for turn in 30:
+		var l := range(8).filter(func(k: int) -> bool: return not g.found.has(k))
+		if l.is_empty():
+			break
+		if g._search <= 0.0:
+			main.player.teleport(g.place.to_world(g.spot(l[0])), Vector2(0, -1))
+			await pause(0.15)
+			await tap(g.pad.center("main"))
+		await pause(0.9)
+	await wait(func(): return g.told.size() + g.untold().size() == g.pieces.size(), 12.0)
+	await check("tous les indices sont connus (%d dits par l'habitant)" % g.told.size(), range(6).all(func(k: int) -> bool: return g.knows(k)))
+	log_line("code %s, leviers %s, bougies %s, chemin %s" % [g.digits.map(func(x: String) -> int: return g.count[x]), g.levers, g.target, g.way])
+	# le coffre : d'abord un mauvais code, puis le bon, touche après touche
+	var ch: Array = g.place.info.coffre
+	main.player.teleport(g.place.to_world(Vector2(ch[3], ch[4])), Vector2(0, -1))
+	await pause(1.2)
+	await shot("mystere_etageres")
+	await tap(g.pad.center("main"))
+	await pause(0.6)
+	await shot("mystere_code")
+	var ok := g._ui.find_child("Ouvrir", true, false) as Control
+	await tap(ok.get_global_rect().get_center())
+	await pause(0.3)
+	await check("un mauvais code ne s'ouvre pas, et coute cinq secondes", not g.solved.has("coffre") and is_equal_approx(g.lost, 5.0) and not is_instance_valid(g._ui))
+	await pause(0.4)
+	await tap(g.pad.center("main"))
+	await pause(0.5)
+	for k in 3:
+		for i in int(g.count[g.digits[k]]):
+			await tap((g._ui.find_child("Plus%d" % k, true, false) as Control).get_global_rect().get_center())
+	await tap((g._ui.find_child("Ouvrir", true, false) as Control).get_global_rect().get_center())
+	await check("le bon code ouvre le coffre", await wait(func(): return g.solved.has("coffre"), 2.0))
+	await pause(0.8)
+	await shot("mystere_coffre")
+	# les leviers : une erreur, puis le bon ordre
+	var pull := func(k: int) -> void:
+		main.player.teleport(g.place.to_world(Vector2(g.place.info.leviers[k][0], g.place.info.levier_la[1])), Vector2(0, -1))
+		await pause(0.3)
+		await tap(g.pad.center("main"))
+		await pause(0.3)
+	await pull.call(g.levers[2])
+	await check("le mauvais levier les fait tous remonter", g.pulled.is_empty() and not g.solved.has("leviers"))
+	await pause(0.7)
+	for k: int in g.levers:
+		await pull.call(k)
+		if k == g.levers[1]:
+			await shot("mystere_leviers")
+	await check("dans l'ordre, ils restent en bas", await wait(func(): return g.solved.has("leviers"), 2.0))
+	# les bougies
+	for k in 5:
+		if g.target[k]:
+			main.player.teleport(g.place.to_world(Vector2(g.place.info.bougie_la[0], g.place.info.bougies[k][2])), Vector2(-1, 0))
+			await pause(0.9 if k == g.target.find(true) else 0.3)
+			await tap(g.pad.center("main"))
+			await pause(0.3)
+	await check("les bonnes bougies allument les vitraux", await wait(func(): return g.solved.has("bougies"), 2.0))
+	await pause(0.6)
+	await shot("mystere_bougies")
+	# les dalles : le piège d'abord
+	var trap := Vector2i(-1, -1)
+	for x in 5:
+		if Vector2i(x, 4) not in g.way:
+			trap = Vector2i(x, 4)
+	main.player.teleport(g.place.to_world(Vector2(g.cell_at(trap).x, 1.7)), Vector2(0, -1))
+	await pause(0.3)
+	g.robot = func() -> Vector2: return (g.cell_at(trap) - g.me_at()).limit_length(1.0) * 1.0 if g.cell_at(trap).distance_to(g.me_at()) > 0.1 else Vector2.ZERO
+	await check("une mauvaise dalle nous renvoie en bas", await wait(func(): return g.lost > 11.0, 4.0))
+	g.robot = func() -> Vector2: return Vector2.ZERO
+	await pause(0.5)
+	await check("devant le tapis", g.me_at().y > 1.4)
+	await shot("mystere_dalles")
+	var st := {"i": 0}
+	g.robot = func() -> Vector2:
+		if st.i >= g.way.size():
+			return Vector2.ZERO
+		var to := g.cell_at(g.way[st.i])
+		if st.i == 0 and g.me_at().y > 1.2 and absf(to.x - g.me_at().x) > 0.12:
+			return Vector2(signf(to.x - g.me_at().x), 0)
+		if to.distance_to(g.me_at()) < 0.14:
+			st.i += 1
+		return (to - g.me_at()).normalized() * 0.7
+	await wait(func(): return st.i >= g.way.size() / 2, 15.0)
+	await shot("mystere_chemin")
+	await check("le chemin d'etoiles mene en haut, et la porte s'ouvre", await wait(func(): return g.step_ == "porte" or g.step_ == "fini", 20.0))
+	await pause(1.4)
+	await shot("mystere_porte")
+	g.robot = func() -> Vector2: return (Vector2(0, -5.6) - g.me_at()).limit_length(1.0)
+	await _house_end("mystere", had)
+
+
 func e_cuisine_folle() -> void:
 	## La Cuisine en Folie : prendre, couper, cuire, servir ; les deux équipes servent, et l'on peut tout faire au doigt.
 	if not await _house_in("cuisine_folle"):

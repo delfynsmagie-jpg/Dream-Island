@@ -68,7 +68,7 @@ func _prepare(d: Dictionary) -> void:
 			b.add_child(x)
 			marks.append(x)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = int(d.get("graine", hash(str(crew) + str(d.get("qui", [])))))
+	rng.seed = int(d.get("gr", 0)) + 11
 	var last := -1
 	for k in 60:
 		# les premières commandes sont courtes ; jamais deux fois la même de suite

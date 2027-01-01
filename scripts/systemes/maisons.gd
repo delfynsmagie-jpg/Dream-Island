@@ -179,6 +179,8 @@ static func make(g: String) -> PartieRecre:
 			return DefileDeMode.new()
 		"cuisine":
 			return CuisineEnFolie.new()
+		"mystere":
+			return ChambreClose.new()
 	return null
 
 

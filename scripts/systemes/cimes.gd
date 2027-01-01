@@ -454,6 +454,7 @@ func _forecourt(c: Vector2, r: float) -> void:
 	mi.layers = 1 | 2
 	_node.add_child(mi)
 	main.walk.ponds.append(Vector3(c.x, c.y, r * 0.93))
+	main.world.refresh_grass(c, r * 1.1)          # rien ne pousse à travers la glace
 
 
 func _home_of(id: String, L: Dictionary, glow: ShaderMaterial) -> void:

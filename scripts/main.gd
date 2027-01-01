@@ -517,7 +517,7 @@ func reserved_spots(ignore := "") -> Array:
 
 func _grass_ok(x: float, z: float) -> bool:
 	## L'herbe décorative laisse la place aux bâtiments, aux chemins et aux champs.
-	return not garden.covers(x, z) and not batiments.covers(x, z) and not digs.covers(x, z)
+	return not garden.covers(x, z) and not batiments.covers(x, z) and not digs.covers(x, z) and walk.slick(x, z) <= 0.0
 
 
 func _build_ui() -> void:
