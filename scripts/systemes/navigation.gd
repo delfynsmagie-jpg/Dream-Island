@@ -1112,7 +1112,7 @@ func _lighthouse() -> void:
 			if k == 0:
 				_climb())
 		return
-	var have := Jeu.count("verre_poli")
+	var have := Jeu.total("verre_poli")      # sac et réserve, comme à l'établi
 	if have < VERRES:
 		main._narrate(["La porte n'est pas fermée. Là-haut, la grosse lampe est en miettes : la mer en a emporté les morceaux.", "Avec %d verres polis, on pourrait la refaire. Tu en as %d. La mer en dépose sur les grèves, et parfois dans les bouteilles." % [VERRES, have]])
 		return
@@ -1127,7 +1127,7 @@ func _lighthouse() -> void:
 func _repair() -> void:
 	if not await main.share.orders.ask("phare"):
 		return
-	Jeu.remove_item("verre_poli", VERRES)
+	Jeu.use("verre_poli", VERRES)
 	main._busy = true
 	main.mode = Main.Mode.CINEMATIQUE
 	main.player.locked = true

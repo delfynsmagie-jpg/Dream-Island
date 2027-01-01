@@ -7984,7 +7984,7 @@ func e_soleils() -> void:
 	await shot("ciel_grand_soleil")
 	await wait(func(): return main.box.is_open(), 30.0)
 	await talk_through()
-	await check("le Grand Soleil est leve, et donne une graine", await wait(playing, 10.0) and Nuages.lit() and Jeu.count("graine_lumiere") == 1)
+	await check("le Grand Soleil est leve, et donne une graine", await wait(playing, 10.0) and Nuages.lit() and Jeu.total("graine_lumiere") == 1)
 	await view(Vector2(0, 21.0), 0.0, 15.0, 0.26)
 	await shot("ciel_eveille")
 	# de l'autre côté du Grand Soleil, la caméra passe au-dessus de lui, jamais à travers
@@ -8056,6 +8056,7 @@ func e_graine() -> void:
 	## De retour : la graine a germé, on la plante, et elle grandit deux nuits de suite.
 	var above := Nuages.here()
 	if above:
+		Jeu.store("graine_lumiere", 1)         # comme si le sac avait été plein au moment du cadeau : elle attend dans la réserve, et doit germer aussi
 		# par le même train : on s'assied, il s'en va par le ciel, et l'on descend à la gare
 		main.clouds.leave()
 		await check("au retour aussi, on monte dans le train", await wait(func(): return main.player.sitting, 12.0))
@@ -8064,10 +8065,10 @@ func e_graine() -> void:
 	if not await check("retour sur l'ile", await wait(func(): return not Jeu.away() and playing(), 90.0)):
 		return
 	await check("on descend a la gare", not above or main.player.pos2().distance_to(main.batiments.threshold("gare")) < 2.5)
-	if Jeu.count("graine_lumiere") == 0 and Jeu.in_stock("pousse_lumiere") == 0:
+	if Jeu.total("graine_lumiere") == 0 and Jeu.in_stock("pousse_lumiere") == 0:
 		Jeu.add_item("graine_lumiere", 1, true)
 		main.clouds.at_home()
-	await check("la graine a germe dans la poche", await wait(func(): return Jeu.in_stock("pousse_lumiere") == 1 and Jeu.count("graine_lumiere") == 0, 6.0))
+	await check("la graine a germe dans la poche", await wait(func(): return Jeu.in_stock("pousse_lumiere") == 1 and Jeu.total("graine_lumiere") == 0, 6.0))
 	Clock.hour = 11.0
 	var at := main.board._free("arbre_lumiere", main.batiments.threshold("maison"))
 	Jeu.stock.erase("pousse_lumiere")
@@ -8477,8 +8478,9 @@ func e_mer() -> void:
 	main._act(door)
 	await check("il manque du verre poli", await wait(func(): return main.box.is_open(), 5.0))
 	await talk_through([], 5)
-	var glass := Jeu.count("verre_poli")               # la bouteille en contenait peut-être un
+	var glass := Jeu.total("verre_poli")               # la bouteille en contenait peut-être un
 	Jeu.add_item("verre_poli", Navigation.VERRES, true)
+	Jeu.store("verre_poli", 3)                         # une partie dans la réserve : elle compte aussi
 	Clock.hour = 21.4
 	main.day.apply(21.4)
 	await wait(playing, 6.0)
@@ -8488,7 +8490,7 @@ func e_mer() -> void:
 	await pause(1.6)
 	await shot("mer_phare")
 	await wait(playing, 15.0)
-	await check("la veilleuse rejoint la reserve", Jeu.in_stock("veilleuse_phare") == 1 and Jeu.count("verre_poli") == glass)
+	await check("la veilleuse rejoint la reserve", Jeu.in_stock("veilleuse_phare") == 1 and Jeu.total("verre_poli") == glass)
 	await wait(func(): return not main.news.busy(), 12.0)
 	main._act(door)
 	await talk_through(["Monter"], 3)
@@ -8663,12 +8665,18 @@ func e_parcours() -> void:
 	await pause(0.8)
 	await shot("parcours_accueil")
 	var had := int(Jeu.state.songes)
+	var hunger: Dictionary = Jeu.state.get("ventre", {}).duplicate()
 	for k in 3:
+		if k == 2:
+			Settings.set_v("faim", true)         # le plus dur se joue le ventre vide : dans un jeu, tout le monde court à la même vitesse
+			Jeu.state.ventre = {"faim": 0.0, "soif": 0.0}
 		main.defis.begin("parcours", k)
 		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
 		var g := main.defis.game as CourseMousse
 		if not await check("le parcours %d demarre" % k, g != null):
 			return
+		if k == 2:
+			await check("le ventre vide ne ralentit personne dans un jeu (%.2f)" % main.player.pace, main.player.pace == 1.0)
 		if k == 0:
 			await pause(0.5)
 			await shot("parcours_depart")
@@ -8704,6 +8712,10 @@ func e_parcours() -> void:
 		await press_text("Terminer")
 		await wait(playing, 8.0)
 		await pause(0.3)
+	if hunger.is_empty():
+		Jeu.state.erase("ventre")
+	else:
+		Jeu.state.ventre = hunger
 	await check("la cloche a paye (%d piecettes)" % (int(Jeu.state.songes) - had), int(Jeu.state.songes) - had > 250)
 	await check("on est revenu a l'accueil", main.inside and main.room is LieuParcours and main.player.pos2().distance_to(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)) < 8.0)
 

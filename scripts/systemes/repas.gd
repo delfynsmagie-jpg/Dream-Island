@@ -54,7 +54,11 @@ func swallow(id: String) -> void:
 
 
 func tick(delta: float) -> void:
-	main.player.pace = (LEGER if Effets.on("pied_leger") else 1.0) * (Ventre.LENT if Ventre.empty() else 1.0)
+	# dans un jeu, tout le monde court à la même vitesse : le ventre vide, certains sauts du Grand Parcours étaient trop longs. Un plat
+	# « Pied léger » ne sert que dans la course de l'île, et seul
+	var game: bool = main.at_play() or main.recess.step == "jeu"
+	var light: bool = Effets.on("pied_leger") and (not game or main.race.running and not main.race.friends)
+	main.player.pace = (LEGER if light else 1.0) * (Ventre.LENT if Ventre.empty() and not game else 1.0)
 	if not Ventre.on():
 		if _place.enabled:
 			_place.enabled = false

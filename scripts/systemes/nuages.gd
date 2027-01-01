@@ -1006,7 +1006,7 @@ func at_home() -> void:
 	## De retour sur l'île : la graine a germé pendant le voyage, et ce qui est planté a poussé pendant la nuit.
 	if Jeu.away() and not Jeu.partner() or Jeu.creative() or Jeu.dream():
 		return
-	if Jeu.count("graine_lumiere") > 0 and Jeu.use("graine_lumiere", 1):
+	if Jeu.total("graine_lumiere") > 0 and Jeu.use("graine_lumiere", 1):      # le sac plein, elle attend dans la réserve : elle germe aussi
 		Jeu.add_item("pousse_lumiere", 1, true)
 		main.news.push("La graine a germé dans ta poche", Db.icon("pousse_lumiere"), [[Style.icon("construire"), "Touche « Construire », puis « Décorer »"], [Style.icon("deplacer"), "Pose la pousse dehors, où tu veux : ce sera un grand arbre"]], Color("#ffd36b"), 8.0)
 		main.save()
