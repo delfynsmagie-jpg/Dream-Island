@@ -340,7 +340,7 @@ func _run(key: String, delta: float) -> void:
 				_sound("bouchon", key, -6.0)
 			"eau":
 				_sound("plouf", key, -4.0, 1.2)
-				burst("goutte", Vector3(_centre.x + s.b.p.x, SOL, _centre.y + s.b.p.y), 8)
+				burst("eau", Vector3(_centre.x + s.b.p.x, SOL, _centre.y + s.b.p.y), 8)
 				s.eau = 0.8
 				s.coups = int(s.coups) + 1
 				if key == my_key():

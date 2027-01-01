@@ -41,6 +41,7 @@ func _place() -> void:
 	walk.rx = rx
 	walk.rz = rz
 	walk.front = front
+	walk.square = not info.has("anneau")
 	door = P + Vector2(info.porte[0], info.porte[1])
 	var file := "maison_" + lieu
 	var tints_ := Maisons.tints(lieu)

@@ -267,7 +267,7 @@ func _turn(delta: float) -> void:
 	if step_ == "musique" and _hop_t <= 0.0:
 		_hop_t = 0.48
 		if randf() < 0.5:
-			burst("note" if main.fx.has_method("has") and main.fx.has("note") else "etincelle", Vector3(randf_range(-1, 1), 2.0, -6.2), 2)
+			burst("note", Vector3(randf_range(-1, 1), 2.0, -6.2), 2)
 
 
 func _lead(_delta: float) -> void:

@@ -60,6 +60,8 @@ func _ready() -> void:
 		await _beasts(only)
 	if "galerie" in what:
 		await _gallery(only)
+	if "cuisine" in what:
+		await _kitchen()
 	if "fosse" in what:
 		await _trench(only)
 	print("VIGNETTES ", n)
@@ -347,6 +349,19 @@ func _props(only: String) -> void:
 		root.add_child(mi)
 		var bb := mi.mesh.get_aabb()
 		await _shoot("/tmp/props/%s.png" % id, bb.size.length() * 0.92, bb.get_center(), Vector3(0.45, 0.42, 1.0))
+
+
+func _kitchen() -> void:
+	## Les cinq ingrédients de la Cuisine en Folie, entiers.
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/cuisine"))
+	for id: String in CuisineEnFolie.COULS:
+		_clear()
+		var mi := MeshInstance3D.new()
+		mi.mesh = Modeles.mesh("maison_cuisine_folle", id)
+		mi.material_override = Modeles.objet({})
+		root.add_child(mi)
+		var bb := mi.mesh.get_aabb()
+		await _shoot("res://assets/icons/cuisine/%s.png" % id, bb.size.length() * 0.90, bb.get_center(), Vector3(0.35, 0.55, 1.0))
 
 
 func _wardrobe() -> void:

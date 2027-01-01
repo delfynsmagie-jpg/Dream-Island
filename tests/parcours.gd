@@ -12416,6 +12416,88 @@ func e_mode() -> void:
 	await _house_end("podium_mode", had)
 
 
+func e_cuisine_folle() -> void:
+	## La Cuisine en Folie : prendre, couper, cuire, servir ; les deux équipes servent, et l'on peut tout faire au doigt.
+	if not await _house_in("cuisine_folle"):
+		return
+	var had := int(Defis.mine().cuisine_folle.pts)
+	var g := await _house_play("cuisine_folle", "cuisine", 1) as CuisineEnFolie
+	if g == null:
+		return
+	await check("deux contre deux, quatre marmites, cinq caisses chacun", g.sides.values().count(0) == 2 and g.sides.values().count(1) == 2 and g.pots.size() == 4 and g._stations(0).filter(func(s: Array) -> bool: return s[0] == "caisse").size() == 5)
+	for s in 2:
+		for q: Array in g._stations(s):
+			await check("%s %d : on y va a pied" % [q[0], q[1]], g.place.walk.free_spot(g.place.to_world(q[2])).distance_to(g.place.to_world(q[2])) < 0.5 and g.place.walk.connected(main.player.pos2(), g.place.to_world(q[2])))
+	await pause(1.0)
+	await shot("cuisine_debut")
+	# un plat entier au vrai doigt : la caisse, la planche, la marmite
+	var need: Array = g.missing(g.pots[0]) if g.pots[0].eq == g.side else g.missing(g.pots[1])
+	var k := -1
+	for i in g.place.info.caisses.size():
+		if g.place.info.caisses[i][3] == g.side and g.place.info.caisses[i][2] == need[0]:
+			k = i
+	main.player.teleport(g.place.to_world(Vector2(g.place.info.caisses[k][0], g.place.info.caisses[k][1])), Vector2(0, -1))
+	await pause(0.3)
+	await tap(g.pad.center("main"))
+	await pause(0.3)
+	await check("j'ai %s en main" % need[0], g.hands[g.my_key()] == need[0])
+	await shot("cuisine_en_main")
+	var b: Array = g._stations(g.side).filter(func(q: Array) -> bool: return q[0] == "planche")[0]
+	main.player.teleport(g.place.to_world(b[2]), Vector2(0, -1))
+	await pause(0.3)
+	await tap(g.pad.center("main"))
+	await pause(0.7)
+	await shot("cuisine_coupe")
+	await check("coupe en tranches", await wait(func(): return g.hands[g.my_key()] == need[0] + "*", 4.0))
+	# puis un petit robot pour moi aussi
+	var st := {"t": 0.0}
+	var goal := func() -> Array:
+		var me := g.my_key()
+		var h: String = g.hands[me]
+		var best := []
+		var bd := 1e9
+		var want := g._wants(g.side)
+		for q: Array in g._stations(g.side):
+			var a := g.can(me, q[0], q[1])
+			if a == "" or a == "jette" and h != "charbon" and not g._useless(me) or a == "jette" and CuisineEnFolie.COULS.has(h):
+				continue
+			if a == "prend" and not g.place.info.caisses[q[1]][2] in want:
+				continue
+			var d: float = g.me_at().distance_to(q[2]) - (6.0 if a in ["sert", "livre"] else 0.0)
+			if d < bd:
+				bd = d
+				best = [a, q[1], q[2]]
+		return best
+	g.robot = func(what: String) -> Variant:
+		var b2: Array = goal.call()
+		if b2.is_empty():
+			return Vector2.ZERO if what == "manche" else false
+		var near := g._near(g.my_key(), g.me_at())
+		var there: bool = not near.is_empty() and near[0] == b2[0] and near[1] == b2[1]
+		if what == "main":
+			return there
+		if there:
+			return Vector2.ZERO
+		var path := g.place.walk.find_path(main.player.pos2(), g.place.to_world(b2[2]))
+		var n: Vector2 = path[0] if not path.is_empty() else g.place.to_world(b2[2])
+		if n.distance_to(main.player.pos2()) < 0.25 and path.size() > 1:
+			n = path[1]
+		return (n - main.player.pos2()).normalized()
+	var burnt := 0
+	var shots := 0
+	while is_instance_valid(g) and g.running and g.t < CuisineEnFolie.TEMPS + 20.0:
+		await pause(0.25)
+		if not is_instance_valid(g) or not g.running:
+			break
+		burnt += 1 if g.pots.any(func(p: Dictionary) -> bool: return p.etat == "brule") else 0
+		if shots < 1 and g.pots.any(func(p: Dictionary) -> bool: return p.eq == g.side and p.etat == "pret") or shots == 1 and g.t > 70.0:
+			shots += 1
+			await shot("cuisine_%d" % shots)
+	log_line("plats servis %s, par personne %s, brules vus %d fois" % [g.score if is_instance_valid(g) else "-", g.served if is_instance_valid(g) else "-", burnt])
+	await check("les deux equipes ont servi (%s), et moi aussi" % [g.score if is_instance_valid(g) else "-"], is_instance_valid(g) and g.score[0] >= 3 and g.score[1] >= 3 and int(g.served[g.my_key()]) >= 1)
+	await _house_end("cuisine_folle", had)
+
+
 func e_patinoire() -> void:
 	## La patinoire : on glisse librement, puis un match de palet.
 	if not await _house_in("patinoire"):

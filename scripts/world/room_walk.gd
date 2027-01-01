@@ -8,6 +8,7 @@ var origin := Vector2.ZERO
 var rx := 2.45
 var rz := 2.22
 var front := 1.78
+var square := false                  ## une grande salle à angles droits : on va jusque dans les coins
 
 var _grid := AStarGrid2D.new()
 var _n := 0
@@ -23,6 +24,8 @@ func surface(_x: float, _z: float) -> String:
 
 func ground_ok(x: float, z: float) -> bool:
 	var p := Vector2(x, z) - origin
+	if square:
+		return p.y <= front and absf(p.x) <= rx and p.y >= -rz
 	return p.y <= front and Vector2(p.x / rx, p.y / rz).length() <= 1.0
 
 
@@ -30,6 +33,8 @@ func push_out(p: Vector2, r: float) -> Vector2:
 	p = super(p, r)
 	# contour de la pièce : on ramène vers l'intérieur
 	var l := p - origin
+	if square:
+		return origin + Vector2(clampf(l.x, -rx + 0.02, rx - 0.02), clampf(l.y, -rz + 0.02, front))
 	var e := Vector2(l.x / rx, l.y / rz)
 	if e.length() > 1.0:
 		e = e.normalized() * 0.999
@@ -39,7 +44,7 @@ func push_out(p: Vector2, r: float) -> Vector2:
 
 
 func build_grid() -> void:
-	_n = ceili(maxf(rx, rz) / STEP) + 1
+	_n = ceili(maxf(rx, maxf(rz, front) if square else rz) / STEP) + 1
 	_grid.region = Rect2i(-_n, -_n, _n * 2 + 1, _n * 2 + 1)
 	_grid.cell_size = Vector2(STEP, STEP)
 	_grid.offset = origin
