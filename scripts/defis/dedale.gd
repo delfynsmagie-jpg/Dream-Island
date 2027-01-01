@@ -93,8 +93,8 @@ func route(from: Vector2i, to: Vector2i, shut: Array = []) -> Array[Vector2i]:
 	return out
 
 
-func reach(from: Vector2i, shut: Array) -> Dictionary:
-	## Toutes les allées où l'on arrive, portes fermées : allée -> pas.
+func reach(from: Vector2i, shut: Array, without := Vector2i(-1, -1)) -> Dictionary:
+	## Toutes les allées où l'on arrive, portes fermées : allée -> pas. « without » : sans jamais passer par celle-là.
 	var far := {from: 0}
 	var line: Array[Vector2i] = [from]
 	var k := 0
@@ -102,7 +102,7 @@ func reach(from: Vector2i, shut: Array) -> Dictionary:
 		var c := line[k]
 		k += 1
 		for n in doors_of(c):
-			if not far.has(n) and gate_between(c, n) not in shut:
+			if not far.has(n) and n != without and gate_between(c, n) not in shut:
 				far[n] = int(far[c]) + 1
 				line.append(n)
 	return far
@@ -189,8 +189,8 @@ func _furnish(rank: int) -> bool:
 		if not l2.is_empty():
 			_open[edge(c, l2[_g.randi_range(0, l2.size() - 1)])] = true
 	way = route(start, goal)
-	# les étoiles : au fond des impasses d'abord, puis hors du chemin
-	var spots := _quiet(reach(start, []), taken).filter(func(c: Vector2i) -> bool: return c not in way)
+	# les étoiles : au fond des impasses d'abord, puis hors du chemin. Jamais derrière la cloche : en passant, on la sonnerait, et c'est fini
+	var spots := _quiet(reach(start, [], goal), taken).filter(func(c: Vector2i) -> bool: return c not in way)
 	for k in mini(int(t.etoiles), spots.size()):
 		stars.append(spots[k])
 		taken[spots[k]] = true

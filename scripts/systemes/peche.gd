@@ -1096,6 +1096,8 @@ func _end(id: String) -> void:
 	main.player.avatar.stop_action()
 	main.player.ride.busy = false
 	main.player.avatar.play_loop("idle" if not main.player.floats() else "sit", 0.25)
+	if id != "" and not main.player.floats():
+		main.player.face_toward(Vector3(spot.x, 0, spot.y))      # il s'est retourné pour montrer sa prise : de nouveau face à l'eau, on relance
 	main.cam.clear_shot()
 	main._busy = false
 	main.refresh_action()

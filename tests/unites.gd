@@ -6706,6 +6706,9 @@ func t_dedale() -> void:
 				own[s] = true
 			if own.size() != d.stars.size() or d.stars.size() < 3 or d.stars.any(func(s: Vector2i) -> bool: return s in [d.start, d.goal]):
 				bad = "les etoiles"
+			var before := d.reach(d.start, [], d.goal)
+			if not d.stars.all(func(s: Vector2i) -> bool: return before.has(s)):
+				bad = "une etoile derriere la cloche"
 			if bad != "":
 				check("labyrinthe du %s, taille %d : %s" % [name_, r, bad], false)
 			sizes[r].append(d.way.size())

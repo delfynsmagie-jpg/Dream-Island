@@ -535,6 +535,12 @@ func catch_up(v: Villager) -> void:
 			main.player.face_toward(v.global_position)
 			if await wait(ready, 0.6):
 				return
+			if main.current != null and main.current.kind == "insecte":
+				# posé juste là, il a pris le bouton : un joueur a « Parler » à côté ; l'essai l'écarte
+				var at := range(main.bugs.live.size()).filter(func(n: int) -> bool: return is_same(main.bugs.live[n], main.current.data.b))
+				if not at.is_empty():
+					main.bugs._forget(main.bugs.live[at[0]])
+					main.bugs.live.remove_at(at[0])
 		main.player.go_to(v.pos2() + (main.player.pos2() - v.pos2()).normalized() * 0.9)
 		if k % 10 == 9:
 			log_line("poursuite %d : joueur %s (chemin %d), %s %s mode %d, chemin %d, occupation %s, roule %s, action %s" % [k, main.player.pos2().round(), main.player.path.size(), v.id, v.pos2().snapped(Vector2.ONE * 0.1), v.mode, v._path.size(), str(v._spot).left(90), v.get("ride") if "ride" in v else "", main.current.kind if main.current else "rien"])
@@ -6754,6 +6760,8 @@ func e_bouchons() -> void:
 					await shot("concours_remonte")
 				await get_tree().process_frame
 		await wait(func(): return g.catches == n + 1, 20.0)
+		if n == 0:
+			await check("la prise montree, je suis de nouveau face a l'eau : on relance aussitot", await wait(func(): return main.current != null and main.current.kind == "eau_peche" and main.mode == Main.Mode.JEU, 3.0))
 	main.fishing.lucky = ""
 	await check("mes deux prises sont pesees, la plus grosse compte (%s)" % str(g.best.get(g.my_key())), g.catches == 2 and int(Jeu.state.stats.poissons) == had + 2 and g.best[g.my_key()][0] == "p_bar" and int(g.points[g.my_key()]) == roundi(float(g.best[g.my_key()][1]) * 10.0))
 	await check("elles sont dans mon sac", Jeu.count("p_bar") >= 1 and Jeu.count("p_sardine") >= 1)

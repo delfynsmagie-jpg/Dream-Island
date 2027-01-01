@@ -427,6 +427,11 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Au concours de pêche, il fallait se retourner vers la mer après chaque prise pour relancer | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Peche._end`, on se remet face à l'eau, partout |
+| Certains jours, une étoile d'or du labyrinthe était derrière la cloche : impossible de la prendre sans finir la partie | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 (`Dedale.reach`, essai `t_dedale`) |
+| Un char de la parade passait à travers un joueur resté sur la route | Trouvé et corrigé avant la mise en ligne de la 0.26 : `Recre._make_way`, il l'écarte |
+| À deux, le classement de la parade mélangeait les noms | Trouvé et corrigé avant la mise en ligne de la 0.26 : la liste du cortège était triée sur place |
+| Au marché des joueurs, n'importe qui pouvait lire les colis d'un vendeur avec son numéro public | Trouvé et corrigé avant la mise en ligne de la 0.26 : les colis ne se lisent qu'avec la clé de la partie |
 | À plusieurs, une course à pied, les roues, les étoiles ou la décoration ne partaient pas chez l'ami | Trouvé et corrigé avant la mise en ligne de la 0.25 : une course au circuit interceptait le message (`partage.gd`) |
 | Quand un ami arrivait pendant une course de voiture, la course se bloquait (signalé le 31 décembre) | Corrigé dans la 0.25 ; la course se propose aussi à deux |
 | « Remonter » ne marchait pas partout dans l'eau (signalé le 31 décembre) | Corrigé dans la 0.25 : `Plongee.hop_out`, `bank` |
