@@ -3707,6 +3707,8 @@ func e_fouille() -> void:
 	main.cam.snap()
 	await pause(0.3)
 	await shot("terre_grattee_de_pres")
+	main.bugs.clear()                      # un escargot posé juste là prend le grand bouton : un joueur a « Creuser » à côté, l'essai l'écarte
+	main.bugs._spawn = 60.0
 	await wait(func(): return main.current == i, 2.0)
 	await act()
 	await pause(0.8)
