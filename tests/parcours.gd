@@ -1858,6 +1858,21 @@ func press_tile(title: String) -> void:
 	await check("trouver la tuile « %s »" % title, false)
 
 
+func open_outside(id: String) -> void:
+	## Amis, Photo, Événements : dans le téléphone, ou dans le carnet tant que l'on n'a pas de téléphone.
+	await wait(playing, 6.0)
+	if main.hud._phone.visible:
+		await press_node(main.hud._phone)
+		await wait(func(): return main.panel is TelephonePanel, 6.0)
+		await pause(0.4)
+		await press_card_app(id)
+		return
+	await press_icon("carnet")
+	await wait(func(): return main.panel is CarnetPanel, 6.0)
+	await pause(0.4)
+	await press_tile(id)
+
+
 func _free_screen() -> Vector2:
 	## Point de l'écran où l'objet en main peut être posé.
 	var s := get_viewport().get_visible_rect().size
@@ -5454,9 +5469,33 @@ func e_carnet() -> void:
 	await pause(0.4)
 	await shot("carnet_collections_vetements")
 	await press_icon("fermer")
-	for w in ["histoires", "objectifs", "succes", "recettes", "calendrier", "habitants", "profil"]:
+	for w in ["succes", "recettes", "habitants", "profil"]:
 		await page(w)
 		await press_icon("fermer")
+	# les quêtes, avec les idées du jour
+	await page("quetes")
+	for leaf: String in ["jour", "pas", "lieux"]:
+		await press(func(b): return b.get_meta("tab", "") == leaf, "onglet " + leaf)
+		await pause(0.4)
+		await check("l'onglet « %s » a ses lignes" % leaf, (main.panel as QuetesPanel).tab == leaf and (main.panel as QuetesPanel)._grid.get_child_count() > 0)
+		await shot("carnet_quetes_" + leaf)
+	await shut()
+	# le téléphone : rien de ce qui est dans le carnet ; les événements, et le mois entier
+	await press_node(main.hud._phone)
+	await check("le telephone s'ouvre", await wait(func(): return main.panel is TelephonePanel, 6.0))
+	await pause(0.5)
+	await shot("carnet_telephone")
+	await press_card_app("evenements")
+	await check("les evenements s'ouvrent", await wait(func(): return main.panel is AffichePanel, 6.0))
+	await pause(0.5)
+	await shot("carnet_evenements")
+	await press_text("Le mois")
+	await check("le mois s'ouvre", await wait(func(): return main.panel is CalendrierPanel, 6.0))
+	await pause(0.5)
+	await shot("carnet_mois")
+	await press_text("En ce moment")
+	await check("et l'on revient a la liste", await wait(func(): return main.panel is AffichePanel, 6.0))
+	await shut()
 	await check("toutes les pages s'ouvrent et se ferment", await wait(playing, 6.0))
 	# anniversaire et titre
 	main.open_page("profil")
@@ -5829,11 +5868,7 @@ func e_photo() -> void:
 	main.player.teleport(Vector2(-7.6, 1.2), Vector2(0.2, 1))
 	main.cam.yaw = 0.35
 	main.cam.snap()
-	await press_icon("carnet")
-	await wait(func(): return main.panel is CarnetPanel, 5.0)
-	var l := main.panel.find_children("*", "Tuile", true, false).filter(func(t): return t.get_meta("id", "") == "photo")
-	await check("la page Photo est dans le carnet", l.size() == 1)
-	await tap(l[0].get_global_transform() * (l[0].size * 0.5))
+	await open_outside("photo")
 	await check("le mode photo s'ouvre", await wait(func(): return main.photo.active, 5.0))
 	await pause(0.8)
 	await shot("photo_ouvert")
@@ -6150,10 +6185,7 @@ func e_reglages() -> void:
 	await _write(p, "4821")
 	await check("le bon code ferme le multijoueur", not Settings.get_v("multi"))
 	await shut()
-	await press_icon("carnet")
-	await wait(func(): return main.panel is CarnetPanel, 5.0)
-	var tile: Control = main.panel.find_children("*", "Tuile", true, false).filter(func(t): return t.get_meta("id", "") == "amis")[0]
-	await press_node(tile)
+	await open_outside("amis")
 	await wait(func(): return main.panel is Question, 5.0)
 	await pause(0.6)
 	await shot("multijoueur_ferme")

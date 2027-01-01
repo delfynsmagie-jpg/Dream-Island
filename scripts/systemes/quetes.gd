@@ -2,7 +2,8 @@ class_name Quetes
 extends RefCounted
 ## Tout ce qu'il y a à faire, au même endroit : l'histoire d'Aubin, le chapitre en cours, les chantiers, les services
 ## promis, les maisons à bâtir, la sienne et le prochain niveau. Chaque quête sait dire ce qu'il manque pour la suivante.
-## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau.
+## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau,
+## idee:0 (les petites idées du jour et de la semaine), finie:grisou_1 et finie:conte_noces (les histoires vécues).
 
 
 const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "grotte", "bibliotheque", "gare", "kiosque", "grand_port", "galerie", "pension", "aeroport", "quai_cargo", "remise"]
@@ -53,6 +54,11 @@ static func todo() -> Array:
 		out.append("maison:%d" % l)
 	out.append("niveau:%d" % (Jeu.level() + 1))
 	return out
+
+
+static func finished() -> Array:
+	## Les histoires que l'on a vécues jusqu'au bout : celles des habitants, puis celles entre voisins.
+	return Missions.done().map(func(id: String) -> String: return "finie:" + id) + Db.feuilletons.histoires.keys().filter(Feuilleton.over).map(func(id: String) -> String: return "finie:conte_" + id)
 
 
 static func shops() -> Array:
@@ -257,6 +263,20 @@ static func info(id: String) -> Dictionary:
 				"gain": [[Style.icon("songe"), Besoins.coins(int(h.gain.songes)), true, Besoins.OR]] + ([[Db.icon(h.gain.objet), Db.item_name(h.gain.objet)]] if h.gain.has("objet") else [])}, true)
 			for i: String in s.get("quoi", {}):
 				q.besoins.append({"id": i, "tex": Db.icon(i) if not i.begins_with("@") else Style.icon(Missions.ICONES.get(i, "pomme")), "nom": Missions.MOTS.get(i, Db.item_name(i) if not i.begins_with("@") else i), "a": mini(Jeu.total(i), int(s.quoi[i])), "n": int(s.quoi[i]), "teinte": Color.WHITE})
+		"idee":
+			var g: Dictionary = Progres.goals()[int(k)]
+			var week: bool = g.get("semaine", false)
+			var over: bool = g.get("fait", false)
+			q.merge({"tex": Style.icon(Progres.icon_of(g)), "teinte": Style.MENTHE if over else (Style.LAVANDE if week else Style.CORAIL), "nom": Progres.text_of(g), "sous": "Cette semaine" if week else "Aujourd'hui", "fait": over,
+				"desc": "C'est fait ! Bravo." if over else "Une simple idée, si le cœur t'en dit. Demain, il y en aura d'autres.",
+				"besoins": [_count("idee", "chrono", "Avancée", int(g.n) if over else Progres.progress(g), int(g.n))], "gain": [[Style.icon("songe"), Besoins.coins(350 if week else 70), true, Besoins.OR]]}, true)
+		"finie":
+			if k.begins_with("conte_"):
+				var h := Feuilleton.story(k.trim_prefix("conte_"))
+				q.merge({"tex": Style.icon(h.icone), "teinte": Style.CORAIL, "nom": h.titre, "sous": "Histoire entre voisins", "fait": true, "desc": "C'est fini, et bien fini. Un beau souvenir."}, true)
+			else:
+				var who := Missions.who_of(k)
+				q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": Missions.title(k), "sous": Db.habitants[who].nom, "fait": true, "desc": "C'est fini, et bien fini. Un beau souvenir."}, true)
 		"parler":
 			var late := Missions.opens_at(k)
 			var go := "Va lui parler%s et choisis « Je peux aider ? ». Il y a une récompense à la clé." % Missions.where_is(k) if late < 0 else "C'est fermé pour l'instant. Va lui parler%s à partir de %d h, et choisis « Je peux aider ? »." % [Missions.where_is(k), late]
@@ -504,6 +524,9 @@ static func place(id: String, main: Main) -> Vector2:
 			return _at(String(Guide.PAS[k][3]) if Guide.PAS[k][3] != "" else String(PRES.get(k, "")), k, main)
 		"defi":
 			return _at(String(OU.get(k, "")), k, main)
+		"idee":
+			var what: String = Progres.goals()[int(k)].k
+			return _at(String(OU.get(what, "")), what, main)
 		"niveau":
 			# le chemin vers le niveau suivant : la première de ses quêtes que l'on peut faire quelque part
 			for g: Dictionary in Progres.trials():

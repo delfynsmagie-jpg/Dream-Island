@@ -1638,6 +1638,49 @@ func t_mois() -> void:
 	p.queue_free()
 
 
+func t_doubles() -> void:
+	## Une page n'est jamais à deux endroits : ni dans le carnet et le téléphone, ni dans l'un d'eux et sur un bouton toujours à l'écran.
+	var all := ["quetes", "succes", "collections", "recettes", "potager", "animaux", "habitants", "profil", "messages", "appels", "nouvelles", "evenements", "amis", "photo", "album", "meteo", "codes"]
+	for l: int in [1, 2, 7, 8, 20]:
+		Jeu.state.eclats = Jeu.threshold(l)
+		for where: Dictionary in [{}, {"nom": "Zoé", "droit": 1, "chez": true}, {"nom": "Zoé", "droit": 3, "chez": true}]:
+			Jeu.visite = where
+			var who := "niveau %d%s" % [l, "" if where.is_empty() else ", chez un ami (%d)" % int(where.droit)]
+			var book := CarnetPanel.pages().map(func(p: Array) -> String: return p[0])
+			var phone := TelephonePanel.apps().map(func(p: Array) -> String: return p[0]) if Telephone.open_() else []
+			check("%s : rien en double" % who, book.all(func(id: String) -> bool: return id not in phone and book.count(id) == 1) and phone.all(func(id: String) -> bool: return phone.count(id) == 1))
+			var names := (CarnetPanel.pages() + (TelephonePanel.apps() if Telephone.open_() else [])).map(func(p: Array) -> String: return p[1])
+			check("%s : jamais deux fois le meme nom" % who, names.all(func(t: String) -> bool: return names.count(t) == 1))
+			check("%s : ni la carte ni les reglages, qui ont leur bouton" % who, (book + phone).all(func(id: String) -> bool: return id not in ["carte", "reglages"]))
+			if Telephone.open_():
+				check("%s : tout se retrouve (%s)" % [who, all.filter(func(id: String) -> bool: return id not in book + phone)], all.all(func(id: String) -> bool: return id in book + phone))
+			else:
+				check("%s : sans telephone, amis, photo et evenements sont dans le carnet" % who, ["evenements", "amis", "photo"].all(func(id: String) -> bool: return id in book))
+			check("%s : les dessins au niveau %d" % [who, int(Db.cles.motifs)], ("dessins" in book) == (l >= int(Db.cles.motifs)))
+	Jeu.visite = {}
+	# les quêtes disent tout : ce qui est à faire, les idées du jour, les chapitres, les histoires vécues et les magasins
+	Jeu.state.eclats = Jeu.threshold(9)
+	Jeu.set_flag("rencontre_aubin")
+	Progres.refresh_goals()
+	Missions.store().histoires["grisou_1"] = {"etat": "finie", "jour": 3}
+	Missions.store().histoires["neree_1"] = {"etat": "active", "depuis": {}}
+	var done_: String = Db.feuilletons.histoires.keys()[0]
+	Jeu.state.stats["conte_" + done_] = (Db.feuilletons.histoires[done_].etapes as Array).size()
+	var q := QuetesPanel.new()
+	check("cinq onglets : %s" % str(q.tabs.map(func(t: Array) -> String: return t[0])), q.tabs.map(func(t: Array) -> String: return t[0]) == ["faire", "jour", "pas", "finies", "lieux"])
+	check("trois idees pour aujourd'hui, deux pour la semaine", q.entries("jour").size() == 5)
+	check("l'histoire finie et le conte fini", q.entries("finies").map(func(e: Dictionary) -> String: return e.id) == ["finie:grisou_1", "finie:conte_" + done_])
+	check("celle qui est en cours est a faire", "mission:neree_1" in Quetes.todo() and not "finie:neree_1" in Quetes.finished())
+	for t: String in ["jour", "finies"]:
+		for e: Dictionary in q.entries(t):
+			var s := q.sheet(e.id)
+			check("%s : un nom, une image, une phrase" % e.id, s.nom != "" and s.tex != null and s.desc != "")
+			check("%s : une ligne dans la liste" % e.id, String(QuetesPanel.state_of(e.id, Quetes.info(e.id))[0]) != "")
+	Progres.goals()[0]["fait"] = true
+	check("une idee faite le dit", QuetesPanel.state_of("idee:0", Quetes.info("idee:0"))[0] == "C'est fait")
+	q.free()
+
+
 func t_reprise_dates() -> void:
 	## Une partie d'avant la 0.17 comptait en jours du jeu : chaque date garde son ancienneté.
 	var d := Jeu.new_state()

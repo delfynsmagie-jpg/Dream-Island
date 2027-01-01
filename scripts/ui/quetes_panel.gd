@@ -1,6 +1,7 @@
 class_name QuetesPanel
 extends LivrePanel
-## La page des quêtes : quoi faire maintenant, ce qu'il manque, où le trouver, les chapitres, et tous les magasins.
+## La page des quêtes : quoi faire maintenant, ce qu'il manque, où le trouver, les idées du jour, les chapitres, les histoires finies, et tous
+## les magasins. Une histoire en cours est dans « À faire » ; finie, elle passe dans « Histoires ».
 
 signal show_place(p: Vector2, name_: String)      ## « Voir sur la carte »
 
@@ -10,7 +11,13 @@ var _t := 0.0
 func _init(t := "faire", which := "") -> void:
 	super("Quêtes", Vector2(1330, 684))
 	side_w = 500.0
-	tabs = [["faire", "À faire", "quete"], ["pas", "Chapitres  %d / %d" % [Guide.done_count(), Guide.steps().size()], "drapeau"], ["lieux", "Magasins", "boutique"]]
+	tabs = [["faire", "À faire", "quete"]]
+	if not Progres.goals().is_empty():
+		tabs.append(["jour", "Idées du jour", "ampoule"])
+	tabs.append(["pas", "Chapitres  %d / %d" % [Guide.done_count(), Guide.steps().size()], "drapeau"])
+	if not Quetes.finished().is_empty():
+		tabs.append(["finies", "Histoires finies", "livre"])
+	tabs.append(["lieux", "Magasins", "boutique"])
 	tab = t
 	sel = which if which != "" else (Quetes.main_one() if t == "faire" else "")
 
@@ -33,6 +40,10 @@ func entries(t: String) -> Array:
 					for p: String in c[4]:
 						out.append({"id": "pas:" + p})
 			return out + over
+		"jour":
+			return range(Progres.goals().size()).map(func(k: int) -> Dictionary: return {"id": "idee:%d" % k})
+		"finies":
+			return Quetes.finished().map(func(id: String) -> Dictionary: return {"id": id})
 		"lieux":
 			return Quetes.shops().map(func(b: String) -> Dictionary: return {"id": "lieu:" + b})
 	return []
@@ -64,6 +75,8 @@ static func state_of(id: String, q: Dictionary) -> Array:
 		return [q.sous, Style.CORAIL, "marteau"]
 	if id.begins_with("chapitre:"):
 		return [q.sous, Style.NUIT_DOUX, ""]
+	if id.begins_with("idee:"):
+		return ["%s  ·  %d / %d" % [q.sous, q.besoins[0].a, q.besoins[0].n], Style.NUIT_DOUX, ""]
 	if id.begins_with("lieu:"):
 		return ["Ouvert  ·  %s" % q.horaire if q.ouvert else "Fermé  ·  %s" % q.horaire, good if q.ouvert else Style.NUIT_DOUX, ""]
 	if id.begins_with("mission:"):
@@ -90,6 +103,8 @@ func sheet(id: String) -> Dictionary:
 	var l := []
 	if kind == "travaux":
 		l.append([Style.icon("chrono"), "Encore %s" % Ouvrages.text(q.reste), true, Style.CORAIL])
+	elif kind == "idee" and not q.fait:
+		l.append([Style.icon("chrono"), "%d / %d" % [q.besoins[0].a, q.besoins[0].n]])      # une simple envie : jamais en rouge
 	elif not q.fait and not q.besoins.is_empty():
 		l.append_array(Besoins.lines(q.besoins))
 	if kind == "lieu":
@@ -108,7 +123,7 @@ func sheet(id: String) -> Dictionary:
 			b.append(["Voir sur la carte", Style.CIEL, "carte", func() -> void:
 				close()
 				show_place.emit.call_deferred(at, q.nom), true])
-		if kind not in ["travaux", "parler", "pierre", "rencontre", "lieu", "chapitre"]:
+		if kind not in ["travaux", "parler", "pierre", "rencontre", "lieu", "chapitre", "idee"]:
 			var on: bool = Quetes.followed() == id
 			b.append(["Ne plus suivre" if on else "Suivre à l'écran", Style.SABLE.darkened(0.05) if on else Style.LAVANDE, "oeil", func() -> void:
 				Quetes.follow("" if on else id)

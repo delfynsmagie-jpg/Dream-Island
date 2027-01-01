@@ -1,6 +1,9 @@
 class_name CalendrierPanel
 extends Panneau
 ## Le mois en cours, comme sur le calendrier de la cuisine : fêtes, rendez-vous, visiteurs et anniversaires, à leur vraie date.
+## On y vient depuis la page des événements (AffichePanel, « Le mois »), et on y retourne par « En ce moment ».
+
+signal list                          ## retour à la liste de ce qui se passe maintenant
 
 const HAUT := 64.0                   ## le nom du mois et ses deux flèches
 const RANG := 30.0                   ## les initiales des jours
@@ -14,10 +17,11 @@ var _side: VBoxContainer
 var _sc: ScrollContainer
 var _prev: Bouton
 var _next: Bouton
+var _turn: Bouton
 
 
 func _init() -> void:
-	super("Calendrier", Vector2(1280, 684))
+	super("Calendrier", Vector2(1330, 684))      # même taille que les événements : on passe de l'un à l'autre sans que rien ne bouge
 	sel = Clock.civil()
 	month = month_of(sel)
 
@@ -56,7 +60,24 @@ func _build() -> void:
 	_side.add_theme_constant_override("separation", 9)
 	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sc.add_child(_side)
+	_turn = switch_(self, "En ce moment", "chrono", list.emit)
 	turn(0)
+
+
+static func switch_(p: Panneau, t: String, ic: String, what: Callable) -> Bouton:
+	## Le bouton en haut à droite, entre la liste des événements et le mois entier.
+	var b := Bouton.pill(t, Style.CIEL, ic, 24)
+	b.name = "Bascule"
+	b.pressed.connect(func() -> void:
+		p.close()
+		what.call_deferred())
+	p.card.add_child(b)
+	return b
+
+
+static func place_switch(p: Panneau, b: Bouton) -> void:
+	b.size = b.custom_minimum_size
+	b.position = Vector2(p.card.size.x - b.size.x - 84.0, 14.0)
 
 
 func turn(d: int) -> void:
@@ -82,6 +103,7 @@ func _layout() -> void:
 	_next.position = Vector2(w - 60.0, 0)
 	_sc.position = Vector2(w + 24, 0)
 	_sc.size = Vector2(348, body.size.y)
+	place_switch(self, _turn)
 	_grid.queue_redraw()
 
 

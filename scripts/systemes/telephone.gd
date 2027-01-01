@@ -1,7 +1,8 @@
 class_name Telephone
 extends Systeme
-## Le téléphone du joueur : les messages des habitants, leurs appels, les petits papiers cachés et leurs codes, et le chemin vers tout le reste
-## (photos, quêtes, événements, amis). Les vrais joueurs, eux, ne s'écrivent que des phrases toutes faites : voir Partage.
+## Le téléphone du joueur : les messages des habitants, leurs appels, les petits papiers cachés et leurs codes, et tout ce qui touche au dehors
+## (amis, photos, événements, météo). Soi et son île, c'est le carnet : aucune page n'est dans les deux.
+## Les vrais joueurs, eux, ne s'écrivent que des phrases toutes faites : voir Partage.
 ##
 ## Jeu.state.tel = {fils: {qui: [[0 lui / 1 moi, texte, jour, heure], …]}, att: {qui: id du message qui attend une réponse}, faits: {id: 1},
 ## lu: {qui: nombre de lignes lues}, papiers: {lieu: 1 trouvé, 2 code tapé}, prochain: heure (en tours) du prochain message}
@@ -433,12 +434,6 @@ func go_to(page: String) -> void:
 			p = MeteoPanel.new()
 		"evenements":
 			main.board.open()
-			return
-		"quetes":
-			main.open_quests()
-			return
-		"carte":
-			main._open_map()
 			return
 		"photo":
 			main.photo.open()

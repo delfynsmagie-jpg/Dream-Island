@@ -1,13 +1,15 @@
 class_name AffichePanel
 extends LivrePanel
-## Le panneau des événements, en grand : une ligne par rendez-vous, avec l'heure et le temps qu'il reste.
+## Le panneau des événements, en grand : une ligne par rendez-vous, avec l'heure et le temps qu'il reste. « Le mois » montre le calendrier.
 
 signal show_place(p: Vector2, name_: String, icon: String)
+signal month                         ## « Le mois » : les mêmes rendez-vous, et les anniversaires, sur le calendrier
 
 var main_: Main
 
 var _all := {}
 var _t := 0.0
+var _turn: Bouton
 
 
 func _init(m: Main, which := "") -> void:
@@ -18,6 +20,11 @@ func _init(m: Main, which := "") -> void:
 	_read()
 	if sel == "" and not _all.is_empty():
 		sel = _all.keys()[0]
+
+
+func _build() -> void:
+	_turn = CalendrierPanel.switch_(self, "Le mois", "calendrier", month.emit)
+	super()
 
 
 func _read() -> void:
@@ -89,3 +96,5 @@ func _layout() -> void:
 		for c: Case in _grid.get_children():
 			c.custom_minimum_size = cell
 	super()
+	if _turn:
+		CalendrierPanel.place_switch(self, _turn)

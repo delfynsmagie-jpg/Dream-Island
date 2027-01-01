@@ -226,10 +226,8 @@ func hote_base() -> void:
 	Jeu.state["vehicules"] = {"a": {"trottinette": 2}, "choix": "trottinette"}
 	await _start_state()
 	await check("partie de l'hote chargee", playing())
-	# ouvrir l'île depuis le carnet, au doigt
-	await press_icon("carnet")
-	await wait(func(): return main.panel is CarnetPanel, 5.0)
-	await tap_tile("amis")
+	# ouvrir l'île au doigt : « Amis » est dans le téléphone, ou dans le carnet quand on n'a pas encore de téléphone
+	await open_outside("amis")
 	await wait(func(): return main.panel is AmisPanel, 5.0)
 	await pause(0.5)
 	await shot("amis_accueil")

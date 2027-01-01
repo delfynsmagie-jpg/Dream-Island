@@ -201,7 +201,7 @@ const PAS := {
 	"quai_cargo": ["Construire le quai des marchandises", "À la mairie, choisis « Je voudrais bâtir… », puis le quai. Il se pose sur l'eau, contre le rivage.", "cargo", "quai_cargo"],
 	"achat_cargo": ["Acheter au gros bateau", "Chaque matin de 8 h à 10 h, le Capitaine Bourlingue vend sa cargaison à moitié prix. À 10 h pile, il repart.", "songe", "quai_cargo"],
 
-	"telephone": ["Ouvrir ton téléphone", "Le petit téléphone, à droite de l'écran. Tes messages, les nouveautés, les événements et tes photos sont dedans.", "telephone", ""],
+	"telephone": ["Ouvrir ton téléphone", "Le petit téléphone, à droite de l'écran. Tes messages, tes amis, tes photos, les nouveautés et les événements sont dedans.", "telephone", ""],
 	"appel": ["Appeler un habitant", "Dans le téléphone, touche « Appels », puis choisis quelqu'un. Il décroche, et il peut même venir te voir.", "parler", ""],
 	"photo": ["Prendre une photo", "Dans le téléphone, touche « Photo ». Cadre, puis appuie. Tes photos restent dans l'album.", "camera", ""],
 

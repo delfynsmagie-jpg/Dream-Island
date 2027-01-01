@@ -10,7 +10,7 @@ N, O, S, R = lire("niveaux.json"), lire("objectifs.json"), lire("succes.json"), 
 
 # cle -> [niveau, image, ce que l'on annonce]
 CLES = {
-    "telephone": [2, "telephone", "Ton téléphone : messages, photos, appels, codes secrets et toutes les nouveautés"],
+    "telephone": [2, "telephone", "Ton téléphone : messages, appels, amis, photos, événements et codes secrets"],
     "maquillage": [3, "maquillage", "Les peintures de visage, chez Boréal"],
     "gestes": [4, "tape", "Les gestes à deux : se taper dans la main, danser, se faire un câlin"],
     "boutons": [5, "bouton", "Des boutons qui ouvrent les portes et allument les lumières, chez Kaki"],

@@ -73,7 +73,7 @@ func _fill() -> void:
 		_grid.remove_child(c)
 		c.queue_free()
 	var all := Album.all()
-	_note.text = "Aucune photo pour l'instant. Ouvre le carnet, puis Photo." if all.is_empty() else "%d photo%s sur %d. Elles restent sur ce téléphone." % [all.size(), "s" if all.size() > 1 else "", Album.PLACE]
+	_note.text = "Aucune photo pour l'instant. Touche « Photo », cadre, puis appuie." if all.is_empty() else "%d photo%s sur %d. Elles restent sur ce téléphone." % [all.size(), "s" if all.size() > 1 else "", Album.PLACE]
 	for n in all:
 		var v := Vignette.new()
 		v.photo = n

@@ -2,6 +2,8 @@ class_name TelephonePanel
 extends Panneau
 ## L'écran d'accueil du téléphone : l'heure, le temps qu'il fait, et une rangée d'applications. Les pastilles rouges disent où regarder.
 
+const COLS := 5
+
 var tel: Telephone
 
 var _grid: GridContainer
@@ -14,23 +16,20 @@ func _init(t: Telephone) -> void:
 
 
 static func apps() -> Array:
-	## [page, nom, pictogramme, couleur, pastille]
+	## [page, nom, pictogramme, couleur, pastille]. Rien de ce qui est dans le carnet, ni la carte et les réglages, toujours en haut de l'écran.
 	var out := [
 		["messages", "Messages", "message", "#6cc9ad", Telephone.unread()], ["appels", "Appels", "telephone", "#5fb98a", 0], ["nouvelles", "Nouveautés", "cloche", "#ff8d78", Nouvelles.unread()],
-		["evenements", "Événements", "calendrier", "#ffb648", 0], ["quetes", "Quêtes", "quete", "#8f7ee6", 0], ["carte", "Carte", "carte", "#4fb3a5", 0],
-		["photo", "Photo", "camera", "#a57ad8", 0], ["album", "Album", "cadre", "#e0679a", 0], ["codes", "Codes", "code", "#5b9be0", Telephone.papers_found()], ["meteo", "Météo", "soleil", "#6cb6e8", 0],
-		["amis", "Amis", "amis", "#6b9be6", 0],
+		["evenements", "Événements", "calendrier", "#ffb648", 0], ["amis", "Amis", "amis", "#6b9be6", 0], ["photo", "Photo", "camera", "#a57ad8", 0], ["album", "Album", "cadre", "#e0679a", 0],
+		["meteo", "Météo", "soleil", "#6cb6e8", 0], ["codes", "Codes", "code", "#5b9be0", Telephone.papers_found()],
 	]
-	if Jeu.open("concours_iles") or Jeu.loose():
-		out.append(["concours", "Concours", "vote", "#f0955a", 0])
-	if Jeu.guest() and not Jeu.partner():
-		return out.filter(func(a: Array) -> bool: return a[0] not in ["quetes", "concours"])      # celles-là se passent sur sa propre île
+	if (Jeu.open("concours_iles") or Jeu.loose()) and (not Jeu.guest() or Jeu.partner()):
+		out.append(["concours", "Concours", "vote", "#f0955a", 0])      # celui-là se passe sur sa propre île
 	return out
 
 
 func _build() -> void:
 	_grid = GridContainer.new()
-	_grid.columns = 6
+	_grid.columns = COLS
 	_grid.add_theme_constant_override("h_separation", 10)
 	_grid.add_theme_constant_override("v_separation", 14)
 	body.add_child(_grid)
@@ -50,9 +49,8 @@ func _layout() -> void:
 	body.position = Vector2(46, 118)
 	body.size = card.size - Vector2(92, 150)
 	var n := _grid.get_child_count()
-	_grid.columns = 6 if n > 10 else 5
-	var rows := ceili(n / float(_grid.columns))
-	var s := Vector2((body.size.x - 10.0 * (_grid.columns - 1)) / _grid.columns, minf(230.0, (body.size.y - 14.0 * (rows - 1)) / rows))
+	var rows := ceili(n / float(COLS))
+	var s := Vector2((body.size.x - 10.0 * (COLS - 1)) / COLS, minf(230.0, (body.size.y - 14.0 * (rows - 1)) / rows))
 	for c: AppliCase in _grid.get_children():
 		c.custom_minimum_size = s.floor()
 

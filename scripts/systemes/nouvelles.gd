@@ -8,7 +8,7 @@ extends Systeme
 const GARDE := 40                    ## au-delà, les plus anciennes s'effacent
 ## ce que l'on annonce quand son niveau est atteint : clé -> [titre, texte, icône, page à ouvrir]
 const OUVERTURES := {
-	"telephone": ["Ton téléphone", "Il est dans ta poche : messages, appels, photos, quêtes, événements et codes secrets.", "telephone", ""],
+	"telephone": ["Ton téléphone", "Il est dans ta poche : messages, appels, amis, photos, événements, météo et codes secrets.", "telephone", ""],
 	"maquillage": ["Les peintures de visage", "Tigre, papillon, pirate… Boréal les fait en trois coups de pinceau, à la couture.", "maquillage", ""],
 	"gestes": ["Les gestes à deux", "Approche-toi d'un habitant ou d'un ami, touche le bouton du sourire, puis « À deux » : on se tape dans la main, on danse, on se serre fort.", "tape", ""],
 	"boutons": ["Les boutons", "Ils ouvrent les portes et allument les lumières. Kaki les vend à l'atelier.", "bouton", ""],

@@ -2618,54 +2618,29 @@ func open_page(what: String) -> void:
 	## Une page du carnet. La page de garde se referme en même temps que celle-ci s'ouvre.
 	var p: Panneau
 	match what:
-		"carte":
-			panel = null
-			_start_controls()
-			_open_map()
-			return
-		"reglages":
-			panel = null
-			_start_controls()
-			_open_settings()
-			return
 		"quetes":
 			open_quests()
 		"potager":
 			open_garden()
-			return
 		"animaux":
 			open_animals()
-			return
 		"dessins":
 			open_drawings()
-			return
-		"histoires", "objectifs", "succes":
-			p = HistoiresPanel.new(what)
+		"succes":
+			p = SuccesPanel.new()
 		"collections":
 			p = CollectionsPanel.new()
 		"recettes":
 			p = EtabliPanel.new("livre")
-		"calendrier":
-			p = CalendrierPanel.new()
-		"evenements":
-			panel = null
-			_start_controls()
-			board.open()
-			return
 		"habitants":
 			p = HabitantsPanel.new()
 		"profil":
 			p = ProfilPanel.new()
-		"amis":
+		"evenements", "amis", "photo":
+			# dans le téléphone, dès qu'on l'a
 			panel = null
 			_start_controls()
-			_open_friends()
-			return
-		"photo":
-			panel = null
-			_start_controls()
-			photo.open()
-			return
+			phone.go_to(what)
 	if p:
 		goals.seen(what)
 		_open_panel(p)

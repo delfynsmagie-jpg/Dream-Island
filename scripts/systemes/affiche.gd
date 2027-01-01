@@ -122,6 +122,14 @@ func open(which := "") -> void:
 	Jeu.stat("panneau")
 	var p := AffichePanel.new(main, which)
 	p.show_place.connect(func(at: Vector2, name_: String, icon: String) -> void: main._open_map([name_, at, icon]))
+	p.month.connect(open_month)
+	main._open_panel(p)
+
+
+func open_month() -> void:
+	## Le mois entier : fêtes, visiteurs et anniversaires.
+	var p := CalendrierPanel.new()
+	p.list.connect(open)
 	main._open_panel(p)
 
 
@@ -322,8 +330,6 @@ func list() -> Array:
 	out.append(_giant())
 	out.append(_islands())
 	out.append(_beasts())
-	if Feuilleton.current() != "":
-		out.append(_tale(Feuilleton.current()))
 	out.append(_stage())
 	out.append(_jobs())
 	out.append_array(_real_feasts())
@@ -452,14 +458,6 @@ func _beasts() -> Dictionary:
 	return {"id": "betes", "nom": "Le concours des compagnons", "tex": Style.icon("coupe"), "couleur": Color("#63b98d"), "heures": "À la jardinerie, aux heures d'ouverture", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.concours_betes), ok, 33.0],
 		"desc": "Trois épreuves pour ton compagnon : la course de haies, la grâce, et la balle rapportée. Demande à Brume.",
 		"lignes": [[Style.icon("coupe"), "Des cocardes d'or, d'argent et de bronze"]], "lieu": main.batiments.threshold("jardinerie") if ok and main.data.id() == "" else Vector2.INF, "repere": "coupe"}
-
-
-func _tale(id: String) -> Dictionary:
-	## L'histoire du moment entre deux habitants.
-	var h := Feuilleton.story(id)
-	var q := Quetes.info("conte:" + id)
-	return {"id": "conte", "nom": h.titre, "tex": Style.icon(h.icone), "couleur": Style.CORAIL, "heures": "En ce moment, sur ton île", "s": ["En ce moment", true, 0.0], "desc": String(h.annonce) + "\n\nMaintenant : " + String(q.desc), "lignes": [[Style.icon("quete"), String(q.sous)]] + q.gain,
-		"lieu": Quetes.place("conte:" + id, main), "repere": "coeur"}
 
 
 func _town(now: float) -> Dictionary:
