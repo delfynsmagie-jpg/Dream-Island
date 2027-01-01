@@ -88,6 +88,10 @@ func _calm(what: String) -> bool:
 		if main.mode == Main.Mode.TITRE:
 			await _again()
 			return true
+		if main.skate.playing != "":
+			await pause(0.6)
+			main.skate.roll_out(true)        # le parc n'a pas de fin : on en sort par la croix
+			await pause(0.4)
 		if main._busy or not main.voile.is_open() or main.mode == Main.Mode.CINEMATIQUE or main.mode == Main.Mode.CHARGEMENT:
 			await real_(func(): return not main._busy and main.voile.is_open() and main.mode not in [Main.Mode.CINEMATIQUE, Main.Mode.CHARGEMENT], 45.0)
 		if _idle():
@@ -279,6 +283,8 @@ func _tour(world: String, room: String) -> void:
 			far.append("à pied, impossible : %s « %s » %s" % [t[0], t[2], t[3]])
 		var name_ := "%s : %s « %s » %s" % [place, t[0], i.label, t[3]]
 		_last = name_
+		if "bavard" in OS.get_cmdline_user_args():
+			log_line("ESSAI %d s %s" % [Time.get_ticks_msec() / 1000, name_])
 		var before := str(_sign_of_life()) + str(int(Jeu.state.songes)) + str(Jeu.state.stats)
 		await act()
 		await pause(0.7)

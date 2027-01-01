@@ -1562,6 +1562,7 @@ func hote_nature() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.state.day = 3
 	Clock.hour = 22.0
+	Jeu.state.minuit["jour"] = Clock.today()      # la lumière de minuit est déjà passée : sur un chemin, elle emporterait le joueur
 	Jeu.state.eclats = Jeu.threshold(12)
 	for t in ["pelle", "hache"]:
 		if not Jeu.state.outils.has(t):
@@ -1637,6 +1638,7 @@ func hote_nature() -> void:
 func ami_nature() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
 	Jeu.state.day = 5
+	Jeu.state.minuit["jour"] = Clock.today()
 	Jeu.state.eclats = Jeu.threshold(3)      # un autre niveau que l'hôte : sa poussière d'étoile ne doit pas dépendre du nôtre
 	for t in ["pelle", "hache"]:
 		if not Jeu.state.outils.has(t):
