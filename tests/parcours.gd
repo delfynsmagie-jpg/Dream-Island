@@ -6858,6 +6858,19 @@ func e_parade() -> void:
 		await check("le samedi a 18 h, leurs chars passent dans la rue", await wait(func(): return is_instance_valid(main.recess._seen), 6.0) and main.recess._seen.floats.size() == 5)
 		await pause(2.5)
 		await shot("parade_samedi")
+		# planté au milieu de la route, devant le premier char : il nous écarte, il ne nous traverse pas
+		var w: Defile = main.recess._seen
+		var lead: Char = w.floats[0]
+		main.player.teleport(Vector2(lead.to_global(Vector3(0.1, 0, 4.2)).x, lead.to_global(Vector3(0.1, 0, 4.2)).z), Vector2(0, 1))
+		var deep := 9.0
+		var until_ := main.recess._seen_t + 5.0
+		while is_instance_valid(w) and main.recess._seen_t < until_:
+			for f: Char in w.floats:
+				var q := f.to_local(main.player.global_position)
+				if absf(q.z) < 1.4:
+					deep = minf(deep, absf(q.x))
+			await get_tree().process_frame
+		await check("un char ne traverse jamais quelqu'un reste sur la route (%.2f m)" % deep, deep > 0.72)
 	Clock.shift -= sat * 86400.0
 
 

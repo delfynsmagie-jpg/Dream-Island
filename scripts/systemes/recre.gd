@@ -26,6 +26,8 @@ const JEUX := {
 }
 ## chaque jour, l'heure où tout le monde se retrouve : ce jeu-là compte double. La parade, elle, n'a la sienne que le samedi
 const HEURES := {"peche": [16.0, 17.0], "soleil": [17.0, 18.0], "parade": [18.0, 19.0], "quiz": [19.0, 20.0]}
+const LARGE := 1.15                  ## demi-largeur et demi-longueur d'un char, avec ce qu'il faut pour un passant
+const LONG := 1.75
 const SAMEDI := 180.0                ## ce jour-là, à cette heure, les habitants défilent : un cortège toutes les trois minutes
 const DUR := ["Facile", "Normal", "Difficile"]
 const PAIE := [15, 40, 75, 110]      ## piécettes, selon les étoiles
@@ -820,6 +822,7 @@ func _watching(delta: float) -> void:
 		return
 	_seen_t += delta
 	_seen.show_at(clampf(_seen_t, 0.0, Defile.lasts()), delta)
+	_make_way(delta)
 	_hush -= delta
 	if _hush <= 0.0:
 		_hush = 0.4
@@ -828,6 +831,23 @@ func _watching(delta: float) -> void:
 			_seen.act_of(randi() % _seen.floats.size(), randi() % 3)
 	if _seen_t > Defile.lasts() + Parade.FIN:
 		_stop_watching()
+
+
+func _make_way(delta: float) -> void:
+	## Un char arrive sur nous : on s'écarte sur le côté, il ne nous traverse jamais.
+	var p := main.player
+	if p.locked or p.sitting or p.swimming or not p.visible:
+		return
+	for f: Char in _seen.floats:
+		var d := f.to_local(p.global_position)
+		if absf(d.x) > LARGE or d.z > LONG + 0.9 or d.z < -LONG:
+			continue
+		var side := signf(d.x) if absf(d.x) > 0.05 else 1.0
+		var out := f.global_basis.x * side
+		var to := main.walk.slide(p.pos2(), Vector2(out.x, out.z) * minf(LARGE - absf(d.x), delta * 3.4), Player.RADIUS)
+		p.global_position.x = to.x
+		p.global_position.z = to.y
+		return
 
 
 func _stop_watching() -> void:
