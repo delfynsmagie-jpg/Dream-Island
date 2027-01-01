@@ -496,7 +496,7 @@ func _migrate(d: Dictionary) -> Dictionary:
 	if int(d.get("version", 1)) < 5 and d.get("started", false):
 		Monde.parceller(d.world)         # 0.8.2 : les carrés bêchés deviennent des parcelles
 	if int(d.get("version", 1)) < 6 and d.get("started", false) and not d.world.has("plan"):
-		d.world["plan"] = Village.PLAN if d.world.has("creatif") else 1      # 0.9.1 : les rues du village (voir Village.ranger)
+		d.world["plan"] = Village.PLAN if d.world.has("creatif") else 1      # 0.9.1 : les rues du village (voir Village.relier)
 	if int(d.get("version", 1)) < 7:
 		d.eclats = lengthen(int(d.eclats))      # 0.10 : les niveaux sont plus longs, chacun garde le sien
 	if int(d.get("version", 1)) < 8 and d.get("started", false):
@@ -507,6 +507,17 @@ func _migrate(d: Dictionary) -> Dictionary:
 		Monde.elargir(d.world)           # 0.25 : deux plaines de plus au nord de l'île
 		if d.get("started", false):
 			d.flags["ile_nord"] = 1
+	if not d.world.has("nu"):
+		# 0.27 : plus aucun décor ajouté par le jeu, et tous les bâtiments se déplacent
+		var was := Village.common(d.world)
+		var had: Dictionary = d.world.get_or_add("commun", {})
+		for item: String in was:
+			had[item] = maxi(int(had.get(item, 0)), int(was[item]))      # ils nous sont donnés, pas à revendre
+		Monde.degarnir(d.world, d.reserve)
+		if d.get("quests", {}).get("pierre", "") == "finie":
+			Monde.lever_camp(d.world, d.reserve)
+		if d.get("started", false) and not d.world.has("creatif"):
+			d.flags["ile_nue"] = 1
 	d.version = VERSION
 	Monde.degager(d.get("world", {}))    # 0.23 : un rocher sur la passerelle empêchait d'entrer à l'aéroport
 	Galerie.tidy(d)                      # un achat remboursé repart d'où il vient

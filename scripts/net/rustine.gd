@@ -326,7 +326,7 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 		if v.get("s") is String and String(v.s).length() < 24:
 			o["s"] = String(v.s)
 		if v.has("fixe") and s == "poses":
-			o["fixe"] = 1
+			o["fixe"] = Protocole.num(v.fixe, 1, 2, 1)
 		if v.has("off"):
 			o["off"] = bool(v.off)
 		if v.has("b"):

@@ -190,7 +190,7 @@ func _facts(a: Voisin, b: Voisin) -> Dictionary:
 		var ks: Array = Jeu.monde.champs.keys().filter(func(k: String) -> bool: return Jeu.monde.champs[k].has("c"))
 		if not ks.is_empty():
 			f["potager"] = Db.item_name(Jeu.monde.champs[ks[randi() % ks.size()]].c)
-		var ps: Array = Jeu.monde.poses.values().filter(func(o: Dictionary) -> bool: return not o.has("fixe") and Db.items[o.i].get("cat", "") in ["deco", "jeux", "lumiere", "nature"])
+		var ps: Array = Jeu.monde.poses.values().filter(func(o: Dictionary) -> bool: return int(o.get("fixe", 0)) != 1 and Db.items[o.i].get("cat", "") in ["deco", "jeux", "lumiere", "nature"])
 		if not ps.is_empty():
 			f["decor"] = Db.item_name(ps[randi() % ps.size()].i).to_lower()
 		if main.player.ride.id != "":

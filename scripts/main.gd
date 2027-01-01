@@ -383,9 +383,6 @@ func _build_systems() -> void:
 		s.setup(self)
 
 
-var tidied := 0                      ## magasins déplacés par le dernier rangement du village, -1 s'il a fallu y renoncer
-
-
 var _shown := {}                     ## l'île actuellement construite à l'écran, et son jour
 var _shown_day := 0
 
@@ -466,18 +463,9 @@ func load_island() -> void:
 		if added > 0:
 			outside.reserved = batiments.reserved()
 			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
-				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Les maisons se déplacent en mode construction ; les magasins, eux, restent le long des rues.\n\nAubin"))
-		match String(Jeu.monde.get("a_faire", "")):
-			"ranger":
-				Jeu.monde.erase("a_faire")
-				tidied = Village.ranger(self)
-				if tidied < 0:               # impossible sans rien enfermer : l'île d'avant, avec ses allées
-					await load_island()
-					return
-				outside.reserved = batiments.reserved()
-			"relier":
-				Jeu.monde.erase("a_faire")
-				Village.relier(self)
+				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Et en mode construction, tout se déplace : les maisons, les magasins, et même la mairie.\n\nAubin"))
+		if int(Jeu.monde.get("plan", Village.PLAN)) < Village.PLAN:
+			Village.relier(self)             # une partie d'avant les rues : chaque porte reçoit son allée, personne ne bouge
 	if not Jeu.away():
 		if Jeu.monde.has("libre"):
 			for id: String in Jeu.monde.batiments:

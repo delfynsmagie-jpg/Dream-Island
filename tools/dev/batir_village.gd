@@ -1,6 +1,6 @@
 extends Node
 ## Dessine le village d'une île neuve : les rues, les places, les magasins alignés le long des rues, une allée devant chaque
-## porte, et le mobilier de rue. Respecte les vraies règles de pose et enregistre le tout dans data/village.json.
+## porte. Aucun mobilier : décorer, c'est l'affaire du joueur. Respecte les vraies règles de pose et enregistre le tout dans data/village.json.
 ## À relancer après tools/art/island.py ou si un bâtiment change de taille.
 ## godot --headless --path . res://tools/dev/batir_village.tscn
 
@@ -18,7 +18,6 @@ const RUES := [
 ]
 ## places : [style, forme]
 const PLACES := [[ETOILE, "carre", -14.2, 0.7, -0.6, 5.7], [ETOILE, "rond", 44.0, 6.0, 5.7]]
-const LAMPES := 8.5                  ## mètres entre deux réverbères
 
 var W := {}
 var world: IslandWorld
@@ -29,7 +28,6 @@ var garden := Prairie.new()
 var D: IslandData
 var po: Poses
 var na: Nature
-var lignes := []                     ## rues : [nom, largeur, points serrés]
 
 
 class Prairie:
@@ -43,14 +41,10 @@ func _ready() -> void:
 	Clock.tour = 40
 	Jeu.state.world = Monde.nouveau(1, true)
 	var before := {}
-	for l: String in ["arbres", "buissons", "rochers", "fleurs", "poses"]:
+	for l: String in ["arbres", "buissons", "rochers", "fleurs"]:
 		before[l] = Jeu.monde[l].keys()
 	_mount()
 	_roads()
-	for id: String in po.store.keys():         # l'ancien éclairage laisse la place à celui des rues
-		if po.store[id].i in ["lampadaire", "banc"] and Vector2(po.store[id].x, po.store[id].z).y > -12.0:
-			po.take_away(id)
-			po.store.erase(id)
 	for b: String in Village.PLACES:
 		if b in Village.A_L_EAU:             # sur l'eau, à une place fixe
 			_clear_for(b, Vector2(Village.PLACES[b][0], Village.PLACES[b][1]), Village.PLACES[b][2])
@@ -71,10 +65,7 @@ func _ready() -> void:
 	Voirie.refresh(self, Jeu.monde)
 	_clear_paths()
 	walk.build_grid()
-	var kept: Array = po.store.keys()
-	_furnish()
-	walk.build_grid()
-	var out := {"batiments": {}, "partis": {}, "mobilier": [], "chemins": Jeu.monde.chemins}
+	var out := {"batiments": {}, "partis": {}, "chemins": Jeu.monde.chemins}
 	for b: String in Village.PLACES:
 		if not Jeu.monde.batiments.has(b):
 			continue
@@ -86,14 +77,10 @@ func _ready() -> void:
 		print("SANS CHEMIN ", id)
 	for l: String in before:
 		out.partis[l] = before[l].filter(func(id: String) -> bool: return not Jeu.monde[l].has(id))
-	for id: String in po.store:
-		if id not in kept:
-			var o: Dictionary = po.store[id]
-			out.mobilier.append([o.i, o.x, o.z, o.r, int(o.get("v", 0))])
 	var f := FileAccess.open("res://data/village.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()
-	print("VILLAGE batiments=%d chemins=%d mobilier=%d partis=%s" % [out.batiments.size(), out.chemins.size(), out.mobilier.size(), out.partis.keys().map(func(l: String) -> String: return "%s %d" % [l, out.partis[l].size()])])
+	print("VILLAGE batiments=%d chemins=%d partis=%s" % [out.batiments.size(), out.chemins.size(), out.partis.keys().map(func(l: String) -> String: return "%s %d" % [l, out.partis[l].size()])])
 	get_tree().quit()
 
 
@@ -154,7 +141,6 @@ func _roads() -> void:
 			var t := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]) / 6.0
 			c.add_point(pts[i], -t if i > 0 else Vector2.ZERO, t if i < pts.size() - 1 else Vector2.ZERO)
 		var line := c.get_baked_points()
-		lignes.append([r[0], r[2], line])
 		for p in line:
 			for q in Voirie._around(D, p, float(r[2]) * 0.5):
 				_cell(q, r[1])
@@ -245,85 +231,3 @@ func _clear_paths() -> void:
 			if [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)].any(func(q: Vector2) -> bool: return D.height(t.x, t.z) > 0.1 and D.zone(t.x + q.x, t.z + q.y) == IslandData.Zone.CHEMIN):
 				na.take_away(l[1], id)
 				Jeu.monde[l[0]].erase(id)
-
-
-# --- mobilier de rue ------------------------------------------------------------------------------------------------------------
-
-func _put(item: String, p: Vector2, r: float, v := 0, slack := 0.8) -> bool:
-	for ring in int(slack / 0.2) + 1:
-		for k in (1 if ring == 0 else 10):
-			var c := p + Vector2.from_angle(k * TAU / 10.0) * ring * 0.2
-			if po.check(item, c.x, c.y, r) != "" or not _off_road(item, c, r):
-				continue
-			for id: String in Jeu.monde.fleurs.keys():
-				if Vector2(Jeu.monde.fleurs[id].x, Jeu.monde.fleurs[id].z).distance_to(c) < 0.6:
-					na.take_away("fleur", id)
-					Jeu.monde.fleurs.erase(id)
-			var id := Monde.poser(Jeu.monde.poses, Jeu.monde, item, c.x, c.y, r, v)
-			po.put(id)
-			if _squeezes(c):                 # trop près d'un mur : le bâtiment lui-même serait à l'étroit
-				po.take_away(id)
-				po.store.erase(id)
-				continue
-			return true
-	print("SANS PLACE %s (%.1f, %.1f)" % [item, p.x, p.y])
-	return false
-
-
-func _squeezes(c: Vector2) -> bool:
-	for b: String in Jeu.monde.batiments:
-		var o: Dictionary = Jeu.monde.batiments[b]
-		if b != "maison" and Vector2(o.x, o.z).distance_to(c) < 6.5 and batiments.check(b, o.x, o.z, o.r, b).contains("gêne"):
-			return true
-	return false
-
-
-func _off_road(item: String, c: Vector2, r: float) -> bool:
-	## Le mobilier borde la rue ; sur une place pavée, il a le droit d'être sur les dalles.
-	var h := Poses.half_of(Db.items[item])
-	for q: Vector2 in [Vector2.ZERO, h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
-		var p := c + q.rotated(-deg_to_rad(r))
-		if D.zone(p.x, p.y) == IslandData.Zone.CHEMIN and terrain.style_at(p) != ETOILE:
-			return false
-	return true
-
-
-func _furnish() -> void:
-	# la place du village
-	_put("fontaine", Vector2(-5.0, 3.9), 0.0)
-	for q: Array in [["banc", -7.6, 5.3, 180.0], ["banc", -2.4, 5.3, 180.0], ["jardiniere", -12.6, 5.35, 0.0], ["jardiniere", -3.9, 5.45, 0.0], ["horloge_place", -1.0, 2.0, 0.0], ["reverbere", -13.7, 5.2, 0.0], ["reverbere", -0.9, 5.2, 0.0], ["reverbere", -7.2, -0.8, 0.0]]:
-		_put(q[0], Vector2(q[1], q[2]), q[3])
-	# la place du kiosque
-	for k in 6:
-		var a := TAU * (k + 0.5) / 6.0
-		var p := Vector2(44.0, 6.0) + Vector2.from_angle(a) * 5.0
-		_put("reverbere" if k % 2 == 0 else "banc", p, rad_to_deg(atan2(44.0 - p.x, 6.0 - p.y)))
-	# deux jardinières encadrent chaque porte, un peu en retrait
-	for b: String in Village.PLACES:
-		if b in ["kiosque", "gare", "port", "grand_port", "musee"] or not Jeu.monde.batiments.has(b):
-			continue
-		var o: Dictionary = Jeu.monde.batiments[b]
-		for s: float in [-1.0, 1.0]:
-			var q := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s * (Batiments.half_of(b).x - 0.55), Batiments.half_of(b).y + 0.52)
-			_put("jardiniere", q, float(o.r), 0, 0.2)
-	# des réverbères de part et d'autre, en quinconce
-	for l: Array in lignes:
-		if l[0] == "Allée des nuages":
-			continue
-		var pts: PackedVector2Array = l[2]
-		var run := LAMPES * 0.55
-		var side := 1.0
-		for i in range(1, pts.size()):
-			run += pts[i].distance_to(pts[i - 1])
-			if run < LAMPES:
-				continue
-			var u := (pts[i] - pts[i - 1]).normalized()
-			var p := pts[i] + u.orthogonal() * side * (float(l[1]) * 0.5 + 0.62)
-			if po.store.values().any(func(o: Dictionary) -> bool: return o.i in ["lampadaire", "reverbere"] and Vector2(o.x, o.z).distance_to(p) < 5.0) or D.zone(p.x, p.y) == IslandData.Zone.CHEMIN:
-				continue
-			if _put("reverbere", p, rad_to_deg(atan2(-u.orthogonal().x * side, -u.orthogonal().y * side)), 0, 0.6):
-				run = 0.0
-				side = -side
-	# où s'asseoir : au bout des rues, face à la rivière, et devant le musée
-	for q: Array in [["banc", -0.4, 12.0, 90.0], ["banc", -20.9, 11.7, 0.0], ["banc", 31.0, 16.0, 0.0], ["banc", -21.0, 21.7, 0.0], ["panneau", 16.0, 8.4, 0.0], ["buis_boules", 22.4, 15.9, 0.0], ["buis_boules", 28.9, 15.9, 0.0]]:
-		_put(q[0], Vector2(q[1], q[2]), q[3])

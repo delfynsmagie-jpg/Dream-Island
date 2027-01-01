@@ -1040,7 +1040,7 @@ func confirm() -> bool:
 			rec["v"] = ghost.v
 			rec["h"] = snappedf(ghost.h, 0.01)
 			if fresh and not main.inside and not Jeu.creative() and Village.lent(Jeu.monde, ghost.item) > 0:
-				rec["fixe"] = 1          # un meuble du village ressort de la réserve
+				rec["fixe"] = 2          # un cadeau du village ressort de la réserve : il compte comme le nôtre, mais ne se vend pas
 			if not fence.is_empty():
 				rec["pret"] = int(fence.qui)
 			if ghost.has("s"):

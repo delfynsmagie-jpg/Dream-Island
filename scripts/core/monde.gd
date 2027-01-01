@@ -5,14 +5,16 @@ extends RefCounted
 
 const PRIS := {"fleurs": {}, "rivage": [], "trouvailles": [], "champignons": [], "fruits": {}, "bois": {}, "rochers": {}, "buissons": {}, "fouilles": [], "trous": {}, "plongee": [], "grotte": {}}
 
-## mobilier présent au premier matin : objet, x, z, angle
+## le seul objet présent au premier matin, avec la boîte aux lettres : sans lui, rien ne se fabrique
+const ETABLI := ["etabli", -14.8, 0.0, 22.0]
+## jusqu'à la 0.26, le jeu décorait l'île. Cette liste ne sert plus qu'à reconnaître ces objets-là dans une ancienne partie
 const MOBILIER := [
 	["lampadaire", -7.2, 3.9, 200.0], ["lampadaire", 3.6, 2.4, 170.0], ["lampadaire", 13.6, -0.6, 0.0], ["lampadaire", -11.4, 13.0, 90.0],
 	["lampadaire", -10.6, 27.0, 90.0], ["lampadaire", -27.6, -9.0, 60.0],
 	["banc", -1.4, 3.7, 186.0], ["banc", 1.6, -5.4, 156.0], ["banc", -12.9, 25.0, 25.0], ["banc", -16.4, -31.4, 238.0],
 	["etabli", -14.8, 0.0, 22.0], ["panneau", -7.9, 4.9, 20.0], ["cloture", -19.6, 0.4, 100.0], ["cloture", -19.4, -1.0, 96.0], ["cloture", -18.7, 2.4, 40.0],
 ]
-## le camp d'Aubin, à l'est du pont : lui aussi se déplace
+## le camp d'Aubin, à l'est du pont : lui aussi se déplace. Quand Aubin s'installe à la mairie, il nous le donne (voir lever_camp)
 const CAMP := [["tente", 22.4, 0.4, 312.0], ["feu", 19.5, 3.0, 23.0], ["rondin", 17.75, 3.5, 74.0], ["rondin", 20.1, 4.8, 198.0], ["telescope", 23.4, 4.9, 100.0], ["caisse", 20.85, -0.75, 28.6]]
 ## pièce du premier matin : objet, x, z, angle, couleur, hauteur
 const CHAMBRE := [
@@ -56,8 +58,8 @@ static func nouveau(graine: int, nu := false) -> Dictionary:
 		if f.t == "-":
 			continue
 		w.fleurs["f%d" % i] = {"t": f.t, "c": int(f.c), "x": f.x, "z": f.z}
-	for m in MOBILIER:
-		w.poses[poser(w.poses, w, m[0], m[1], m[2], m[3])]["fixe"] = 1
+	w["nu"] = 1                          # rien que la nature : décorer, c'est l'affaire du joueur (voir degarnir)
+	w.poses[poser(w.poses, w, ETABLI[0], ETABLI[1], ETABLI[2], ETABLI[3])]["fixe"] = 1
 	w.batiments["maison"] = {"b": "maison", "x": L.maison.x, "z": L.maison.z, "r": L.maison.rot, "j": 0}
 	liberer(w)
 	if not nu:
@@ -73,6 +75,7 @@ static func creative(graine: int) -> Dictionary:
 	## Une île nue : le relief, l'eau, l'herbe, et rien d'autre. Tout reste à construire.
 	var w := vide(graine)
 	w["creatif"] = 1
+	w["nu"] = 1
 	w["libre"] = 1
 	w["nord"] = 1
 	w["plan"] = Village.PLAN
@@ -105,8 +108,6 @@ static func _village(w: Dictionary) -> void:
 		w.batiments[b] = {"b": b, "x": V.batiments[b][0], "z": V.batiments[b][1], "r": V.batiments[b][2], "v": 0, "j": 0}
 	for k: String in V.chemins:
 		w.chemins[k] = int(V.chemins[k])
-	for m: Array in V.mobilier:
-		w.poses[poser(w.poses, w, m[0], m[1], m[2], m[3], int(m[4]))]["fixe"] = 1
 	w["plan"] = Village.PLAN
 	w["ports"] = 1                       # les deux ports sont au bord de l'eau (voir Village.harbours)
 
@@ -253,6 +254,51 @@ static func fixer(w: Dictionary) -> void:
 		var o: Dictionary = w.poses[id]
 		if MOBILIER.any(func(m: Array) -> bool: return m[0] == o.i and Vector2(m[1], m[2]).distance_to(Vector2(o.x, o.z)) < 0.05):
 			o["fixe"] = 1
+
+
+static func degarnir(w: Dictionary, reserve: Dictionary) -> int:
+	## 0.27 : le joueur décore son île de A à Z. Le mobilier que le jeu avait mis (réverbères, bancs, bacs à fleurs, clôtures, fontaine…)
+	## rejoint sa réserve s'il est encore à la place où le jeu l'avait posé. Ce que le joueur a déplacé reste : c'est lui qui l'a voulu là.
+	## Rend le nombre d'objets rangés.
+	if w.has("nu"):
+		return 0
+	w["nu"] = 1
+	if w.has("creatif"):
+		return 0
+	var L: Dictionary = Db.read_json("res://data/decor_retire.json")
+	var at := {}
+	for m: Array in L.rues:
+		at.get_or_add(m[0], []).append(Vector2(m[1], m[2]))
+	return _reprendre(w, reserve, at)
+
+
+static func lever_camp(w: Dictionary, reserve: Dictionary) -> int:
+	## Aubin a son bureau : sa tente, son feu et ses rondins, s'ils n'ont pas bougé, vont dans la réserve du joueur.
+	var at := {}
+	for m: Array in CAMP:
+		at.get_or_add(m[0], []).append(Vector2(m[1], m[2]))
+	return _reprendre(w, reserve, at)
+
+
+static func _reprendre(w: Dictionary, reserve: Dictionary, at: Dictionary) -> int:
+	## Range dans la réserve les objets du jeu restés à ces places ; les autres deviennent ceux du joueur.
+	var n := 0
+	for id: String in w.poses.keys():
+		if not w.poses.has(id):
+			continue
+		var o: Dictionary = w.poses[id]
+		if int(o.get("fixe", 0)) != 1 or not at.has(o.i):
+			continue
+		if not at[o.i].any(func(p: Vector2) -> bool: return p.distance_to(Vector2(o.x, o.z)) < 0.06):
+			o["fixe"] = 2                    # déplacé à la main
+			continue
+		for k: String in w.poses.keys():
+			if k == id or String(w.poses[k].get("s", "")) == id:
+				var item: String = w.poses[k].i
+				reserve[item] = int(reserve.get(item, 0)) + 1
+				w.poses.erase(k)
+				n += 1
+	return n
 
 
 static func poser(liste: Dictionary, w: Dictionary, objet: String, x: float, z: float, r: float, v := 0, h := 0.0) -> String:

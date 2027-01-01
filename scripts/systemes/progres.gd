@@ -547,8 +547,8 @@ static func reputation() -> Dictionary:
 	var decor := {}
 	var placed := 0
 	for p: Dictionary in w.poses.values():
-		if p.has("fixe"):
-			continue                     # le mobilier des rues était là avant le joueur
+		if int(p.get("fixe", 0)) == 1:
+			continue                     # mis là par le jeu, pas par le joueur
 		placed += 1
 		decor[p.i] = int(decor.get(p.i, 0)) + 1
 	var kinds := decor.size()

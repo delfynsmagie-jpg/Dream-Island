@@ -13,7 +13,7 @@ const PLACES := {
 	"galerie": [17.2, -3.4, 0.0],
 }
 const A_L_EAU := ["port", "grand_port"]      ## les deux ports sont bâtis sur l'eau : leur place ne se discute pas
-const PLAN := 2                      ## numéro du plan du village ; « 1 » dans une partie commencée avant les rues, « 0 » : à ranger
+const PLAN := 2                      ## numéro du plan du village ; moins, dans une partie commencée avant les rues : chaque porte y reçoit son allée (voir relier)
 const EN_PLACE := ["kiosque"]        ## celui-là est au milieu de sa place, sur les pavés
 const VERT := {"arbres": 0.8, "buissons": 0.55, "rochers": 0.55, "fleurs": 0.1}      ## verdure et place qu'elle prend
 
@@ -57,80 +57,27 @@ static func on_path(D: IslandData, b: String, c: Vector2, r: float) -> bool:
 	return false
 
 
-static func ranger(main: Main) -> int:
-	## Une partie commencée avant les rues reçoit le nouveau plan : rues, places, magasins alignés, réverbères. Tout ce que le
-	## joueur a posé, planté, cultivé, peint ou modelé reste où c'est, et les maisons aussi : rues et magasins s'arrangent autour.
-	## Au moindre lieu devenu inaccessible, rien n'est changé. Rend le nombre de magasins déplacés, -1 si l'on a renoncé.
-	var w: Dictionary = Jeu.state.world
-	var V: Dictionary = Db.village
-	var before := w.duplicate(true)
-	var stock := Jeu.state.reserve.duplicate(true) as Dictionary
-	var D := main.world.data
-	var te := main.terrain
-	# l'ancien plan s'efface, là où personne n'y a touché
-	for k: String in Db.village_avant.chemins:
-		if int(w.chemins.get(k, -1)) == int(Db.village_avant.chemins[k]):
-			te.set_cell(k, -1)
-	for k: String in w.chemins.keys():
-		if int(w.chemins[k]) >= Voirie.AUTO:
-			te.set_cell(k, -1)
-	# les magasins se lèvent
-	var old := {}
-	for id: String in w.batiments.keys():
-		if PLACES.has(w.batiments[id].b):
-			old[id] = w.batiments[id]
-			main.batiments.take_away(id)
-			w.batiments.erase(id)
-	# le mobilier d'origine aussi
+static func pack_camp(main: Main) -> int:
+	## Aubin a son bureau à la mairie : il nous laisse sa tente, son feu et ses rondins. Rend le nombre d'objets rangés dans la réserve.
+	var w: Dictionary = Jeu.monde
+	var gone := w.duplicate(true)
+	var mine := {}
+	if Monde.lever_camp(gone, mine) == 0:
+		return 0
 	for id: String in w.poses.keys():
-		var o: Dictionary = w.poses[id]
-		if o.has("fixe") and o.i in ["lampadaire", "banc"] and float(o.z) > -12.0:
+		if not gone.poses.has(id):
 			main.outside.take_away(id)
 			w.poses.erase(id)
-	# les rues d'abord : elles contournent ce que le joueur a mis là
-	for k: String in V.chemins:
-		var v := int(V.chemins[k])
-		var c := te._ij(k)
-		var p := te.pos_of(c)
-		if v >= Voirie.AUTO or w.chemins.has(k) or not te.can_pave(c) or main.garden.covers(p.x, p.y) or main.batiments.covers(p.x, p.y, 0.3) or mine(main, p):
-			continue
-		te.set_cell(k, v)
-	te.repaint_all()
-	_clear(main, w)
-	# chaque magasin à sa place, ou au plus près
-	var moved := 0
-	for id: String in PLACES:
-		var was: Array = old.keys().filter(func(k: String) -> bool: return old[k].b == id)
-		if was.is_empty():
-			continue
-		var o: Dictionary = old[was[0]]
-		if not _place(main, w, id):
-			w.batiments[was[0]] = o
-			main.batiments.put(was[0])
-			continue
-		var now: Dictionary = w.batiments[id]
-		now["v"] = int(o.get("v", 0))
-		main.batiments.refresh(id)
-		if Vector2(now.x, now.z).distance_to(Vector2(o.x, o.z)) > 0.5:
-			moved += 1
+		elif gone.poses[id].has("fixe"):
+			w.poses[id]["fixe"] = gone.poses[id].fixe
+	var n := 0
+	for item: String in mine:
+		Jeu.add_stock(item, int(mine[item]))
+		n += int(mine[item])
 	main.walk.build_grid()
-	Voirie.refresh(main, w)
-	_clear(main, w)
+	main.world.refresh_grass(Vector2(20.5, 2.0), 7.0)
 	main.outside.reserved = main.batiments.reserved()
-	for m: Array in V.mobilier:
-		if main.outside.check(m[0], m[1], m[2], m[3]) == "":
-			var id := Monde.poser(w.poses, w, m[0], m[1], m[2], m[3], int(m[4]))
-			w.poses[id]["fixe"] = 1
-			main.outside.put(id)
-	main.walk.build_grid()
-	w["plan"] = PLAN
-	if main.chantier.blocked_place() != "" or missing(w) != missing(before):
-		before["plan"] = PLAN
-		before["a_faire"] = "relier"     # à défaut, chaque porte reçoit au moins son allée
-		Jeu.state.world = before
-		Jeu.state.reserve = stock
-		return -1
-	return moved
+	return n
 
 
 static func common(w: Dictionary) -> Dictionary:
@@ -154,16 +101,6 @@ static func lent(w: Dictionary, item: String) -> int:
 	## Ceux qui attendent dans la réserve qu'on leur trouve une place.
 	var n := int((w.get("commun", {}) as Dictionary).get(item, 0))
 	return maxi(0, n - int(common(w).get(item, 0))) if n > 0 else 0
-
-
-static func astray() -> bool:
-	## Un magasin au moins est loin de la place que le plan lui donne.
-	var w: Dictionary = Jeu.state.world
-	for o: Dictionary in w.batiments.values():
-		var at: Array = Db.village.batiments.get(o.b, [])
-		if not at.is_empty() and Vector2(o.x, o.z).distance_to(Vector2(at[0], at[1])) > 2.5:
-			return true
-	return false
 
 
 static func relier(main: Main) -> void:

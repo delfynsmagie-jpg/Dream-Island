@@ -90,6 +90,10 @@ func load_world() -> void:
 		Jeu.set_flag("lettre_nord")
 		deliver("aubin", "Deux plaines de plus", fill("{nom},\n\nCe matin, je suis allé me baigner au nord. Il n'y avait plus d'eau. Il y avait de l'herbe.\n\nL'île s'est étirée : deux grandes plaines, de chaque côté de la falaise. De quoi bâtir tout ce que tu as en tête. Rien de ce que tu avais posé n'a bougé, j'ai mesuré avec un mètre. Enfin, avec un bâton.\n\nAubin"))
 		main.news.push("L'île a grandi !", Style.icon("carte"), [[null, "Deux nouvelles plaines au nord, à gauche et à droite de la falaise"], [Style.icon("construire"), "De la place pour bâtir. Rien de ce qui était là n'a bougé"]])
+	if Jeu.flag("ile_nue") and not Jeu.flag("lettre_nue") and Jeu.flag("rencontre_aubin"):
+		Jeu.set_flag("lettre_nue")
+		deliver("aubin", "Ton île, de A à Z", fill("{nom},\n\nJ'avais mis des réverbères, des bancs et des bacs à fleurs un peu partout. Trop partout. C'est ton île : c'est à toi de la décorer.\n\nJ'ai tout rangé dans ta réserve. C'est à toi, maintenant. Tu les mets où tu veux, ou tu ne les mets pas.\n\nEt j'ai posé des roulettes sous les bâtiments. Tous. Même la mairie. J'étais dedans. Touche « Construire », puis un bâtiment : il se déplace.\n\nAubin"))
+		main.news.push("Ton île, de A à Z", Style.icon("construire"), [[Style.icon("maison"), "Tous les bâtiments se déplacent, les magasins aussi"], [Style.icon("ranger"), "Le décor posé par le jeu est dans ta réserve : il est à toi"]], Style.MENTHE, 7.0)
 	if Jeu.flag("ile_agrandie") and not Jeu.flag("lettre_ile"):
 		Jeu.set_flag("lettre_ile")
 		deliver("aubin", "L'île a grandi !", fill("{nom},\n\nL'île s'est étirée dans son sommeil. Maintenant, il y a deux grandes plaines, une à l'est et une à l'ouest. De la place pour des magasins, des maisons, et même une sieste très longue.\n\nAutre bonne nouvelle : j'ai posé un établi devant ta porte. Tu peux y fabriquer une hache, une pelle, une canne à pêche…\n\nEt dans le mode construction, un nouvel onglet permet de dessiner des falaises et des rivières.\n\nAubin"))

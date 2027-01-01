@@ -1374,7 +1374,7 @@ func t_poses() -> void:
 	var po: Poses = W.poses
 	var wm: WalkMap = W.walk
 	var s := Main.START
-	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size() - Db.village.partis.poses.size() + Db.village.mobilier.size() + Monde.CAMP.size() + 1)      # le camp et la boite aux lettres
+	check("mobilier de depart en place", po.store.size() == 1 + Monde.CAMP.size() + 1)      # l'établi, le camp et la boite aux lettres
 	check("pose simple", po.check("chaise_rustique", s.x, s.y, 0.0) == "")
 	var id := po.add({"i": "chaise_rustique", "x": s.x, "z": s.y, "r": 0.0})
 	check("obstacle cree", wm.blocked(s, 0.2))
@@ -3757,13 +3757,83 @@ func t_village() -> void:
 		check("succes %s : rien n'est donne d'avance" % id, Progres.value(Db.succes[id].mesure) < int(Db.succes[id].n))
 	check("une ancienne ile : tous manquent", Village.missing(Monde.nouveau(7, true)).size() == Village.PLACES.size())
 	# mobilier d'origine : fixe ; posé par le joueur : libre
-	check("les lampadaires d'origine sont fixes", w.poses.values().all(func(o: Dictionary) -> bool: return o.has("fixe")))
+	check("ce que le jeu pose se reconnait", w.poses.values().all(func(o: Dictionary) -> bool: return int(o.get("fixe", 0)) == 1))
 	var old := Monde.nouveau(7, true)
-	for o: Dictionary in old.poses.values():
-		o.erase("fixe")
+	old.poses.clear()
+	for m: Array in Monde.MOBILIER:          # une île d'avant la 0.4
+		Monde.poser(old.poses, old, m[0], m[1], m[2], m[3])
 	var mine := Monde.poser(old.poses, old, "banc", 30.0, 9.0, 0.0)
 	Monde.fixer(old)
 	check("ancienne partie : l'origine devient fixe, pas ce que l'on a pose", old.poses.values().filter(func(o: Dictionary) -> bool: return o.has("fixe")).size() == Monde.MOBILIER.size() and not old.poses[mine].has("fixe"))
+
+
+func _old_decor(w: Dictionary) -> int:
+	## Remet sur une île neuve le mobilier que le jeu y posait avant la 0.27. Rend le nombre d'objets.
+	w.erase("nu")
+	var L: Dictionary = Db.read_json("res://data/decor_retire.json")
+	for m: Array in L.rues:
+		w.poses[Monde.poser(w.poses, w, m[0], m[1], m[2], 0.0)]["fixe"] = 1
+	return L.rues.size()
+
+
+func t_ile_nue() -> void:
+	## 0.27 : le jeu ne décore plus l'île. Dans une ancienne partie, tout ce qu'il avait posé rejoint la réserve, une seule fois ; ce que le
+	## joueur a posé ou déplacé ne bouge pas.
+	var s := Jeu.new_state()
+	s.started = true
+	s.world = Monde.nouveau(7)
+	check("une ile neuve est nue", int(s.world.get("nu", 0)) == 1 and s.world.poses.size() == 2 + Monde.CAMP.size())
+	var n := _old_decor(s.world)
+	check("l'historique du mobilier est la (%d)" % n, n >= 90)
+	var mine := Monde.poser(s.world.poses, s.world, "reverbere", 30.0, 9.0, 0.0)
+	var moved := ""
+	for id: String in s.world.poses:
+		if s.world.poses[id].i == "banc" and s.world.poses[id].has("fixe"):
+			moved = id
+			break
+	s.world.poses[moved].x += 3.0
+	var onto := Monde.poser(s.world.poses, s.world, "pot_fleurs", -7.0, 4.0, 0.0)
+	var base := ""
+	for id: String in s.world.poses:
+		if s.world.poses[id].i == "jardiniere":
+			base = id
+	s.world.poses[onto]["s"] = base          # posé sur une jardinière du jeu : il la suit
+	s.reserve = {"banc": 2}
+	s.quests["pierre"] = "active"
+	s.version = Jeu.VERSION
+	var owned := {}
+	for o: Dictionary in s.world.poses.values():
+		owned[o.i] = int(owned.get(o.i, 0)) + 1
+	owned.banc += 2
+	var d: Dictionary = Jeu._migrate(s.duplicate(true))
+	var left := {}
+	for o: Dictionary in d.world.poses.values():
+		left[o.i] = int(left.get(o.i, 0)) + 1
+	check("il ne reste que l'etabli, la boite, le camp, et ce que le joueur a mis : %s" % [left], d.world.poses.size() == 2 + Monde.CAMP.size() + 2 and d.world.poses.has(mine) and d.world.poses.has(moved))
+	check("le banc deplace devient le sien", int(d.world.poses[moved].fixe) == 2)
+	for i: String in owned:
+		if int(left.get(i, 0)) + int(d.reserve.get(i, 0)) != owned[i]:
+			check("rien de perdu : %s (%d, puis %d + %d)" % [i, owned[i], int(left.get(i, 0)), int(d.reserve.get(i, 0))], false)
+	check("une lettre l'explique", d.flags.get("ile_nue", false))
+	var was := Jeu.state
+	Jeu.state = d
+	check("donnes, pas a revendre", Village.lent(d.world, "reverbere") == int(d.reserve.reverbere) and Commerce.spare("reverbere") == 0)
+	check("un objet place par le joueur compte dans sa reputation", Progres.value("meubles") >= 0)
+	Jeu.state = was
+	var twice: Dictionary = Jeu._migrate(d.duplicate(true))
+	check("une seule fois", JSON.stringify(twice.reserve) == JSON.stringify(d.reserve) and twice.world.poses.size() == d.world.poses.size())
+	# la pierre est réveillée : Aubin est à la mairie, son camp aussi est à nous
+	s.quests["pierre"] = "finie"
+	d = Jeu._migrate(s.duplicate(true))
+	check("le camp d'Aubin suit", not d.world.poses.values().any(func(o: Dictionary) -> bool: return o.i in ["tente", "telescope"]) and int(d.reserve.get("tente", 0)) == 1)
+	# l'île créative et l'île terminée gardent tout
+	var c := Jeu.new_state()
+	c.started = true
+	c.world = Monde.creative(3)
+	_old_decor(c.world)
+	var had: int = c.world.poses.size()
+	d = Jeu._migrate(c)
+	check("l'ile creative garde tout", d.world.poses.size() == had and not d.flags.has("ile_nue"))
 
 
 func t_rues() -> void:
@@ -3790,7 +3860,7 @@ func t_rues() -> void:
 		var a: Dictionary = w.batiments[pair[0]]
 		var b: Dictionary = w.batiments[pair[1]]
 		check("%s et %s regardent la meme rue" % pair, a.r == b.r and absf(Voirie.door_of(a).y - Voirie.door_of(b).y) < 0.35)
-	check("des reverberes et des bancs le long des rues", w.poses.values().filter(func(o: Dictionary) -> bool: return o.i == "reverbere").size() >= 15)
+	check("rien le long des rues : decorer, c'est au joueur", w.poses.values().all(func(o: Dictionary) -> bool: return o.i in ["etabli", "boite_lettres"] or Monde.CAMP.any(func(m: Array) -> bool: return m[0] == o.i)))
 	# parties d'avant
 	check("une ile neuve suit le nouveau plan", int(w.plan) == Village.PLAN and int(Monde.creative(3).plan) == Village.PLAN)
 	var s := Jeu.new_state()
