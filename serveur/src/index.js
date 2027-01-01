@@ -6,7 +6,7 @@
 //    parti, l'île attend ici, pour que celui qui a le code puisse y revenir, même si celui qui l'a créée a éteint son téléphone.
 //
 // 3. Le classement mondial (/classement) : voir classement.js.   4. Le Concours des Îles (/expo) : voir expo.js.
-// 5. Le marché des joueurs (/marche) : voir marche.js.
+// 5. Le marché des joueurs (/marche) : voir marche.js.   6. Le grand chantier de la ville (/chantier) : voir chantier.js.
 //
 // Pour les deux premiers, il ne connaît rien au jeu : il fait passer les messages sans les lire. Le premier arrivé porte le numéro 1 :
 // c'est son téléphone qui anime. S'il s'en va, tout le monde est prié de revenir (code 4001), et le premier revenu prend la suite.
@@ -31,11 +31,13 @@
 //   il efface   {"t":"oublie"}     le code vient de changer, ou la partie est supprimée
 
 import { DurableObject } from "cloudflare:workers";
+import { chantier } from "./chantier.js";
 import { classement } from "./classement.js";
 import { expo } from "./expo.js";
 import { galerie, ouverte } from "./galerie.js";
 import { marche } from "./marche.js";
 
+export { Chantier } from "./chantier.js";
 export { Classement } from "./classement.js";
 export { Expo } from "./expo.js";
 export { Caisse } from "./galerie.js";
@@ -61,7 +63,7 @@ export default {
 		const d_ou = request.headers.get("Origin");
 		const site = d_ou !== null && (env.SITES ?? "").split(",").includes(d_ou);
 		if (url.pathname === "/") {
-			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, classement: true, expo: true, marche: true, galerie: ouverte(env) });
+			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, classement: true, expo: true, marche: true, chantier: true, galerie: ouverte(env) });
 		}
 		// la Galerie des Merveilles : voir galerie.js
 		if (url.pathname === "/galerie" || url.pathname.startsWith("/galerie/")) return galerie(request, env, url);
@@ -78,6 +80,11 @@ export default {
 		if (url.pathname === "/marche" || url.pathname.startsWith("/marche/")) {
 			if (env.ESSAI === "oui" && url.pathname === "/marche/avance") return Response.json(await env.MARCHE.getByName("monde").avancer(Number(url.searchParams.get("heures"))) ?? {});
 			return d_ou !== null && !site ? new Response("On vient ici depuis le jeu.", { status: 403 }) : marche(request, env, url, d_ou);
+		}
+		// le grand chantier de la ville : voir chantier.js
+		if (url.pathname === "/chantier" || url.pathname.startsWith("/chantier/")) {
+			if (env.ESSAI === "oui" && url.pathname === "/chantier/avance") return Response.json(await env.CHANTIER.getByName("monde").avancer(Number(url.searchParams.get("heures"))) ?? {});
+			return d_ou !== null && !site ? new Response("On vient ici depuis le jeu.", { status: 403 }) : chantier(request, env, url, d_ou);
 		}
 		if (url.pathname !== "/ville" && url.pathname !== "/ile") return new Response("Rien par ici.", { status: 404 });
 		// une page web dit toujours d'où elle vient, l'appli jamais : aucun autre site que celui du jeu n'entre ici

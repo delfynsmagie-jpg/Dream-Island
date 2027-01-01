@@ -7,7 +7,7 @@ const DECORS := [["plage", "La plage"], ["mer", "Sous la mer"], ["foret", "La fo
 const COMPTE := 3.3
 const ECLAIR := 1.7
 const OUTILS := [["decor", "scene", "Décor"], ["pose", "danse", "Pose"], ["humeur", "visage", "Humeur"], ["filtre", "palette", "Couleurs"], ["cadre", "cadre", "Cadre"]]
-const ZONE := Rect2(-2.9, -5.75, 5.8, 1.95)          ## devant la toile, là où la photo nous voit
+const ZONE := Rect2(-2.2, -5.95, 4.4, 1.35)          ## devant la toile, là où la photo nous voit
 
 var decor := 0
 var poses := {}                      ## clé -> sa pose
@@ -67,9 +67,11 @@ func recess_kind(d: Dictionary) -> String:
 
 
 func _spot(k: int) -> Vector2:
-	## Deux rangs, en quinconce : les derniers arrivés derrière.
+	## Deux rangs, en quinconce : le premier arrivé au milieu, les suivants de part et d'autre, les derniers derrière.
 	var n := mini(6, full)
-	return Vector2((k % 6 - (n - 1) * 0.5) * minf(0.95, 5.2 / maxf(1.0, n)) + (0.42 if k >= 6 else 0.0), -4.5 if k < 6 else -5.35)
+	var j := k % 6
+	var side := ceili(j * 0.5) * (1 if j % 2 == 1 else -1)
+	return Vector2(side * minf(0.84, 4.1 / maxf(1.0, n)) - (0.35 if n % 2 == 0 else 0.0) + (0.38 if k >= 6 else 0.0), -4.95 if k < 6 else -5.65)
 
 
 func start_at() -> Array:
@@ -339,8 +341,11 @@ func _face_all(_delta: float) -> void:
 		if key == my_key() or key.begins_with("b"):
 			var to := Vector2(eye.x - b.global_position.x, eye.z - b.global_position.z)
 			b.rotation.y = lerp_angle(b.rotation.y, atan2(to.x, to.y), 0.16)
+			var f := Vector2(sin(b.rotation.y), cos(b.rotation.y))
 			if key == my_key():
-				main.player.dir = Vector2(sin(b.rotation.y), cos(b.rotation.y))
+				main.player.dir = f
+			else:
+				bot(key).face = f
 		r.look_toward(eye)
 
 
@@ -424,7 +429,7 @@ func camera(delta: float) -> Array:
 	var wide := size.x / maxf(1.0, size.y)
 	var far := 6.1
 	var fov := clampf(rad_to_deg(2.0 * atan(3.12 / (far * maxf(1.0, wide)))), 20.0, 42.0)
-	return glide(Vector3(0, 1.62, -6.39 + far), Vector3(0, 1.34, -6.39), fov, delta, 5.0)
+	return glide(Vector3(0, 1.30, -6.39 + far), Vector3(0, 1.00, -6.39), fov, delta, 5.0)
 
 
 func tune() -> String:

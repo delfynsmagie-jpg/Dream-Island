@@ -237,6 +237,9 @@ func cheers(c: Copain, _res: Dictionary) -> bool:
 
 func finish_scene(res: Dictionary) -> void:
 	mat.visible = false
+	for c in pals:
+		if is_instance_valid(c):
+			c.rig.play_loop("idle", 0.2)
 	if main.player.sitting:
 		main.player.stand_up(place.to_world(spot_ + Vector2(-0.84 if table.find(my_key()) % 2 == 0 else 0.84, 0.95)))
 	super(res)
@@ -257,11 +260,16 @@ func _process(delta: float) -> void:
 	super(delta)
 	if not is_instance_valid(mat):
 		return
+	for k in mini(2, table.size()):
+		# la chaise tient celui qui est assis dessus
+		var c := bot(table[k])
+		if c and mat.visible:
+			c.global_position.y = 0.50
 	var m := Style.safe_margins(self)
 	var s := minf((size.y - m.y - m.w - 122.0) / mat_size.y, (size.x - m.x - m.z - 470.0) / mat_size.x)
 	mat.scale = Vector2.ONE * s
 	mat.position = Vector2((size.x - mat_size.x * s) * 0.5, m.y + 108.0 + (size.y - m.y - m.w - 114.0 - mat_size.y * s) * 0.5)
-	mat.visible = running
+	mat.visible = running or _clock < 6.0 and step_ == ""      # dès que le rideau s'ouvre
 	mat.queue_redraw()
 
 

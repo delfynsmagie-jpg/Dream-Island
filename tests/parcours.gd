@@ -12685,6 +12685,8 @@ func e_cafe_jeux() -> void:
 	t0 = Time.get_ticks_msec()
 	mine = 0
 	while is_instance_valid(g) and g.running and Time.get_ticks_msec() - t0 < 420000:
+		if g.moves > 70:
+			g.still = maxi(g.still, JeuDeDames.COUPS_SANS)      # deux dames peuvent se courir après longtemps : ici, on s'arrête
 		if g.my_turn():
 			var keep := g.rank
 			g.rank = 2
