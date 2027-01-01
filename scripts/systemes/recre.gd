@@ -2,7 +2,7 @@ class_name Recre
 extends Parties
 ## La récré de Belle-Étoile : un kiosque coiffé d'une casquette, sur la place, où l'on choisit un jeu.
 ## Cache-cache dans le parc (chercher ou se cacher), bataille des couleurs et fanions sur la place, « 1, 2, 3, soleil » sur l'avenue, grand quiz
-## sur l'esplanade, concours de pêche au bout du quai. Des habitants complètent toujours les parties.
+## sur l'esplanade, concours de pêche au bout du quai, et la parade des chars. Des habitants complètent toujours les parties.
 ## À plusieurs, l'un ouvre la partie, les autres le rejoignent au kiosque. Celui qui l'ouvre la mène ; la ville passe ses messages.
 
 const KIOSQUE := Vector2(-11.0, 14.9)
@@ -21,15 +21,20 @@ const JEUX := {
 		"aide": "Chez toi, touche ceux d'en face : ils repartent de leur camp. Chez eux, évite-les : leur cercle est un abri tant que tu n'as pas pris le fanion. Le premier à trois gagne."},
 	"peche": {"nom": "Le concours de pêche", "icone": "poisson", "dit": "Cinq minutes au bout du quai. Le plus gros poisson gagne.",
 		"aide": "Lance ta ligne dans la mer, et ferre quand le bouchon plonge. La balance mesure chaque prise : seule la plus grosse compte. Les grandes ombres donnent les grands poissons, mais elles tirent plus fort. Ta canne est prêtée."},
+	"parade": {"nom": "La parade", "icone": "parade", "dit": "Décore ton char, et fais le tour de la ville sous les confettis.",
+		"aide": "Choisis ton char et ce qui le décore : tout est prêté. Il avance tout seul. Quand le public montre une bulle, donne-lui ce qu'il demande : un coup de klaxon, des confettis ou un grand salut. Il t'envoie des cœurs."},
 }
+## chaque jour, l'heure où tout le monde se retrouve : ce jeu-là compte double. La parade, elle, n'a la sienne que le samedi
+const HEURES := {"peche": [16.0, 17.0], "soleil": [17.0, 18.0], "parade": [18.0, 19.0], "quiz": [19.0, 20.0]}
+const SAMEDI := 180.0                ## ce jour-là, à cette heure, les habitants défilent : un cortège toutes les trois minutes
 const DUR := ["Facile", "Normal", "Difficile"]
 const PAIE := [15, 40, 75, 110]      ## piécettes, selon les étoiles
 const FOIS := [1.0, 1.25, 1.5]
 const PLEINS := 5                    ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 ## étoiles en tout -> cadeau
 const CADEAUX := [[5, "fanion_soleils"], [12, "fanion_lunes"], [21, "cabane_carton"], [32, "sifflet_or"]]
-const EQUIPIERS := {"cherche": 6, "cache": 6, "couleurs": 8, "fanions": 6, "soleil": 12, "quiz": 12, "peche": 12}      ## vrais joueurs au plus dans une partie
-const CHACUN := ["soleil", "quiz", "peche"]      ## chacun y joue pour soi
+const EQUIPIERS := {"cherche": 6, "cache": 6, "couleurs": 8, "fanions": 6, "soleil": 12, "quiz": 12, "peche": 12, "parade": 12}      ## vrais joueurs au plus dans une partie
+const CHACUN := ["soleil", "quiz", "peche", "parade"]      ## chacun y joue pour soi
 const DIT := 1.4                     ## secondes entre deux annonces d'une partie ouverte
 
 var step := ""                       ## « », attente, entree, jeu, fin
@@ -47,6 +52,7 @@ var _hush := 0.0
 var _used: Array = []
 var _said_offer := {}
 var _invite: InviteRecre
+var _look := 3.0                     ## le samedi soir, on guette la parade
 
 
 # --- ce que l'on a déjà fait ---------------------------------------------------------------------------------------------------------------
@@ -68,6 +74,13 @@ static func most() -> int:
 	return JEUX.size() * DUR.size() * 3
 
 
+static func rush(g: String) -> bool:
+	## Est-ce l'heure de ce jeu-là ? Alors, tout y compte double.
+	if not HEURES.has(g) or g == "parade" and Clock.weekday() != 6:
+		return false
+	return Clock.hour >= float(HEURES[g][0]) and Clock.hour < float(HEURES[g][1])
+
+
 static func open_to_me() -> bool:
 	return Jeu.open("recre") or Jeu.loose()
 
@@ -79,6 +92,7 @@ func playing() -> bool:
 # --- le kiosque -----------------------------------------------------------------------------------------------------------------------------
 
 func clear() -> void:
+	_stop_watching()
 	if step != "":
 		_clear()
 	if _stand:
@@ -280,7 +294,7 @@ func _wait_turn(delta: float) -> void:
 		_silent += delta
 		if _tell <= 0.0:
 			_tell = DIT
-			tell({"e": "viens", "a": room.chef})
+			tell({"e": "viens", "a": room.chef, "char": Char.mine()} if room.g == "parade" else {"e": "viens", "a": room.chef})
 		if _silent > 6.0:
 			main.hud.toast("La partie n'est plus ouverte", Style.icon("amis"))
 			_end_wait()
@@ -305,7 +319,10 @@ func begin(g: String, r: int, eq: Array = [], against := false) -> void:
 			d["ou"] = order
 			d["qui"] = players(int(f.copains) + 1)
 			d["nb"] = maxi(2, int(f.copains) - (eq.size() - 1))
-		"soleil", "quiz", "peche":
+		"soleil", "quiz", "peche", "parade":
+			if g == "parade":
+				d["chars"] = (room.get("chars", {}) as Dictionary).duplicate()
+				d.chars[me()] = Char.mine()
 			d["graine"] = randi() % 1000000
 			d["qui"] = players(12)
 			if g == "quiz":
@@ -348,12 +365,13 @@ func _run(d: Dictionary) -> void:
 	if main.wheels.riding():
 		main.wheels.step_off()
 	d["mene"] = d.eq[0] == me()
+	_stop_watching()
 	var n := _make(d.k)
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
 	n.setup(self, d)
-	_used = n.pals.map(func(c: Copain) -> String: return c.who)
+	_used = n.townsfolk()
 	_quiet()
 	var at: Array = _place(n, d)
 	main.player.teleport(at[0], at[1])
@@ -396,6 +414,8 @@ static func _make(g: String) -> PartieRecre:
 			return GrandQuiz.new()
 		"peche":
 			return ConcoursPeche.new()
+		"parade":
+			return Parade.new()
 	return Fanions.new()
 
 
@@ -435,6 +455,13 @@ func _process(delta: float) -> void:
 			_drop_invite()
 		else:
 			_invite.visible = main.mode == Main.Mode.JEU and main.panel == null
+	if is_instance_valid(_seen):
+		_watching(delta)
+	else:
+		_look -= delta
+		if _look <= 0.0:
+			_look = 2.0
+			_saturday()
 	if step == "attente":
 		_wait_turn(delta)
 	elif step in ["entree", "jeu", "fin"]:
@@ -532,6 +559,9 @@ func _score(n: PartieRecre, res: Dictionary) -> Dictionary:
 		pay *= 1.25
 		l.append(["amis", "Entre amis : un quart de plus"])
 		Jeu.stat("recres_amis")
+	if rush(n.kind):
+		pay *= 2.0
+		l.append(["chrono", "C'est l'heure : tout compte double"])
 	if int(m.n) > PLEINS:
 		pay *= 0.35
 		l.append(["chrono", "Déjà %d parties aujourd'hui : on joue pour le plaisir" % PLEINS])
@@ -636,10 +666,14 @@ func hears(from: int, d: Dictionary) -> void:
 		"viens":
 			if step == "attente" and room.chef == me() and Protocole.num(d.get("a"), 0, 1 << 30) == me() and from not in room.eq and room.eq.size() < int(EQUIPIERS[room.g]):
 				room.eq.append(from)
+				if room.g == "parade":
+					room.get_or_add("chars", {})[from] = Char.clean(d.get("char"))
 				_tell = 0.0
 				Son.play("message", -6.0)
 				_show_wait()
 		"part":
+			if from == _seen_of:
+				_stop_watching()
 			_gone(from)
 		"pars":
 			_said_offer.erase(from)      # sa partie commence : la prochaine qu'il ouvrira sera une nouvelle invitation
@@ -650,7 +684,11 @@ func hears(from: int, d: Dictionary) -> void:
 				_run(o)
 			elif step == "attente" and room.chef == from:
 				_end_wait()
+			elif o.is_empty() and step == "":
+				_watch(from, Protocole.dict(d.get("d")))
 		_:
+			if from == _seen_of and is_instance_valid(_seen):
+				_see(d)
 			if game and step in ["entree", "jeu", "fin"] and from in game.crew:
 				game.hears(from, d)
 
@@ -682,6 +720,11 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 			o["q"] = Protocole.list(d.get("q"), GrandQuiz.TOURS).filter(func(x: Variant) -> bool: return x is int and x >= 0 and x < Db.quiz.size())
 			if (o.q as Array).size() != GrandQuiz.TOURS:
 				return {}
+		elif g == "parade":
+			var given := Protocole.dict(d.get("chars"))
+			o["chars"] = {}
+			for id: int in eq:
+				o.chars[id] = Char.clean(given.get(id))
 	else:
 		var camps := {}
 		var given := Protocole.dict(d.get("camps"))
@@ -713,8 +756,121 @@ func _gone(id: int) -> void:
 			_home()
 
 
+# --- regarder passer la parade -----------------------------------------------------------------------------------------------------------------------
+
+var _seen: Defile                    ## un cortège que l'on voit depuis le trottoir
+var _seen_of := 0                    ## qui le mène ; 0 : les habitants, le samedi
+var _seen_t := 0.0
+var _seen_who: Array = []
+
+
+func _watch(from: int, d: Dictionary) -> void:
+	## D'autres joueurs défilent : dans la rue, on voit passer leurs chars.
+	if main.inside or not Jeu.in_town() or Protocole.text(d.get("k"), 12) != "parade":
+		return
+	var eq := Protocole.list(d.get("eq"), 12).filter(func(x: Variant) -> bool: return x is int)
+	if eq.size() < 2 or me() in eq:
+		return
+	var o := checked(from, eq[1], d)
+	if o.is_empty():
+		return
+	var g := RandomNumberGenerator.new()
+	g.seed = ("parade:%d" % int(o.graine)).hash()
+	var chars := []
+	for id: int in eq:
+		var a: Variant = main.share.friends.get(id, {}).get("noeud")
+		if not a is Ami:
+			return
+		chars.append({"deco": o.chars[id], "look": (a as Ami).avatar.look.duplicate(true), "id": id})
+	for w: String in (o.qui as Array).slice(0, maxi(0, (5 if eq.size() <= 5 else 12) - eq.size())):
+		chars.append({"deco": Char.draw(g), "habitant": w})
+	_show_parade(from, chars)
+	_seen_t = -2.4
+
+
+func _show_parade(from: int, chars: Array) -> void:
+	_stop_watching()
+	_seen = Defile.new()
+	_seen.setup(main, chars)
+	_seen_of = from
+	_seen_who = chars
+	for c: Dictionary in chars:
+		if c.has("id"):
+			var a: Variant = main.share.friends.get(c.id, {}).get("noeud")
+			if a is Ami:
+				(a as Ami).aside = true
+	_used = chars.filter(func(c: Dictionary) -> bool: return c.has("habitant")).map(func(c: Dictionary) -> String: return c.habitant)
+
+
+func _see(d: Dictionary) -> void:
+	match Protocole.text(d.get("e"), 12):
+		"suite":
+			var at := Protocole.real(d.get("t"), 0.0, 400.0)
+			_seen_t = at if absf(at - _seen_t) > 0.6 else lerpf(_seen_t, at, 0.2)
+		"geste":
+			_seen.act_of(Protocole.num(d.get("k"), 0, 11) if d.has("k") else 0, Protocole.num(d.get("g"), 0, 2))
+		"fini":
+			_seen_t = maxf(_seen_t, Defile.lasts() + Parade.FIN)
+
+
+func _watching(delta: float) -> void:
+	## Le cortège avance ; il s'efface quand il est passé, ou quand on entre quelque part.
+	if step != "" or main.inside or not Jeu.in_town():
+		_stop_watching()
+		return
+	_seen_t += delta
+	_seen.show_at(clampf(_seen_t, 0.0, Defile.lasts()), delta)
+	_hush -= delta
+	if _hush <= 0.0:
+		_hush = 0.4
+		_quiet()
+		if _seen_of == 0 and randf() < 0.5:
+			_seen.act_of(randi() % _seen.floats.size(), randi() % 3)
+	if _seen_t > Defile.lasts() + Parade.FIN:
+		_stop_watching()
+
+
+func _stop_watching() -> void:
+	if not is_instance_valid(_seen):
+		return
+	for c: Dictionary in _seen_who:
+		if c.has("id"):
+			var a: Variant = main.share.friends.get(c.id, {}).get("noeud")
+			if a is Ami:
+				(a as Ami).aside = false
+	_seen.queue_free()
+	_seen = null
+	_seen_of = 0
+	_seen_who = []
+	_used = []
+	for v in _hidden:
+		if is_instance_valid(v):
+			v.visible = true
+	_hidden.clear()
+
+
+func _saturday() -> void:
+	## Le samedi, de 18 h à 19 h, les habitants sortent leurs chars. Le même cortège, à la même minute, sur tous les téléphones.
+	if step != "" or main.inside or not Jeu.in_town() or not rush("parade") or is_instance_valid(_seen) or main.mode != Main.Mode.JEU:
+		return
+	var s := fmod(Clock.hour * 3600.0, SAMEDI)
+	if s > Defile.lasts() - 20.0:
+		return
+	var g := RandomNumberGenerator.new()
+	g.seed = ("samedi:%s:%d" % [Plaisirs.today(), floori(Clock.hour * 3600.0 / SAMEDI)]).hash()
+	var l: Array = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
+	l.sort()
+	var chars := []
+	for k in 5:
+		chars.append({"deco": Char.draw(g), "habitant": l.pop_at(g.randi_range(0, l.size() - 1))})
+	_show_parade(0, chars)
+	_seen_t = s
+
+
 func drop(id: int) -> void:
 	## Ce joueur a quitté la ville.
+	if id == _seen_of and id != 0:
+		_stop_watching()
 	_gone(id)
 	main.defis.drop(id)
 

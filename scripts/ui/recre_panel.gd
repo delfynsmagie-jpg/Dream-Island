@@ -4,7 +4,7 @@ extends Panneau
 
 signal chosen(g: String, r: int, how: String, against: bool)
 
-const TEINTES := {"cherche": Color("#6fcbaa"), "cache": Color("#7db8f2"), "soleil": Color("#f5a623"), "quiz": Color("#e0679a"), "couleurs": Color("#ff8d78"), "fanions": Color("#8f7ce8"), "peche": Color("#4fa8d8")}
+const TEINTES := {"cherche": Color("#6fcbaa"), "cache": Color("#7db8f2"), "soleil": Color("#f5a623"), "quiz": Color("#e0679a"), "couleurs": Color("#ff8d78"), "fanions": Color("#8f7ce8"), "peche": Color("#4fa8d8"), "parade": Color("#f0705e")}
 
 var recess: Recre
 var what := "cherche"
@@ -20,6 +20,7 @@ var _marks: Control
 var _go: Bouton
 var _wait: Bouton
 var _teams: Bouton
+var _float: Bouton
 var _led := {}
 
 
@@ -99,6 +100,10 @@ func _build() -> void:
 			against = not against
 			_refresh())
 		body.add_child(_teams)
+	_float = Bouton.pill("Décorer mon char", Style.SOLEIL.darkened(0.04), "parade", 25)
+	_float.name = "Char"
+	_float.pressed.connect(_decorate)
+	body.add_child(_float)
 	_refresh()
 	_show_choice()
 
@@ -110,6 +115,15 @@ func _show_choice() -> void:
 	for t: Tuile in _games.get_children():
 		if t.get_meta("id") == what:
 			_sc.ensure_control_visible(t)
+
+
+func _decorate() -> void:
+	## L'atelier s'ouvre par-dessus, puis on revient ici.
+	var p := CharPanel.new(recess.main)
+	recess.main.layer.add_child(p)
+	visible = false
+	await p.closed
+	visible = true
 
 
 func _choose(how: String) -> void:
@@ -132,6 +146,7 @@ func _refresh() -> void:
 	if _teams:
 		_teams.visible = what in ["couleurs", "fanions"]
 		_teams.set_text("Tes amis : contre toi" if against else "Tes amis : dans ton équipe")
+	_float.visible = what == "parade"
 	_marks.queue_redraw()
 	_layout()
 
@@ -160,7 +175,7 @@ func _layout() -> void:
 	_title.size = Vector2(w, 44)
 	_hards.position = Vector2(x, body.size.y - 214)
 	# en grand texte, l'explication se resserre un peu plutôt que de passer sous les boutons
-	var space := _hards.position.y - 54.0 - (74.0 if _teams and _teams.visible else 10.0)
+	var space := _hards.position.y - 54.0 - (74.0 if _teams and _teams.visible or _float and _float.visible else 10.0)
 	var px := 24
 	while px > 16 and Style.F_FORT.get_multiline_string_size(Langue.t(_help.text), HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(px)).y * 1.12 > space:
 		px -= 1
@@ -182,3 +197,6 @@ func _layout() -> void:
 	if _teams:
 		_teams.size = Vector2(minf(w, _teams.custom_minimum_size.x), 58)
 		_teams.position = Vector2(x, body.size.y - 284)
+	if _float:
+		_float.size = Vector2(minf(w, _float.custom_minimum_size.x), 60)
+		_float.position = Vector2(x, body.size.y - 286)

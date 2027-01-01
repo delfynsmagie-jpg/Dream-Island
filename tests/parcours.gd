@@ -30,7 +30,7 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours", "histoires"],
-	"jeux": ["direct", "soleil", "quiz", "bouchons", "labyrinthe"],
+	"jeux": ["direct", "soleil", "quiz", "bouchons", "labyrinthe", "parade"],
 	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
@@ -6760,6 +6760,93 @@ func e_bouchons() -> void:
 	await shot("concours_resultat")
 	await _recess_end()
 	await check("tout est rendu : plus de canne pretee", await wait(playing, 10.0) and not main.fishing.lent and main.inter.only.is_empty())
+
+
+func e_parade() -> void:
+	## La parade : on décore son char à l'atelier, on fait le tour de la ville, et l'on répond au public.
+	await _to_town(18.0)
+	var l := Defile.line()
+	var bad := []
+	var x := 2.0
+	while x < l.get_baked_length() - 2.0:
+		var q := l.sample_baked(x)
+		if main.walk.touches(q, 0.72):
+			bad.append([snappedf(q.x, 0.1), snappedf(q.y, 0.1)])
+		x += 0.5
+	await check("les chars ont la place de passer partout (%d m de tour) %s" % [int(l.get_baked_length()), str(bad.slice(0, 8))], bad.is_empty())
+	await check("le public est au bord, jamais sur la route", Defile.PUBLIC.all(func(p: Vector2) -> bool: return p.distance_to(l.get_closest_point(p)) > 1.5 and p.distance_to(l.get_closest_point(p)) < 5.0))
+	var st := Defile.stops()
+	await check("les groupes se suivent le long du chemin", range(1, st.size()).all(func(k: int) -> bool: return float(st[k]) > float(st[k - 1]) + Parade.AVANT + Parade.APRES))
+	await check("un char abime redevient un char", Char.clean(["a", 99, -4, null]) == [0, 7, 0, 0, 0, 0, 0] and Char.clean("x").size() == 7)
+	# l'atelier
+	await wait(playing, 8.0)
+	main.recess.open()
+	await wait(func(): return main.panel is RecrePanel, 5.0)
+	var p := main.panel as RecrePanel
+	await pause(0.4)
+	var tile: Tuile = p._games.get_children().filter(func(t: Tuile) -> bool: return t.get_meta("id") == "parade")[0]
+	p._sc.ensure_control_visible(tile)
+	await pause(0.3)
+	await press_node(tile)
+	await shot("parade_choix")
+	await press_node(p._float)
+	var c: CharPanel = null
+	await wait(func(): return main.layer.get_children().any(func(n: Node) -> bool: return n is CharPanel), 4.0)
+	for n in main.layer.get_children():
+		if n is CharPanel:
+			c = n
+	if await check("l'atelier du char s'ouvre", c != null):
+		await pause(0.6)
+		for k in [0, 1, 3, 4]:
+			for again in [1, 2, 1, 1, 3][k]:
+				await press_node(c._rows[k].get_node("Apres"))
+		await pause(0.8)
+		await shot("parade_atelier")
+		for f in 4:
+			c.deco[0] = f
+			c.deco[3] = [1, 3, 4, 5][f]
+			c._show()
+			await pause(0.5)
+			await shot("parade_char_%d" % f)
+		c.deco = [1, 5, 2, 1, 2, 2, 1]
+		c._show()
+		await press_node(c._ok)
+		await check("mon char est garde", await wait(func(): return Char.mine() == [1, 5, 2, 1, 2, 2, 1], 3.0))
+	await pause(0.5)
+	await press_node(p._go)
+	if not await check("la parade demarre : cinq chars", await wait(func(): return main.recess.step == "jeu", 14.0) and main.recess.game is Parade and (main.recess.game as Parade).show_.floats.size() == 5):
+		return
+	var g := main.recess.game as Parade
+	await pause(1.5)
+	await shot("parade_quai")
+	var seen := {}
+	while g.running:
+		var a := g.asking(g._mine)
+		if not a.is_empty() and not g.answered.has("%d:%d" % [a[0], a[1]]) and g._wait <= 0.0:
+			if not seen.has(a[0]):
+				seen[a[0]] = true
+				if int(a[0]) in [0, 2, 3, 6]:
+					await shot("parade_public_%d" % int(a[0]))
+			g._do(int(g.asks[a[0]][a[1]]))
+		await get_tree().process_frame
+	await check("le public a eu tout ce qu'il voulait (%d sur %d)" % [g.good, Defile.PUBLIC.size()], g.good == Defile.PUBLIC.size() and int(g.points[g.my_key()]) >= Parade.COEURS * g.good)
+	await check("je suis revenu au quai sur mon char", main.player.pos2().distance_to(l.sample_baked(l.get_baked_length())) < 2.5)
+	await check("le resultat de la parade", await wait(func(): return main.panel is ConcertPanel, 10.0) and int(Jeu.state.stats.get("recre_parade", 0)) == 1)
+	await pause(1.6)
+	await shot("parade_resultat")
+	await _recess_end()
+	await check("la ville redevient comme avant", await wait(playing, 12.0) and main.world.get_node_or_null("Defile") == null and main.player.avatar.visible and not main.player.locked)
+	# le samedi, les habitants défilent tout seuls
+	var sat := posmod(6 - Clock.weekday(), 7)
+	Clock.shift += sat * 86400.0
+	Clock.hour = 18.0 + 12.0 / 3600.0
+	main.recess._look = 0.0
+	if Recre.rush("parade"):
+		main.player.teleport(Vector2(3.2, 33.0), Vector2(-1, 0.3))
+		await check("le samedi a 18 h, leurs chars passent dans la rue", await wait(func(): return is_instance_valid(main.recess._seen), 6.0) and main.recess._seen.floats.size() == 5)
+		await pause(2.5)
+		await shot("parade_samedi")
+	Clock.shift -= sat * 86400.0
 
 
 func _hedge_walk(g: Labyrinthe, to: Vector2i, last := Vector2.INF) -> void:

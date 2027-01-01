@@ -84,6 +84,11 @@ func cheers(_c: Copain, _res: Dictionary) -> bool:
 	return true
 
 
+func townsfolk() -> Array:
+	## Les habitants pris par la partie : on ne les croise pas aussi dans la rue.
+	return pals.map(func(c: Copain) -> String: return c.who)
+
+
 func my_start() -> Array:
 	## [ma place au départ, où je regarde] ; vide : devant le kiosque.
 	return []

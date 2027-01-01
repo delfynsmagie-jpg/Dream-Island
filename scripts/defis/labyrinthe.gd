@@ -56,6 +56,10 @@ static func par(m: Dedale, stars_: int) -> float:
 	return roundf((base * (2.7 if stars_ == 3 else 4.6) + 14.0 * m.gates.size() + 12.0) / 5.0) * 5.0
 
 
+static func round_time(s: float) -> String:
+	return "%d min %02d" % [int(s) / 60, int(s) % 60] if s >= 60.0 else "%d secondes" % int(s)
+
+
 static func best(r: int) -> float:
 	return float(Defis.mine().labyrinthe.temps.get(str(r), 0.0))
 
@@ -292,7 +296,7 @@ func _hint() -> void:
 		var a := lab.at(l[k])
 		var b := lab.at(l[k + 1])
 		var s := Sprite3D.new()
-		s.texture = Style.icon("haut")
+		s.texture = Style.icon("fleche_d")
 		s.pixel_size = 0.0062
 		s.axis = Vector3.AXIS_Y
 		s.shaded = false
@@ -301,7 +305,7 @@ func _hint() -> void:
 		lab.add_child(s)
 		var m := (a + b) * 0.5
 		s.position = Vector3(m.x - Interieur.ORIGIN.x, 0.05, m.y - Interieur.ORIGIN.z)
-		s.rotation.y = atan2(-(b.x - a.x), -(b.y - a.y))
+		s.rotation.y = -atan2(b.y - a.y, b.x - a.x)
 		_marks_.append(s)
 	_mark_t = 9.0
 	say("Suis les flèches" if hints > 0 else "Suis les flèches. C'était le dernier indice", 2.2, SOLEIL)

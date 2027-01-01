@@ -6,7 +6,7 @@ extends LieuDefi
 const PAS := 2.3                     ## d'une allée à l'autre (voir tools/art/labyrinthe.py)
 const SUD := -2.2                    ## où commencent les haies
 const EP := 0.27                     ## demi-épaisseur d'une haie
-const FEUILLES := {"printemps": Color("#7fbf5f"), "ete": Color("#5fa650"), "automne": Color("#d98a3c"), "hiver": Color("#6f9a78")}
+const FEUILLES := {"printemps": Color("#6fae55"), "ete": Color("#549a4a"), "automne": Color("#cf8238"), "hiver": Color("#688f70")}
 const FLEURS := {"printemps": Color("#ffb3cd"), "ete": Color("#ff7f9e"), "automne": Color("#ffd166"), "hiver": Color("#e8566a")}
 const PORTES := [Color("#f0705e"), Color("#4f8fe0"), Color("#9a6be0")]      ## chaque porte a sa couleur, et ses dalles ou sa clé aussi
 

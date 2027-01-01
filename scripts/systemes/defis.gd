@@ -300,7 +300,7 @@ func choose(h: String) -> void:
 				var b := Labyrinthe.best(k)
 				var fresh := not labyrinth_done(k)
 				l.append([Labyrinthe.NOMS[k], ["Une porte à deux.", "Une porte à deux, et une clé à trouver.", "Deux portes à deux, une clé, et beaucoup d'impasses."][k], "labyrinthe", [Style.MENTHE, Style.CIEL, Style.CORAIL][k],
-					"%s Trois étoiles : moins de %s. %s" % ["Le premier passage du jour rapporte %d piécettes." % (Labyrinthe.PAIE[k] + Labyrinthe.PREMIER[k]) if fresh else "Déjà trouvé aujourd'hui.", CourseMousse.clock_text(Labyrinthe.par(z, 3)), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else ""]])
+					"%s Trois étoiles : moins de %s. %s" % ["Le premier passage du jour rapporte %d piécettes." % (Labyrinthe.PAIE[k] + Labyrinthe.PREMIER[k]) if fresh else "Déjà trouvé aujourd'hui.", Labyrinthe.round_time(Labyrinthe.par(z, 3)), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else ""]])
 				games.append("labyrinthe")
 			p = DefiPanel.new(title(h), l)
 			p.solo = "Entrer"
