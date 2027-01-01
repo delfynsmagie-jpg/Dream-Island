@@ -1,53 +1,65 @@
 {
- "version": "0.26",
+ "version": "0.27",
  "lignes": [
   [
-   "soleil",
-   "1, 2, 3, soleil",
-   "Au kiosque de Belle-Étoile. Avance quand le soleil géant dort. De un à douze joueurs.",
-   "#F2B134"
+   "maison",
+   "Quatorze maisons de jeux",
+   "Bowling, mini-golf, patinoire, danse, enquête, cuisine en folie… Toutes les maisons vides de la grande ville ont ouvert. Seul ou avec tes amis.",
+   "#e0679a"
   ],
   [
-   "question",
-   "Le grand quiz",
-   "Une question, quatre dalles : cours sur la bonne réponse. Le dernier debout gagne.",
+   "passeport",
+   "Un passeport à tampons",
+   "Un tampon par maison visitée. Au quatorzième, la ville te donne sa clé d'or.",
    "#8f7be0"
   ],
   [
-   "poisson",
-   "Le concours de pêche",
-   "Cinq minutes au bout du quai. Le plus gros poisson gagne.",
+   "chrono",
+   "Le grand panneau",
+   "À l'entrée de la ville : l'heure, ce qui est ouvert, ce qui commence bientôt, et un bouton pour y aller.",
    "#4FA8D8"
   ],
   [
-   "parade",
-   "La parade du samedi",
-   "Décore ton char, et fais le tour de la ville sous les confettis.",
-   "#f0705e"
-  ],
-  [
-   "labyrinthe",
-   "Le labyrinthe du jour",
-   "Des haies qui changent chaque matin, et des portes à ouvrir à deux.",
+   "ile",
+   "Ton île a encore grandi",
+   "Une grande prairie derrière la falaise, un lac, un petit bois, et deux côtes plus larges. Rien de ce que tu avais posé n'a bougé.",
    "#63b98d"
   ],
   [
-   "etal",
-   "Le marché des joueurs",
-   "Ton étal en ville : on achète tes récoltes, même quand tu n'es pas là. Les prix sont limités.",
+   "construire",
+   "Tout se déplace",
+   "Boutiques, mairie, pont, ports : mets-les où tu veux. « Tout enlever » range tous tes objets d'un coup, et on peut revenir en arrière.",
    "#F0955A"
   ],
   [
-   "amis",
-   "Jamais seul",
-   "Dans chaque jeu, des habitants complètent la partie. Tout marche seul, ou avec tes amis.",
+   "manger",
+   "Au restaurant, tu cuisines pour de vrai",
+   "Coupe, mélange, fais cuire. Puis approche-toi du client : il est servi.",
+   "#f0705e"
+  ],
+  [
+   "skateboard",
+   "Le skatepark est libre",
+   "Arrive en roulant, saute et enchaîne les figures. À pied, on te prête une planche.",
    "#6CC29A"
   ],
   [
-   "chrono",
-   "Chaque jeu a son heure",
-   "À son heure, tout compte double. Le panneau au bout du quai les donne toutes.",
-   "#e0679a"
+   "camera",
+   "La caméra ne bouge plus toute seule",
+   "C'est toi qui la tournes. Si un bâtiment cache ton personnage, il s'efface.",
+   "#5b6fe0"
+  ],
+  [
+   "ballon",
+   "Le ballon d'or",
+   "Gagne cinquante matchs au stade, et il est à toi : tu peux le sortir sur ton île.",
+   "#F2B134"
+  ],
+  [
+   "equipe",
+   "Jusqu'à vingt dans la grande ville",
+   "Et si la ville est pleine, on change de ville tous ensemble.",
+   "#a98bea"
   ]
  ]
 }

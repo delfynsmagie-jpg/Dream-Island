@@ -889,8 +889,9 @@ func t_vue_degagee() -> void:
 	t.free()
 
 
-func t_camera_toits() -> void:
-	## Au village comme en ville, à tous les angles : la caméra n'est jamais dans un bâtiment, et il y a du vide devant elle.
+func t_camera_immobile() -> void:
+	## Au village comme en ville, à tous les angles : la caméra reste exactement à sa distance et à son angle, quels que soient les bâtiments
+	## autour. C'est celui qui la bouche qui s'en va, en entier. Seul le relief peut la redresser.
 	for place: String in ["village", "ville"]:
 		Jeu.visite = {}
 		if place == "ville":
@@ -904,17 +905,17 @@ func t_camera_toits() -> void:
 		add_child(who)
 		rig.walk = walk
 		rig.target = who
-		rig.roofs = bat.along
+		rig.veil = bat.clear_view
 		rig.set_process(false)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 4
 		var solids: Array = bat.nodes.values().filter(func(r: Dictionary) -> bool: return not r.get("masse", {}).is_empty())
-		check("%s : des batiments a survoler (%d)" % [place, solids.size()], solids.size() >= 8)
+		check("%s : des batiments tout autour (%d)" % [place, solids.size()], solids.size() >= 8)
 		var tries := 0
-		var inside := 0
-		var wall := 0
-		var steep := 0.0
-		var spent := 0
+		var moved := 0
+		var hills := 0
+		var stuck := 0
+		var away := 0
 		while tries < 600 and not solids.is_empty():
 			var r: Dictionary = solids[rng.randi_range(0, solids.size() - 1)]
 			var p := Vector2(r.at.x, r.at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.4, 11.0)
@@ -925,43 +926,22 @@ func t_camera_toits() -> void:
 			rig.yaw = rng.randf() * TAU
 			rig.pitch = rng.randf_range(0.20, 0.80)
 			rig.dist = CameraRig.WALK
-			var t0 := Time.get_ticks_usec()
 			rig.snap()
-			spent += Time.get_ticks_usec() - t0
 			var e := rig.cam.global_position
-			var dir := (who.position + Vector3(0, 0.78, 0) - e).normalized()
-			steep += rig._lift
-			if solids.any(func(x: Dictionary) -> bool: return Batiments.holds(x.masse, e, 0.0, 0.1)):
-				inside += 1
-				var bad: Array = solids.filter(func(x: Dictionary) -> bool: return Batiments.holds(x.masse, e, 0.0, 0.1)).map(func(x: Dictionary) -> String: return "%s à %s, tour %.0f" % [x.b, (x.at as Vector3).snapped(Vector3.ONE * 0.1), rad_to_deg(x.yaw)])
-				print("  dedans : %s ; joueur %s, cap %.2f, angle %.2f, caméra %s, redressement %.2f, distance %.2f, sol sous elle %.1f" % [bad, who.position.snapped(Vector3.ONE * 0.1), rig.yaw, rig.pitch, e.snapped(Vector3.ONE * 0.1), rig._lift, rig._near, walk.height(e.x, e.z)])
-			elif solids.any(func(x: Dictionary) -> bool: return range(1, 7).any(func(k: int) -> bool: return Batiments.holds(x.masse, e + dir * k * 0.35))):
-				wall += 1
-		print("camera au-dessus des toits (%s) : dedans %d, le nez dessus %d sur %d ; redressement moyen %.2f ; %.2f ms par recherche" % [place, inside, wall, tries, steep / maxf(tries, 1), spent / maxf(tries, 1) / 1000.0])
-		check("%s : jamais dans un batiment (%d sur %d)" % [place, inside, tries], inside <= tries / 50)      # collé à la façade d'un grand immeuble, elle frôle un balcon
-		check("%s : jamais le nez dessus (%d sur %d)" % [place, wall, tries], wall <= tries / 25)
+			var at := who.position + Vector3(0, rig.height_off, 0)
+			var want := at + Vector3(sin(rig.yaw) * cos(rig.pitch), sin(rig.pitch), cos(rig.yaw) * cos(rig.pitch)) * CameraRig.WALK
+			if rig._lift > 0.001 or rig._near < 0.999 or want.y < walk.data.height(want.x, want.z) + 0.9:
+				hills += 1
+			elif e.distance_to(want) > 0.08:
+				moved += 1
+			for x: Dictionary in solids:
+				if Degage.blocks(x.masse, at, rig.cam):
+					away += 1
+					stuck += 1 if bat.degage.gone(x.masse.noeud) < 1.0 else 0
+		check("%s : la camera n'a jamais bouge d'elle-meme (%d sur %d, relief %d)" % [place, moved, tries, hills], moved == 0 and hills < tries / 4)
+		check("%s : ce qui la bouche s'en va (%d fois, %d restes)" % [place, away, stuck], away > 60 and stuck == 0)
+		bat.degage.whole()
 		if place == "village":
-			# un toit posé juste à côté du regard ne remplit pas tout un coin de l'image (vu au sud de la place : un tiers de l'écran)
-			who.position = Vector3(-7, walk.height(-7, 4), 4)
-			rig.yaw = 0.0
-			rig.pitch = 0.42
-			rig.dist = CameraRig.WALK
-			rig.snap()
-			var share_ := _roof_share(rig, solids)
-			check("au sud de la place, l'image est degagee (%.0f %%)" % (share_ * 100.0), share_ < 0.12)
-			var full := 0
-			for k in 300:
-				var p := Vector2.INF
-				while p == Vector2.INF or walk.data.height(p.x, p.y) < 0.1 or walk.blocked(p, 0.2):
-					var r: Dictionary = solids[rng.randi_range(0, solids.size() - 1)]
-					p = Vector2(r.at.x, r.at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.4, 11.0)
-				who.position = Vector3(p.x, walk.height(p.x, p.y), p.y)
-				rig.yaw = rng.randf() * TAU
-				rig.pitch = 0.42
-				rig.snap()
-				if _roof_share(rig, solids) > 0.25:
-					full += 1
-			check("au village, un toit ne couvre presque jamais le quart de l'image (%d sur 300)" % full, full <= 30)
 			# les derniers bâtis ont leur volume eux aussi, même l'aéroport, dont le hall est au bout de son quai
 			walk.build_grid()
 			var o := bat.suggest_sea("aeroport", Vector2(30, 40))
@@ -970,82 +950,29 @@ func t_camera_toits() -> void:
 				o.merge({"b": "aeroport", "v": 0, "j": 0})
 				Jeu.monde.batiments["essai_air"] = o
 				bat.put("essai_air")
-			for b: String in ["galerie", "pension", "cabane", "aeroport"]:
-				var r: Dictionary = {}
-				for x: Dictionary in bat.nodes.values():
-					if x.b == b:
-						r = x
-				if b == "cabane" and r.is_empty():
-					continue
-				var known: bool = not r.is_empty() and not r.get("masse", {}).is_empty()
+			for b: String in ["galerie", "pension", "aeroport"]:
+				var known: bool = bat.nodes.values().any(func(x: Dictionary) -> bool: return x.b == b and not x.get("masse", {}).is_empty() and is_instance_valid(x.masse.get("noeud")))
 				check("%s : la camera connait son volume" % b, known)
-				if not known:
-					continue
-				var hits := 0
-				var seen := 0
-				for k in 900:
-					if seen >= 150:
-						break
-					var p := Vector2(r.at.x, r.at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.0, 10.0)
-					if walk.blocked(p, 0.2) or walk.height(p.x, p.y) < 0.3:
-						continue
-					seen += 1
-					who.position = Vector3(p.x, walk.height(p.x, p.y), p.y)
-					rig.yaw = rng.randf() * TAU
-					rig.pitch = rng.randf_range(0.20, 0.80)
-					rig.dist = CameraRig.WALK
-					rig.snap()
-					if Batiments.holds(r.masse, rig.cam.global_position, 0.0, 0.05):
-						hits += 1
-				check("%s : la camera n'y entre pas (%d sur %d)" % [b, hits, seen], seen >= 60 and hits <= 1)
 			Jeu.monde.batiments.erase("essai_air")
-		# une promenade derrière une rangée de maisons : la caméra monte et redescend sans à-coup, et ne tremble jamais
+		# une promenade derrière une rangée de maisons : ni montée, ni à-coup, ni approche
 		rig.yaw = 0.0
 		rig.pitch = 0.42
 		var line: Array = [Vector2(-12, 4.6), Vector2(4, 4.6)] if place == "village" else [Vector2(-29, 30.2), Vector2(-9, 30.2)]
 		who.position = Vector3(line[0].x, walk.height(line[0].x, line[0].y), line[0].y)
 		rig.snap()
-		var turns := 0
-		var way := 0.0
-		var last := rig._lift
-		var peak := rig._lift
-		var fast := 0.0
+		var worst := 0.0
 		var x: float = line[0].x
 		while x < line[1].x:
 			x += 3.4 / 60.0
 			who.position = Vector3(x, walk.height(x, line[0].y), line[0].y)
 			rig._process(1.0 / 60.0)
-			var d := rig._lift - last
-			fast = maxf(fast, absf(d) * 60.0)
-			last = rig._lift
-			if signf(rig._lift - peak) != way and absf(rig._lift - peak) > 0.05:      # un vrai changement de sens
-				way = signf(rig._lift - peak)
-				turns += 1
-				peak = rig._lift
-			elif way != 0.0 and signf(rig._lift - peak) == way:
-				peak = rig._lift
-		print("  promenade (%s) : %d changements de sens sur %d m, au plus %.1f rad/s" % [place, turns, line[1].x - line[0].x, fast])
-		check("%s : la camera ne tremble pas (%d)" % [place, turns], turns <= 8 and fast < 2.7)
+			worst = maxf(worst, maxf(rig._lift, 1.0 - rig._near))
+		check("%s : une promenade sans que la camera bouge (%.3f)" % [place, worst], worst < 0.001)
 		rig.queue_free()
 		who.queue_free()
 		W.root.queue_free()
 		Jeu.visite = {}
 		await get_tree().process_frame
-
-
-func _roof_share(rig: CameraRig, solids: Array) -> float:
-	## Part de l'image prise par des bâtiments à moins de quatre mètres de la caméra.
-	var t := rig.cam.global_transform
-	var h := tan(deg_to_rad(rig.cam.fov * 0.5))
-	var w := h * rig._aspect()
-	var close := solids.filter(func(r: Dictionary) -> bool: return Vector2(r.masse.at.x - t.origin.x, r.masse.at.z - t.origin.z).length() < float(r.masse.large) + 5.0)
-	var hit := 0
-	for i in 13:
-		for j in 8:
-			var d := (t.basis * Vector3((i - 6) / 6.0 * w, (j - 3.5) / 3.5 * h, -1.0)).normalized()
-			if close.any(func(r: Dictionary) -> bool: return range(1, 14).any(func(k: int) -> bool: return Batiments.holds(r.masse, t.origin + d * (k * 0.3)))):
-				hit += 1
-	return hit / 104.0
 
 
 func t_combat_peche() -> void:
@@ -1835,7 +1762,7 @@ func t_reprise_dates() -> void:
 	d = JSON.parse_string(JSON.stringify(d))
 	d = Jeu._migrate(d)
 	var t := Clock.today()
-	check("la version suit", int(d.version) == Jeu.VERSION and Jeu.VERSION == 9)
+	check("la version suit", int(d.version) == Jeu.VERSION and Jeu.VERSION == 10)
 	check("l'ile garde son age", int(d.day) == 40 and not d.has("hour"))
 	check("les habitants", int(d.habitants.grisou.jour) == t - 37 and int(d.habitants.grisou.emmenage) == t - 35 and int(d.habitants.grisou.journal[0][0]) == t - 1)
 	check("musee, succes, cadeaux, collection", int(d.musee.p_carpe) == t - 2 and int(d.succes.bois_1) == t - 30 and int(d.gifts.grisou) == t and int(d.collection.p_carpe.j) == t - 3)
@@ -5176,7 +5103,7 @@ func t_rustines() -> void:
 	# ce qu'un ami ne peut pas envoyer
 	for bad: Array in [["batiments", "maison", {"b": "maison", "x": 0, "z": 0, "r": 0}], ["ponts", "p", {"s": "pont_bois"}], ["pris:bois", "a1", 1], ["reserve", "banc", 9], ["poses", "x", {"i": "pomme", "x": 0, "z": 0}], ["poses", "x", "banc"], ["relief", "9999,1", 3], ["relief", "a,b", 3], ["relief", "3,4", "haut"], ["champs", "1,1", {"c": "or"}], ["arbres", "a", {"t": "dragon", "x": 0, "z": 0}], ["fleurs", "f", {"t": "or"}], ["maison", "niveau", 9], ["n'importe", "a", 1], ["poses", "k".repeat(40), {"i": "banc"}]]:
 		check("refuse d'un ami : %s %s" % [bad[0], str(bad[1]).left(12)], Rustine.clean({bad[0]: {bad[1]: bad[2]}}).is_empty())
-	check("position impossible ramenee sur l'ile", absf(Rustine.clean({"poses": {"x": {"i": "banc", "x": 1e9, "z": NAN, "r": INF}}}).poses.x.x) <= 80.0)
+	check("position impossible ramenee sur l'ile", absf(Rustine.clean({"poses": {"x": {"i": "banc", "x": 1e9, "z": NAN, "r": INF}}}).poses.x.x) <= 112.0)
 	var many := {}
 	for k in Rustine.SIZE_MAX + 5:
 		many["%d,%d" % [k % 300, k / 300]] = 1
@@ -6403,7 +6330,7 @@ func _sea_from(w: WalkMap, from: Vector2) -> Dictionary:
 		var c: Vector2i = todo.pop_back()
 		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var n := c + d
-			if not seen.has(n) and absi(n.x) <= 100 and absi(n.y) <= 90 and Navigation.deep(w, Vector2(n)):
+			if not seen.has(n) and absi(n.x) <= 122 and absi(n.y) <= 115 and Navigation.deep(w, Vector2(n)):
 				seen[n] = true
 				todo.append(n)
 	return seen

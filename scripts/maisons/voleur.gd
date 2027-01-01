@@ -643,7 +643,7 @@ func _hear(key: String, t: int, q: String, i: int) -> void:
 		(b as Copain).hop(0.18)
 	elif b is Ami and (b as Ami).has_method("say"):
 		(b as Ami).call("say", w)
-	Son.play("ui_ouvre", -12.0, randf_range(0.9, 1.2))
+	Son.play("ui_ouvrir", -12.0, randf_range(0.9, 1.2))
 	if not boss:
 		return
 	match t:

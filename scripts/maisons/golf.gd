@@ -142,7 +142,7 @@ func _lay(n: int) -> void:
 	_brain.clear()
 	hole.way(hole.start())
 	say(hole.d.nom, 1.9, Color("#ffe08a"))
-	Son.play("page", -8.0)
+	Son.play("ui_ouvrir", -8.0)
 	if k == 0:
 		say("Tire en arrière, et lâche", 2.6)
 

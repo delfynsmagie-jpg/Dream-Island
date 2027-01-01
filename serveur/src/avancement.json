@@ -61,7 +61,7 @@
    "id": "objets",
    "nom": "Meubles différents",
    "icone": "meuble",
-   "max": 509,
+   "max": 551,
    "pts": 5
   },
   {
@@ -75,7 +75,7 @@
    "id": "succes",
    "nom": "Succès",
    "icone": "medaille",
-   "max": 165,
+   "max": 168,
    "pts": 40
   },
   {

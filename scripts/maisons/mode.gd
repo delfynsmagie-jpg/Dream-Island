@@ -318,7 +318,7 @@ func _walk_on(i: int) -> void:
 				_plan["b%d" % k] = randf_range(MARCHE + 0.6, PASSE - 1.0)
 	var mine_ := who == my_key()
 	say("C'est ton tour !" if mine_ else ("%s défile" % name_key(who) if not who.begins_with("b") else "Habillé par %s" % name_key(who)), 2.0, Color("#ffd0e4"))
-	Son.play("ui_ouvre" if i > 0 else "carillon", -7.0)
+	Son.play("ui_ouvrir" if i > 0 else "carillon", -7.0)
 	_ui = Control.new()
 	_ui.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_ui.mouse_filter = MOUSE_FILTER_IGNORE
