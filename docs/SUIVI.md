@@ -427,6 +427,11 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Le sac plein, la graine du Grand Soleil allait dans la réserve et ne germait jamais : la quête attendait pour toujours | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Nuages.at_home`. Le phare compte aussi les verres polis de la réserve |
+| Le ventre vide, on courait moins vite dans les jeux aussi : certains sauts du Grand Parcours devenaient impossibles | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Repas.tick`, dans un jeu tout le monde court à la même vitesse |
+| Sur un téléphone qui affiche moins de vingt images par seconde, le personnage marchait au ralenti | Trouvé sur un Android virtuel et corrigé avant la mise en ligne de la 0.26 : `Player._process`, deux petits pas au lieu d'un ; son compagnon aussi |
+| À « 1, 2, 3, soleil », un téléphone lent pouvait être puni alors que l'on avait lâché le manche | Trouvé sur un Android virtuel et corrigé avant la mise en ligne de la 0.26 : `UnDeuxTrois._judge` |
+| Au niveau 15, la grande nouvelle cachait la moitié de l'écran et un bouton | Trouvé sur un Android virtuel et corrigé avant la mise en ligne de la 0.26 : au plus quatre lignes par carte (`Annonce.LIGNES`) |
 | Au concours de pêche, il fallait se retourner vers la mer après chaque prise pour relancer | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Peche._end`, on se remet face à l'eau, partout |
 | Certains jours, une étoile d'or du labyrinthe était derrière la cloche : impossible de la prendre sans finir la partie | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 (`Dedale.reach`, essai `t_dedale`) |
 | Un char de la parade passait à travers un joueur resté sur la route | Trouvé et corrigé avant la mise en ligne de la 0.26 : `Recre._make_way`, il l'écarte |
