@@ -179,10 +179,11 @@ func _serve(rank: int) -> void:
 	add_child(g)
 	g.setup(main, rank)
 	main.player.teleport(g.bar, Vector2(0.3, 1))
-	main.cam.pilot = func(_d: float) -> Array: return [Interieur.ORIGIN + Vector3(0.55, 7.7, 8.4), Interieur.ORIGIN + Vector3(0.55, 0.0, -0.55), 43.0]
+	main.cam.snap()
 	var s := ServiceUI.new()
 	ui = s
 	s.bind(g)
+	main.drive = s.drive
 	s.quit.connect(_ask_quit.bind("Rendre le tablier ?"))
 	main.layer.add_child(s)
 	main.layer.move_child(s, main.hud.get_index() + 1)
@@ -283,6 +284,7 @@ func _ask_quit(question: String) -> void:
 		return
 	_asked = true
 	game.set_process(false)
+	(ui as ServiceUI).pad.frozen = true
 	var q := Question.new(question, "Ce service ne comptera pas.", "Arrêter", "Continuer")
 	var said := {"ok": false}
 	q.answered.connect(func(ok: bool) -> void: said.ok = ok)
@@ -297,6 +299,7 @@ func _ask_quit(question: String) -> void:
 		await _home()
 	else:
 		game.set_process(true)
+		(ui as ServiceUI).pad.frozen = false
 
 
 # --- la paie ------------------------------------------------------------------------------------------------------------------------------
@@ -386,9 +389,7 @@ func _clear(all := true) -> void:
 	game = null
 	main.player.pace = 1.0
 	if was == "service":
-		main.cam.pilot = Callable()
-		if main.inside:
-			main.cam.pilot = Callable()
+		main.drive = Callable()
 	if was == "tournee" and main.player.ride.id != "":
 		main.player.dismount()
 		main.wheels.refresh_button()

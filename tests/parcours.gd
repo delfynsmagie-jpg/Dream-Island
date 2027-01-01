@@ -7424,22 +7424,8 @@ func e_metiers() -> void:
 			await wait(func(): return g.clients.size() >= 2, 14.0)
 			await shot("metier_service")
 			var u := j.ui as ServiceUI
-			var guard := 0
-			while g.running and guard < 6000:
-				guard += 1
-				if g.jobs.is_empty():
-					var hungry: Array = g.clients.filter(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND)
-					if not hungry.is_empty():
-						var c: Dictionary = hungry[0]
-						if c.plat not in g.tray:
-							if g.tray.size() >= g.room_on_tray():
-								g.drop(0)
-							u.tap(u.plates().filter(func(l: Array) -> bool: return l[0] == c.plat)[0][1].get_center())
-						u.tap(u.bubble(c))
-						if g.done == 2:
-							await pause(0.3)
-							await shot("metier_plateau")
-				await get_tree().process_frame
+			await check("la camera reste pres du personnage", not main.cam.pilot.is_valid() and main.cam.cam.global_position.distance_to(main.player.global_position) < main.cam.usual() + 2.5)
+			await _serve_robot(g, u, "metier")
 			await check("des clients servis (%d sur %d, %d perdus)" % [g.done, g.total(), g.gone], g.done >= g.total() - 2)
 			await check("la paie du service", await wait(func(): return main.panel is ConcertPanel, 8.0) and Metiers.stars("service", 0) >= 2)
 			await pause(1.2)
@@ -7448,6 +7434,88 @@ func e_metiers() -> void:
 			await check("et l'on reprend sa visite", await wait(playing, 8.0) and j.step == "" and main.inside)
 	await check("des piecettes gagnees (+%d)" % (int(Jeu.state.songes) - coins), int(Jeu.state.songes) > coins + 100)
 	await leave_shop()
+
+
+func _serve_robot(g: Service, u: ServiceUI, name_: String) -> Dictionary:
+	## Un serveur moyen : il marche avec le manche, cuisine avec le gros bouton, et ne touche à rien d'autre.
+	var out := {"couper": 0, "verser": 0, "melanger": 0, "cuire": 0}
+	var C := g as ServiceMaison
+	var walk := main.room.walk
+	var next := 0.0
+	var seen := {}
+	var was := ""
+	var stuck := 0.0
+	while is_instance_valid(g) and g.running:
+		var dt := get_process_delta_time()
+		next -= dt
+		var pl := main.player.pos2()
+		var to := Vector2.INF
+		for c: Dictionary in g.waiting():
+			if c.plat in g.tray:
+				to = c.inter.data.at
+				break
+		if C != null:
+			if C.raw != "" and to == Vector2.INF or C.raw != "":
+				to = Vector2.INF
+				for f: Dictionary in C.fires:
+					if f.etat == "" and (to == Vector2.INF or pl.distance_to(f.la) < pl.distance_to(to)):
+						to = f.la
+			elif to == Vector2.INF:
+				for f: Dictionary in C.fires:
+					if f.etat == "pret" or f.etat == "cuit" and C.to_cook().is_empty() and C.prep.is_empty():
+						to = f.la
+				if to == Vector2.INF or not C.prep.is_empty():
+					to = C._spots.planche.pieds if C.prep.is_empty() or C.step()[0] == "couper" else C._spots.bol.pieds
+			var s := C.step()
+			var kind := "" if s.is_empty() else String(s[0])
+			if C.raw != "" and was != "feu":
+				out.cuire += 1
+				was = "feu"
+			elif C.raw == "":
+				was = ""
+			if kind != "" and not C.button().is_empty() and (to == C._spots.planche.pieds or to == C._spots.bol.pieds) and pl.distance_to(to) < 0.5:
+				to = Vector2.INF
+				u.pad.stick = Vector2.ZERO
+				if not seen.has(kind) and float(C.prep.n) > 0.3:
+					seen[kind] = 1
+					await pause(0.06)
+					await shot("%s_%s" % [name_, kind])
+				if kind == "melanger":
+					if int(u.pad.keys.main.finger) < 0:
+						u.pad.keys.main.finger = 5
+						u.pad.hit.emit("main")
+						out.melanger += 1
+				elif next <= 0.0:
+					next = 0.18
+					u.pad.hit.emit("main")
+					out[kind] += 1
+			else:
+				u.pad.keys.main.finger = -1
+		elif to == Vector2.INF and not g.missing().is_empty() or C == null and to == Vector2.INF:
+			to = g.bar
+		if to != Vector2.INF:
+			var path := walk.find_path(pl, walk.free_spot(to))
+			var d := (path[0] if path.size() > 0 and path[0].distance_to(pl) > 0.12 else (path[1] if path.size() > 1 else to)) - pl
+			u.pad.stick = d.normalized() if pl.distance_to(to) > 0.30 else Vector2.ZERO
+		if g.tray.size() == 2 and not seen.has("plateau"):
+			seen["plateau"] = 1
+			await pause(0.2)
+			await shot(name_ + "_plateau")
+		if C != null and not seen.has("porte") and C.raw != "":
+			seen["porte"] = 1
+			await pause(0.15)
+			await shot(name_ + "_saladier")
+		if C != null and not seen.has("feu") and C.fires.any(func(f: Dictionary) -> bool: return f.etat == "cuit" and f.t > 1.5):
+			seen["feu"] = 1
+			await shot(name_ + "_feu")
+		stuck = stuck + dt if g.done == 0 else 0.0
+		if stuck > 130.0:
+			log_line("bloque : %s plateau=%s" % [str(pl), str(g.tray)])
+			break
+		await get_tree().process_frame
+	if is_instance_valid(u):
+		u.pad.stick = Vector2.ZERO
+	return out
 
 
 func _in_shop(b: String) -> void:
@@ -13790,24 +13858,12 @@ func e_restaurant() -> void:
 		return
 	var g := e.game
 	var u := e.ui
-	await wait(func(): return g.clients.size() >= 2, 20.0)
+	await check("la camera reste pres du personnage, comme d'habitude", not main.cam.pilot.is_valid() and main.cam.cam.global_position.distance_to(main.player.global_position) < main.cam.usual() + 2.5)
+	await wait(func(): return g.clients.size() >= 1, 20.0)
 	await shot("restaurant_service")
-	var guard := 0
-	while is_instance_valid(g) and g.running and guard < 9000:
-		guard += 1
-		if g.jobs.is_empty():
-			var hungry: Array = g.clients.filter(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND)
-			if not hungry.is_empty():
-				var c: Dictionary = hungry[0]
-				if c.plat not in g.tray:
-					if g.tray.size() >= g.room_on_tray():
-						g.drop(0)
-					u.tap(u.plates().filter(func(l: Array) -> bool: return l[0] == c.plat)[0][1].get_center())
-				u.tap(u.bubble(c))
-				if g.done == 2:
-					await pause(0.3)
-					await shot("restaurant_plateau")
-		await get_tree().process_frame
+	var got := await _serve_robot(g, u, "restaurant")
+	await check("en cuisine : couper (%d), verser (%d), melanger (%d), cuire (%d), rien de brule (%d)" % [got.couper, got.verser, got.melanger, got.cuire, g.burnt], got.couper >= 3 and got.melanger >= 3 and got.cuire >= 1 and g.burnt == 0)
+	await check("des clients servis en s'approchant, sans bouton (%d sur %d, %d partis, %.0f s)" % [g.done, g.total(), g.gone, g.t], g.done >= g.total() - 1)
 	await check("la page de fin", await wait(func(): return main.panel is ConcertPanel, 10.0))
 	await pause(1.2)
 	await shot("restaurant_fin")

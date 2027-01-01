@@ -158,10 +158,11 @@ func serve(rank: int) -> void:
 	game = ServiceMaison.new()
 	add_child(game)
 	game.open(main, rank, card(), store().jour)
-	main.player.teleport(game.bar, Vector2(0.3, 1))
-	main.cam.pilot = func(_d: float) -> Array: return [Interieur.ORIGIN + Vector3(0.55, 7.7, 8.4), Interieur.ORIGIN + Vector3(0.55, 0.0, -0.55), 43.0]
+	main.player.teleport(game.bar, Vector2(0, 1))
+	main.cam.snap()
 	ui = ServiceUI.new()
 	ui.bind(game)
+	main.drive = ui.drive
 	ui.quit.connect(_ask_quit)
 	main.layer.add_child(ui)
 	main.layer.move_child(ui, main.hud.get_index() + 1)
@@ -192,6 +193,7 @@ func _ask_quit() -> void:
 		return
 	_asked = true
 	game.set_process(false)
+	ui.pad.frozen = true
 	var q := Question.new("Fermer la cuisine ?", "Ce service ne comptera pas.", "Fermer", "Continuer")
 	var said := {"ok": false}
 	q.answered.connect(func(ok: bool) -> void: said.ok = ok)
@@ -206,6 +208,7 @@ func _ask_quit() -> void:
 		await _home()
 	else:
 		game.set_process(true)
+		ui.pad.frozen = false
 
 
 func _result() -> void:
@@ -270,7 +273,7 @@ func _clear() -> void:
 		game.queue_free()
 	game = null
 	main.player.pace = 1.0
-	main.cam.pilot = Callable()
+	main.drive = Callable()
 	main.hud.set_visible_hud(true)
 	main._busy = false
 	if main.room:

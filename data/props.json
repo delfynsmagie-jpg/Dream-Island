@@ -435,6 +435,24 @@
    "h": 0.8,
    "glb": "remise",
    "piece": "ratelier"
+  },
+  "ilot": {
+   "taille": [
+    2.56,
+    0.62
+   ],
+   "h": 0.72,
+   "glb": "cuisine_resto",
+   "piece": "ilot"
+  },
+  "piano": {
+   "taille": [
+    1.54,
+    0.62
+   ],
+   "h": 2.08,
+   "glb": "cuisine_resto",
+   "piece": "piano"
   }
  },
  "pieces": {

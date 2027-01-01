@@ -1,27 +1,29 @@
 class_name Service
 extends Node
-## Le service à La Casserole d'Étoiles. Des clients entrent, s'installent et commandent ; on prend le bon plat au bar, et on le porte à la bonne table.
-## Tout se joue du bout du doigt : toucher un plat, toucher un client. Les gestes se suivent dans l'ordre où on les a demandés.
+## Le service dans un restaurant. Des clients entrent, s'installent et commandent. On marche soi-même, et la caméra reste près de soi, comme
+## partout ailleurs : au bar, le plateau se remplit tout seul des plats que l'on attend ; on s'approche du client, et il est servi. Aucun bouton.
+## À La Casserole d'Étoiles, c'est Cumin qui cuisine ; dans son propre restaurant, on cuisine aussi (voir ServiceMaison).
 
 signal served(at: Vector3, tip: int)
-signal refused(at: Vector3)
 signal lost(at: Vector3)
+signal said(text: String, at: Vector3, col: Color)
 signal ended
 
 enum Pas { ENTRE, REGARDE, ATTEND, MANGE, SORT }
 
 const PLATS := ["pizza", "salade_composee", "soupe_courge", "gateau_etoile", "limonade"]
 ## apprenti, confirmé, maître : clients, durée, patience, plats à la carte, place sur le plateau
-const RANGS := [[8, 88.0, 34.0, 3, 2], [12, 94.0, 29.0, 4, 3], [17, 100.0, 24.0, 5, 3]]
-const FILE := 5                      ## gestes que l'on peut demander d'avance
-const VITE := 1.35
+const RANGS := [[8, 100.0, 42.0, 3, 2], [12, 112.0, 37.0, 4, 3], [17, 124.0, 33.0, 5, 3]]
+const VITE := 1.22
+const AU_BAR := 1.15                 ## mètres : on est au bar
+const AU_CLIENT := 1.25              ## et assez près de quelqu'un pour le servir
+const PRIS := 0.26                   ## secondes entre deux plats que l'on prend, ou que l'on pose
 
 var main: Main
 var room: Interieur
 var rank := 0
 var clients: Array = []              ## {rig, inter, qui, plat, pas, t, max, chemin, k}
 var tray: Array = []
-var jobs: Array = []                 ## ["plat", id] ou ["client", fiche]
 var t := 0.0
 var running := false
 var points := 0.0
@@ -34,8 +36,11 @@ var bar := Vector2.ZERO              ## où l'on prend les plats, dans le monde
 var _rng := RandomNumberGenerator.new()
 var _who: Array = []
 var _next := 0.0
-var _busy := 0.0
+var _hand := 0.0
 var _hidden: Array = []
+var _mains: Mains
+var _dish: Node3D                    ## le plateau que l'on porte
+var _plates: Array[MeshInstance3D] = []
 
 
 func setup(m: Main, r: int) -> void:
@@ -52,6 +57,15 @@ func setup(m: Main, r: int) -> void:
 		if v.visible:
 			_hidden.append(v)
 			v.visible = false
+	_mains = Mains.of(main.player.avatar)
+	_dish = Node3D.new()
+	main.player.add_child(_dish)
+	_dish.visible = false
+	var p := MeshInstance3D.new()
+	p.mesh = Modeles.mesh("cuisine_resto", "plateau")
+	p.material_override = Modeles.objet()
+	p.scale = Vector3.ONE * 0.86
+	_dish.add_child(p)
 
 
 func total() -> int:
@@ -94,6 +108,10 @@ func _exit_tree() -> void:
 	for c: Dictionary in clients:
 		if is_instance_valid(c.rig):
 			c.rig.queue_free()
+	if is_instance_valid(_dish):
+		_dish.queue_free()
+	if is_instance_valid(_mains):
+		_mains.rest()
 
 
 # --- les clients ----------------------------------------------------------------------------------------------------------------------
@@ -149,15 +167,21 @@ func head(c: Dictionary) -> Vector3:
 	return (c.rig as Node3D).global_position + Vector3(0, 1.32, 0)
 
 
+func waiting() -> Array:
+	## Ceux qui ont commandé et n'ont pas encore leur plat, le premier arrivé d'abord.
+	return clients.filter(func(c: Dictionary) -> bool: return c.pas in [Pas.ATTEND, Pas.REGARDE])
+
+
 func _process(delta: float) -> void:
 	if not running:
+		_carry(delta)
 		return
 	delta = minf(delta, 0.06)
 	t += delta
 	_next -= delta
-	if _next <= 0.0 and came < total() and t < duration() - 14.0:
+	if _next <= 0.0 and came < total() and t < duration() - patience() * 0.4:
 		_enter()
-		_next = (duration() - 20.0) / total() * _rng.randf_range(0.7, 1.15)
+		_next = (duration() - patience() * 0.6) / total() * _rng.randf_range(0.7, 1.15)
 	for k in range(clients.size() - 1, -1, -1):
 		var c: Dictionary = clients[k]
 		c.t += delta
@@ -186,13 +210,13 @@ func _process(delta: float) -> void:
 					c.rig.queue_free()
 					clients.remove_at(k)
 	_work(delta)
+	_carry(delta)
 	if t >= duration() or came >= total() and clients.all(func(c: Dictionary) -> bool: return c.pas == Pas.SORT or c.pas == Pas.MANGE):
 		running = false
 		ended.emit()
 
 
 func _away(c: Dictionary) -> void:
-	jobs = jobs.filter(func(j: Array) -> bool: return not (j[0] == "client" and is_same(j[1], c)))
 	c.pas = Pas.SORT
 	c.k = 0
 	var at := room.walk.free_spot(c.inter.data.at)
@@ -201,71 +225,39 @@ func _away(c: Dictionary) -> void:
 
 # --- le serveur -----------------------------------------------------------------------------------------------------------------------
 
-func ask_dish(id: String) -> bool:
-	## Prendre ce plat au bar, quand on y sera.
-	var coming := jobs.filter(func(j: Array) -> bool: return j[0] == "plat").size()
-	if not running or jobs.size() >= FILE or tray.size() + coming >= room_on_tray() + jobs.filter(func(j: Array) -> bool: return j[0] == "client").size():
-		return false
-	jobs.append(["plat", id])
-	return true
-
-
-func ask_client(c: Dictionary) -> bool:
-	if not running or c.pas not in [Pas.ATTEND, Pas.REGARDE] or jobs.size() >= FILE or jobs.any(func(j: Array) -> bool: return j[0] == "client" and is_same(j[1], c)):
-		return false
-	jobs.append(["client", c])
-	return true
-
-
-func drop(k: int) -> void:
-	## Repose un plat pris par erreur.
-	if k < tray.size():
-		tray.remove_at(k)
-		Son.play("ui_fermer", -10.0)
-
-
-func _spot_of(j: Array) -> Vector2:
-	if j[0] == "plat":
-		return bar
-	return room.walk.free_spot(j[1].inter.data.at)
-
-
 func _work(delta: float) -> void:
+	main.player.pace = VITE
+	_hand -= delta
+	if _hand > 0.0:
+		return
+	if not _serve():
+		_fill()
+
+
+func _serve() -> bool:
+	## Le client le plus proche qui attend un plat du plateau : il est servi.
+	var at := main.player.pos2()
+	var best := {}
+	var bd := AU_CLIENT
+	for c: Dictionary in waiting():
+		var d := at.distance_to(c.inter.data.at)
+		if d < bd and c.plat in tray:
+			bd = d
+			best = c
+	if best.is_empty():
+		return false
+	_give(best)
+	return true
+
+
+func _give(c: Dictionary) -> void:
 	var pl := main.player
-	pl.pace = VITE
-	_busy -= delta
-	if _busy > 0.0 or jobs.is_empty():
-		return
-	var j: Array = jobs[0]
-	var goal := _spot_of(j)
-	if pl.pos2().distance_to(goal) > 0.42:
-		if pl.path.is_empty() and not pl.go_to(goal):
-			pl.teleport(goal)
-		return
-	pl.stop_path()
-	jobs.pop_front()
-	_busy = 0.22
-	if j[0] == "plat":
-		if tray.size() >= room_on_tray():
-			return
-		tray.append(j[1])
-		pl.face_toward(Interieur.ORIGIN + Vector3(-3.0, 0, -2.4))
-		pl.avatar.play_action("pickup")
-		Son.play("prendre", -8.0, 1.1)
-		return
-	var c: Dictionary = j[1]
-	if c.pas not in [Pas.ATTEND, Pas.REGARDE]:
-		return
-	pl.face_toward(c.rig.global_position)
-	var k := tray.find(c.plat)
-	if k < 0:
-		refused.emit(head(c))
-		Son.play("refus", -9.0)
-		return
-	tray.remove_at(k)
+	_hand = PRIS
+	tray.remove_at(tray.find(c.plat))
+	_show_tray()
 	var left := clampf(1.0 - c.t / c.max, 0.0, 1.0) if c.pas == Pas.ATTEND else 1.0
-	var q := clampf(0.55 + left * 0.75, 0.0, 1.0)
-	points += q
+	var q := clampf(0.55 + left * 0.75, 0.0, 1.0) * _care(c.plat)
+	points += minf(q, 1.0)
 	done += 1
 	var tip := tip_for(c, q)
 	tips += tip
@@ -273,9 +265,137 @@ func _work(delta: float) -> void:
 	c.t = 0.0
 	(c.rig as HabitantRig).set_expression("rieur", 5.0)
 	(c.rig as HabitantRig).play_action("nod")
-	pl.avatar.play_action("give")
+	_set_down(c)
+	pl.avatar.set_expression("content", 1.5)
 	Son.play("songes", -7.0, 1.0 + 0.04 * (done % 6))
 	served.emit(head(c), tip)
+
+
+func _care(_dish_: String) -> float:
+	return 1.0                           ## le soin mis à cuisiner ce plat (voir ServiceMaison)
+
+
+func _set_down(c: Dictionary) -> void:
+	## Le plat arrive sur la table, devant le client, et s'en va avec lui.
+	var i: Interactable = c.inter
+	var at := Vector3(i.data.at.x, 0, i.data.at.y) + Vector3(i.data.face.x, 0, i.data.face.y).normalized() * 0.46
+	var mi := _plate(c.plat, 0.21)
+	room.add_child(mi)
+	mi.global_position = _dish.global_position
+	var top := Vector3(at.x, _table_top(at), at.z)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "global_position", top, 0.22).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(3.6)
+	tw.tween_property(mi, "scale", Vector3.ONE * 0.01, 0.25)
+	tw.tween_callback(mi.queue_free)
+
+
+func _table_top(at: Vector3) -> float:
+	## Hauteur de la table qui est là.
+	for id: String in room.poses.store:
+		var o: Dictionary = room.poses.store[id]
+		if String(o.i).begins_with("table"):
+			var c := room.poses.transform_of(o).origin
+			if Vector2(c.x - at.x, c.z - at.z).length() < 0.9:
+				return c.y + float(Db.items[o.i].get("surface", Db.items[o.i].h))
+	return Interieur.ORIGIN.y + 0.45
+
+
+func missing() -> Array:
+	## Les plats qu'il manque encore sur le plateau, le plus pressé d'abord.
+	var have := tray.duplicate()
+	var out := []
+	for c: Dictionary in waiting():
+		if c.plat in have:
+			have.remove_at(have.find(c.plat))
+		else:
+			out.append(c.plat)
+	return out
+
+
+func _fill() -> void:
+	## Au bar : ce que l'on attend vient sur le plateau, et ce que plus personne n'attend repart.
+	if main.player.pos2().distance_to(bar) > AU_BAR:
+		return
+	var want := waiting().map(func(c: Dictionary) -> String: return c.plat)
+	for d: String in tray:
+		if tray.count(d) > want.count(d):
+			tray.remove_at(tray.find(d))
+			_hand = PRIS * 0.6
+			_show_tray()
+			Son.play("ui_fermer", -12.0)
+			return
+	var l := missing()
+	if l.is_empty() or tray.size() >= room_on_tray():
+		return
+	_take(l[0])
+
+
+func state_of(c: Dictionary) -> String:
+	## Où en est la commande de ce client : « » ou « plateau » ; chez soi, il y a aussi la cuisine.
+	var k := waiting().filter(func(o: Dictionary) -> bool: return o.plat == c.plat).map(func(o: Dictionary) -> String: return o.qui).find(c.qui)
+	return "plateau" if k < tray.count(c.plat) else ""
+
+
+func goal() -> Dictionary:
+	## Où aller maintenant : {la: un endroit du monde, ic: un pictogramme}, ou rien.
+	for c: Dictionary in waiting():
+		if c.plat in tray:
+			return {"la": head(c) + Vector3(0, 0.3, 0), "ic": "cloche"}
+	if not missing().is_empty() and main.player.pos2().distance_to(bar) > AU_BAR:
+		return {"la": Vector3(bar.x, Interieur.ORIGIN.y + 1.15, bar.y), "ic": "toque"}
+	return {}
+
+
+func _take(d: String) -> void:
+	tray.append(d)
+	_hand = PRIS
+	_show_tray()
+	Son.play("prendre", -8.0, 1.0 + 0.08 * tray.size())
+
+
+# --- ce que l'on porte ----------------------------------------------------------------------------------------------------------------
+
+static func _plate(d: String, wide: float) -> MeshInstance3D:
+	## Un plat, en vrai, à la bonne taille.
+	var mi := Modeles.show(d)
+	var b := mi.mesh.get_aabb().size
+	var k := wide / maxf(maxf(b.x, b.z), 0.01)
+	mi.scale = Vector3.ONE * minf(k, 0.24 / maxf(b.y, 0.01))
+	mi.set_meta("k", mi.scale.x)
+	return mi
+
+
+func _show_tray() -> void:
+	for p in _plates:
+		p.queue_free()
+	_plates.clear()
+	var n := tray.size()
+	for i in n:
+		var mi := _plate(tray[i], 0.20 if n == 1 else 0.155)
+		_dish.add_child(mi)
+		var a := i * TAU / maxi(n, 1) + (0.0 if n != 2 else PI * 0.5) + 0.3
+		var r := 0.0 if n == 1 else (0.085 if n == 2 else 0.098)
+		mi.position = Vector3(sin(a) * r, 0.012 - mi.mesh.get_aabb().position.y * mi.scale.y, cos(a) * r)
+		mi.scale *= 0.3
+		mi.create_tween().tween_property(mi, "scale", Vector3.ONE * float(mi.get_meta("k")), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_plates.append(mi)
+
+
+func _carry(_delta: float) -> void:
+	## Les deux mains sous le plateau, qui suit le pas.
+	var on := not tray.is_empty()
+	_dish.visible = on
+	if not on:
+		_idle_hands()
+		return
+	_dish.position = Vector3(0, 0.505 + sin(Time.get_ticks_msec() * 0.012) * 0.006 * clampf(main.player.speed, 0.0, 1.0), 0.245)
+	var f := main.player.global_transform
+	_mains.hold(f * Vector3(0.105, _dish.position.y - 0.012, 0.155), f * Vector3(-0.105, _dish.position.y - 0.012, 0.155))
+
+
+func _idle_hands() -> void:
+	_mains.rest()
 
 
 func score() -> float:

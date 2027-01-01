@@ -167,7 +167,8 @@
   },
   "niv": 4,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "pain": {
   "mat": {
@@ -175,7 +176,8 @@
   },
   "niv": 4,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "salade_composee": {
   "mat": {
@@ -193,7 +195,8 @@
   },
   "niv": 4,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "soupe_courge": {
   "mat": {
@@ -202,7 +205,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "confiture": {
   "mat": {
@@ -210,7 +214,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "jus_orange": {
   "mat": {
@@ -235,7 +240,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "poele"
  },
  "tarte_pomme": {
   "mat": {
@@ -244,7 +250,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "gratin": {
   "mat": {
@@ -253,7 +260,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "crepes": {
   "mat": {
@@ -262,7 +270,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "poele"
  },
  "chocolat_chaud": {
   "mat": {
@@ -271,7 +280,8 @@
   },
   "niv": 5,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "brochette": {
   "mat": {
@@ -281,7 +291,8 @@
   },
   "niv": 6,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "poele"
  },
  "glace": {
   "mat": {
@@ -300,7 +311,8 @@
   },
   "niv": 8,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "farine": {
   "mat": {
@@ -392,7 +404,8 @@
   },
   "niv": 6,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "ratatouille": {
   "mat": {
@@ -403,7 +416,8 @@
   },
   "niv": 8,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "poele"
  },
  "chou_farci": {
   "mat": {
@@ -413,7 +427,8 @@
   },
   "niv": 6,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "pizza": {
   "mat": {
@@ -423,7 +438,8 @@
   },
   "niv": 7,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "gateau_carotte": {
   "mat": {
@@ -433,7 +449,8 @@
   },
   "niv": 7,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "tarte_fraise": {
   "mat": {
@@ -443,7 +460,8 @@
   },
   "niv": 7,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "soupe_algues": {
   "mat": {
@@ -451,7 +469,8 @@
   },
   "niv": 4,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "biscuit_os": {
   "mat": {
@@ -469,7 +488,8 @@
   },
   "niv": 6,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "poele"
  },
  "flan": {
   "mat": {
@@ -478,7 +498,8 @@
   },
   "niv": 6,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "madeleines": {
   "mat": {
@@ -488,7 +509,8 @@
   },
   "niv": 7,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "quiche": {
   "mat": {
@@ -498,7 +520,8 @@
   },
   "niv": 8,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "pain_epices": {
   "mat": {
@@ -508,7 +531,8 @@
   },
   "niv": 11,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "tisane_miel": {
   "mat": {
@@ -517,7 +541,8 @@
   },
   "niv": 11,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "lampe": {
   "mat": {
@@ -536,7 +561,8 @@
   },
   "niv": 12,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "brochette_lune": {
   "mat": {
@@ -545,7 +571,8 @@
   },
   "niv": 12,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "poele"
  },
  "risotto_lune": {
   "mat": {
@@ -554,7 +581,8 @@
   },
   "niv": 13,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "sirop_lune": {
   "mat": {
@@ -563,7 +591,8 @@
   },
   "niv": 13,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "barbe_nuage": {
   "mat": {
@@ -592,7 +621,8 @@
   },
   "niv": 18,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "plat_four"
  },
  "the_nuages": {
   "mat": {
@@ -601,7 +631,8 @@
   },
   "niv": 18,
   "n": 1,
-  "lieu": "cuisine"
+  "lieu": "cuisine",
+  "feu": "cocotte"
  },
  "hache_or": {
   "mat": {

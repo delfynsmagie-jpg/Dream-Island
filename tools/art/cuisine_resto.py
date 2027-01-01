@@ -68,16 +68,71 @@ def plateau():
     return [La([(0, 0), (0.20, 0), (0.222, 0.010), (0.232, 0.026), (0.226, 0.030), (0.212, 0.016), (0.196, 0.011), (0, 0.011)], 0, 0, 0, 0, ACIER, 44), La([(0.150, 0.0115), (0.156, 0.0135), (0.162, 0.0115)], 0, 0, 0, 0, ACIER_F, 40)]
 
 
-def estrade():
-    """Le caillebotis derriere le bar : sans lui, on ne verrait que le chapeau du cuisinier. 3,90 x 1,09, haut 0,24."""
-    L, P, Ht = 3.90, 1.09, 0.24
-    ms = [B(L, 0.05, 0.06, 0, 0.145, s * (P / 2 - 0.03), 0, BOIS_F, r=0.012) for s in (-1, 1)] + [B(0.06, 0.05, P, s * (L / 2 - 0.03), 0.145, 0, 0, BOIS_F, r=0.012) for s in (-1, 1)]
-    ms += [B(L - 0.02, 0.15, 0.035, 0, 0, s * (P / 2 - 0.02), 0, np.array(BOIS_F) * 0.94, r=0.006) for s in (-1, 1)] + [B(0.035, 0.15, P - 0.02, s * (L / 2 - 0.02), 0, 0, 0, np.array(BOIS_F) * 0.94, r=0.006) for s in (-1, 1)]
-    n = 21; w = L / n
-    return ms + [B(w - 0.022, 0.05, P - 0.01, -L / 2 + w * (k + 0.5), Ht - 0.05, 0, 0, np.array(BOIS_C if k % 2 else BOIS) * (0.98 + 0.05 * ((k * 7) % 3)), r=0.012, seg=2) for k in range(n)]
+ROUGE = H("#E4655A"); ROUGE_F = H("#C24E49"); BLANC_C = H("#F7F1E6"); VERRE = H("#FFC46B"); TOILE = H("#F3EDE0"); BLEU = H("#8CC4F4")
 
 
-PIECES = dict(planche=planche, couteau=couteau, saladier=saladier, cuillere=cuillere, cocotte=cocotte, poele=poele, plat_four=plat_four, contenu=contenu, plateau=plateau, estrade=estrade)
+def caisse(x, y, z):
+    """La caisse enregistreuse, tournee vers le client."""
+    ms = [B(0.26, 0.10, 0.24, x, y, z, 1, r=0.025, seg=3), B(0.23, 0.13, 0.05, x, y + 0.085, z - 0.06, 1, r=0.018, seg=3), B(0.18, 0.065, 0.016, x, y + 0.125, z - 0.030, 0, H("#BFE6D0"), r=0.006, glow=0.5), B(0.245, 0.032, 0.012, x, y + 0.014, z + 0.118, 0, GOLD, r=0.005)]
+    return ms + [Cy(0.013, 0.013, 0.012, x - 0.066 + 0.044 * (k % 4), y + 0.098, z + 0.015 + 0.038 * (k // 4), 3, seg=8) for k in range(8)]
+
+
+def panier(x, y, z):
+    """Le panier du marche : des carottes, des tomates, une salade."""
+    ms = [La([(0, 0), (0.10, 0), (0.135, 0.09), (0.142, 0.095), (0.130, 0.095), (0.10, 0.012), (0, 0.010)], x, y, z, 0, BOIS_C, 24, rz=0.78)] + [Tu([(x + 0.137 * cos(a), y + 0.092, z + 0.107 * sin(a)) for a in np.linspace(0, 2 * PI, 25)], 0.010, 0, BOIS, 6, caps=False)]
+    ms += [Sp(0.048, 0.044, 0.048, x + dx, y + 0.098, z + dz, 0, H("#EA5A45"), 14, 9) for dx, dz in ((0.055, 0.035), (0.075, -0.030))] + [Sp(0.012, 0.006, 0.012, x + dx, y + 0.141, z + dz, 0, H("#5FA04E"), 8, 5) for dx, dz in ((0.055, 0.035), (0.075, -0.030))]
+    for k, a in enumerate((-0.5, 0.0, 0.5)):
+        x0, z0 = x - 0.055 + 0.018 * k, z + 0.03 - 0.028 * k
+        ms += [Tu([(x0, y + 0.06, z0), (x0 - 0.03 + 0.02 * a, y + 0.155, z0 + 0.02 * a)], [0.022, 0.016], 0, H("#FF9440"), 9, n=5), Sp(0.020, 0.036, 0.020, x0 - 0.036 + 0.02 * a, y + 0.185, z0 + 0.022 * a, 0, H("#6DB657"), 8, 6)]
+    return ms + [Sp(0.055, 0.042, 0.055, x + 0.005, y + 0.105, z - 0.055, 0, H("#8FD06A"), 14, 9)]
+
+
+def bocal(x, y, z, r, h, c):
+    return [Cy(r, r, h, x, y, z, 0, c, 16, b=0.010), Cy(r * 0.86, r * 0.86, 0.026, x, y + h, z, 0, BOIS, 14, b=0.005), B(r * 1.05, h * 0.42, 0.006, x, y + h * 0.28, z + r * 0.97, 0, BLANC_C, r=0.003)]
+
+
+HT = 0.44                              # le plan de travail, a la taille de nos petits cuisiniers
+
+
+def ilot():
+    """Le plan de travail de la cuisine, ouvert sur la salle. 2,50 x 0,60, haut 0,44. Devant (la salle) : +Z ; on cuisine cote -Z."""
+    L = 2.50; n = 5; w = L / n
+    ms = [B(L - 0.10, 0.05, 0.50, 0, 0, 0, 0, BOIS_F, r=0.012), B(L - 0.04, HT - 0.085, 0.54, 0, 0.04, 0, 2, r=0.025, seg=3), B(L + 0.06, 0.050, 0.62, 0, HT - 0.050, 0, 0, BOIS_C, r=0.018, seg=3)]
+    ms += [B(0.012, 0.0035, 0.60, -L / 2 + 0.125 * k, HT - 0.0015, 0, 0, np.array(BOIS) * 1.0, r=0.001) for k in range(1, 20)]
+    for s in (-1, 1):
+        ms += [B(w - 0.075, 0.245, 0.018, -L / 2 + (k + 0.5) * w, 0.085, s * 0.271, 1, r=0.014, seg=2) for k in range(n)]
+        ms += [B(w - 0.145, 0.175, 0.010, -L / 2 + (k + 0.5) * w, 0.120, s * 0.283, 0, BLANC_C if (k + (s > 0)) % 2 else ROUGE_F, r=0.010, seg=2) for k in range(n)]
+    ms += [Cy(0.014, 0.014, 0.018, 0, 0, 0, 0, GOLD, 10, M=T(-L / 2 + (k + 0.5) * w, 0.205, -0.290) @ Rx(-90)) for k in range(n)]
+    # la barre ou pend le torchon, cote salle
+    ms += [Tu([(-0.42, 0.345, 0.272), (-0.42, 0.345, 0.325), (0.42, 0.345, 0.325), (0.42, 0.345, 0.272)], 0.010, 0, GOLD, 8, n=26), B(0.26, 0.20, 0.014, 0.10, 0.150, 0.328, 0, TOILE, r=0.006), B(0.26, 0.022, 0.016, 0.10, 0.180, 0.328, 0, ROUGE, r=0.004), B(0.26, 0.022, 0.016, 0.10, 0.215, 0.328, 0, BLEU, r=0.004)]
+    ms += panier(-1.03, HT, 0.05) + bocal(-0.78, HT, 0.17, 0.045, 0.13, H("#FFF4DC")) + bocal(-0.67, HT, 0.19, 0.038, 0.10, H("#E9B872")) + bocal(-0.585, HT, 0.18, 0.030, 0.085, H("#C9684E"))
+    return ms + caisse(0.98, HT, 0.04)
+
+
+def piano():
+    """Le piano de cuisson : deux feux, deux fours, une credence et sa hotte. 1,50 x 0,60 ; le feu est a 0,44. Devant : +Z."""
+    L = 1.50; INOX = H("#CBD3DF"); NOIR_ = H("#3E3C50")
+    ms = [B(L - 0.08, 0.05, 0.50, 0, 0, 0, 0, NOIR_, r=0.01), B(L, HT - 0.075, 0.56, 0, 0.04, 0, 2, r=0.025, seg=3), B(L + 0.04, 0.036, 0.60, 0, HT - 0.036, 0, 0, NOIR_, r=0.012, seg=2)]
+    for s in (-1, 1):
+        x = s * 0.36
+        ms += [B(0.56, 0.235, 0.02, x, 0.065, 0.281, 0, INOX, r=0.02, seg=2), B(0.40, 0.125, 0.014, x, 0.095, 0.293, 0, VERRE, r=0.016, seg=2, glow=0.9), Tu([(x - 0.20, 0.258, 0.292), (x - 0.20, 0.258, 0.322), (x + 0.20, 0.258, 0.322), (x + 0.20, 0.258, 0.292)], 0.010, 0, GOLD, 8, n=20)]
+        ms += [Tu([(x + r * cos(a), HT + 0.006, r * sin(a) + 0.03) for a in np.linspace(0, 2 * PI, 31)], 0.0065, 0, c, 7, caps=False, glow=g) for r, c, g in ((0.150, FONTE_C, 0.0), (0.095, H("#FF8A4A"), 0.75), (0.045, H("#FFB25F"), 0.75))]
+        ms += [B(0.34, 0.010, 0.012, x, HT + 0.006, 0.03, 0, FONTE_C, r=0.003), B(0.012, 0.010, 0.34, x, HT + 0.006, 0.03, 0, FONTE_C, r=0.003)]
+    ms += [Cy(0.020, 0.017, 0.022, 0, 0, 0, 3, seg=12, M=T(-0.63 + 0.18 * k, 0.345, 0.292) @ Rx(90)) for k in range(8)]
+    # la credence, son etagere, ses bocaux, ses ustensiles
+    ms += [B(L, 0.50, 0.035, 0, HT, -0.275, 0, BLANC_C, r=0.012)] + [B(0.142, 0.092, 0.010, -L / 2 + 0.15 * (k + 0.5), HT + 0.03 + 0.10 * j, -0.255, 0, np.array(ROUGE if (k + j) % 2 else BLANC_C) * (0.97 + 0.05 * ((k * 3 + j) % 3)), r=0.008) for k in range(10) for j in range(3)]
+    ms += [B(L - 0.06, 0.032, 0.17, 0, HT + 0.47, -0.195, 3, r=0.010)]
+    for x, r, h, c in ((-0.60, 0.042, 0.12, H("#FFD166")), (-0.49, 0.036, 0.095, H("#E0674F")), (-0.395, 0.032, 0.085, H("#7FB96A")), (0.42, 0.040, 0.11, H("#F4E3C1")), (0.53, 0.036, 0.13, H("#B98CF2")), (0.625, 0.030, 0.085, H("#8CC4F4"))): ms += bocal(x, HT + 0.502, -0.19, r, h, c)
+    ms += [Tu([(-0.26, HT + 0.415, -0.235), (0.26, HT + 0.415, -0.235)], 0.008, 0, GOLD, 7, n=2)]
+    for k, x in enumerate((-0.20, -0.07, 0.07, 0.20)):
+        ms += [Tu([(x, HT + 0.41, -0.228), (x, HT + 0.27, -0.226)], 0.007, 0, BOIS if k % 2 else INOX, 6, n=2), (Sp(0.030, 0.040, 0.012, x, HT + 0.245, -0.226, 0, BOIS_C, 12, 8) if k % 2 else Sp(0.034, 0.034, 0.016, x, HT + 0.245, -0.226, 0, INOX, 12, 8))]
+    # la hotte
+    trap = [(-0.50, 0), (0.50, 0), (0.50, 0.07), (0.22, 0.34), (-0.22, 0.34), (-0.50, 0.07)]
+    ms += [Ex(trap, 0.40, 0, 1.34, -0.28, 2, bevel=0.02), B(1.04, 0.05, 0.44, 0, 1.325, -0.085, 0, GOLD, r=0.014, seg=2), B(0.36, 0.42, 0.28, 0, 1.66, -0.14, 2, r=0.02, seg=2)]
+    return ms
+
+
+PIECES = dict(planche=planche, couteau=couteau, saladier=saladier, cuillere=cuillere, cocotte=cocotte, poele=poele, plat_four=plat_four, contenu=contenu, plateau=plateau, ilot=ilot, piano=piano)
 
 if __name__ == "__main__":
     F_ = {k: finish(f()) for k, f in PIECES.items()}

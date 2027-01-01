@@ -1212,4 +1212,15 @@ def _(c):
     c.rect(18, 8, 64, 84, 11); c.erase(); c.ring(50, 42, 19, w=5); c.star(50, 42, 11, 5.5, lw=2); c.line((34, 76), (66, 76), w=5.5); c.erase(False)
 
 
+@I("couteau")
+def _(c):
+    c.cur((10, 78), (20, 52), (44, 24), (66, 12), (70, 20), (70, 30), (66, 38), fill=True); c.poly((12, 78), (62, 32), (66, 38), (40, 64), r=5); c.erase(); c.line((56, 24), (76, 46), w=5); c.erase(False)
+    c.line((72, 36), (90, 54), w=15)
+
+
+@I("melanger")
+def _(c):
+    c.line((50, 46), (74, 10), w=9); c.dot(75, 9, 6.5); c.cur((8, 46), (12, 78), (30, 90), (50, 90), (70, 90), (88, 78), (92, 46), fill=True, close=True); c.rect(4, 40, 92, 11, 5.5); c.erase(); c.ring(50, 50, 27, w=5, a=0.5, b=1.25); c.erase(False)
+
+
 print(len(os.listdir(OUT)), "icones")

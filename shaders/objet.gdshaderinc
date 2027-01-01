@@ -24,10 +24,26 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 #endif
+#ifdef TRANCHE
+uniform vec3 axe = vec3(1.0, 0.0, 0.0);      // le sens de la longueur, dans le modele
+uniform float de = -100.0;
+uniform float fin = 100.0;
+uniform vec4 chair : source_color = vec4(1.0);
+varying float le_long;
+
+void vertex() {
+	le_long = dot(VERTEX, axe);
+}
+#endif
 
 void fragment() {
 #ifdef EFFACE
 	if (!IN_SHADOW_PASS && mix(0.30, 0.70, part) > decoupe(wpos)) {
+		discard;
+	}
+#endif
+#ifdef TRANCHE
+	if (le_long < de || le_long > fin) {
 		discard;
 	}
 #endif
@@ -41,6 +57,13 @@ void fragment() {
 	} else if (k == 3) {
 		col *= teinte_c.rgb;
 	}
+#ifdef TRANCHE
+	if (!FRONT_FACING) {
+		col = chair.rgb;
+		ao = 1.0;
+		NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	}
+#endif
 	col *= mix(vec3(0.60, 0.56, 0.76), vec3(1.0), smoothstep(0.15, 0.95, ao));
 	float glow = UV2.y * max(night, lueur_jour);
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
