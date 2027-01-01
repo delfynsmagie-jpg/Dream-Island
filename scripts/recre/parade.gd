@@ -84,7 +84,7 @@ func _look_of(id: int) -> Dictionary:
 
 
 func keys() -> Array:
-	return rows
+	return rows.duplicate()          # le classement trie ce qu'on lui donne ; l'ordre du cortège, lui, ne bouge pas
 
 
 func body(key: String) -> Node3D:
@@ -147,7 +147,7 @@ func _camera(delta: float) -> Array:
 	var way := (p - from).normalized()
 	var to := from - Vector3(way.z, 0, -way.x) * 1.9 + Vector3(0, 4.9, 0)
 	_eye = to if _eye == Vector3.INF or _eye.distance_to(to) > 14.0 else _eye.lerp(to, 1.0 - exp(-delta * 2.4))
-	return [_eye, p + d * 2.4 + Vector3(0, 1.25, 0), 48.0]
+	return [_eye, p + d * 1.2 + Vector3(0, 1.0, 0), 52.0]
 
 
 func _ride() -> void:
@@ -327,7 +327,7 @@ func _demand() -> void:
 	var g := int(asks[x[0]][x[1]])
 	var p: Vector2 = Defile.PUBLIC[x[0]]
 	var at := over_head(Vector3(p.x, main.walk.height(p.x, p.y) + 2.0, p.y))
-	at.x = clampf(at.x, 120.0, size.x - 420.0)
+	at.x = clampf(at.x, 370.0, size.x - 420.0)      # ni sous le tableau, ni sous les boutons
 	at.y = clampf(at.y, 210.0, size.y * 0.62)
 	var z := 1.0 + 0.06 * sin(_clock * 9.0)
 	var r := 58.0 * z

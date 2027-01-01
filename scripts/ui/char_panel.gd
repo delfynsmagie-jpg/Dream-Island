@@ -105,7 +105,8 @@ func _row(k: int) -> void:
 		r.draw_texture_rect(Style.icon(LIGNES[k][1]), Rect2(16, r.size.y * 0.5 - 17, 34, 34), false, Style.LAVANDE)
 		if k == 1:
 			for j in 3:
-				r.draw_circle(Vector2(256.0 + j * 26.0, r.size.y * 0.5), 11.0, Char.COULEURS[deco[1]][1 + j], true, -1.0, true))
+				r.draw_circle(Vector2(256.0 + j * 26.0, r.size.y * 0.5), 12.0, Color(Style.NUIT, 0.22), true, -1.0, true)
+				r.draw_circle(Vector2(256.0 + j * 26.0, r.size.y * 0.5), 10.5, Char.COULEURS[deco[1]][1 + j], true, -1.0, true))
 	_list.add_child(r)
 	_rows.append(r)
 	var t := Style.label(LIGNES[k][0], 23, Style.NUIT_DOUX, Style.F_FORT)

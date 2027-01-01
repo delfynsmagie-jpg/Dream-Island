@@ -84,6 +84,14 @@ static func everything(s: Dictionary) -> void:
 			Recre.mine().etoiles["%s:%d" % [j, k]] = 3
 		for j: String in Vol.JEUX:
 			Vol.mine().etoiles["%s:%d" % [j, k]] = 3
+	# les jeux de la ville : tout est gagné, le labyrinthe a déjà sonné, un char attend la parade, et l'étal a des clients
+	for j: String in Recre.JEUX:
+		s.stats.merge({"recre_" + j: 5, "gagne_" + j: 3}, true)
+	Recre.mine().cadeaux = Recre.CADEAUX.size()
+	s.stats.merge({"recres": 40, "recres_gagnees": 24, "labyrinthes": 14, "labyrinthe_0": 5, "labyrinthe_1": 5, "labyrinthe_2": 4, "lots_bazar": 12, "achats_bazar": 10, "ventes_bazar": 60}, true)
+	Defis.mine().labyrinthe.merge({"finis": 14, "joues": 15, "cadeaux": Defis.HAIES.size(), "temps": {"0": 62.0, "1": 118.0, "2": 205.0}}, true)
+	Ville.store()["char"] = [1, 5, 1, 1, 1, 1, 1]
+	Marche.mine().merge({"vendus": 60, "gagne": 2600, "cadeau": true}, true)
 	# le bout du monde : les trois braseros brûlent, les trois cloches sonnent, les deux rois ont perdu
 	for id: String in Cimes.ILES:
 		Cimes.store(id)["faits"] = range(Cimes.CLES)

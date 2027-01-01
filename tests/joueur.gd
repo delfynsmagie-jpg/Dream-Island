@@ -9,7 +9,7 @@ const REVIENT := 14                  ## étapes entre deux allers-retours à l'�
 ## des chapitres entiers se jouent avec les essais déjà écrits, dans sa partie à lui
 const ENTIERS := {
 	"dessin": ["motifs"], "cabane": ["cabane"], "skatepark": ["skatepark"], "piscine": ["piscine"], "concours_betes": ["concours"], "montgolfiere": ["ballon"], "ecurie": ["ecurie"], "sous_marin": ["fosse"],
-	"grotte": ["grotte"], "large": ["mer"], "enigmes": ["enigmes"], "abysses": ["abysses", "temple"], "ville": ["ville", "plaisirs", "fete_ville", "invitation"], "recre": ["recre"], "defis": ["parcours", "arene", "manoir"], "stade": ["stade", "colosse"],
+	"grotte": ["grotte"], "large": ["mer"], "enigmes": ["enigmes"], "abysses": ["abysses", "temple"], "ville": ["ville", "plaisirs", "fete_ville", "invitation"], "recre": ["recre"], "bazar": ["marche_joueurs"], "grands_jeux": ["soleil", "quiz", "bouchons", "parade"], "labyrinthe": ["labyrinthe"], "defis": ["parcours", "arene", "manoir"], "stade": ["stade", "colosse"],
 	"volcan": ["volcan", "forge"], "scene": ["groupe"], "metiers": ["metiers"], "restaurant": ["restaurant"], "train": ["ciel", "vide"], "soleils": ["soleils"], "ciel_coeur": ["baleineau"], "graine": ["graine"], "froid": ["froid", "glacier"],
 	"airs": ["aeroport"], "reserve": ["reserve"], "marchandises": ["cargo"], "belle_nuit": ["belle_nuit"],
 }

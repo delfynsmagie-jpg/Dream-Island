@@ -492,6 +492,9 @@ func _newcomers() -> void:
 	_corner_of("igloo_jardin", Vector2(58.0, -14.0), [["igloo_jardin", 0.0, 0.0, 0], ["bonhomme_eternel", -2.6, 1.0, 20], ["table_banquise", 3.1, 1.2, 0], ["fauteuil_traineau", 3.1, 2.9, 180], ["relique_cloche", -2.5, 3.0, 0]])
 	_corner_of("grand_portail", Vector2(50.0, -12.0), [["grand_portail", 0.0, 0.0, 0], ["haie_secrete", -2.1, 0.0, 0], ["haie_secrete", 2.1, 0.0, 0], ["gros_bouton", 1.9, 1.3, 0]])
 	_corner_of("banc_touche", Vector2(32.0, 14.0), [["banc_touche", 0.0, 0.0, 0]])
+	# 0.26 : l'arche de haie, et la cloche du labyrinthe au bout ; le petit char de la parade
+	_corner_of("arche_haie", Vector2(-56.0, 10.0), [["arche_haie", 0.0, 1.6, 0], ["cloche_labyrinthe", 0.0, -1.4, 0], ["buis_spirale", -1.9, 1.6, 0], ["buis_spirale", 1.9, 1.6, 0], ["buis_boules", -1.7, -1.6, 0], ["buis_boules", 1.7, -1.6, 0]])
+	_corner_of("char_parade", Vector2(34.0, 22.0), [["char_parade", 0.0, 0.0, 25]])
 	for id: String in Vitrine.outdoors():
 		if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == id):
 			continue

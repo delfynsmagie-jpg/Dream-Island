@@ -6899,3 +6899,287 @@ func ami_conte() -> void:
 	flag("b_voit")
 	await until("fin", 120.0)
 	await check("il est redescendu", await real_wait(func(): return friend(1).visible and friend(1).global_position.y < 5.0, 20.0))
+
+
+# --- les jeux de la grande ville (0.26) -------------------------------------------------------------------------------------------------------
+
+func _sun_robot(g: UnDeuxTrois) -> void:
+	## Court quand le soleil dort, s'arrête juste avant qu'il regarde.
+	while is_instance_valid(g) and g.running:
+		var ok: bool = g.t > g.t0 and not g._looks and g._i < g.cycle.size() and g.t - g.t0 < float(g.cycle[g._i].s) - 0.12 and not g.arrived
+		main.hud.stick = Vector2(clampf(-main.player.pos2().x * 0.3, -0.4, 0.4), -0.95) if ok else Vector2.ZERO
+		await get_tree().process_frame
+	main.hud.stick = Vector2.ZERO
+
+
+func _leave_kiosk() -> void:
+	if main.panel:
+		main.panel.close()
+	await real_wait(func(): return playing() and main.recess.step == "", 15.0)
+
+
+static func _rows(g: JeuChacun) -> String:
+	## Les points de chacun, pour comparer deux téléphones.
+	var l := g.points.keys().map(func(k: Variant) -> String: return "%s=%d" % [k, int(g.points[k])])
+	l.sort()
+	return " ".join(l)
+
+
+func hote_kiosque() -> void:
+	## Mika et Zoé, au kiosque : « 1, 2, 3, soleil », le grand quiz, puis le concours de pêche.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var r := main.recess
+	var zoe: int = main.share.friends.keys()[0]
+	# --- soleil
+	await _open_kiosk("soleil", "")
+	flag("a_ouvre_soleil")
+	await check("Zoe s'inscrit", await real_wait(func(): return zoe in r.room.get("eq", []), 40.0))
+	r._wait_ui.start.emit()
+	await must("le soleil se reveille", await real_wait(func(): return r.step == "jeu" and r.game is UnDeuxTrois, 20.0))
+	var g := r.game as UnDeuxTrois
+	await check("nous deux et six habitants", g.boss and g.keys().size() == 8 and g.pals.size() == 6)
+	flag("a_rythme", str(g.cycle.slice(0, 5)).md5_text())
+	await _sun_robot(g)
+	flag("a_points_soleil", _rows(g))
+	await check("les deux telephones comptent pareil (%s)" % _rows(g), await until("b_points_soleil", 60.0) == _rows(g) and int(g.points["1"]) + int(g.points[str(zoe)]) >= 20)
+	await real_wait(func(): return main.panel is ConcertPanel, 12.0)
+	await _leave_kiosk()
+	# --- le quiz : Zoé se trompe trois fois, les habitants n'ont plus de cœur
+	await _open_kiosk("quiz", "")
+	flag("a_ouvre_quiz")
+	await check("Zoe revient", await real_wait(func(): return zoe in r.room.get("eq", []), 40.0))
+	r._wait_ui.start.emit()
+	await must("le quiz commence", await real_wait(func(): return r.step == "jeu" and r.game is GrandQuiz, 20.0))
+	var q := r.game as GrandQuiz
+	for k: String in q.keys():
+		if k.begins_with("b"):
+			q.hearts[k] = 0
+	flag("a_questions", str(q.asked) + str(q.orders))
+	while q.running:
+		if q.k_ >= 0 and not q._shut and main.player.pos2().distance_to(GrandQuiz.DALLES[q.good()]) > 1.0:
+			main.player.teleport(GrandQuiz.DALLES[q.good()] + Vector2(0.3, 0.4))
+		await get_tree().process_frame
+	await check("Zoe n'a plus de coeur, Mika est le dernier debout (%s)" % _rows(q), int(q.hearts[str(zoe)]) == 0 and int(q.hearts["1"]) == 3 and q.rank_of("1") == 1 and q.k_ == 2)
+	flag("a_points_quiz", _rows(q))
+	await real_wait(func(): return main.panel is ConcertPanel, 12.0)
+	await _leave_kiosk()
+	# --- le concours de pêche
+	await _open_kiosk("peche", "")
+	flag("a_ouvre_peche")
+	await check("Zoe veut pecher aussi", await real_wait(func(): return zoe in r.room.get("eq", []), 40.0))
+	r._wait_ui.start.emit()
+	await must("le concours commence", await real_wait(func(): return r.step == "jeu" and r.game is ConcoursPeche, 20.0))
+	var c := r.game as ConcoursPeche
+	await pause(1.0)
+	main.fishing.landed.emit("p_bar", 61.5)
+	await check("la balance garde ma prise", await real_wait(func(): return int(c.points["1"]) > 0, 4.0))
+	await check("celle de Zoe arrive aussi", await real_wait(func(): return int(c.points[str(zoe)]) > 0, 20.0) and c.rank_of(str(zoe)) < c.rank_of("1"))
+	await until("b_peche_vue", 30.0)
+	c.t = ConcoursPeche.DUREE - 1.0
+	await check("la cloche sonne, le resultat s'affiche", await real_wait(func(): return main.panel is ConcertPanel, 30.0))
+	await until("fin_kiosque", 60.0)
+	await _leave_kiosk()
+	await check("tout est range", r.game == null and not main.fishing.lent and main.inter.only.is_empty())
+	flag("fin_a")
+
+
+func ami_kiosque() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var r := main.recess
+	var mine := str(r.me())
+	# --- soleil
+	await until("a_ouvre_soleil", 90.0)
+	await _open_kiosk("soleil", "Mika")
+	await must("la partie de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is UnDeuxTrois, 60.0))
+	var g := r.game as UnDeuxTrois
+	await check("le soleil compte au meme rythme chez nous deux", not g.boss and g.keys().size() == 8 and str(g.cycle.slice(0, 5)).md5_text() == await until("a_rythme", 30.0))
+	await _sun_robot(g)
+	flag("b_points_soleil", _rows(g))
+	await check("les memes points (%s)" % _rows(g), await until("a_points_soleil", 60.0) == _rows(g))
+	await real_wait(func(): return main.panel is ConcertPanel, 12.0)
+	await _leave_kiosk()
+	# --- le quiz
+	await until("a_ouvre_quiz", 90.0)
+	await _open_kiosk("quiz", "Mika")
+	await must("le quiz de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is GrandQuiz, 60.0))
+	var q := r.game as GrandQuiz
+	await check("les memes questions, les memes dalles", str(q.asked) + str(q.orders) == await until("a_questions", 30.0))
+	while q.running:
+		if q.k_ >= 0 and not q._shut and q.alive(mine):
+			var wrong: int = (q.good() + 1) % 4
+			if main.player.pos2().distance_to(GrandQuiz.DALLES[wrong]) > 1.0:
+				main.player.teleport(GrandQuiz.DALLES[wrong] + Vector2(0.3, 0.4))
+		await get_tree().process_frame
+	await check("trois erreurs : plus de coeur", int(q.hearts[mine]) == 0 and q.right == 0)
+	await check("le meme resultat que Mika (%s)" % _rows(q), await until("a_points_quiz", 30.0) == _rows(q))
+	await real_wait(func(): return main.panel is ConcertPanel, 12.0)
+	await _leave_kiosk()
+	# --- le concours de pêche
+	await until("a_ouvre_peche", 90.0)
+	await _open_kiosk("peche", "Mika")
+	await must("le concours de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is ConcoursPeche, 60.0))
+	var c := r.game as ConcoursPeche
+	await check("je vois la prise de Mika", await real_wait(func(): return int(c.points["1"]) > 0, 20.0))
+	main.fishing.landed.emit("p_bar", 74.0)
+	await check("la mienne est plus grosse", await real_wait(func(): return c.rank_of(mine) < c.rank_of("1"), 6.0))
+	flag("b_peche_vue")
+	await check("la cloche sonne chez moi aussi", await real_wait(func(): return main.panel is ConcertPanel, 40.0))
+	flag("fin_kiosque")
+	await _leave_kiosk()
+	await until("fin_a", 60.0)
+
+
+func hote_parade() -> void:
+	## Mika et Zoé défilent ; Léo, resté sur le trottoir, voit passer leurs chars.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	Char.keep([1, 3, 2, 3, 1, 1, 1])
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe et Leo arrivent en ville", await real_wait(func(): return main.share.players() == 3, 200.0))
+	var r := main.recess
+	await until("leo_pret", 60.0)
+	await _open_kiosk("parade", "")
+	flag("a_ouvre")
+	await check("quelqu'un s'inscrit", await real_wait(func(): return r.room.get("eq", []).size() == 2, 60.0))
+	var zoe: int = r.room.eq[1]
+	flag("a_zoe", str(zoe))
+	r._wait_ui.start.emit()
+	await must("la parade part", await real_wait(func(): return r.step == "jeu" and r.game is Parade, 20.0))
+	var g := r.game as Parade
+	await check("cinq chars : le mien, celui de Zoe, et trois habitants", g.show_.floats.size() == 5 and g.show_.floats[0].deco == [1, 3, 2, 3, 1, 1, 1] and g.show_.floats[1].deco == [3, 0, 5, 5, 4, 2, 2])
+	await pause(6.0)
+	g._do(0)
+	flag("a_place", var_to_str(g.show_.floats.map(func(c: Char) -> Vector3: return c.position)))
+	await until("b_place", 30.0)
+	await until("c_vu", 60.0)
+	g.t = Defile.lasts() - 3.0
+	await check("le resultat s'affiche", await real_wait(func(): return main.panel is ConcertPanel, 40.0))
+	flag("a_fini")
+	await until("b_fini", 60.0)
+	await until("c_fini", 60.0)
+	await _leave_kiosk()
+	await check("la rue est vide", main.world.get_node_or_null("Defile") == null and main.player.avatar.visible)
+
+
+func ami_parade() -> void:
+	var who: String = ["Zoé", "Léo"][num - 1]
+	await _in_town(who, {"skin": num, "hair": num + 1})
+	Jeu.state.eclats = Jeu.threshold(16)
+	Char.keep([3, 0, 5, 5, 4, 2, 2])
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 40.0))
+	var r := main.recess
+	if num == 2:
+		# Léo regarde depuis la place
+		main.player.teleport(Vector2(main.walk.nearest_free(Vector2(6.0, 15.0))))
+		flag("leo_pret")
+		await check("Leo voit le cortege", await real_wait(func(): return is_instance_valid(r._seen) and r._seen.floats.size() == 5, 120.0))
+		await check("avec les vrais chars de Mika et de Zoe", r._seen.floats[0].deco == [1, 3, 2, 3, 1, 1, 1] and r._seen.floats[1].deco == [3, 0, 5, 5, 4, 2, 2])
+		await until("a_place", 60.0)
+		var at := r._seen.floats[0].position
+		await pause(1.0)
+		await check("il avance", is_instance_valid(r._seen) and r._seen.floats[0].position.distance_to(at) > 0.5)
+		await check("Mika et Zoe ne sont pas en double dans la rue", main.share.friends.values().all(func(f: Dictionary) -> bool: return not f.noeud is Ami or (f.noeud as Ami).aside))
+		flag("c_vu")
+		await check("puis le cortege s'en va", await real_wait(func(): return not is_instance_valid(r._seen), 60.0))
+		await check("et les amis sont de nouveau la", await real_wait(func(): return main.share.friends.values().all(func(f: Dictionary) -> bool: return not f.noeud is Ami or not (f.noeud as Ami).aside), 30.0))
+		flag("c_fini")
+		await until("a_fini", 60.0)
+		return
+	await until("a_ouvre", 120.0)
+	await _open_kiosk("parade", "Mika")
+	await must("la parade de Mika part", await real_wait(func(): return r.step == "jeu" and r.game is Parade, 60.0))
+	var g := r.game as Parade
+	await check("mon char est le deuxieme", not g.boss and g._mine == 1 and g.show_.floats[1].deco == [3, 0, 5, 5, 4, 2, 2] and g.show_.floats[0].deco == [1, 3, 2, 3, 1, 1, 1])
+	var there := str_to_var(await until("a_place", 60.0)) as Array
+	var far := 0.0
+	for k in there.size():
+		far = maxf(far, (there[k] as Vector3).distance_to(g.show_.floats[k].position))
+	await check("les chars sont aux memes endroits (au pire %.1f m)" % far, far < 4.0)
+	flag("b_place")
+	await check("la parade finit pour moi aussi", await real_wait(func(): return main.panel is ConcertPanel, 120.0))
+	flag("b_fini")
+	await until("a_fini", 60.0)
+	await _leave_kiosk()
+
+
+func _in_hedges(g: Labyrinthe, to: Vector2i) -> void:
+	await _hedge_walk(g, to, g.lab.at(to))
+
+
+func _maze_two(mine: int) -> void:
+	## Chacun sur sa dalle, puis tous les deux jusqu'à la cloche. « mine » : 0 pour Mika, 1 pour Zoé.
+	var g := main.defis.game as Labyrinthe
+	await check("le meme labyrinthe que l'autre", str(g.maze.walls()).md5_text() == (await until("a_plan", 30.0) if mine == 1 else str(g.maze.walls()).md5_text()))
+	await check("a deux vrais joueurs, personne ne nous accompagne", g.pals.is_empty() and g.crew.size() == 2)
+	for k in g.maze.gates.size():
+		var gate: Dictionary = g.maze.gates[k]
+		if gate.genre == "deux":
+			await _in_hedges(g, gate.dalles[mine])
+			await check("porte %d : chacun sa dalle, elle s'ouvre chez moi" % k, await real_wait(func(): return g.lab.doors[k].open, 60.0))
+			await pause(0.8)
+		else:
+			if mine == 1:
+				await _in_hedges(g, gate.cle)
+			await check("porte %d : la cle de l'un ouvre pour l'autre" % k, await real_wait(func(): return k in g.found, 60.0))
+			await _in_hedges(g, gate.a)
+			await check("porte %d : ouverte" % k, await real_wait(func(): return g.lab.doors[k].open, 40.0))
+	if mine == 0:
+		await until("b_passe", 60.0)
+		await _in_hedges(g, g.maze.goal)
+	else:
+		flag("b_passe")
+	await check("la cloche sonne pour tous les deux", await real_wait(func(): return main.panel is ConcertPanel, 100.0) and int(Jeu.state.stats.get("labyrinthes", 0)) == 1)
+	flag("fini_haies_%d" % mine)
+	await until("fini_haies_%d" % (1 - mine), 60.0)
+	await _done()
+	await check("de retour sur la terrasse", main.room is LieuLabyrinthe and main.defis.game == null)
+
+
+func hote_labyrinthe() -> void:
+	## Le labyrinthe du jour à deux : chacun sur sa dalle, la clé de l'un sert à l'autre, et la cloche sonne pour les deux.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var zoe: int = main.share.friends.keys()[0]
+	var d := main.defis
+	await main._go_in("labyrinthe")
+	await must("dans le jardin", await real_wait(func(): return d.house() == "labyrinthe" and playing(), 25.0))
+	d._open_room("labyrinthe", 1)
+	flag("a_ouvre")
+	await check("Zoe s'inscrit", await real_wait(func(): return zoe in d.room.get("eq", []), 60.0))
+	d._start_room()
+	await must("la partie commence", await real_wait(func(): return d.game != null and d.game.running, 30.0))
+	flag("a_plan", str((d.game as Labyrinthe).maze.walls()).md5_text())
+	await _maze_two(0)
+
+
+func ami_labyrinthe() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var d := main.defis
+	await until("a_ouvre", 200.0)
+	if await check("l'invitation s'affiche dans la rue", await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 40.0)):
+		await press_node(d._invite.find_child("Rejoindre", true, false))
+	await check("un toucher, et Zoe est inscrite", await real_wait(func(): return d.step == "attente" and int(d.room.chef) == 1, 25.0))
+	await must("la partie de Mika commence", await real_wait(func(): return d.game != null and d.game.running, 60.0))
+	await _maze_two(1)
+

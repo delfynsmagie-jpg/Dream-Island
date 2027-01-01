@@ -267,53 +267,8 @@ func choose(h: String) -> void:
 	## Le panneau où l'on choisit son défi.
 	if step != "" or main._busy or main.panel != null:
 		return
-	var p: DefiPanel
 	var games := []
-	match h:
-		"parcours":
-			var l := []
-			for k in 3:
-				var a := CourseMousse.aims(k)
-				var b := CourseMousse.best(k)
-				l.append([LieuParcours.NOMS_NIVEAU[k], ["Pour s'échauffer. Le chemin est large.", "Des coussins, un tapis et du vent.", "Tout va vite, et tout est petit."][k], "sauter", [Style.MENTHE, Style.CIEL, Style.CORAIL][k],
-					"Jusqu'à %d piécettes. Trois étoiles : moins de %d s. %s" % [roundi(CourseMousse.PAIE[k] * 1.5), int(a[0]), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else "Première arrivée : un bonus."]])
-				games.append("parcours")
-			p = DefiPanel.new(Db.batiments[h].nom, l)
-			p.solo = "Courir !"
-			p.pick = clampi(mine().parcours.temps.size(), 0, 2)
-		"arene":
-			p = DefiPanel.new(Db.batiments[h].nom, [["Un contre un", "Toi, un adversaire, et tout le public.", "gant", Style.CORAIL, "Seul, tu affrontes un habitant. À plusieurs, un vrai joueur de la ville."], ["Deux contre deux", "En équipe, dos à dos ou coude à coude.", "amis", Style.CIEL, "Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."]], RANGS)
-			games = ["boxe1", "boxe2"]
-		"stade":
-			var today_ := colosse_day()
-			p = DefiPanel.new(Db.batiments[h].nom, [["Le foot géant", "Trois contre trois, un ballon plus grand que toi.", "foot", Style.MENTHE, "Cinq buts pour gagner. Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."],
-				["Le Colosse", "Un géant de quatre mètres, et cinq contre lui." if today_ else "Il ne vient que le dimanche.", "couronne", Style.CORAIL, "Tire des ballons sur lui, saute les ondes de choc, et relève tes coéquipiers." if today_ else "Il se repose dans les vestiaires. Reviens dimanche : il aura faim de victoire."]], RANGS)
-			if not today_:
-				p.shut = [1]
-			games = ["foot", "colosse"]
-		"manoir":
-			p = DefiPanel.new(Db.batiments[h].nom, [["Nuit calme", "Cinq salles, puis le Baron.", "fantome", Style.LAVANDE, "À deux ou à trois, les ombres sont plus nombreuses et plus coriaces, et les points se partagent."], ["Nuit de tempête", "Les mêmes, mais très énervés.", "eclat", Style.CORAIL, "Presque deux fois plus de points. Il vaut mieux connaître le chemin."]])
-			games = ["manoir", "manoir"]
-		"labyrinthe":
-			var l := []
-			for k in 3:
-				var z := Dedale.of_day(Plaisirs.today(), k)
-				var b := Labyrinthe.best(k)
-				var fresh := not labyrinth_done(k)
-				l.append([Labyrinthe.NOMS[k], ["Une porte à deux.", "Une porte à deux, et une clé à trouver.", "Deux portes à deux, une clé, et beaucoup d'impasses."][k], "labyrinthe", [Style.MENTHE, Style.CIEL, Style.CORAIL][k],
-					"%s Trois étoiles : moins de %s. %s" % ["Le premier passage du jour rapporte %d piécettes." % (Labyrinthe.PAIE[k] + Labyrinthe.PREMIER[k]) if fresh else "Déjà trouvé aujourd'hui.", Labyrinthe.round_time(Labyrinthe.par(z, 3)), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else ""]])
-				games.append("labyrinthe")
-			p = DefiPanel.new(title(h), l)
-			p.solo = "Entrer"
-			p.pick = clampi(mine().labyrinthe.temps.size(), 0, 2)
-		"temple", "forge", "glacier":
-			var first := Abysses.first_time() if h == "temple" else Cimes.first_time(Cimes.isle_of(h))
-			var chest: int = Abysses.CHESTS[0] if h == "temple" else Cimes.COFFRES[Cimes.isle_of(h)][0]
-			var e: Array = ENTREES[h]
-			p = DefiPanel.new(LieuSpecial.NOMS[h], [[e[0], e[1], JEUX[h].icone, Style.CORAIL if h == "forge" else Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % chest)],
-				[e[2], e[3], "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
-			p.solo = "Entrer"
-			games = [h, h]
+	var p := panel_of(h, games)
 	if _shared(h):
 		p.together(_together(h)[0], _together(h)[1])
 		_choice = p
@@ -334,6 +289,57 @@ func choose(h: String) -> void:
 			_open_room(g, r)
 		"rejoindre":
 			_join(int(offer(0, h).get("id", 0)))
+
+
+func panel_of(h: String, games: Array) -> DefiPanel:
+	## Les défis de cette maison, prêts à choisir ; « games » reçoit le jeu de chaque ligne.
+	var p: DefiPanel
+	match h:
+		"parcours":
+			var l := []
+			for k in 3:
+				var a := CourseMousse.aims(k)
+				var b := CourseMousse.best(k)
+				l.append([LieuParcours.NOMS_NIVEAU[k], ["Pour s'échauffer. Le chemin est large.", "Des coussins, un tapis et du vent.", "Tout va vite, et tout est petit."][k], "sauter", [Style.MENTHE, Style.CIEL, Style.CORAIL][k],
+					"Jusqu'à %d piécettes. Trois étoiles : moins de %d s. %s" % [roundi(CourseMousse.PAIE[k] * 1.5), int(a[0]), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else "Première arrivée : un bonus."]])
+				games.append("parcours")
+			p = DefiPanel.new(Db.batiments[h].nom, l)
+			p.solo = "Courir !"
+			p.pick = clampi(mine().parcours.temps.size(), 0, 2)
+		"arene":
+			p = DefiPanel.new(Db.batiments[h].nom, [["Un contre un", "Toi, un adversaire, et tout le public.", "gant", Style.CORAIL, "Seul, tu affrontes un habitant. À plusieurs, un vrai joueur de la ville."], ["Deux contre deux", "En équipe, dos à dos ou coude à coude.", "amis", Style.CIEL, "Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."]], RANGS)
+			games.append_array(["boxe1", "boxe2"])
+		"stade":
+			var today_ := colosse_day()
+			p = DefiPanel.new(Db.batiments[h].nom, [["Le foot géant", "Trois contre trois, un ballon plus grand que toi.", "foot", Style.MENTHE, "Cinq buts pour gagner. Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."],
+				["Le Colosse", "Un géant de quatre mètres, et cinq contre lui." if today_ else "Il ne vient que le dimanche.", "couronne", Style.CORAIL, "Tire des ballons sur lui, saute les ondes de choc, et relève tes coéquipiers." if today_ else "Il se repose dans les vestiaires. Reviens dimanche : il aura faim de victoire."]], RANGS)
+			if not today_:
+				p.shut = [1]
+			games.append_array(["foot", "colosse"])
+		"manoir":
+			p = DefiPanel.new(Db.batiments[h].nom, [["Nuit calme", "Cinq salles, puis le Baron.", "fantome", Style.LAVANDE, "À deux ou à trois, les ombres sont plus nombreuses et plus coriaces, et les points se partagent."], ["Nuit de tempête", "Les mêmes, mais très énervés.", "eclat", Style.CORAIL, "Presque deux fois plus de points. Il vaut mieux connaître le chemin."]])
+			games.append_array(["manoir", "manoir"])
+		"labyrinthe":
+			var l := []
+			for k in 3:
+				var z := Dedale.of_day(Plaisirs.today(), k)
+				var b := Labyrinthe.best(k)
+				var fresh := not labyrinth_done(k)
+				l.append([Labyrinthe.NOMS[k], ["Une porte à deux.", "Une porte à deux, et une clé à trouver.", "Deux portes à deux, une clé, et beaucoup d'impasses."][k], "labyrinthe", [Style.MENTHE, Style.CIEL, Style.CORAIL][k],
+					"%s Trois étoiles : moins de %s. %s" % ["Le premier passage du jour rapporte %d piécettes." % (Labyrinthe.PAIE[k] + Labyrinthe.PREMIER[k]) if fresh else "Déjà trouvé aujourd'hui.", Labyrinthe.round_time(Labyrinthe.par(z, 3)), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else ""]])
+				games.append("labyrinthe")
+			p = DefiPanel.new(title(h), l)
+			p.solo = "Entrer"
+			p.pick = clampi(mine().labyrinthe.temps.size(), 0, 2)
+		"temple", "forge", "glacier":
+			var first := Abysses.first_time() if h == "temple" else Cimes.first_time(Cimes.isle_of(h))
+			var chest: int = Abysses.CHESTS[0] if h == "temple" else Cimes.COFFRES[Cimes.isle_of(h)][0]
+			var e: Array = ENTREES[h]
+			p = DefiPanel.new(LieuSpecial.NOMS[h], [[e[0], e[1], JEUX[h].icone, Style.CORAIL if h == "forge" else Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % chest)],
+				[e[2], e[3], "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
+			p.solo = "Entrer"
+			games.append_array([h, h])
+	return p
 
 
 func _together(h: String) -> Array:
@@ -1048,7 +1054,7 @@ func _score_maze(n: Labyrinthe, res: Dictionary, m: Dictionary, l: Array, out: D
 		elif tired:
 			l.append(["chrono", "Beaucoup de parties aujourd'hui : on joue pour le plaisir"])
 		var had := float(m.temps.get(r, 0.0))
-		if had <= 0.0 or float(res.temps) < had:
+		if float(res.temps) > 0.0 and (had <= 0.0 or float(res.temps) < had):
 			m.temps[r] = snappedf(float(res.temps), 0.1)
 			out.record = had > 0.0
 		m.finis = int(m.finis) + 1

@@ -12022,6 +12022,7 @@ func e_marche_joueurs() -> void:
 	await _to_town(11.0)
 	var B := main.bazaar
 	var S := Marche
+	var purse := int(Jeu.state.songes)
 	# --- les règles
 	await check("quatre-vingts denrees au moins, et pas un outil (%d)" % S.goods().size(), S.goods().size() >= 80 and not S.goods().has("hache") and S.goods().has("tomate"))
 	await check("jamais moins que la boutique, jamais plus du double", S.goods().keys().all(func(id: String) -> bool:
@@ -12116,6 +12117,7 @@ func e_marche_joueurs() -> void:
 		l[4] = int(l[4]) - 5 * 86400
 	B._locals()
 	await check("cinq jours plus tard, l'autre revient", B.my_lots().is_empty() and Jeu.total("tomate") == toms - 4)
+	Jeu.state.songes = maxi(purse, int(Jeu.state.songes))
 	if fair == "":
 		return
 	# --- avec le serveur : Léa pose six tomates

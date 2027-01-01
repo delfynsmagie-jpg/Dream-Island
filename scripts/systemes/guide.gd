@@ -160,7 +160,7 @@ const PAS := {
 	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
 	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
 	"fete_ville": ["Danser à la fête", "Chaque soir de 20 h à 1 h, devant la grande tour. Personne ne juge.", "danse", "grand_port"],
-	"jeu_cherche": ["Trouver tout le monde", "À Belle-Étoile, au bord de la place, un kiosque porte l'enseigne « Cache-cache ». Choisis « Je cherche », puis regarde dans les buissons, les tonneaux et les cartons du parc.", "oeil", "grand_port"],
+	"jeu_cherche": ["Trouver tout le monde", "À Belle-Étoile, au bord de la place, un kiosque porte l'enseigne « Cache-cache et jeux ». Choisis « Je cherche », puis regarde dans les buissons, les tonneaux et les cartons du parc.", "oeil", "grand_port"],
 	"jeu_cache": ["Rester introuvable", "Au kiosque de la récré, choisis « Je me cache ». La lumière au sol montre ce que le chercheur regarde : tiens jusqu'au bout.", "tente", "grand_port"],
 	"jeu_couleurs": ["Gagner la bataille des couleurs", "Au kiosque de la récré. La place se peint sous tes pieds : cours, saute, renverse le seau. L'équipe qui couvre le plus gagne.", "pinceau", "grand_port"],
 	"jeu_fanions": ["Gagner aux fanions", "Au kiosque de la récré. Prends le fanion d'en face et rapporte-le dans ton camp, sans te faire toucher.", "drapeau", "grand_port"],

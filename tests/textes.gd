@@ -163,11 +163,30 @@ func _windows() -> Dictionary:
 		Recre.mine()["jeu"] = g
 		return RecrePanel.new(main.recess)
 	var result := func(g: Dictionary) -> Panneau: return ConcertPanel.new(g)
-	var long := [["equipe", "Les Soleils gagnent"], ["pinceau", "44 % de la place pour vous, 38 % pour eux"], ["amis", "Entre amis : un quart de plus"], ["chrono", "Déjà 5 parties aujourd'hui : on joue pour le plaisir"], ["etoile", "36 étoiles de récré sur 36"], ["cadeau", "Cadeau du kiosque : Fanion des Soleils"]]
+	var long := [["equipe", "Les Soleils gagnent"], ["pinceau", "44 % de la place pour vous, 38 % pour eux"], ["amis", "Entre amis : un quart de plus"], ["chrono", "Déjà 5 parties aujourd'hui : on joue pour le plaisir"], ["etoile", "72 étoiles de récré sur 72"], ["cadeau", "Cadeau du kiosque : Tapis des quatre réponses"]]
 	var windows := {
 		"recre_cherche": kiosk.bind("cherche", false), "recre_cache": kiosk.bind("cache", false), "recre_couleurs": kiosk.bind("couleurs", true), "recre_fanions": kiosk.bind("fanions", true),
 		"recre_resultat": result.bind({"nom": "Cache-cache : je me cache, difficile", "etoiles": 3, "record": true, "part": 1.0, "piecettes": 206, "lignes": long, "non": "Terminer", "mot": "du temps bien caché"}),
 		"fanions_resultat": result.bind({"nom": "Les fanions, difficile", "etoiles": 2, "record": true, "part": 0.6, "gros": "3 à 2", "piecettes": 141, "lignes": long.slice(0, 4), "non": "Terminer", "mot": ""}),
+		"recre_soleil": kiosk.bind("soleil", true), "recre_quiz": kiosk.bind("quiz", false), "recre_peche": kiosk.bind("peche", false), "recre_parade": kiosk.bind("parade", true),
+		"quiz_resultat": result.bind({"nom": "Le grand quiz, difficile", "etoiles": 3, "record": true, "part": 1.0, "gros": "Dernier debout !", "piecettes": 412, "non": "Terminer", "mot": "",
+			"lignes": [["coupe", "1. Maximilienne, 12 bonnes réponses"], ["medaille", "2. Bartholomée, 11 bonnes réponses"], ["chrono", "C'est l'heure : tout compte double"], ["amis", "Entre amis : un quart de plus"], ["etoile", "72 étoiles de récré sur 72"], ["cadeau", "Cadeau du kiosque : Petit char de la parade"]]}),
+		"char": func() -> Panneau: return CharPanel.new(main),
+		"labyrinthe": func() -> Panneau: return main.defis.panel_of("labyrinthe", []), "defi_parcours": func() -> Panneau: return main.defis.panel_of("parcours", []), "defi_arene": func() -> Panneau: return main.defis.panel_of("arene", []),
+		"defi_stade": func() -> Panneau: return main.defis.panel_of("stade", []), "defi_manoir": func() -> Panneau: return main.defis.panel_of("manoir", []),
+		"marche_acheter": func() -> Panneau: return MarchePanel.new(main.bazaar, "h2", "acheter"),
+		"marche_chez_un_joueur": func() -> Panneau:
+			main.bazaar.stalls = [{"id": "0123456789abcdef01234567", "nom": "Maximilienne-Bérengère", "lots": [[7, "c_confiture_fraise" if Marche.goods().has("c_confiture_fraise") else "tomate", 20, 56, 0]]}]
+			return MarchePanel.new(main.bazaar, "0123456789abcdef01234567", "acheter"),
+		"marche_mon_etal": func() -> Panneau:
+			Marche.mine().merge({"vendus": 1204, "gagne": 48210, "ici": [[1, "tomate", 20, 56, roundi(Clock.now())], [2, "tomate", 4, 30, roundi(Clock.now())]]}, true)
+			return MarchePanel.new(main.bazaar, "", "etal"),
+		"marche_place_libre": func() -> Panneau:
+			Marche.mine().merge({"vendus": 1204, "gagne": 48210, "ici": []}, true)
+			return MarchePanel.new(main.bazaar, "", "etal"),
+		"marche_vendre": func() -> Panneau:
+			Jeu.add_item("tomate", 40, true)
+			return MarchePanel.new(main.bazaar, "", "vendre"),
 		"scene": func() -> Panneau:
 			crowd.call(false)
 			return ScenePanel.new(main.band),

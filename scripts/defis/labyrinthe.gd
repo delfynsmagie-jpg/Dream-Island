@@ -454,12 +454,13 @@ func left_by(id: int) -> void:
 # --- la fin ---------------------------------------------------------------------------------------------------------------------------------------
 
 func result() -> Dictionary:
+	# les portes s'ouvrent à deux : si l'un sonne la cloche, tout le groupe a réussi. Celui qui n'est pas venu jusqu'à elle a une étoile
 	var mine: float = arrived.get(recess.me(), 0.0)
-	var won := mine > 0.0
-	var s := 0 if not won else 3 if mine <= par(maze, 3) else 2 if mine <= par(maze, 2) else 1
+	var won := not arrived.is_empty()
+	var s := 0 if not won else 1 if mine <= 0.0 else 3 if mine <= par(maze, 3) else 2 if mine <= par(maze, 2) else 1
 	var l := [["etoile", "%d étoile%s d'or sur %d" % [got.size(), "s" if got.size() > 1 else "", lab.golds.size()]]]
 	l.append(["ampoule", "Sans un seul indice, bravo !" if hints == INDICES else "%d indice%s demandé%s" % [INDICES - hints, "s" if INDICES - hints > 1 else "", "s" if INDICES - hints > 1 else ""]])
-	return {"etoiles": s, "gagne": won, "mot": CourseMousse.clock_text(mine) if won else "La cloche est encore à trouver", "lignes": l, "temps": mine, "points": 0}
+	return {"etoiles": s, "gagne": won, "mot": CourseMousse.clock_text(mine) if mine > 0.0 else ("La cloche a sonné pour vous tous" if won else "La cloche est encore à trouver"), "lignes": l, "temps": mine, "points": 0}
 
 
 # --- affichage --------------------------------------------------------------------------------------------------------------------------------------
