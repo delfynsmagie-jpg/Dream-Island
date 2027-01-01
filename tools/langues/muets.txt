@@ -86,3 +86,19 @@ Tison
 ?moi=%s
 Apres
 Plus
+Left
+Right
+%sUpperArm
+%sLowerArm
+%sHand
+%s?p=%d
+ROSE
+CORAIL
+MENTHE
+CIEL
+LAVANDE
+Coulee
+Bourrelets
+Lueur
+Nappe
+Places ou le jeu a pose du mobilier, de la 0.4 a la 0.26 (historique de data/village.json et de Monde.MOBILIER). Voir Monde.degarnir.
