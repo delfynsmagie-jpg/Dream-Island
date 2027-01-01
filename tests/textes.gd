@@ -16,7 +16,7 @@ func _ready() -> void:
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	alone = true
 	var w := 1600
-	var only := ""                       # « fenetre=corps » : seulement les fenêtres dont le nom contient ce mot
+	var only := ""                       # « fenetre=corps+maison_ » : seulement les fenêtres dont le nom contient l'un de ces mots
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("fenetre="):
 			only = a.trim_prefix("fenetre=")
@@ -59,7 +59,7 @@ func _ready() -> void:
 	for e: float in [1.0, 1.15, 1.3]:
 		_size(e)
 		for k: String in windows:
-			if only != "" and only not in k:
+			if only != "" and not Array(only.split("+")).any(func(o: String) -> bool: return o in k):
 				continue
 			where = "%s x%.2f" % [k, e]
 			var p: Panneau = windows[k].call()
@@ -300,6 +300,24 @@ func _windows() -> Dictionary:
 		windows["points_" + h] = func() -> Panneau:
 			main.defis.open_shop(h)
 			return main.panel
+	# --- la 0.27 : les maisons de la grande ville, leur boutique, le grand panneau, l'ascenseur et le chantier
+	for h: String in Maisons.INFO:
+		if Maisons.INFO[h].has("cartes"):
+			windows["maison_" + h] = func() -> Panneau: return main.defis.panel_of(h, [])
+		if not Defis.prizes(h).is_empty():
+			windows["points_" + h] = func() -> Panneau:
+				main.defis.open_shop(h)
+				return main.panel
+	for t: Array in VillePanel.PAGES:
+		windows["ville_" + String(t[0])] = func() -> Panneau: return VillePanel.new(main, t[0])
+	windows["ascenseur"] = func() -> Panneau:
+		var p := AscenseurPanel.new()
+		p.flats = main.flats
+		return p
+	windows["monument"] = func() -> Panneau:
+		var p := MonumentPanel.new()
+		p.site = main.site
+		return p
 	windows.merge({
 		"jeux_avion": func() -> Panneau:
 			main.flight.choose()
