@@ -100,7 +100,7 @@ static func _level(d: IslandData, i: int, j: int) -> float:
 	var best := SEC
 	for o in AUTOUR:
 		var q := d.water[k + o.y * d.n + o.x]
-		if q > SEC and h >= q - 0.04 and h < q + 2.5:
+		if q > SEC and h >= q - 0.04 and h < q + 9.0:      # jusque sous la paroi, même haute de deux étages : sinon le bord de l'eau se voyait, en dents de scie
 			best = maxf(best, q)
 	return best
 
@@ -232,15 +232,23 @@ static func tumbles(foot: float, next: float, far: float, w: float) -> bool:
 	return far <= w - DROP or foot < w - 0.9 or foot <= w - DROP and next <= w - DROP or foot <= w - 0.3 and next <= w - 0.9
 
 
-static func find_falls(d: IslandData) -> Array:
-	## Bords où l'eau rencontre le vide, mis bout à bout pour former des nappes.
+static func find_falls(d: IslandData, area := Rect2i()) -> Array:
+	## Bords où l'eau rencontre le vide, mis bout à bout pour former des nappes. « area » : seulement dans ce rectangle de points.
 	var out := []
 	var links := {}                      # coin de grille -> [[coin suivant, direction du vide, niveau], …]
 	var n := d.n
-	for k in d.water.size():
+	var some := PackedInt32Array()
+	if area.has_area():
+		for j in range(maxi(area.position.y, 0), mini(area.end.y, n)):
+			for k in range(j * n + maxi(area.position.x, 0), j * n + mini(area.end.x, n)):
+				if d.water[k] > 0.3:
+					some.append(k)
+	else:
+		for k in d.water.size():
+			if d.water[k] > 0.3:
+				some.append(k)
+	for k in some:
 		var w := d.water[k]
-		if w <= 0.3:
-			continue
 		var i := k % n
 		var j := k / n
 		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -278,8 +286,10 @@ static func find_falls(d: IslandData) -> Array:
 		var line := PackedVector2Array()
 		var dir := Vector2.ZERO
 		var lv := 0.0
-		var foot := -INF                 # pied et bord de la falaise, si c'est une paroi du joueur
+		var foot := -INF                 # pied et bord de la falaise, là où c'est une paroi du joueur
 		var brink := INF
+		var sheer := 0                   # bords à pic, sur le total : un seul bout en pente ne change pas toute la chute
+		var count := 0
 		var cur := end
 		prev = Vector2i(99999, 0)
 		guard = 0
@@ -293,14 +303,17 @@ static func find_falls(d: IslandData) -> Array:
 					go = l[0]
 				dir += l[1]
 				lv = maxf(lv, l[2])
-				foot = maxf(foot, l[3])
-				brink = minf(brink, l[4])
+				count += 1
+				if l[3] != INF:
+					sheer += 1
+					foot = maxf(foot, l[3])
+					brink = minf(brink, l[4])
 			if go.x == 99999:
 				break
 			prev = cur
 			cur = go
 		if line.size() >= 2 and dir.length() > 0.1:
-			out.append(_sheet(d, line, dir.normalized(), lv, foot, brink))
+			out.append(_sheet(d, line, dir.normalized(), lv, foot if sheer * 2 >= count else INF, brink))
 	return out
 
 
@@ -328,6 +341,9 @@ static func _sheet(d: IslandData, line: PackedVector2Array, dir: Vector2, level:
 	var foot := Vector3.ZERO
 	var head := Vector3.ZERO
 	var low := 1e9
+	var ways: Array[PackedVector3Array] = []
+	var stops := PackedFloat32Array()    # longueur de chaque colonne, jusqu'à l'eau ou au sol
+	var dry := PackedByteArray()         # 1 : elle finit sur un sol sec
 	for c in cols_n + 1:
 		var s := total * c / cols_n
 		var p := line[-1]
@@ -353,10 +369,14 @@ static func _sheet(d: IslandData, line: PackedVector2Array, dir: Vector2, level:
 				p += Vector2(e.x, e.y) * clampf(Relief.RECUL - e.z, -0.45, 0.45)
 				out = (Vector2(-e.x, -e.y) + dir * 0.35).normalized()
 			_arc(d, path, p, out, level)
+		head += Vector3(p.x, level, p.y)
 		# sinon, on descend le long du sol jusqu'à l'eau d'en bas
 		var y := level
 		var t := -0.55 if not sheer else 99.0
-		while t < 7.0:
+		var on := 99                     # pas suivis sur le sol sec, après l'arrivée
+		var at := -1
+		var into := false
+		while t < 7.0 and on > 0:
 			var q := p + out * t
 			var g := d.height(q.x, q.y)
 			var w := d.level(q.x, q.y)
@@ -367,25 +387,48 @@ static func _sheet(d: IslandData, line: PackedVector2Array, dir: Vector2, level:
 			y = minf(y, want) if want > g + 0.02 else maxf(g + 0.04, minf(y, want))
 			y = maxf(y, g + 0.03)
 			path.append(Vector3(q.x, y, q.y))
-			if t > 0.4 and (land or d.slope(q.x, q.y) < 0.22 and y < level - DROP):
+			if t > 0.4 and land:
 				# l'eau plonge un peu sous la surface : pas de bord visible en bas
 				path.append(Vector3(q.x + out.x * 0.16, y - 0.10, q.y + out.y * 0.16))
+				into = true
+				at = -1
 				break
+			if at < 0 and t > 0.4 and d.slope(q.x, q.y) < 0.22 and y < level - DROP:
+				at = path.size() - 1         # au pied, sur l'herbe : on suit encore un peu le sol, de quoi accorder les colonnes entre elles
+				on = 12
+			on -= 1 if at >= 0 else 0
 			t += 0.11
+		ways.append(path)
+		dry.append(0 if into or sheer else 1)
+		var far := 0.0
+		for i in range(1, path.size() if at < 0 else at + 1):
+			far += path[i].distance_to(path[i - 1])
+		stops.append(far)
+	# sur un sol sec, chaque colonne s'arrêtait où elle pouvait, et le bas finissait en dents de scie : une seule courbe douce, qui s'efface
+	for tour in 6:
+		var was := stops.duplicate()
+		for c in cols_n + 1:
+			if dry[c] == 1:
+				stops[c] = (was[maxi(c - 1, 0)] + was[c] * 2.0 + was[mini(c + 1, cols_n)]) * 0.25
+	for c in cols_n + 1:
+		var path := ways[c]
+		var s := total * c / cols_n
+		var side := 2.0 * c / cols_n - 1.0
 		var len_ := PackedFloat32Array([0.0])
 		for i in range(1, path.size()):
 			len_.append(len_[-1] + path[i].distance_to(path[i - 1]))
+		var all_ := minf(stops[c], len_[-1]) if dry[c] == 1 else len_[-1]
 		var k := 0
 		for r in rows + 1:
-			var want_ := len_[-1] * r / rows
+			var want_ := all_ * r / rows
 			while k < path.size() - 2 and len_[k + 1] < want_:
 				k += 1
 			verts.append(path[k].lerp(path[k + 1], clampf((want_ - len_[k]) / maxf(len_[k + 1] - len_[k], 0.0001), 0.0, 1.0)))
 			uvs.append(Vector2(s, want_))
-			cols.append(Color(float(r) / rows, minf(len_[-1] / 8.0, 1.0), 1, 1.0 - pow(absf(side), 5.0)))
-		foot += path[-2]
-		head += Vector3(p.x, level, p.y)
-		low = minf(low, path[-2].y)
+			cols.append(Color(float(r) / rows, minf(all_ / 8.0, 1.0), 1 - dry[c], 1.0 - pow(absf(side), 5.0)))
+		var last := verts[-1] if dry[c] == 1 else path[-2]
+		foot += last
+		low = minf(low, last.y)
 	foot /= cols_n + 1
 	head /= cols_n + 1
 	foot.y = low

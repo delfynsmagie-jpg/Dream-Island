@@ -12,6 +12,7 @@ const BRUSH := [0.55, 0.95, 1.6]
 const RELIEF_BRUSH := [1.7, 2.5, 3.6]
 const SHAPE_BRUSH := [1.0, 1.7, 2.8]           ## falaises et rivières
 const SHAPES := ["etage0", "etage1", "etage2", "etage3", "eau", "terre"]
+const NETTE := 1.1                   ## autour d'un trait qui entaille une falaise d'origine, elle est coupée net sur autant de mètres
 const TILE_SPEED := 0.95             ## mètres par seconde levés ou creusés au centre du pinceau
 
 var active := false
@@ -1913,6 +1914,10 @@ func _draw_path() -> void:
 	var q := Formes.clean(_path)
 	var p: PackedVector2Array = q.p
 	_path = PackedVector2Array()
+	var wide := Formes.stroke(p, radius(), q.rond)
+	if tool != "terre" and wide.size() >= 3:
+		_merge(te.sharpen(te.inside(wide, NETTE), _fixed_ground))
+	_worked = 0
 	if q.rond:
 		var poly := Formes.stroke(p, radius(), true)
 		var c := Vector2.ZERO
@@ -1954,6 +1959,7 @@ func _draw_path() -> void:
 				a = b
 			from = to
 			_stroke_box = _grow(_stroke_box, to)
+	_nothing()
 	if not (_cur.relief.is_empty() and _cur.eau.is_empty()):
 		Son.play("bulle" if tool == "eau" else "terrain", -5.0, randf_range(0.9, 1.0))
 		Settings.vibrate(16)
@@ -2107,6 +2113,10 @@ func _confirm_shape() -> bool:
 	var stay := func(q: Vector2, to := INF) -> bool: return D.height(q.x, q.y) > high + 0.3 or _fixed_ground(q, to)
 	_begin()
 	_stroke_box = Rect2()
+	if g.item != "origine":
+		for l: Dictionary in Formes.placed(g.item, brush_size, Vector2(g.x, g.z), deg_to_rad(g.r), float(g.get("run", 0.0))):
+			_merge(te.sharpen(te.inside(l.p if l.has("p") else Formes.strip(l.a, l.b, l.r), NETTE), _fixed_ground))
+	_worked = 0
 	for l: Dictionary in Formes.placed(g.item, brush_size, Vector2(g.x, g.z), deg_to_rad(g.r), float(g.get("run", 0.0))):
 		for e: Vector2 in (l.p if l.has("p") else PackedVector2Array([l.a, l.b])):
 			_stroke_box = _grow(_stroke_box, e)
@@ -2123,7 +2133,8 @@ func _confirm_shape() -> bool:
 				_merge(te.dry(te.inside(l.p, Formes.MARGE), _fixed_ground))
 				_merge(te.raise(te.inside(l.p, 0.9), Terrain.ETAGES[0], _fixed_ground))
 			"origine":
-				_merge(te.restore(te.inside(l.p, 0.0), _fixed_ground))
+				_merge(te.restore(te.inside(l.p, 2.0), _fixed_ground))
+	_nothing()
 	ghost = {}
 	_node.visible = false
 	if _cur.relief.is_empty() and _cur.eau.is_empty():
@@ -2147,7 +2158,21 @@ func _confirm_shape() -> bool:
 	return true
 
 
+func _nothing() -> void:
+	## Le trait n'a rien pu changer : la falaise d'origine que l'on avait préparée pour lui reprend sa pente.
+	if _worked > 0 or _cur.relief.is_empty() and _cur.eau.is_empty():
+		return
+	for k: String in _cur.relief:
+		main.terrain.set_height(k, int(_cur.relief[k]))
+	for k: String in _cur.eau:
+		main.terrain.set_water(k, _cur.eau[k])
+	main.terrain.refresh_keys(_cur.relief.keys() + _cur.eau.keys())
+	_cur.relief.clear()
+	_cur.eau.clear()
+
+
 func _merge(old: Dictionary) -> void:
+	_worked += old.relief.size() + old.eau.size()
 	for list: String in ["relief", "eau"]:
 		for key in old[list]:
 			if not _cur[list].has(key):
@@ -2172,6 +2197,7 @@ func _tidy(area: Rect2) -> Array:
 
 var _firm := {}                      ## réponses de _firm_why déjà connues pendant ce geste
 var _held := 0                       ## points protégés rencontrés pendant ce geste
+var _worked := 0                     ## points que le trait lui-même a changés, sans compter la falaise d'origine préparée pour lui
 
 
 func _fixed_ground(q: Vector2, to := INF) -> bool:
@@ -2270,15 +2296,106 @@ func _end_stroke() -> void:
 	_land(radius())
 
 
+func _box_all() -> void:
+	## Le rabot, ou un bassin, a pu retoucher un peu plus loin que le doigt.
+	for list: String in ["relief", "eau"]:
+		for key: String in _cur[list]:
+			_stroke_box = _stroke_box.expand(main.terrain.pos_of(main.terrain._ij(key)))
+
+
+func _water_rim() -> Dictionary:
+	## Les points à un mètre de l'eau que ce geste vient de poser.
+	var te := main.terrain
+	var D := main.world.data
+	var out := {}
+	for key: String in _cur.eau:
+		if D.water[te._index(key)] > IslandData.SEC:
+			var c := te._ij(key)
+			for i in range(-2, 3):
+				for j in range(-2, 3):
+					out[c + Vector2i(i, j)] = 0.0
+	return out
+
+
+func _drop_dry(dug: Array) -> bool:
+	## Le rabot a pu déplacer une chute : un bassin où plus rien ne tombe se rebouche.
+	var te := main.terrain
+	var D := main.world.data
+	var lo := te.node_at(_stroke_box.position) - Vector2i(3, 3)
+	var hi := te.node_at(_stroke_box.end) + Vector2i(4, 4)
+	var falls := EauDouce.find_falls(D, Rect2i(lo, hi - lo))
+	var any_ := false
+	for b: Array in dug:
+		if falls.any(func(f: Dictionary) -> bool: return Vector2(f.pied.x, f.pied.z).distance_to(b[0]) < float(f.large) * 0.5 + float(b[2]) * 0.5 + 0.8):
+			continue
+		for key: String in b[1].relief:
+			te.set_height(key, int(b[1].relief[key]))
+		for key: String in b[1].eau:
+			te.set_water(key, b[1].eau[key])
+		te.refresh_keys(b[1].relief.keys() + b[1].eau.keys())
+		any_ = true
+	return any_
+
+
+func _basins() -> Array:
+	## L'eau que l'on vient de poser tombe d'une falaise sur un sol sec : elle se creuse un petit bassin au pied, toute seule. Jamais sous ce
+	## qui est posé là, ni sur la plage ; et seulement pour l'eau de ce geste, sinon on ne pourrait plus reboucher le bassin.
+	## Rend [[milieu, anciennes valeurs, largeur de la chute], …].
+	var te := main.terrain
+	var D := main.world.data
+	var fresh := PackedVector2Array()
+	for key: String in _cur.eau:
+		if D.water[te._index(key)] > IslandData.SEC:
+			fresh.append(te.pos_of(te._ij(key)))
+	if fresh.is_empty():
+		return []
+	var lo := te.node_at(_stroke_box.position) - Vector2i(3, 3)
+	var hi := te.node_at(_stroke_box.end) + Vector2i(4, 4)
+	var out := []
+	for f: Dictionary in EauDouce.find_falls(D, Rect2i(lo, hi - lo)):
+		var foot := Vector2(f.pied.x, f.pied.z)
+		var head := Vector2(f.haut.x, f.haut.z)
+		var mid: Vector2 = foot + f.dir * 0.45
+		var across := Vector2(-f.dir.y, f.dir.x) * maxf(float(f.large) * 0.5 - 0.35, 0.1)
+		var under := [foot, mid, mid + across, mid - across]      # toute la largeur de la chute, pas seulement son milieu
+		var g := INF
+		for p: Vector2 in under:
+			g = minf(g, D.height(p.x, p.y) if D.level(p.x, p.y) <= IslandData.SEC else INF)
+		if g == INF or g < 0.8 or float(f.haut.y) - g < 0.9:      # déjà dans l'eau, ou sur la plage, ou une toute petite marche
+			continue
+		if not Array(fresh).any(func(p: Vector2) -> bool: return p.distance_to(head) < float(f.large) * 0.5 + 1.0):
+			continue
+		if under.any(func(p: Vector2) -> bool: return D.level(p.x, p.y) <= IslandData.SEC and te._busy_spot(p)):
+			continue
+		var old := te.soak(te._band(mid - across, mid + across, 0.95, 1.4), te.water_level(mid, 1.6), _fixed_ground)
+		if not (old.eau as Dictionary).is_empty():
+			out.append([mid, old, f.large])
+		_merge(old)
+	return out
+
+
 func _land(wide: float) -> void:
 	## La fin d'un geste : tout ce qui se trouve autour s'accorde au nouveau sol, puis le geste entre dans l'historique.
 	var land: bool = not _cur.relief.is_empty() or not _cur.eau.is_empty()
 	var away := []
 	if land:
 		_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ni pic ni pointe derrière le doigt
-		for list: String in ["relief", "eau"]:
-			for key: String in _cur[list]:      # le rabot a pu retoucher un peu plus loin que le doigt
-				_stroke_box = _stroke_box.expand(main.terrain.pos_of(main.terrain._ij(key)))
+		_box_all()
+		for tour in 2:                   # l'eau a pu s'étendre jusqu'à un autre bout de la falaise d'origine : il est coupé net, lui aussi
+			var cut := main.terrain.sharpen(_water_rim(), _fixed_ground)
+			if cut.relief.is_empty():
+				break
+			_merge(cut)
+			_box_all()
+			_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))
+			_box_all()
+		var dug := _basins()
+		if not dug.is_empty():
+			_box_all()
+			_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))
+			if _drop_dry(dug):
+				_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))
+			_box_all()
 		away = _tidy(_stroke_box.grow(wide + 2.2))
 		if not away.is_empty():
 			_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ce qui tenait un bout de terre debout n'est plus là

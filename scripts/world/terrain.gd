@@ -232,6 +232,19 @@ func _plane_all() -> void:
 		set_water("%d,%d" % [k % data.n, k / data.n], _water_note(k, r.eau[k]))
 
 
+func _flank0(k: int) -> bool:
+	## Le flanc d'une falaise d'origine, loin des maisons, de l'eau d'origine et de la plage.
+	var n := data.n
+	if k < 6 * n + 6 or k >= n * n - 6 * n - 6 or _base[k] < 0.9:
+		return false
+	if absf(_base[k + 2] - _base[k - 2]) + absf(_base[k + 2 * n] - _base[k - 2 * n]) < 1.2:
+		return false
+	for o: int in [0, 4, -4, 4 * n, -4 * n]:
+		if _water0[k + o] > IslandData.SEC or _base[k + o] < 0.6:
+			return false
+	return Batiments.at(pos_of(Vector2i(k % n, k / n)), 2.5).is_empty()
+
+
 func _water_note(k: int, lv: float) -> Variant:
 	## Ce que l'on écrit dans la partie pour ce niveau d'eau.
 	return null if absf(lv - _water0[k]) < 0.006 else (roundi(lv * 100.0) if lv > IslandData.SEC else 0)
@@ -743,7 +756,9 @@ func _reground(c: Vector2i) -> void:
 			var q := k + o.y * n + o.x
 			if data.water[q] > IslandData.SEC and absf(data.heights[k] - data.water[q]) < Relief.BERGE:
 				near = 0.40
-	_mask.set_pixelv(c, Color(1.0 if close else 0.0, 1.0 if wet else near, 1.0 if close and (wet or steep > 1.0 or moved or near > 0.0) else 0.0))
+	# le flanc d'une falaise d'origine que l'on n'a pas touché garde sa pierre : sinon un coin d'herbe s'ouvrait entre elle et la paroi neuve
+	var old := not mod and near == 0.0 and _zones0[k] == IslandData.Zone.ROCHE
+	_mask.set_pixelv(c, Color(1.0 if close and not old else 0.0, 1.0 if wet else near, 1.0 if close and (wet or steep > 1.0 or moved or near > 0.0) else 0.0))
 
 
 func set_water(key: String, v: Variant) -> void:
@@ -1061,10 +1076,46 @@ func fill(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dicti
 	return dry(_band(a, b, radius, 1.4), blocked)
 
 
+func sharpen(near: Dictionary, blocked := Callable()) -> Dictionary:
+	## Avant un trait qui entaille une falaise d'origine : ici, son flanc en pente devient un bord net, le haut d'un côté, le pied de l'autre,
+	## chacun à la hauteur du sol voisin. L'eau va ainsi jusqu'au bord et tombe d'un seul coup, et aucun pilier de pierre ne reste debout.
+	var next := {}
+	var n := data.n
+	for c: Vector2i in near:
+		var k := c.y * n + c.x
+		if data.heights[k] != _base[k] or data.water[k] > IslandData.SEC or not editable(k) or not _flank0(k) or blocked.is_valid() and blocked.call(pos_of(c)):
+			continue
+		var e := _edges0(k)
+		if e.y - e.x > 1.5:
+			next[c] = e.y if _base[k] > (e.x + e.y) * 0.5 else e.x
+	return _apply(next, {})
+
+
+func _edges0(k: int) -> Vector2:
+	## Le pied et le haut de la falaise d'origine, autour de ce point.
+	var e := Vector2(_base[k], _base[k])
+	for j in range(-5, 6):
+		for q in range(k + j * data.n - 5, k + j * data.n + 6):
+			e = Vector2(minf(e.x, _base[q]), maxf(e.y, _base[q]))
+	return Vector2(maxf(e.x, 0.9), e.y)
+
+
 func restore(near: Dictionary, blocked := Callable()) -> Dictionary:
 	## Rend à cette zone le sol et l'eau du tout début.
 	var next := {}
 	var wet := {}
+	for c: Vector2i in near:             # le bord net qu'un trait avait donné à la falaise (sharpen) redevient sa pente, si plus rien ne le touche
+		var k := c.y * data.n + c.x
+		if near[c] <= 0.0 or data.heights[k] == _base[k] or data.water[k] > IslandData.SEC or not _flank0(k) or blocked.is_valid() and blocked.call(pos_of(c), _base[k]):
+			continue
+		var alone := true
+		for j in range(-3, 4):
+			for i in range(-3, 4):
+				var o := c + Vector2i(i, j)
+				var q := o.y * data.n + o.x
+				alone = alone and (absf(data.heights[q] - _base[q]) < 0.004 and data.water[q] == _water0[q] or near.get(o, 9.0) <= 0.0 or data.water[q] <= IslandData.SEC and _flank0(q))
+		if alone:
+			next[c] = _base[k]
 	for c: Vector2i in near:
 		var k := c.y * data.n + c.x
 		if near[c] > 0.0 or not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c), _base[k])):

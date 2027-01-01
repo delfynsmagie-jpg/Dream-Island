@@ -3455,6 +3455,43 @@ func t_piquets() -> void:
 	check("une rive d'un point de large reste debout %s" % [sol.keys()], sol.is_empty())
 
 
+func t_falaise_nette() -> void:
+	## Un trait qui entaille la grande falaise d'origine la coupe net à cet endroit : ni flanc oublié, ni pilier. « Comme au début » la rend telle quelle.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	var h0 := D.heights.duplicate()
+	var line := Formes.stroke(PackedVector2Array([Vector2(18, -31), Vector2(20, -35), Vector2(24, -40)]), 1.3, false)
+	var near := te.inside(line, 1.1)
+	var flank := near.keys().filter(func(c: Vector2i) -> bool: return te._flank0(c.y * D.n + c.x))
+	check("le trait passe bien sur la falaise (%d points)" % flank.size(), flank.size() > 12)
+	var old := te.sharpen(near)
+	var odd := flank.filter(func(c: Vector2i) -> bool:
+		var h := D.heights[c.y * D.n + c.x]
+		return h > 1.9 and h < 4.2)
+	check("plus rien entre le haut et le pied %s" % [odd.slice(0, 4)], odd.is_empty())
+	check("le reste n'a pas bouge", old.relief.size() <= flank.size() and h0[D.node(18.0, -28.0)] == D.heights[D.node(18.0, -28.0)])
+	check("deux fois de suite ne change plus rien", te.sharpen(near).relief.is_empty())
+	# la rivière va jusqu'au bord, tombe d'un seul coup, et repart du pied
+	var pts := PackedVector2Array([Vector2(18, -31), Vector2(19, -33), Vector2(20, -35), Vector2(22, -37.5), Vector2(24, -40)])
+	var lv := te.water_levels(pts, 2.3)
+	for k in pts.size() - 1:
+		te.dig(pts[k], pts[k + 1], 1.3, Callable(), lv[k + 1])
+	te.plane(Rect2(14, -43, 14, 16))
+	te.finish()
+	check("en haut, l'eau du plateau (%.2f) ; en bas, celle de la plaine (%.2f)" % [D.level(18.6, -32.2), D.level(23.2, -39.0)], D.level(18.6, -32.2) > 4.0 and D.level(23.2, -39.0) > 0.5 and D.level(23.2, -39.0) < 1.6)
+	var falls := EauDouce.find_falls(D, Rect2i(te.node_at(Vector2(14, -43)), Vector2i(30, 32))).filter(func(f: Dictionary) -> bool: return f.haut.y - f.pied.y > 2.0)
+	check("une seule chute (%d), qui finit dans l'eau" % falls.size(), falls.size() == 1 and D.level(falls[0].pied.x, falls[0].pied.z) > IslandData.SEC)
+	# tout rendre : l'eau, puis la falaise
+	te.restore(te.inside(line, 2.0))
+	var left := 0
+	for c: Vector2i in near:
+		if near[c] <= 0.0:
+			left += 1 if absf(D.heights[c.y * D.n + c.x] - h0[c.y * D.n + c.x]) > 0.011 else 0
+	check("« Comme au debut » rend la falaise (%d points de travers)" % left, left == 0)
+	W.root.queue_free()
+
+
 func t_rabot() -> void:
 	## Ni pic, ni bout de falaise oublié, ni langue de terre en pointe : au chargement d'une vieille partie, puis à la fin de chaque geste.
 	var W := _world()

@@ -41,7 +41,7 @@ void fragment() {
 		mur = step(COLOR.r, 0.5);
 		vec3 m = texture(retouches, ((wp.xz + taille_ile * 0.5) * 2.0 + 0.5) / (taille_ile * 2.0 + 1.0)).rgb;
 		m = mix(m, vec3(1.0, 0.0, 1.0), mur);
-		z.r = mix(z.r, UV2.x * 2.4 * (1.0 - mur), m.r);
+		z.r = mix(z.r, UV2.x * 2.4 * (1.0 - mur) * smoothstep(0.50, 0.70, wn.y), m.r);      // pas de sable sur une pente raide : la roche y vient
 		z.g = mix(z.g, 0.0, m.b);
 		z.b = mix(z.b, 0.26, m.r);
 		raide = mix(raide, 1.25, m.r);

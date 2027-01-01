@@ -8,6 +8,7 @@ const SEC := IslandData.SEC
 const MUR := 0.5                     ## dénivelé entre deux points voisins à partir duquel c'est une falaise
 const RECUL := 0.12                  ## demi-épaisseur d'une falaise vue du ciel, en mètres
 const BERGE := 0.75                  ## une rive plus basse que ça au-dessus de l'eau n'est pas une falaise
+const NET := 1.3                     ## au-delà, c'est une falaise quoi qu'il y ait autour ; en dessous, seulement si la marche est seule et nette
 const FLOU: Array[float] = [0.0625, 0.25, 0.375, 0.25, 0.0625]
 const PENTE: Array[float] = [-0.125, -0.25, 0.0, 0.25, 0.125]
 
@@ -19,7 +20,33 @@ static func wall(d: IslandData, a: int, b: int) -> bool:
 	if absf(ha - hb) <= MUR or d.base.is_empty() or ha == d.base[a] and hb == d.base[b]:
 		return false
 	var low := a if ha < hb else b
-	return d.water[low] <= SEC or maxf(ha, hb) >= d.water[low] + BERGE
+	if d.water[low] > SEC and maxf(ha, hb) < d.water[low] + BERGE:
+		return false
+	# contre une falaise d'origine, tout reste d'un seul tenant : elle est en pente, et une paroi posée dessus dépassait en éclats
+	if absf(ha - hb) < NET * 1.7 and (flank(d, a) or flank(d, b)):
+		return false
+	if absf(ha - hb) > NET:
+		return true
+	# la pente continue dans le même sens avant ou après cette marche : c'est un versant raide, peint en roche d'un seul tenant. Le couper en
+	# petites parois donnait des éclats de pierre séparés par des bandes d'herbe
+	var o := b - a
+	var way := signf(hb - ha)
+	if (ha - d.heights[a - o]) * way > MUR * 0.7 or (d.heights[b + o] - hb) * way > MUR * 0.7:
+		return false
+	# le talus derrière la rive d'une rivière creusée dans une pente : sa hauteur change à chaque pas, la roche n'y venait que par plaques
+	for q: int in [low - 1, low + 1, low - d.n, low + d.n]:
+		if d.water[q] > SEC and absf(d.heights[low] - d.water[q]) < 0.30:
+			return false
+	return true
+
+
+static func flank(d: IslandData, k: int) -> bool:
+	## Ce point est-il sur le flanc d'une falaise ou d'une colline d'origine, que personne n'a touché ?
+	var n := d.n
+	var b := d.base
+	if d.heights[k] != b[k] or k < 2 * n + 2 or k >= n * n - 2 * n - 2:
+		return false
+	return absf(b[k + 2] - b[k - 2]) + absf(b[k + 2 * n] - b[k - 2 * n]) > 1.2
 
 
 static func slide(hs: PackedFloat32Array, n: int, k: int, low: float, high: float) -> Vector4:
@@ -121,7 +148,6 @@ static func tile(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> A
 	## Maillage d'une tuile remodelée. COLOR.r : 1 au sol, 0 sur une paroi ; COLOR.a : ombre douce.
 	## UV2 : au sol (présence de l'eau, 0) ; sur une paroi (mètres sous la lèvre, mètres au-dessus du pied).
 	var hs := d.heights
-	var base := d.base
 	var water := d.water
 	var n := d.n
 	var step := d.step
@@ -173,7 +199,6 @@ static func tile(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> A
 				uvs[q] = Vector2(x / d.size + 0.5, z / d.size + 0.5)
 				cols[q] = Color(1, 1, 1, ao[k] / 255.0)
 				continue
-			var mine := h != base[k]
 			var l := h
 			var u := h
 			# pentes du sol, sans regarder par-dessus une falaise
@@ -183,7 +208,7 @@ static func tile(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> A
 				var s := k + (-1 if e == 0 else 1 if e == 1 else -n if e == 2 else n)
 				var g := hs[s]
 				var dh := g - h
-				if (dh > MUR or dh < -MUR) and (mine or g != base[s]) and (water[k if dh > 0.0 else s] <= SEC or maxf(g, h) >= water[k if dh > 0.0 else s] + BERGE):
+				if (dh > MUR or dh < -MUR) and wall(d, k, s):
 					l = minf(l, g)
 					u = maxf(u, g)
 				elif e == 0:

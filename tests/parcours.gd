@@ -14,7 +14,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "gene", "ranger", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
-	"bouge": ["direct", "tout_bouge", "ports_partout", "modeler_hasard"],
+	"bouge": ["direct", "tout_bouge", "ports_partout", "modeler_hasard", "modeler_dessins"],
 	"village": ["vitrine", "vitrine_nord", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "aquarium", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "remise", "balade", "palmares", "compagnon", "ferme", "animaux"],
@@ -477,7 +477,8 @@ func _unlike(a: Variant, b: Variant) -> void:
 func press_node(b: Control) -> void:
 	## Touche le centre d'un bouton précis. Une fenêtre qui se referme garde les doigts pour elle un instant (Panneau._glaze) : on attend qu'elle parte.
 	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and not (c as Panneau)._want), 1.5)
-	await tap(b.get_global_transform() * (b.size * 0.5))
+	if is_instance_valid(b):             # elle est peut-être partie avec lui
+		await tap(b.get_global_transform() * (b.size * 0.5))
 
 
 func screen_of(p: Vector3) -> Vector2:
@@ -2591,7 +2592,7 @@ func e_direct() -> void:
 	await _start_state()
 	await check("partie avancee chargee", playing() and Jeu.level() == 9)
 	main.news.clear()
-	main.town._fold_camp()               # Aubin nous laisse son campement : tout de suite, et pas au milieu de l'essai suivant
+	await _camp_away()
 	main.news.clear()
 
 
@@ -5948,7 +5949,9 @@ func e_jeux() -> void:
 	main._open_panel(PluiePanel.new())
 	await pause(0.8)
 	var p: PluiePanel = main.panel
-	for k in 30:
+	for k in 150:                        # un téléphone d'essai lent laisse passer les premières
+		if p.score >= 3 or p.over:
+			break
 		if p._falls.is_empty():
 			await pause(0.2)
 			continue
@@ -6054,12 +6057,21 @@ func e_fetes() -> void:
 	Saison.force_meteo = ""
 
 
+func _camp_away() -> void:
+	## Aubin nous laisse son campement quand il s'installe à la mairie, dès que rien d'autre ne se passe : tout de suite, et pas au milieu d'un
+	## essai qui compare l'île avant et après.
+	if Jeu.quest("pierre") == "finie" and not Jeu.creative():
+		await wait(func() -> bool:
+			main.town._fold_camp()
+			return Jeu.flag("camp_plie"), 40.0)
+
+
 func e_vraies_fetes() -> void:
 	## La Saint-Valentin, le Carnaval et le 14 juillet, leur aperçu, et le calendrier de l'Avent du premier décembre au 6 janvier.
 	await wait(playing, 8.0)
 	Saison.force_meteo = "soleil"
 	on_day(AVRIL + 1, 14.0)
-	main.town._fold_camp()               # Aubin plie son campement quand il entre à la mairie : tout de suite, et pas au milieu de l'essai
+	await _camp_away()
 	var before := JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief)
 	var was := [Jeu.monde.poses.duplicate(true), Jeu.monde.arbres.duplicate(true), Jeu.monde.relief.duplicate(true)]
 	var door := main.batiments.threshold("maison")
@@ -14831,9 +14843,28 @@ func e_modeler_dessins() -> void:
 			await get_tree().process_frame
 		var l := _land_faults(Rect2((s[2] as Vector2) - Vector2(16, 16), Vector2(32, 32)))
 		await check("%s : aucun defaut %s" % [s[0], l.slice(0, 4)], l.is_empty())
+		# toute chute de plus d'un mètre finit dans l'eau, sauf là où quelque chose est posé au pied
+		var D := main.world.data
+		var te := main.terrain
+		var dry := EauDouce.find_falls(D, Rect2i(te.node_at((s[2] as Vector2) - Vector2(16, 16)), Vector2i(64, 64))).filter(func(f: Dictionary) -> bool:
+			var q := Vector2(f.pied.x, f.pied.z)
+			return f.haut.y - f.pied.y > 1.2 and D.level(q.x, q.y) <= IslandData.SEC and D.level(q.x + f.dir.x * 0.5, q.y + f.dir.y * 0.5) <= IslandData.SEC and not te._busy_spot(q + f.dir * 0.45))
+		await check("%s : chaque cascade finit dans l'eau %s" % [s[0], dry.map(func(f: Dictionary) -> String: return "%s large %.1f" % [(f.pied as Vector3).snapped(Vector3.ONE * 0.1), f.large])], dry.is_empty())
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("voir="):       # « voir=-14,-37 » : les hauteurs et l'eau autour de cet endroit, pour comprendre
+			for s: String in a.trim_prefix("voir=").split("+"):
+				var n0 := main.terrain.node_at(Vector2(float(s.get_slice(",", 0)), float(s.get_slice(",", 1))))
+				for j in range(n0.y - 8, n0.y + 9):
+					var row := ""
+					for i in range(n0.x - 11, n0.x + 12):
+						var k := j * main.world.data.n + i
+						var w := main.world.data.water[k]
+						row += ("%4d" % roundi(main.world.data.heights[k] * 100.0)) + (("~%-4d" % roundi(w * 100.0)) if w > IslandData.SEC else "     ")
+					log_line("%6.1f %s" % [main.terrain.pos_of(Vector2i(0, j)).y, row])
 	ch.close()
 	await wait(playing, 6.0)
-	main.hud.visible = false
+	await pause(1.0)
+	main.layer.visible = false
 	for s: Array in scenes:
 		var q: Vector2 = s[2]
 		var g3 := Vector3(q.x, main.world.data.height(q.x, q.y), q.y)
@@ -14844,8 +14875,12 @@ func e_modeler_dessins() -> void:
 			main.cam.shot_now()
 			await pause(0.5)
 			await shot("%s_%d" % [s[0], int(a)])
+		main.cam.set_shot(Vector3(g3.x, g3.y + 17.0, g3.z + 4.0), g3, 46.0)
+		main.cam.shot_now()
+		await pause(0.5)
+		await shot("%s_dessus" % s[0])
 		main.cam.clear_shot(true)
-	main.hud.visible = true
+	main.layer.visible = true
 	Saison.force_meteo = ""
 
 
