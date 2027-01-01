@@ -12416,6 +12416,129 @@ func e_mode() -> void:
 	await _house_end("podium_mode", had)
 
 
+func e_cafe_jeux() -> void:
+	## Le Café des Jeux : quatre à la suite, les dames, le memory, chacun joué au doigt jusqu'au bout contre un habitant.
+	if not await _house_in("cafe_jeux"):
+		return
+	var had := int(Defis.mine().cafe_jeux.pts)
+	# --- quatre à la suite : je réfléchis comme l'habitant le plus fort, et je tape dans la grille
+	var q := await _house_play("cafe_jeux", "quatre", 0) as QuatreSuite
+	if q == null:
+		return
+	await wait(func(): return q.step_ == "manche", 6.0)
+	await pause(1.0)
+	await check("quatre : on est assis face a face", main.player.sitting and q.table.size() == 2 and q.pals.size() == 1)
+	await shot("quatre_debut")
+	var shots := 0
+	var mine := 0
+	var t0 := Time.get_ticks_msec()
+	while is_instance_valid(q) and q.running and Time.get_ticks_msec() - t0 < 240000:
+		if q.my_turn():
+			var keep := q.rank
+			q.rank = 2
+			q._jobs.clear()
+			var m: Array = []
+			while m.is_empty():
+				m = q.ponder()
+				await get_tree().process_frame
+			q.rank = keep
+			q._jobs.clear()
+			var n := q.moves
+			await tap(q.on_screen(q.middle(m[0])))
+			mine += 1
+			if not await wait(func(): return not is_instance_valid(q) or q.moves > n or q.step_ != "manche", 2.0):
+				await check("quatre : mon jeton tombe dans la colonne %d" % m[0], false)
+				break
+			if mine == 4:
+				await pause(0.12)
+				await shot("quatre_tombe")
+		elif q.step_ == "gagne" and shots == 0:
+			shots = 1
+			await pause(0.8)
+			await shot("quatre_aligne")
+		await pause(0.1)
+	await check("quatre : la partie va jusqu'au bout (%s)" % [q.wins if is_instance_valid(q) else "-"], is_instance_valid(q) and q.wins.max() == 2 and mine > 6)
+	await _house_end("cafe_jeux", had)
+	# --- les dames
+	had = int(Defis.mine().cafe_jeux.pts)
+	var g := await _house_play("cafe_jeux", "dames", 0) as JeuDeDames
+	if g == null:
+		return
+	await wait(func(): return g.step_ == "manche", 6.0)
+	await wait(func(): return g.my_turn(), 15.0)
+	await pause(0.6)
+	await shot("dames_debut")
+	# un pion qui ne peut pas bouger le dit
+	await tap(g.on_screen(g.middle(58 if g.board[58] != 0 else 56)))
+	await check("dames : un pion bloque ne se prend pas", g._sel < 0)
+	shots = 0
+	t0 = Time.get_ticks_msec()
+	mine = 0
+	while is_instance_valid(g) and g.running and Time.get_ticks_msec() - t0 < 420000:
+		if g.my_turn():
+			var keep := g.rank
+			g.rank = 2
+			g._jobs.clear()
+			var m: Array = []
+			while m.is_empty() and not g.moves_now().is_empty():
+				m = g.ponder()
+				await get_tree().process_frame
+			g.rank = keep
+			g._jobs.clear()
+			if m.is_empty():
+				await pause(0.3)
+				continue
+			var n := g.moves
+			if g._sel != m[0]:
+				await tap(g.on_screen(g.middle(m[0])))
+			if shots == 0 and mine == 3:
+				shots = 1
+				await shot("dames_choix")
+			await tap(g.on_screen(g.middle(m[1])))
+			mine += 1
+			if not await wait(func(): return not is_instance_valid(g) or g.moves > n, 2.0):
+				await check("dames : mon pion va de %d a %d" % m, false)
+				break
+			if shots == 1 and g.taken[0] + g.taken[1] > 5:
+				shots = 2
+				await shot("dames_milieu")
+		await pause(0.05)
+	log_line("dames : pris %s, fin %s, %d coups" % [g.taken if is_instance_valid(g) else "-", g.ended_ if is_instance_valid(g) else "-", g.moves if is_instance_valid(g) else -1])
+	await check("dames : la partie va jusqu'au bout", is_instance_valid(g) and g.ended_ > -2)
+	await _house_end("cafe_jeux", had)
+	# --- le memory
+	had = int(Defis.mine().cafe_jeux.pts)
+	var y := await _house_play("cafe_jeux", "memory", 0) as JeuMemory
+	if y == null:
+		return
+	await wait(func(): return y.step_ == "manche", 6.0)
+	await pause(0.6)
+	await shot("memory_debut")
+	shots = 0
+	t0 = Time.get_ticks_msec()
+	while is_instance_valid(y) and y.running and Time.get_ticks_msec() - t0 < 200000:
+		if y.my_turn():
+			var free_ := range(y.deck.size()).filter(func(k: int) -> bool: return y.owner_[k] < 0 and k not in y.open_)
+			var k: int = free_.pick_random()
+			if y.open_.size() == 1 and randf() < 0.7:
+				k = free_.filter(func(o: int) -> bool: return y.deck[o] == y.deck[y.open_[0]])[0]
+			var n := y.moves
+			await tap(y.on_screen(y.middle(k)))
+			if not await wait(func(): return not is_instance_valid(y) or y.moves > n, 2.0):
+				await check("memory : la carte %d se retourne" % k, false)
+				break
+			if shots == 0 and y.open_.size() == 2:
+				shots = 1
+				await pause(0.4)
+				await shot("memory_deux")
+			elif shots == 1 and y.owner_.count(-1) <= 6:
+				shots = 2
+				await shot("memory_milieu")
+		await pause(0.06)
+	await check("memory : toutes les paires sont trouvees", is_instance_valid(y) and -1 not in y.owner_ and int(y.points.values().reduce(func(a: int, b: int) -> int: return a + b)) == y.deck.size() / 2)
+	await _house_end("cafe_jeux", had)
+
+
 func e_mystere() -> void:
 	## La Chambre Close : on fouille, on lit les indices, et l'on résout les quatre mécanismes au doigt. Les erreurs comptent, le piège aussi.
 	if not await _house_in("mystere"):

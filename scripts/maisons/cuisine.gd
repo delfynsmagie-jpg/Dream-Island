@@ -36,6 +36,7 @@ var _held := {}                      ## clé -> ce que l'on voit dans ses mains
 var _cut := 0.0                      ## je coupe depuis ce temps-là
 var _plans := {}                     ## habitant -> ce qu'il va faire
 var _said := 0.0
+var _pics := {}
 
 
 func _prepare(d: Dictionary) -> void:
@@ -357,8 +358,11 @@ func _my_button(delta: float) -> void:
 		_press()
 
 
-static func _ingredient_icon(i: String) -> Texture2D:
-	return load("res://assets/icons/cuisine/%s.png" % i)
+func _ingredient_icon(i: String) -> Texture2D:
+	## Gardée sous la main : rechargée à chaque image, elle resterait blanche.
+	if not _pics.has(i):
+		_pics[i] = load("res://assets/icons/cuisine/%s.png" % i)
+	return _pics[i]
 
 
 func _simmer(p: Dictionary, delta: float) -> void:

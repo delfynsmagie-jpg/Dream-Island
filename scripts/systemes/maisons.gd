@@ -181,6 +181,12 @@ static func make(g: String) -> PartieRecre:
 			return CuisineEnFolie.new()
 		"mystere":
 			return ChambreClose.new()
+		"quatre":
+			return QuatreSuite.new()
+		"dames":
+			return JeuDeDames.new()
+		"memory":
+			return JeuMemory.new()
 	return null
 
 

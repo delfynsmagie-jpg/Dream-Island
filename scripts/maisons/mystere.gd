@@ -46,6 +46,7 @@ var _bots := {}
 var _quiet := 0.0                    ## depuis combien de temps rien n'avance
 var _spark := 0.0
 var _won := false
+var _pics := {}
 
 
 func _prepare(d: Dictionary) -> void:
@@ -543,7 +544,7 @@ func _code_ui() -> void:
 		v.add_theme_constant_override("separation", 4)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		h.add_child(v)
-		var up := Bouton.disc("monter", 70.0, Style.CIEL, Color.WHITE)
+		var up := Bouton.disc("haut", 70.0, Style.CIEL, Color.WHITE)
 		up.name = "Plus%d" % k
 		v.add_child(up)
 		var box := PanelContainer.new()
@@ -554,7 +555,7 @@ func _code_ui() -> void:
 		l.name = "Chiffre%d" % k
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(l)
-		var down := Bouton.disc("descendre", 70.0, Style.CIEL, Color.WHITE)
+		var down := Bouton.disc("bas", 70.0, Style.CIEL, Color.WHITE)
 		down.name = "Moins%d" % k
 		v.add_child(down)
 		for b: Array in [[up, 1], [down, 9]]:
@@ -583,8 +584,11 @@ func _code_ui() -> void:
 	p.position = Vector2((size.x - p.size.x) * 0.5, size.y - p.size.y - Style.safe_margins(self).w - 12.0)
 
 
-static func picture(s: String) -> Texture2D:
-	return load("res://assets/icons/mystere/%s.png" % s)
+func picture(s: String) -> Texture2D:
+	## Gardée sous la main : rechargée à chaque image, elle resterait blanche.
+	if not _pics.has(s):
+		_pics[s] = load("res://assets/icons/mystere/%s.png" % s)
+	return _pics[s]
 
 
 # --- chaque image ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -900,7 +904,7 @@ func camera(delta: float) -> Array:
 		return glide(Vector3(0, 3.0, 0.9), Vector3(0, 1.5, -6.7), 46.0, delta, 2.2)
 	if is_instance_valid(_ui) or not solved.has("coffre") and q.distance_to(Vector2(i.coffre[3], i.coffre[4])) < 1.5:
 		# devant les étagères, pour bien compter
-		return glide(Vector3(i.coffre[0], 3.0, -1.5), Vector3(i.coffre[0], 1.45 if is_instance_valid(_ui) else 2.0, -6.7), 48.0, delta, 3.0)
+		return glide(Vector3(i.coffre[0], 3.0, -1.5), Vector3(i.coffre[0], 2.0, -6.7), 52.0, delta, 3.0) if is_instance_valid(_ui) else glide(Vector3(i.coffre[0], 3.1, -1.3), Vector3(i.coffre[0], 2.35, -6.7), 48.0, delta, 3.0)
 	if not solved.has("leviers") and absf(q.x - float(i.levier_la[0])) < 2.2 and q.y < -4.6:
 		return glide(Vector3(i.levier_la[0], 3.1, -0.9), Vector3(i.levier_la[0], 1.3, -6.7), 46.0, delta, 3.0)
 	if q.x < -5.7 and q.y > -4.6 and q.y < 0.7:
@@ -951,28 +955,29 @@ func _marks() -> void:
 
 
 func _cards() -> void:
-	## Les indices que je connais, à gauche. L'œil : je suis seul à le savoir.
+	## Ce que je sais de chaque mécanisme, à gauche. L'œil : je suis seul à le savoir.
 	var m := Style.safe_margins(self)
 	var y := m.y + 108.0
-	for k in pieces.size():
-		var pc: Array = pieces[k]
-		if not knows(k) or solved.has(pc[0]):
+	for what: String in MECAS:
+		var l := range(pieces.size()).filter(func(k: int) -> bool: return pieces[k][0] == what and knows(k))
+		if l.is_empty() or solved.has(what):
 			continue
 		var r := Rect2(m.x + 12.0, y, 268.0, 66.0)
-		draw_style_box(Style.box(Color(Style.CREME, 0.95), 20, 0, 4, 4, PIERRES[pc[0]]), r)
-		draw_texture_rect(Style.icon(SIGNES[pc[0]]), Rect2(r.position + Vector2(11, 15), Vector2(36, 36)), false, (PIERRES[pc[0]] as Color).darkened(0.25))
-		_clue(pc, Rect2(r.position + Vector2(56, 0), Vector2(206, 66)))
-		if k not in told and crew.size() > 1:
+		draw_style_box(Style.box(Color(Style.CREME, 0.95), 20, 0, 4, 4, PIERRES[what]), r)
+		draw_texture_rect(Style.icon(SIGNES[what]), Rect2(r.position + Vector2(11, 15), Vector2(36, 36)), false, (PIERRES[what] as Color).darkened(0.25))
+		_clue(what, l, Rect2(r.position + Vector2(56, 0), Vector2(206, 66)))
+		if crew.size() > 1 and l.any(func(k: int) -> bool: return k not in told):
 			var q := Vector2(r.end.x + 2.0, r.position.y + 6.0)
 			draw_circle(q, 17, Style.SOLEIL, true, -1, true)
 			draw_texture_rect(Style.icon("oeil"), Rect2(q - Vector2(12, 12), Vector2(24, 24)), false, Style.NUIT)
 		y += 74.0
 
 
-func _clue(pc: Array, r: Rect2) -> void:
-	## Le dessin d'un indice : rien que des images, et des chiffres.
+func _clue(what: String, l: Array, r: Rect2) -> void:
+	## Le dessin de ce que l'on sait : rien que des images, et des chiffres. Ce qui manque est un point d'interrogation.
 	var cy := r.get_center().y
-	match pc[0]:
+	var known := func(k: int, all: Array) -> bool: return l.any(func(p: int) -> bool: return k in _part(all, pieces[p][1], pieces[p][2]))
+	match what:
 		"coffre":
 			for k in 3:
 				draw_texture_rect(picture(digits[k]), Rect2(Vector2(r.position.x + 4.0 + 68.0 * k, cy - 25.0), Vector2(50, 50)), false)
@@ -981,13 +986,13 @@ func _clue(pc: Array, r: Rect2) -> void:
 		"leviers":
 			for k in 4:
 				var p := Vector2(r.position.x + 25.0 + 50.0 * k, cy)
-				var on: bool = k in _part(levers, pc[1], pc[2])
+				var on: bool = known.call(k, levers)
 				draw_circle(p, 20, LEVIERS[levers[k]][1] if on else Color(Style.NUIT, 0.10), true, -1, true)
 				_text_in(Style.F_TITRE, str(k + 1) if on else "?", p, 25, Style.NUIT if on else Color(Style.NUIT, 0.35))
 		"bougies":
 			for k in 5:
 				var p := Vector2(r.position.x + 20.0 + 41.0 * k, cy)
-				var on: bool = k in _part(panes, pc[1], pc[2])
+				var on: bool = known.call(k, panes)
 				draw_style_box(Style.box(VITRAUX[panes[k]] if on else Color(Style.NUIT, 0.10), 14, 0, 0), Rect2(p - Vector2(17, 26), Vector2(34, 52)))
 				if not on:
 					_text_in(Style.F_TITRE, "?", p, 24, Color(Style.NUIT, 0.35))
@@ -998,7 +1003,7 @@ func _clue(pc: Array, r: Rect2) -> void:
 					draw_line(p + Vector2(-9, -3), p + Vector2(9, 15), Color(Style.NUIT, 0.55), 5.0, true)
 					draw_line(p + Vector2(9, -3), p + Vector2(-9, 15), Color(Style.NUIT, 0.55), 5.0, true)
 		"dalles":
-			_text_in(Style.F_FORT, "Suis les étoiles" if int(pc[2]) == 1 else ("Le début du chemin" if int(pc[1]) == 0 else "La fin du chemin"), r.get_center() - Vector2(4, 0), 21, Style.NUIT)
+			_text_in(Style.F_FORT, "Suis les étoiles" if l.size() == pieces.filter(func(p: Array) -> bool: return p[0] == "dalles").size() else ("Le début du chemin" if int(pieces[l[0]][1]) == 0 else "La fin du chemin"), r.get_center() - Vector2(4, 0), 21, Style.NUIT)
 
 
 func _advice() -> String:

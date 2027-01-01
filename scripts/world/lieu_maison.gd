@@ -49,7 +49,7 @@ func _place() -> void:
 		parts[f[0]] = show_mesh(file, f[0], Vector3.ZERO, 0.0, tints_, f[1])
 	for a: Array in info.get("aussi", []):
 		# un meuble pris dans un autre modèle, avec ses propres couleurs
-		show_mesh(a[0].get_slice("/", 0), a[0].get_slice("/", 1), Vector3(a[1], a[2], a[3]), deg_to_rad(a[4]))
+		show_mesh(a[0].get_slice("/", 0), a[0].get_slice("/", 1), Vector3(a[1], a[2], a[3]), deg_to_rad(a[4]), {"teinte_a": Color(a[5]), "teinte_b": Color(a[6]), "teinte_c": Color(a[7])} if a.size() > 7 else {})
 	for b: Array in info.get("boites", []):
 		walk.add_box(P.x + b[0], P.y + b[1], b[2], b[3], deg_to_rad(b[4]) if b.size() > 4 else 0.0)
 	for c: Array in info.get("ronds", []):
