@@ -246,10 +246,6 @@ func dolphins(p: Vector2, dir: Vector2) -> void:
 		_dolphins.append(s)
 
 
-func escorted() -> bool:
-	return not _dolphins.is_empty()
-
-
 func _leap(s: Dictionary, delta: float) -> bool:
 	const AIR := 1.05
 	const UNDER := 0.62

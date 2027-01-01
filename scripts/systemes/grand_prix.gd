@@ -430,10 +430,6 @@ func _ground(r: Dictionary, h: float) -> void:
 		r.lift = move_toward(r.lift, base, h * 6.0) if base < r.lift else base
 
 
-func _ahead(s: float, target: float) -> float:
-	return track.ahead(s, target)
-
-
 func _meet(r: Dictionary, from: float) -> void:
 	## Ce que l'on croise entre deux pas : plaques d'élan, plots, flaques, étoiles.
 	var step: float = r.s - from

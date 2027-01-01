@@ -105,10 +105,6 @@ func tune() -> String:
 
 # --- chacun son tour ------------------------------------------------------------------------------------------------------------------------------
 
-func side_of(key: String) -> int:
-	return table.find(key)
-
-
 func my_turn() -> bool:
 	return running and not held and step_ == "manche" and _slow <= 0.0 and turn < table.size() and table[turn] == my_key()
 

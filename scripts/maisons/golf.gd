@@ -21,9 +21,7 @@ var _flag: MeshInstance3D
 var _dots: Array[MeshInstance3D] = []
 var _centre := Vector2.ZERO
 var _set: Array[Node3D] = []         ## le décor du trou en cours
-var _word_in := 0.0
 var _brain := {}                     ## l'habitant qui réfléchit : {key, left, best, bv, b, v, t}
-var _sent := {}
 
 
 static func program(day: int, n: int) -> Array:

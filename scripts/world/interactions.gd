@@ -93,19 +93,6 @@ func nearest(p: Vector3, kind: String) -> Interactable:
 	return res
 
 
-func at_point(p: Vector3, tolerance := 0.9) -> Interactable:
-	## Interaction la plus proche d'un point touché à l'écran.
-	var res: Interactable = null
-	var bd := 1e9
-	for i in _near(p):
-		var l := Vector2(i.pos.x - p.x, i.pos.z - p.z).length()
-		var reach := maxf(tolerance, minf(i.radius, 1.5) * 0.75) + i.priority * 0.15
-		if l < reach and l < bd:
-			bd = l
-			res = i
-	return res
-
-
 func pick(cam: Camera3D, screen: Vector2, ground: Vector3, tolerance: float) -> Interactable:
 	## Interaction dont le dessin à l'écran passe le plus près du doigt.
 	var res: Interactable = null

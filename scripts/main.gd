@@ -151,7 +151,6 @@ var _fps_acc := 0.0
 var _fps_low := 0                    ## mesures trop basses d'affilée, une fois au réglage le plus léger
 var _fps_n := 0
 var _exit_push := 0.0
-var _greeted_hearts := 0
 
 
 func _ready() -> void:

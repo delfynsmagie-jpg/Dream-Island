@@ -6,7 +6,6 @@ var share: Partage
 var id := 0
 
 var _rows: VBoxContainer
-var _rights: HBoxContainer
 var _sc: ScrollContainer
 
 

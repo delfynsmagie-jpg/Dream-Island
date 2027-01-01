@@ -207,10 +207,6 @@ func score() -> float:
 	return (perfect + good * 0.66) / maxf(1.0, maxi(notes.size(), perfect + good + gone))
 
 
-func so_far() -> float:
-	return (perfect + good * 0.66) / maxf(1.0, perfect + good + gone)
-
-
 static func stars_for(s: float) -> int:
 	return VISEES.filter(func(v: float) -> bool: return s >= v).size()
 

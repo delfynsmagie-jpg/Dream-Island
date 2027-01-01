@@ -632,10 +632,6 @@ func _landing() -> Dictionary:
 	return {}
 
 
-func can_land() -> bool:
-	return kind == "avion" or not _spot.is_empty()
-
-
 func land() -> void:
 	## « Rentrer » en avion, « Se poser » en hélicoptère.
 	if step != "vol" or _asked or game != null:

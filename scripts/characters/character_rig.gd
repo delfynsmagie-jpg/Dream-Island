@@ -69,14 +69,6 @@ func setup_from(scene: PackedScene) -> void:
 	play_loop("idle", 0.0)
 
 
-func surface_material(mi: MeshInstance3D, surface_name: String) -> int:
-	for i in mi.mesh.get_surface_count():
-		var m := mi.mesh.surface_get_material(i)
-		if m and m.resource_name == surface_name:
-			return i
-	return -1
-
-
 # --- animations -----------------------------------------------------------------------------
 
 func has_anim(n: String) -> bool:

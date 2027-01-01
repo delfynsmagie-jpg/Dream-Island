@@ -12463,9 +12463,11 @@ func e_grand_panneau() -> void:
 	var B := main.board
 	await check("le grand panneau est debout a l'entree", is_instance_valid(B._stand) and B._stand.get_node_or_null("Ecran") != null)
 	main.cam.yaw = 0.0
-	main.cam.pitch = 0.42
+	main.cam.pitch = 0.40
+	main.cam.dist = CameraRig.WALK
 	main.cam.snap()
 	await pause(1.0)
+	await wait(func(): return not main.news.busy(), 12.0)
 	await shot("panneau_arrivee")
 	await check("on va a pied devant", await go_near(B._read.stand, 0.8) and await wait(func(): return main.current == B._read, 3.0))
 	await check("il dit l'heure qu'il est", await wait(func(): return B._ecran.time == Clock.label(), 3.0))
@@ -12543,7 +12545,8 @@ func e_grand_panneau() -> void:
 	Clock.hour = 22.5
 	main.player.teleport(Affiche.EN_VILLE + Vector2(1.5, 4.0), Vector2(-0.2, -1))
 	main.cam.yaw = 0.0
-	main.cam.pitch = 0.42
+	main.cam.pitch = 0.40
+	main.cam.dist = CameraRig.WALK
 	main.cam.snap()
 	await pause(1.4)
 	await check("le soir : la fete", await wait(func(): return B._ecran.now.get("nom", "") == "La fête du soir", 14.0))
@@ -12552,7 +12555,8 @@ func e_grand_panneau() -> void:
 	main.player.teleport(Affiche.EN_VILLE + Vector2(1.0, -5.0), Vector2(0, 1))
 	Clock.hour = 11.0
 	main.cam.yaw = PI
-	main.cam.pitch = 0.42
+	main.cam.pitch = 0.40
+	main.cam.dist = CameraRig.WALK
 	main.cam.snap()
 	await pause(1.0)
 	await shot("panneau_de_dos")

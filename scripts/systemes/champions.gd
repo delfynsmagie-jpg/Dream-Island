@@ -51,7 +51,6 @@ var _targets: Array = []
 var _dist: Array = []
 var _rest := 0.0
 var _eye := Vector3.INF
-var _spin := 0.0
 
 
 static func open_() -> bool:

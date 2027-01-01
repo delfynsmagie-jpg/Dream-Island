@@ -158,6 +158,10 @@ func _ready() -> void:
 			continue
 		Clock.hour = v[5]
 		main.day.apply(v[5])
+		if Jeu.in_town():
+			main.board._look_t = 0.0
+			main.player.teleport(Vector2(v[0], v[1]))
+			main.board.tick(0.1)             # le grand panneau dit l'heure de la photo
 		main.player.teleport(Vector2(v[0], v[1]), Vector2(sin(v[2]), cos(v[2])))
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("patience="):

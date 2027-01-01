@@ -6,9 +6,9 @@ extends Systeme
 ## objet, bâtiment près duquel il se plaît
 const POSES := [["panneau_fetes", ["mairie", "maison"]], ["portail_rollers", ["loisirs", "salle_fetes", "mairie", "maison"]]]
 ## à Belle-Étoile, un grand panneau attend à l'entrée de l'avenue, un peu tourné vers ceux qui descendent du paquebot
-const EN_VILLE := Vector2(-5.1, 37.5)
+const EN_VILLE := Vector2(-4.8, 37.7)
 const TOURNE := 17.0
-const ECRAN := Vector3(3.52, 2.00, 2.06)      ## largeur, hauteur et milieu de son écran (voir tools/art/ville_jeux.py)
+const ECRAN := Vector3(3.52, 2.00, 1.52)      ## largeur, hauteur et milieu de son écran (voir tools/art/ville_jeux.py)
 const PRES := 46.0                   ## plus loin que cela, on ne lit plus rien : l'image attend
 const TOUR := 4.5                    ## secondes entre deux annonces, quand il y en a plusieurs
 ## les lettres qui annoncent ce qui vient de s'ouvrir : [clé, qui écrit, titre, texte]. La récré d'abord : c'est elle que l'on ne trouvait pas
@@ -55,7 +55,7 @@ func load_world() -> void:
 	m.layers = 1 | 4
 	_stand.add_child(m)
 	_screen()
-	main.walk.add_box(EN_VILLE.x, EN_VILLE.y, 2.12, 0.44, deg_to_rad(TOURNE))
+	main.walk.add_box(EN_VILLE.x, EN_VILLE.y, 2.10, 0.48, deg_to_rad(TOURNE))
 	var front := Vector2(0, 1).rotated(-deg_to_rad(TOURNE))
 	_read = main.inter.add(Interactable.make("evenements", _stand.position + Vector3(front.x * 0.5, 1.0, front.y * 0.5), 2.7, "Le programme de la ville", "calendrier", {}, 2))
 	_read.stand = EN_VILLE + front * 1.5

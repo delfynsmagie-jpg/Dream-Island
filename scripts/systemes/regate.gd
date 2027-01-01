@@ -21,7 +21,6 @@ var _eye := Vector3.INF
 var _yaw := 0.0
 var _stop := false
 var _asked := false
-var _boat_was := []
 
 
 func run() -> int:

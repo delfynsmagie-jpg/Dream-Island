@@ -11,7 +11,6 @@ var _left_sc: ScrollContainer
 var _sc: ScrollContainer
 var _list: VBoxContainer
 var _head: Label
-var _busy_t := 0.0
 
 
 func _init(e: Expo) -> void:

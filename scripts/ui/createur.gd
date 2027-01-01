@@ -29,7 +29,6 @@ var _ok: Bouton
 var _dice: Bouton
 var _back: Bouton
 var _title: Label
-var _drag := false
 var _open := 0.0
 var _want := true
 var _rng := RandomNumberGenerator.new()

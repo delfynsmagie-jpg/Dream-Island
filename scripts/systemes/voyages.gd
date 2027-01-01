@@ -125,10 +125,6 @@ static func opens(id: String) -> bool:
 	return reached() and (not ILES[id].has("cle") or Jeu.open(ILES[id].cle) or int(Jeu.state.calendrier.get("iles", {}).get(id, {}).get("n", 0)) > 0)
 
 
-static func how_many() -> int:
-	return ILES.keys().filter(opens).size()
-
-
 static func free_trip() -> bool:
 	## Le voyage offert de cette demi-heure n'a pas encore servi. (« train » : son nom dans les parties déjà commencées.)
 	return int(Jeu.state.calendrier.get("train", -1)) != Clock.tour

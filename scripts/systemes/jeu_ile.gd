@@ -27,10 +27,6 @@ static func mine(game: String) -> Dictionary:
 	return store().get_or_add(game, {"record": 0, "etoiles": 0, "n": 0})
 
 
-static func stars_total() -> int:
-	return store().values().reduce(func(a: int, b: Variant) -> int: return a + (int(b.etoiles) if b is Dictionary else 0), 0)
-
-
 # --- à écrire par chaque jeu ----------------------------------------------------------------------------------------------------------
 
 func _stage() -> void:

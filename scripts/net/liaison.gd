@@ -15,7 +15,6 @@ var _c: ENetConnection
 var _peers := {}
 var _next := 2
 var _rate := {}
-var _bye := 0
 
 
 func active() -> bool:

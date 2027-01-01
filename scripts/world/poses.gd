@@ -597,13 +597,6 @@ func set_lamp(id: String, on: bool) -> void:
 	refresh(id)
 
 
-func shape_ids(id: String) -> Dictionary:
-	var d := {}
-	for s in _shapes.get(id, []):
-		d[s] = true
-	return d
-
-
 func shapes_of(item: String) -> Array:
 	## Obstacles de tous les exemplaires de cet objet.
 	var out := []

@@ -26,7 +26,6 @@ var robot := Callable()
 var _down := {}                      ## joueurs assis
 var _pops: Array = []
 var _beat := 0.0
-var _had := Nuee.COEURS
 var _tell := 0.0
 var _late := 0.0
 var _was_down := false

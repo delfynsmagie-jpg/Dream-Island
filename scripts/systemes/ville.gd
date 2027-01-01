@@ -125,7 +125,7 @@ func go(near := "", quick := "", ticket := "", who := {}) -> void:
 	if quick != "":
 		_busy = false
 		return
-	main.news.push(NOM, Style.icon("ile"), ([[Style.icon("jeu"), "Cache-cache et jeux au kiosque, sur la place"]] if Recre.open_to_me() else []) + [[Style.icon("boutique"), "Des boutiques dans chaque rue"], [Style.icon("joie"), "La fête commence à 20 h, devant la tour"], [Style.icon("ancre"), "Le paquebot te ramène quand tu veux"]], Style.CIEL, 5.0)
+	main.news.push(NOM, Style.icon("ile"), [[Style.icon("calendrier"), "Le grand panneau, à gauche, dit tout ce qui se joue"]] + ([[Style.icon("jeu"), "Cache-cache et jeux au kiosque, sur la place"]] if Recre.open_to_me() else []) + [[Style.icon("boutique"), "Des boutiques dans chaque rue"], [Style.icon("joie"), "La fête commence à 20 h, devant la tour"], [Style.icon("ancre"), "Le paquebot te ramène quand tu veux"]], Style.CIEL, 5.0)
 	_busy = false
 	_ask_web()
 

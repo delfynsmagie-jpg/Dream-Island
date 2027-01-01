@@ -13,7 +13,6 @@ var _spots := {}                     ## rang -> [interaction, position, prochain
 var _ball: SphereMesh
 var _m := 0.0                        ## mètres nagés, pas encore comptés
 var _dry := 0.0
-var _was := Vector2.ZERO
 var _told := false
 var _bank: Interactable              ## « Sortir de l'eau », dès qu'une rive ou un ponton est à portée de bras
 var _dry_spot := Vector2.INF

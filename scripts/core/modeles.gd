@@ -115,10 +115,6 @@ static func wing_material() -> ShaderMaterial:
 	return _wing
 
 
-static func loaded(file: String) -> bool:
-	return _files.has(file)
-
-
 static var _lid: ShaderMaterial
 
 static func masque_eau() -> ShaderMaterial:

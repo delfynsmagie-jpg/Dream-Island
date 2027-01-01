@@ -592,45 +592,6 @@ func rebuild_area(center: Vector2, radius: float) -> void:
 			_lay(key)
 
 
-func rebuild_spots(points: Array) -> void:
-	## Recalcule seulement les cases autour de ces points : quand beaucoup de choses ont bougé un peu partout, c'est bien plus court que tout l'espace entre elles.
-	if _width <= 1:
-		return
-	var cells := {}
-	for p: Vector2 in points:
-		var m := Vector2i(p.round())
-		for i in range(-2, 3):
-			for j in range(-2, 3):
-				var q := m + Vector2i(i, j)
-				if absi(q.x) <= _half and absi(q.y) <= _half:
-					cells[q] = true
-	if building:
-		for p: Vector2 in points:
-			_late.append([p, 2.0])
-		return
-	var n := 0
-	for q: Vector2i in cells:
-		var id := _id(q.x, q.y)
-		if _astar.has_point(id):
-			_astar.remove_point(id)
-		_kind[id] = 0
-	for q: Vector2i in cells:
-		_make_node(q.x, q.y)
-		n += 1
-	var around := {}
-	for q: Vector2i in cells:
-		for i in range(-1, 2):
-			for j in range(-1, 2):
-				var k := q + Vector2i(i, j)
-				if absi(k.x) <= _half and absi(k.y) <= _half:
-					around[k] = true
-	for q: Vector2i in around:
-		_link_node(q.x, q.y)
-	for key: String in ways:
-		if Array(ways[key]).any(func(p: Vector2) -> bool: return cells.has(Vector2i(p.round()))):
-			_lay(key)
-
-
 func _make_node(i: int, j: int) -> void:
 	var p := Vector2(i, j)
 	var id := _id(i, j)

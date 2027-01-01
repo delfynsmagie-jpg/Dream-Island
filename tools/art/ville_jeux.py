@@ -166,7 +166,7 @@ def portique():
 
 
 # --------------------------------------------------------------------------- le grand panneau de la ville
-ECRAN = (3.52, 2.00, 2.06)              # largeur, hauteur, milieu de l'ecran (l'image est posee par le jeu, voir EcranVille)
+ECRAN = (3.52, 2.00, 1.52)              # largeur, hauteur, milieu de l'ecran (l'image est posee par le jeu, voir EcranVille)
 
 
 def arrondi(w, h, r, n=7):
@@ -180,14 +180,14 @@ def arrondi(w, h, r, n=7):
 def panneau_ville():
     """A l'entree de la ville : un grand ecran entre deux mats, des ampoules tout autour, une etoile au sommet, des fleurs au pied. Large de 4,2 m. Devant : +Z."""
     L, Ht, Y = ECRAN; ms = []
-    # le socle de pierre et ses deux jardinieres
-    ms += [B(4.20, 0.16, 0.86, 0, 0, 0, 0, np.array(CREME) * 0.93, 0.05, 2), B(3.90, 0.12, 0.62, 0, 0.15, 0, 0, CREME, 0.04, 2)]
+    # le socle de pierre et ses deux jardinieres, basses : la camera regarde d'en haut, elles ne doivent pas cacher le bas de l'ecran
+    ms += [B(4.16, 0.10, 0.92, 0, 0, 0.06, 0, np.array(CREME) * 0.93, 0.04, 2), B(3.90, 0.08, 0.50, 0, 0.09, -0.02, 0, CREME, 0.03, 2)]
     for s_ in (-1, 1):
-        ms += [Cy(0.15, 0.13, 0.20, s_ * 1.98, 0.14, 0, 0, GOLD, 22), Cy(0.088, 0.078, 3.06, s_ * 1.98, 0.30, 0, 0, INDIGO, 18), Cy(0.112, 0.112, 0.07, s_ * 1.98, 0.86, 0, 0, GOLD, 18), Cy(0.112, 0.112, 0.07, s_ * 1.98, 3.16, 0, 0, GOLD, 18), Sp(0.155, 0.155, 0.155, s_ * 1.98, 3.49, 0, 0, GOLD, 20, 13)]
-        ms += [B(0.96, 0.26, 0.34, s_ * 1.10, 0.26, 0.10, 0, BOIS_C, 0.04, 2), B(1.00, 0.05, 0.38, s_ * 1.10, 0.49, 0.10, 0, BOIS, 0.02)]
+        ms += [Cy(0.15, 0.13, 0.18, s_ * 1.95, 0.09, 0, 0, GOLD, 22), Cy(0.088, 0.078, 2.62, s_ * 1.95, 0.22, 0, 0, INDIGO, 18), Cy(0.112, 0.112, 0.07, s_ * 1.95, 0.46, 0, 0, GOLD, 18), Cy(0.112, 0.112, 0.07, s_ * 1.95, 2.62, 0, 0, GOLD, 18), Sp(0.155, 0.155, 0.155, s_ * 1.95, 2.97, 0, 0, GOLD, 20, 13)]
+        ms += [B(1.00, 0.13, 0.26, s_ * 1.10, 0.09, 0.34, 0, BOIS_C, 0.03, 2), B(1.04, 0.035, 0.30, s_ * 1.10, 0.205, 0.34, 0, BOIS, 0.012)]
         for k in range(9):                                                    # des fleurs bien rondes, serrees
-            x = s_ * 1.10 + (k - 4) * 0.105; z = 0.10 + (0.075 if k % 2 else -0.075); y = 0.60 + 0.045 * ((k * 7) % 3); c = [CORAIL_, SOLEIL, WHITE, ROSE_][k % 4]
-            ms += [Sp(0.085, 0.075, 0.085, x, 0.545, z, 0, H("#63B06A") if k % 3 else H("#7CC46C"), 8, 5), Sp(0.066, 0.052, 0.066, x, y, z + 0.02, 0, c, 8, 5), Sp(0.026, 0.022, 0.026, x, y + 0.045, z + 0.035, 0, SOLEIL_C if c is not SOLEIL else CORAIL_, 6, 4)]
+            x = s_ * 1.10 + (k - 4) * 0.108; z = 0.34 + (0.060 if k % 2 else -0.060); y = 0.305 + 0.030 * ((k * 7) % 3); c = [CORAIL_, SOLEIL, WHITE, ROSE_][k % 4]
+            ms += [Sp(0.085, 0.065, 0.085, x, 0.250, z, 0, H("#63B06A") if k % 3 else H("#7CC46C"), 8, 5), Sp(0.066, 0.052, 0.066, x, y, z + 0.02, 0, c, 8, 5), Sp(0.026, 0.022, 0.026, x, y + 0.045, z + 0.035, 0, SOLEIL_C if c is not SOLEIL else CORAIL_, 6, 4)]
     # le cadre : indigo derriere, creme devant, l'ecran en creux
     ms += [Ex(arrondi(L + 0.50, Ht + 0.50, 0.26), 0.20, 0, Y, -0.10, 0, INDIGO, 0.035), Ex(arrondi(L + 0.34, Ht + 0.34, 0.19), 0.05, 0, Y, 0.095, 0, CREME, 0.015), B(L + 0.03, Ht + 0.03, 0.012, 0, Y - Ht / 2 - 0.015, 0.146, 0, NOIR, 0.004)]
     P = arrondi(L + 0.19, Ht + 0.19, 0.10, 3); tour = []                      # les ampoules, a egale distance
@@ -205,9 +205,9 @@ def panneau_ville():
     for z_, ry in ((0.10, 0), (-0.10, 180)):
         ms += [St(0.40, 0, 0, 0, 0, GOLD, 0.10, glow=0.55, M=T(0, Y + Ht / 2 + 0.58, z_) @ Ry(ry)), St(0.15, 0, 0, 0, 0, GOLD, 0.05, glow=0.45, M=T(-0.78, Y + Ht / 2 + 0.34, z_ * 0.95) @ Ry(ry) @ Rz(14)), St(0.15, 0, 0, 0, 0, GOLD, 0.05, glow=0.45, M=T(0.78, Y + Ht / 2 + 0.34, z_ * 0.95) @ Ry(ry) @ Rz(-14))]
     # de dos : des lattes, et la grande etoile peinte ; on passe souvent derriere
-    for k in range(8): ms.append(B(0.455, Ht + 0.20, 0.022, -1.645 + 0.47 * k, Y - Ht / 2 - 0.10, -0.112, 0, mixc(INDIGO_C, INDIGO, np.array([(k % 3) * 0.28]))[0], 0.008))
-    ms += [St(0.72, 0, 0, 0, 0, SOLEIL_C, 0.03, M=T(0, Y - 0.04, -0.128) @ Ry(180))]
-    for x, y, r_ in ((-1.15, 0.55, 0.16), (1.20, 0.42, 0.20), (-1.25, -0.52, 0.19), (1.10, -0.60, 0.14), (-0.62, 0.74, 0.09), (0.66, -0.78, 0.10)): ms.append(St(r_, 0, 0, 0, 0, WHITE, 0.02, M=T(x, Y + y, -0.126) @ Ry(180) @ Rz(x * 30)))
+    for k in range(8): ms.append(B(0.455, Ht + 0.20, 0.022, -1.645 + 0.47 * k, Y - Ht / 2 - 0.10, -0.248, 0, mixc(INDIGO_C, INDIGO, np.array([(k % 3) * 0.28]))[0], 0.008))
+    ms += [St(0.72, 0, 0, 0, 0, SOLEIL_C, 0.03, M=T(0, Y - 0.04, -0.268) @ Ry(180))]
+    for x, y, r_ in ((-1.15, 0.55, 0.16), (1.20, 0.42, 0.20), (-1.25, -0.52, 0.19), (1.10, -0.60, 0.14), (-0.62, 0.74, 0.09), (0.66, -0.78, 0.10)): ms.append(St(r_, 0, 0, 0, 0, WHITE, 0.02, M=T(x, Y + y, -0.264) @ Ry(180) @ Rz(x * 30)))
     return ms
 
 

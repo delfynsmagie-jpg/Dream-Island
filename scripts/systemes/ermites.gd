@@ -7,7 +7,6 @@ extends RefCounted
 const PAR_SERIE := 5
 const ERREURS := 1                   ## par série
 
-static var _book := {}
 
 
 static func ids() -> Array:
