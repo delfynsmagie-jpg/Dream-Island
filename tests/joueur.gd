@@ -742,9 +742,11 @@ func p_manger() -> void:
 	await pause(0.5)
 	var l := main.panel.find_children("*", "Case", true, false).filter(func(x: Case) -> bool: return x.has_meta("id") and x.is_visible_in_tree())
 	if await check("il y a quelque chose a manger", not l.is_empty()):
-		(main.panel as RepasPanel).choose(l[0].get_meta("id"))
+		# un fruit très juteux se boit : le bouton dit alors « Boire », et cela compte aussi
+		var id: String = l[0].get_meta("id")
+		(main.panel as RepasPanel).choose(id)
 		await pause(0.3)
-		await press_text("Manger")
+		await press_text("Boire" if Ventre.gives(id)[1] > Ventre.gives(id)[0] else "Manger")
 		await pause(1.0)
 
 
@@ -1923,7 +1925,7 @@ func p_nager() -> void:
 
 func p_plonger() -> void:
 	await _outside()
-	for t in 6:
+	for t in 12:
 		if int(Jeu.state.stats.get("plongees", 0)) >= 3:
 			break
 		var l := main.swim._spots.keys()
