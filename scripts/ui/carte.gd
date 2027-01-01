@@ -2,7 +2,10 @@ class_name CartePanel
 extends Panneau
 ## Carte illustrée de l'île : lieux, joueur et habitant.
 
-var box := Rect2(-78, -47, 156, 100) ## terrain montré, en mètres
+const ILE := Rect2(-98, -79, 196, 132)      ## ce que montrent les deux dessins de l'île (voir tools/art/identite.py)
+const LARGE := Rect2(-128, -116, 256, 214)
+
+var box := ILE                       ## terrain montré, en mètres
 var changes: Image                   ## falaises, eaux et chemins du joueur, un pixel par point de grille
 var dream := ""                      ## île rêvée affichée
 var player_pos := Vector2.ZERO
@@ -19,6 +22,7 @@ var _list: VBoxContainer
 var _flip: Bouton
 var _tex: Texture2D
 var _over: Texture2D
+var _side := Vector2(160, 160)       ## ce que couvre l'image des changements, en mètres : un point tous les cinquante centimètres
 var _t := 0.0
 
 
@@ -48,7 +52,7 @@ func show_sky() -> void:
 func show_sea(on: bool) -> void:
 	## La même île, vue de plus haut : le large, ses îlots et ses bouées.
 	marine = on
-	box = Rect2(-106, -94, 212, 188) if on else Rect2(-78, -47, 156, 100)
+	box = LARGE if on else ILE
 
 
 func _picture() -> Texture2D:
@@ -59,6 +63,7 @@ func _build() -> void:
 	_tex = _picture()
 	if changes:
 		_over = ImageTexture.create_from_image(changes)
+		_side = Vector2(changes.get_size() - Vector2i.ONE) * 0.5
 	_map = Control.new()
 	_map.clip_contents = false
 	_map.draw.connect(_draw_map)
@@ -166,9 +171,9 @@ func _draw_map() -> void:
 	_map.draw_style_box(Style.box(Color("#7cc6e2"), 34, 0, 0), r.grow(6))
 	_map.draw_texture_rect(_tex, r, false)
 	if _over and marine:
-		_map.draw_texture_rect(_over, Rect2(_at(Vector2(-80, -80)), Vector2(160, 160) / box.size * _map.size), false)
+		_map.draw_texture_rect(_over, Rect2(_at(-_side * 0.5), _side / box.size * _map.size), false)
 	elif _over:
-		_map.draw_texture_rect_region(_over, r, Rect2((box.position + Vector2(80, 80)) * 2.0, box.size * 2.0))
+		_map.draw_texture_rect_region(_over, r, Rect2((box.position + _side * 0.5) * 2.0, box.size * 2.0))
 	_map.draw_style_box(_frame(), r.grow(7))
 	for p in pins():
 		_pin(_at(p[1]), p[2], Style.CORAIL)

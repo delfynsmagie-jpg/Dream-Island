@@ -65,6 +65,8 @@ static func nouveau(graine: int, nu := false) -> Dictionary:
 	if not nu:
 		_village(w)
 	w["nord"] = 1                        # née avec les plaines du nord (voir elargir)
+	w["cadre"] = 1                       # et dans le grand cadre de la 0.27, avec ses nouvelles terres (voir recadrer, etendre)
+	w["large"] = 1
 	roulettes(w)
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	for m in CHAMBRE:
@@ -79,6 +81,8 @@ static func creative(graine: int) -> Dictionary:
 	w["nu"] = 1
 	w["libre"] = 1
 	w["nord"] = 1
+	w["cadre"] = 1
+	w["large"] = 1
 	roulettes(w)
 	w["plan"] = Village.PLAN
 	w["ports"] = 1
@@ -147,7 +151,37 @@ static func elargir(w: Dictionary) -> int:
 	if w.has("nord"):
 		return 0
 	w["nord"] = 1
-	return 0 if w.has("creatif") else _semer(w, Db.ile.avant3, {}, ["arbres", "buissons", "rochers", "fleurs"])
+	return 0 if w.has("creatif") else _semer(w, Db.ile.avant3, Db.ile.avant4, ["arbres", "buissons", "rochers", "fleurs"])
+
+
+const ANCIEN := 321                  ## points par côté du terrain, avant la 0.27
+
+
+static func recadrer(w: Dictionary) -> void:
+	## 0.27 : le terrain est dessiné dans un cadre plus large. Ce qui est rangé par case (chemins, falaises, eaux) change de numéro, pour
+	## rester exactement à sa place dans le monde. À faire avant toute autre chose, et une seule fois.
+	if w.has("cadre"):
+		return
+	w["cadre"] = 1
+	var k := (int(Db.ile.n) - ANCIEN) / 2
+	for l: String in ["chemins", "relief", "eau"]:
+		if not w.get(l) is Dictionary:
+			continue
+		var out := {}
+		for key: Variant in w[l]:
+			var c: PackedStringArray = key.split(",") if key is String else PackedStringArray()
+			if c.size() == 2 and c[0].is_valid_int() and c[1].is_valid_int():      # un numéro illisible ne mène nulle part
+				out["%d,%d" % [int(c[0]) + k, int(c[1]) + k]] = w[l][key]
+		w[l] = out
+
+
+static func etendre(w: Dictionary) -> int:
+	## 0.27 : une grande prairie derrière la falaise, un lac, et une bande de terre de plus à l'est et à l'ouest. Comme elargir : on y
+	## sème ce qui y pousse, là où la place est libre. Rend le nombre de nouveaux venus.
+	if w.has("large"):
+		return 0
+	w["large"] = 1
+	return 0 if w.has("creatif") else _semer(w, Db.ile.avant4, {}, ["arbres", "buissons", "rochers", "fleurs"])
 
 
 static func _semer(w: Dictionary, from: Dictionary, to: Dictionary, lists: Array) -> int:

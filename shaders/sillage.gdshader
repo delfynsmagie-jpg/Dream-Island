@@ -13,7 +13,7 @@ void vertex() {
 }
 
 void fragment() {
-	float loin = 1.0 - UV.y;
+	float loin = clamp(1.0 - UV.y, 0.0, 1.0);      // au ras du bord, le lissage deborde un peu : une puissance d'un nombre negatif fait des points blancs
 	float x = abs(UV.x - 0.5) * 2.0;
 	float n = texture(vagues, wp.xz * 0.23 + vec2(0.0, TIME * 0.05)).a;
 	float n2 = texture(vagues, wp.zx * 0.51 - vec2(TIME * 0.07, 0.0)).b;

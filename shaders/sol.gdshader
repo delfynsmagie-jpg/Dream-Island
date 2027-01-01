@@ -9,6 +9,7 @@ uniform sampler2DArray motifs : filter_linear_mipmap_anisotropic, repeat_enable,
 uniform float peint = 0.0;
 uniform sampler2D retouches : filter_linear, repeat_disable, hint_default_black;  // falaises et rivieres du joueur : R = remodele, G = sable, B = sans chemin d'origine
 uniform float retouche = 0.0;
+uniform float taille_ile = 160.0;            // cote du terrain, en metres ; deux points par metre
 uniform sampler2D taches : filter_linear, repeat_disable, hint_default_white;     // ombres douces au pied des choses, sans ombres portees
 uniform float taches_force = 0.0;
 uniform sampler2D roche : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;    // R = clair, G = creux, B = mousse, A = relief
@@ -38,7 +39,7 @@ void fragment() {
 	float mur = 0.0;                    // 1 sur une falaise du joueur
 	if (retouche > 0.5) {
 		mur = step(COLOR.r, 0.5);
-		vec3 m = texture(retouches, ((wp.xz + 80.0) * 2.0 + 0.5) / 321.0).rgb;
+		vec3 m = texture(retouches, ((wp.xz + taille_ile * 0.5) * 2.0 + 0.5) / (taille_ile * 2.0 + 1.0)).rgb;
 		m = mix(m, vec3(1.0, 0.0, 1.0), mur);
 		z.r = mix(z.r, UV2.x * 2.4 * (1.0 - mur), m.r);
 		z.g = mix(z.g, 0.0, m.b);
@@ -80,9 +81,9 @@ void fragment() {
 
 	// chemins peints par le joueur
 	if (peint > 0.5 && mur < 0.5) {
-		vec2 g = (wp.xz + 80.0) * 2.0 + 0.5;
+		vec2 g = (wp.xz + taille_ile * 0.5) * 2.0 + 0.5;
 		vec2 e = vec2(0.5, -0.5);
-		float tr = (texture(chemins, (g + e.xx) / 321.0).r + texture(chemins, (g + e.xy) / 321.0).r + texture(chemins, (g + e.yx) / 321.0).r + texture(chemins, (g + e.yy) / 321.0).r) * 0.25 + edge * 0.45;
+		float tr = (texture(chemins, (g + e.xx) / (taille_ile * 2.0 + 1.0)).r + texture(chemins, (g + e.xy) / (taille_ile * 2.0 + 1.0)).r + texture(chemins, (g + e.yx) / (taille_ile * 2.0 + 1.0)).r + texture(chemins, (g + e.yy) / (taille_ile * 2.0 + 1.0)).r) * 0.25 + edge * 0.45;
 		float tw = max(fwidth(tr), 0.006);
 		float sur = smoothstep(0.42 - tw, 0.42 + tw, tr);
 		if (tr > 0.25) {
@@ -142,7 +143,7 @@ void fragment() {
 	}
 
 	if (taches_force > 0.0) {
-		float t = texture(taches, (wp.xz + 80.0) / 160.0).r;
+		float t = texture(taches, wp.xz / taille_ile + 0.5).r;
 		col *= mix(vec3(1.0), mix(vec3(0.24, 0.30, 0.50), vec3(1.0), t), taches_force * (1.0 - night * 0.35));
 	}
 

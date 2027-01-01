@@ -148,7 +148,7 @@ static func clean(s: Variant) -> Dictionary:
 		return {}
 	var o: Dictionary = s
 	for k: String in ["n", "papier", "sol", "porte", "cadeaux", "coeurs"]:
-		o[k] = int(o.get(k, {"n": 1000}.get(k, 0)))
+		o[k] = Reparer.num(o.get(k), {"n": 1000}.get(k, 0))
 	o["marque"] = "a"
 	o["porte"] = clampi(o.porte, 0, 2)
 	if not o.get("poses") is Dictionary:

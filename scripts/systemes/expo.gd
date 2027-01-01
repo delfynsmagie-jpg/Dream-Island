@@ -140,6 +140,8 @@ static func unpack(text: String) -> Dictionary:
 		return {}
 	w["phare"] = Protocole.num(d.get("phare"), 0, 1)
 	w["nord"] = 1
+	w["cadre"] = 1                       # le concours ne montre que des îles de la même version
+	w["large"] = 1
 	return w
 
 

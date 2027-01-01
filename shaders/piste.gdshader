@@ -47,7 +47,8 @@ void fragment() {
 	}
 	if (terre > 0.0) {
 		// deux ornières plus sombres, que les roues ont creusées, et des bords plus clairs
-		float o = exp(-pow((abs(x + 0.10 * sin(y * 0.11)) - 0.34) / 0.10, 2.0));
+		float ecart = (abs(x + 0.10 * sin(y * 0.11)) - 0.34) / 0.10;
+		float o = exp(-ecart * ecart);
 		c *= 1.0 - 0.17 * o;
 		c = mix(c, bord.rgb, smoothstep(0.80, 1.0, abs(x)) * 0.35);
 	}

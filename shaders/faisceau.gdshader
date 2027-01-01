@@ -7,6 +7,6 @@ uniform float force = 0.0;
 
 void fragment() {
 	float bord = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 1.6);
-	float a = pow(1.0 - UV.y, 1.5) * smoothstep(0.0, 0.03, UV.y) * bord * force * smoothstep(0.25, 0.75, night) * 0.42;
+	float a = pow(clamp(1.0 - UV.y, 0.0, 1.0), 1.5) * smoothstep(0.0, 0.03, UV.y) * bord * force * smoothstep(0.25, 0.75, night) * 0.42;
 	ALBEDO = teinte.rgb * a;
 }

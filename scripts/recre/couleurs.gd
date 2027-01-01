@@ -360,7 +360,7 @@ func _unpack(b: PackedByteArray, last := false) -> void:
 
 func hears(from: int, d: Dictionary) -> void:
 	var l := Protocole.list(d.get("p"), 2)
-	var p := Vector2(Protocole.real(l[0], -80, 80), Protocole.real(l[1], -80, 80)) if l.size() == 2 else Vector2.INF
+	var p := Vector2(Protocole.metre(l[0]), Protocole.metre(l[1])) if l.size() == 2 else Vector2.INF
 	match Protocole.text(d.get("e"), 12):
 		"suite":
 			if not boss:

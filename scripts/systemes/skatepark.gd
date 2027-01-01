@@ -124,6 +124,7 @@ func _roll_in(q: Vector3, go: Vector3, id: String, borrowed: bool) -> void:
 	playing = "libre"
 	t = 0.0
 	score = 0
+	done = {}
 	limit = 0.0
 	marks = [350, 1100, 2400]
 	main.mode = Main.Mode.CINEMATIQUE
@@ -163,7 +164,6 @@ func _start(at: Vector3, go: Vector3) -> void:
 	trick = {}
 	chain.clear()
 	bank = 0
-	done = {}
 	_dir = Vector2(go.x, go.z).normalized() if go.length() > 0.1 else Vector2(0, -1)
 	_tilt = Basis.IDENTITY
 	main.player.mount(wheels[0], int(wheels[1]))

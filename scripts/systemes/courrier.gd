@@ -90,6 +90,10 @@ func load_world() -> void:
 		Jeu.set_flag("lettre_nord")
 		deliver("aubin", "Deux plaines de plus", fill("{nom},\n\nCe matin, je suis allé me baigner au nord. Il n'y avait plus d'eau. Il y avait de l'herbe.\n\nL'île s'est étirée : deux grandes plaines, de chaque côté de la falaise. De quoi bâtir tout ce que tu as en tête. Rien de ce que tu avais posé n'a bougé, j'ai mesuré avec un mètre. Enfin, avec un bâton.\n\nAubin"))
 		main.news.push("L'île a grandi !", Style.icon("carte"), [[null, "Deux nouvelles plaines au nord, à gauche et à droite de la falaise"], [Style.icon("construire"), "De la place pour bâtir. Rien de ce qui était là n'a bougé"]])
+	if Jeu.flag("ile_large") and not Jeu.flag("lettre_large") and Jeu.flag("rencontre_aubin"):
+		Jeu.set_flag("lettre_large")
+		deliver("aubin", "Derrière la falaise", fill("{nom},\n\nJe suis allé me promener derrière la falaise. D'habitude, je m'arrête au bout de trois pas, parce qu'il y a la mer. Ce matin, j'ai marché dix minutes.\n\nL'île s'est encore étirée ! Au nord, il y a maintenant une grande prairie, un lac, un petit bois, et du sable tout autour. Il y a aussi plus de terre à l'est et à l'ouest. De quoi bâtir, planter, ou courir sans raison.\n\nRien de ce que tu avais posé n'a bougé. Les îlots, eux, ont reculé un peu. Poliment.\n\nAubin"))
+		main.news.push("L'île a encore grandi !", Style.icon("carte"), [[null, "Une grande prairie au nord, derrière la falaise, avec un lac"], [Style.icon("construire"), "Plus de place à l'est et à l'ouest aussi. Rien de ce qui était là n'a bougé"]], Style.MENTHE, 7.0)
 	if Jeu.flag("ile_nue") and not Jeu.flag("lettre_nue") and Jeu.flag("rencontre_aubin"):
 		Jeu.set_flag("lettre_nue")
 		deliver("aubin", "Ton île, de A à Z", fill("{nom},\n\nJ'avais mis des réverbères, des bancs et des bacs à fleurs un peu partout. Trop partout. C'est ton île : c'est à toi de la décorer.\n\nJ'ai tout rangé dans ta réserve. C'est à toi, maintenant. Tu les mets où tu veux, ou tu ne les mets pas.\n\nEt j'ai posé des roulettes sous les bâtiments. Tous. Même la mairie. J'étais dedans. Touche « Construire », puis un bâtiment : il se déplace.\n\nAubin"))

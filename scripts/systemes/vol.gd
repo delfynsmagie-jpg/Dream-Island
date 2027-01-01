@@ -485,7 +485,7 @@ func _low() -> float:
 	var f := _fwd()
 	for d: float in [0.0, 5.0, 10.0, 15.0]:
 		var q := pos + f * d * clampf(v / 9.0, 0.3, 1.7)
-		if absf(q.x) < 79.0 and absf(q.z) < 79.0:
+		if maxf(absf(q.x), absf(q.z)) < main.data.size * 0.5 - 1.0:
 			var h := main.data.height(q.x, q.z)
 			if h > 0.05:
 				out = maxf(out, h + (8.0 if kind == "avion" else 7.4))
@@ -603,7 +603,7 @@ func _camera(delta: float) -> Array:
 	_eye.x = want.x
 	_eye.z = want.z
 	_eye.y = lerpf(_eye.y, want.y, 1.0 - exp(-delta * 6.0))
-	if absf(_eye.x) < 79.0 and absf(_eye.z) < 79.0:
+	if maxf(absf(_eye.x), absf(_eye.z)) < main.data.size * 0.5 - 1.0:
 		_eye.y = maxf(_eye.y, main.data.height(_eye.x, _eye.z) + 1.4)
 	return [_eye, pos + f * 5.0 + Vector3(0, 1.15 + climb * 0.10, 0), 52.0 + (9.0 * clampf(rush / 0.5, 0.0, 1.0) if rush > 0.0 else 0.0)]
 

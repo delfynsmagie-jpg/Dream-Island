@@ -71,17 +71,22 @@ func _piece(n: String, a: Color, parent: Node3D = null, glow := 0.4) -> MeshInst
 	return mi
 
 
+const MILIEU := Batiments.MILIEU     ## de quoi faire le tour de l'île au-dessus de la mer
+const TOUR := Vector2(107.0, 72.0)
+
+
 func _loop(k: float, wide := 1.0) -> Vector2:
 	## Un tour de l'île, en partant de l'aéroport et dans le sens de la piste. k : de 0 à 1.
 	var c: Vector2 = vol.field()[0]
-	var R := Vector2(88.0, 57.0)
+	var R := TOUR
+	c -= MILIEU
 	var from := atan2(c.y / R.y, c.x / R.x)
 	var d := vol._along()
 	var side := signf(Vector2(-sin(from) * R.x, cos(from) * R.y).dot(d))
 	if side == 0.0:
 		side = 1.0
 	var a := from + side * k * TAU
-	return Vector2(cos(a) * R.x, sin(a) * R.y) * wide
+	return MILIEU + Vector2(cos(a) * R.x, sin(a) * R.y) * wide
 
 
 # --- les anneaux ------------------------------------------------------------------------------------------------------------------------
@@ -292,9 +297,9 @@ func _balloon(sort: String, k := -1) -> void:
 	for tries in 24:
 		var a := _rng.randf() * TAU
 		var r := _rng.randf_range(0.35, 1.0)
-		var q := Vector2(cos(a) * 84.0, sin(a) * 60.0) * r
+		var q := MILIEU + Vector2(cos(a) * 92.0, sin(a) * 68.0) * r
 		var h := 0.0
-		if absf(q.x) < 79.0 and absf(q.y) < 79.0:
+		if maxf(absf(q.x), absf(q.y)) < vol.main.data.size * 0.5 - 1.0:
 			h = maxf(0.0, vol.main.data.height(q.x, q.y))
 		p = Vector3(q.x, (h + 9.6 if h > 0.05 else 4.0) + _rng.randf_range(0.0, 7.5), q.y)
 		if p.distance_to(vol.pos) > 16.0 and not balls.any(func(b: Dictionary) -> bool: return b.on and (b.p as Vector3).distance_to(p) < 6.0) and Vector2(p.x, p.z).distance_to(vol.field()[0]) > 12.0:

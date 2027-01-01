@@ -10,7 +10,7 @@ float brin(float x, float y, float n) {
 }
 
 void fragment() {
-	float y = UV.y;
+	float y = clamp(UV.y, 0.0, 1.0);
 	float a = 0.30 + 0.45 * brin(UV.x * 6.2832, y, 5.0) + 0.35 * brin(UV.x * 6.2832, y * 1.3, 9.0);
 	float coule = 0.72 + 0.28 * sin(y * 22.0 - TIME * 5.0 + UV.x * 9.0);
 	a *= coule * smoothstep(0.0, 0.06, y) * pow(1.0 - y, 1.35) * force * mix(0.75, 1.0, night);

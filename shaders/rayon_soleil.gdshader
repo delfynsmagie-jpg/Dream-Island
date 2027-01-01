@@ -12,7 +12,7 @@ void vertex() {
 }
 
 void fragment() {
-	float t = abs(UV.x - 0.5) * 2.0;
+	float t = min(abs(UV.x - 0.5) * 2.0, 1.0);
 	float bande = 0.62 + 0.38 * sin(UV.x * 17.0 + graine * 7.0 + TIME * 0.21) * sin(UV.x * 9.0 - graine * 3.0 - TIME * 0.13);
 	float a = pow(1.0 - t, 1.5) * smoothstep(0.0, 0.22, UV.y) * smoothstep(1.0, 0.45, UV.y);
 	a *= bande * (0.80 + 0.20 * sin(TIME * 0.6 + graine * 5.0));

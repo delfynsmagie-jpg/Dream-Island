@@ -288,7 +288,7 @@ func _camera(delta: float) -> Array:
 	if _eye == Vector3.INF:
 		_eye = want
 	_eye = _eye.lerp(want, 1.0 - exp(-delta * 7.0))
-	if absf(_eye.x) < 79.0 and absf(_eye.z) < 79.0:
+	if maxf(absf(_eye.x), absf(_eye.z)) < main.data.size * 0.5 - 1.0:
 		_eye.y = maxf(_eye.y, main.data.height(_eye.x, _eye.z) + 1.4)
 	return [_eye, pos + f * 5.0 + Vector3(0, 1.15, 0), 52.0]
 

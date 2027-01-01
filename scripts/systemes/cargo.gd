@@ -148,7 +148,7 @@ func _clear_way(w: Array) -> int:
 	var n := 0
 	for i in 22:
 		var p := _point(i / 21.0)
-		if absf(p.x) < 79.0 and absf(p.y) < 79.0 and main.data.height(p.x, p.y) > -0.9 and i < 19 or Large.islet_at(p, 3.0) != "":
+		if maxf(absf(p.x), absf(p.y)) < main.data.size * 0.5 - 1.0 and main.data.height(p.x, p.y) > -0.9 and i < 19 or Large.islet_at(p, 3.0) != "":
 			n += 1
 	return n
 

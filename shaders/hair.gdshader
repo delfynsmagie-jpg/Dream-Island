@@ -57,7 +57,8 @@ void fragment() {
 	col *= 1.0 - bord * 0.20;                                    // le creux entre deux meches
 	col *= mix(vec3(0.34, 0.31, 0.42), vec3(1.0), smoothstep(0.10, 0.95, ao));
 	// un anneau de lumiere sur l'arrondi de la tete
-	float anneau = exp(-pow((hp.y - 0.345 - stries * 0.006 * net - (COLOR.g - 0.5) * 0.020) / 0.030, 2.0)) * smoothstep(0.35, 0.9, ao) * brin;
+	float ecart = (hp.y - 0.345 - stries * 0.006 * net - (COLOR.g - 0.5) * 0.020) / 0.030;
+	float anneau = exp(-ecart * ecart) * smoothstep(0.35, 0.9, ao) * brin;
 	ALBEDO = col;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);

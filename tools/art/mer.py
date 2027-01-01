@@ -5,7 +5,7 @@ python3 tools/art/mer.py relief     les ilots dans le relief de l'ile (data/ile_
 python3 tools/art/mer.py decor      le bateau, le phare, l'epave, la tortue, les macareux (assets/models/mer.glb, data/mer.json)
 
 Les ilots sont de la vraie terre : on y marche, on y peche, l'herbe et la neige y poussent toutes seules. L'ile elle-meme n'y perd
-pas un grain de sable : le relief d'origine est recalcule, agrandi au nord (island.grandir), puis complete la ou il n'y avait que le large.
+pas un grain de sable : le relief d'origine est recalcule, agrandi (island.grandir, puis island.etendre dans un cadre plus large), et complete la ou il n'y avait que le large.
 """
 import json
 import os
@@ -24,9 +24,9 @@ ss = smoothstep
 ILOTS = {
     "palmiers": dict(x=-57.0, z=62.0, r=7.4, haut=1.05, g=3, nom="L'Îlot aux Palmiers", mot="Trois palmiers, du sable, et personne pour dire quelle heure il est."),
     "phare": dict(x=58.0, z=61.0, r=7.0, haut=1.85, g=11, nom="Le Rocher du Phare", mot="Un vieux phare, éteint depuis longtemps. Il a l'air d'attendre quelqu'un."),
-    "tortue": dict(x=61.0, z=-58.0, r=7.4, haut=2.25, g=7, nom="L'Îlot qui respire", mot="Le sol est tiède. On jurerait qu'il vient de soupirer."),
-    "epave": dict(x=-61.0, z=-57.0, r=7.6, haut=0.98, g=19, nom="La Crique de l'Épave", mot="Un bateau s'est posé là un jour. Il n'est jamais reparti."),
-    "macareux": dict(x=3.0, z=-68.0, r=7.0, haut=1.95, g=5, nom="Le Rocher aux Macareux", mot="Ils sont cinq. Ils font semblant de ne pas t'avoir vu."),
+    "tortue": dict(x=66.0, z=-94.0, r=7.4, haut=2.25, g=7, nom="L'Îlot qui respire", mot="Le sol est tiède. On jurerait qu'il vient de soupirer."),
+    "epave": dict(x=-66.0, z=-93.0, r=7.6, haut=0.98, g=19, nom="La Crique de l'Épave", mot="Un bateau s'est posé là un jour. Il n'est jamais reparti."),
+    "macareux": dict(x=2.0, z=-98.5, r=7.0, haut=1.95, g=5, nom="Le Rocher aux Macareux", mot="Ils sont cinq. Ils font semblant de ne pas t'avoir vu."),
     "enigmes": dict(x=6.0, z=68.0, r=8.2, haut=1.10, g=13, nom="L'Îlot aux Énigmes", mot="Une seule maison, et une fumée en forme de point d'interrogation."),
 }
 
@@ -71,10 +71,10 @@ def ajoute(g):
 
 
 def relief():
-    g = I.grandir(I.build()); G = ajoute(g); G["H"].astype("<f4").tofile(os.path.join(ROOT, "data/ile_relief.bin")); G["zones"].tofile(os.path.join(ROOT, "data/ile_zones.bin"))
+    g = I.etendre(I.cadrer(I.grandir(I.build()))); G = ajoute(g); G["H"].astype("<f4").tofile(os.path.join(ROOT, "data/ile_relief.bin")); G["zones"].tofile(os.path.join(ROOT, "data/ile_zones.bin"))
     I.save_textures(G); I.save_water(dict(G, d=np.where(G["pris"], np.minimum(G["d"], 6.0), g["d"])))
     # le sol : les dalles de l'ile, telles quelles, puis une dalle par ilot
-    dalles = I.dalles(g, 41000); plus = I.dalles(dict(G, d=np.where(G["pris"], 0.0, -99.0)), 7000, big=1.6)
+    dalles = I.dalles(g, 56000); plus = I.dalles(dict(G, d=np.where(G["pris"], 0.0, -99.0)), 7000, big=1.6)
     for i, m in enumerate(plus.values()): dalles["ilot_%d" % i] = m
     st = save_static(os.path.join(ROOT, "assets/models/ile_sol.glb"), dalles); print("sol :", sum(st.values()), "triangles, dont ilots", sum(v for k, v in st.items() if k.startswith("ilot")))
     return G
@@ -371,8 +371,8 @@ def decor():
     L["macareux"].update(poses=[["rochers", -2.9, -2.4, 10, 1.15], ["rochers", 3.4, 1.5, 140, 0.85]], murs=[[-2.8, -2.2, 1.0], [3.3, 1.35, 0.74]], nids=[[-0.9, 0.9], [1.3, -1.2], [0.4, 2.4], [-2.1, 1.6], [1.9, 0.6]])
     L["enigmes"].update(poses=[["rochers", -4.9, -2.6, 40, 0.85], ["rochers", 4.6, -3.0, 210, 0.7]], murs=[[0.0, -0.7, 2.36, 2.10, 0], [-1.28, 1.72, 0.30], [2.25, 0.88, 0.30], [-1.75, 3.35, 0.36], [1.75, 3.35, 0.36], [-3.7, 0.4, 0.30], [3.75, -0.5, 0.28], [-4.85, -2.45, 0.74], [4.55, -2.85, 0.62]], maison=[0.0, -0.7, 0.0], porte=[0.0, 2.35], buis=[[-1.75, 3.35, 12], [1.75, 3.35, -12]], dalles=[[0.12, 2.75, 10], [-0.16, 3.6, 70], [0.2, 4.45, 130], [-0.1, 5.3, 200]], cerisiers=[[-3.7, 0.4, 40, 0.92], [3.75, -0.5, 190, 0.84]])
     # huit bouees tout autour de l'ile, chacune sa note
-    P = [(-9.0, 53.0), (36.0, 53.0), (86.0, 22.0), (80.0, -32.0), (28.0, -56.0), (-24.0, -58.0), (-82.0, -28.0), (-86.0, 26.0)]
-    J = dict(ilots=L, bouees=[[x, z] for x, z in P], large=dict(x=104.0, z=94.0)); rnd_ = lambda o: {k: rnd_(v) for k, v in o.items()} if isinstance(o, dict) else [rnd_(v) for v in o] if isinstance(o, list) else round(float(o), 2) if isinstance(o, (float, np.floating)) else o
+    P = [(-9.0, 53.0), (36.0, 53.0), (104.0, 24.0), (100.0, -42.0), (30.0, -86.0), (-26.0, -86.0), (-101.0, -40.0), (-104.0, 24.0)]
+    J = dict(ilots=L, bouees=[[x, z] for x, z in P], large=dict(x=124.0, z=117.0)); rnd_ = lambda o: {k: rnd_(v) for k, v in o.items()} if isinstance(o, dict) else [rnd_(v) for v in o] if isinstance(o, list) else round(float(o), 2) if isinstance(o, (float, np.floating)) else o
     json.dump(rnd_(J), open(os.path.join(ROOT, "data/mer.json"), "w"), ensure_ascii=False, indent=1)
 
 

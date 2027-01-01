@@ -211,7 +211,7 @@ func _follow() -> void:
 	var who := Protocole.text(p.get("qui"), 16)
 	here["tient"] = who if Db.habitants.has(who) else host(e)
 	e = here
-	center = Vector2(Protocole.real(p.get("x"), -80, 80), Protocole.real(p.get("z"), -80, 80))
+	center = Vector2(Protocole.metre(p.get("x")), Protocole.metre(p.get("z")))
 	match String(e.objectif.genre):
 		"lanternes":
 			_hide("lanterne_papier", int(e.objectif.n), "Allumer", "ampoule")

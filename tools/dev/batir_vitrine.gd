@@ -37,16 +37,14 @@ func _ready() -> void:
 	Jeu.state.world = Monde.nouveau(2026)
 	Jeu.state.world.nom = "L'île terminée"
 	if "ferme" in OS.get_cmdline_user_args():
-		Jeu.state.world = Db.read_json("res://data/vitrine.json")
-		Jeu._whole_numbers(Jeu.state.world)
+		_read()
 		_mount()
 		wm.build_grid()
 		_farm()
 		_write()
 		return
 	if "suite" in OS.get_cmdline_user_args():
-		Jeu.state.world = Db.read_json("res://data/vitrine.json")
-		Jeu._whole_numbers(Jeu.state.world)
+		_read()
 		_mount()
 		wm.build_grid()
 		_works()
@@ -55,16 +53,14 @@ func _ready() -> void:
 		_write()
 		return
 	if "dessins" in OS.get_cmdline_user_args():
-		Jeu.state.world = Db.read_json("res://data/vitrine.json")
-		Jeu._whole_numbers(Jeu.state.world)
+		_read()
 		_mount()
 		wm.build_grid()
 		_flags()
 		_write()
 		return
 	if "grotte" in OS.get_cmdline_user_args():
-		Jeu.state.world = Db.read_json("res://data/vitrine.json")
-		Jeu._whole_numbers(Jeu.state.world)
+		_read()
 		_mount()
 		wm.build_grid()
 		_cave()
@@ -94,6 +90,12 @@ func _ready() -> void:
 		if not wm.connected(ba.threshold("maison"), t):
 			print("INACCESSIBLE ", b)
 	_write()
+
+
+func _read() -> void:
+	Jeu.state.world = Db.read_json("res://data/vitrine.json")
+	Jeu._whole_numbers(Jeu.state.world)
+	Jeu.state.world["cadre"] = 1         # le fichier est dans le grand cadre de la 0.27
 
 
 func _write() -> void:
@@ -408,6 +410,7 @@ func _works() -> void:
 	_set_down("remise", [Vector2(-38.0, 12.0), Vector2(-46.0, 14.0), Vector2(47.0, 12.0), Vector2(56.0, 14.0), Vector2(34.0, 24.0), Vector2(20.0, 30.0)])
 	wm.build_grid()
 	_north()
+	_large()
 	_roads()
 	wm.build_grid()
 	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "arche_arc"):
@@ -474,6 +477,117 @@ func _north() -> void:
 		if not w.batiments.has(q[0]):
 			_build(q)
 			wm.build_grid()
+
+
+func _large() -> void:
+	## 0.27 : les terres neuves. Une promenade pavée passe derrière la falaise, du skatepark à la réserve ; le long du chemin : un verger, le lac et son
+	## sentier, un terrain de foot, un champ de fleurs entre deux moulins, une clairière, un coin de plage et un jardin de sable. Deux sentiers mènent
+	## aux côtes, à l'est et à l'ouest.
+	var w: Dictionary = Jeu.monde
+	if w.has("large"):
+		return
+	Monde.etendre(w)
+	for l: Array in [["arbres", "arbre"], ["buissons", "buisson"], ["rochers", "rocher"], ["fleurs", "fleur"]]:
+		for id: String in w[l[0]]:
+			if int(id.substr(1)) >= int(Db.ile.avant4[l[0]]) and not id.contains("n"):
+				na.put(l[1], id)
+	_lane([Vector2(-41.8, -25.6), Vector2(-36.5, -29.5), Vector2(-35.0, -37.5), Vector2(-37.6, -45.0), Vector2(-30.5, -49.4), Vector2(-20.0, -50.2), Vector2(-8.0, -50.0), Vector2(4.0, -52.0), Vector2(16.0, -52.5), Vector2(28.0, -50.5),
+		Vector2(39.5, -46.5), Vector2(48.0, -40.0), Vector2(49.4, -32.0), Vector2(48.8, -24.0), Vector2(50.0, -19.0)], Voirie.PAVE, 0.95)
+	_lane([Vector2(-37.6, -45.0), Vector2(-42.2, -51.5), Vector2(-42.0, -60.5), Vector2(-36.5, -66.2), Vector2(-26.0, -66.4), Vector2(-19.8, -60.5), Vector2(-19.6, -50.4)], 7, 0.62)      # le tour du lac
+	_lane([Vector2(-37.6, -45.0), Vector2(-45.0, -43.6), Vector2(-51.6, -40.6)], 0, 0.6)
+	_lane([Vector2(28.0, -50.5), Vector2(29.6, -58.0), Vector2(28.0, -65.0)], 0, 0.6)
+	_lane([Vector2(39.5, -46.5), Vector2(45.0, -51.0), Vector2(50.0, -55.4)], 0, 0.6)
+	_lane([Vector2(13.3, -52.4), Vector2(13.3, -55.4)], 0, 0.6)
+	_lane([Vector2(61.2, 2.6), Vector2(66.4, -3.4), Vector2(74.0, -9.6), Vector2(84.6, -12.0)], 0, 0.6)
+	_lane([Vector2(-58.0, -8.6), Vector2(-66.0, -9.0), Vector2(-74.0, -11.0), Vector2(-84.6, -12.0)], 0, 0.6)
+	wm.build_grid()
+	# le verger : cinq allées de fruits
+	_glade(Rect2(-68.5, -46.0, 17.0, 12.0))
+	for i in 5:
+		for j in 3:
+			_grow(["pommier", "poirier", "oranger", "pecher", "citronnier"][i], -66.2 + i * 3.3, -36.4 - j * 3.5)
+	for q: Array in [["arche_fleurie", -51.4, -40.4, 90.0, 0], ["brouette", -50.2, -37.6, 40.0, 0], ["caisse", -50.4, -43.0, 12.0, 0], ["caisse", -49.6, -43.8, 50.0, 0], ["ruche_bois", -66.0, -46.6, 20.0, 0], ["botte_foin", -62.0, -46.8, 10.0, 0], ["bain_oiseaux", -56.6, -46.6, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 3.0)
+	# le lac
+	for q: Array in [["banc", -34.6, -47.0, 180.0, 0], ["banc", -27.0, -47.4, 180.0, 0], ["pergola", -30.8, -45.6, 180.0, 0], ["lanterne_pierre", -40.6, -48.4, 0.0, 0], ["lanterne_pierre", -21.4, -52.2, 0.0, 0], ["barque_fleurie", -21.8, -56.6, 20.0, 0], ["table_pique_nique", -45.4, -55.0, 0.0, 0],
+			["nappe", -45.2, -58.6, 15.0, 0], ["parasol", -46.6, -58.0, 0.0, 1], ["hamac", -16.6, -55.6, 90.0, 0], ["telescope", -38.2, -68.4, 0.0, 0], ["banc", -31.0, -68.2, 0.0, 0], ["arbre_lanternes", -16.4, -63.6, 0.0, 0], ["fontaine_bambou", -43.6, -47.6, 60.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 3.0)
+	# le terrain de foot
+	_glade(Rect2(-14.5, -67.0, 14.5, 12.5))
+	for q: Array in [["but_foot", -13.4, -60.6, 90.0, 0], ["but_foot", -1.2, -60.6, 270.0, 0], ["banc_touche", -7.3, -54.6, 180.0, 0], ["drapeau_motif", -13.6, -66.2, 0.0, 1], ["drapeau_motif", -1.0, -66.2, 0.0, 2], ["panier_basket", -7.3, -66.8, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 2.5)
+	# le champ de fleurs, une couleur par rang, entre deux moulins
+	_glade(Rect2(4.0, -64.0, 19.0, 8.4))
+	var kinds: Array = Db.fleurs.keys()
+	for j in 7:
+		for i in 15:
+			var f := Monde.numero(w)
+			w.fleurs[f] = {"t": kinds[j % kinds.size()], "c": (j * 2 + 1) % (Db.fleurs[kinds[j % kinds.size()]].couleurs as Array).size(), "x": snappedf(7.4 + i * 0.84, 0.01), "z": snappedf(-56.6 - j * 0.86, 0.01), "p": 1}
+			na.put("fleur", f)
+	for q: Array in [["moulin", 5.4, -59.0, 20.0, 0], ["moulin", 21.2, -60.2, 340.0, 1], ["epouvantail", 13.3, -63.2, 0.0, 0], ["charrette", 21.6, -56.4, 60.0, 0], ["puits", 5.0, -55.8, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 2.5)
+	# la clairière, au milieu des sapins
+	for q: Array in [["feu", 51.6, -58.4, 0.0, 0], ["rondin", 50.0, -58.6, 90.0, 0], ["rondin", 53.2, -58.2, 270.0, 0], ["rondin", 51.6, -60.0, 0.0, 0], ["tente_camping", 55.8, -60.8, 330.0, 0], ["champignon_geant", 45.4, -58.6, 0.0, 1], ["table_souche", 46.6, -55.4, 0.0, 0],
+			["tabouret_souche", 45.8, -55.0, 0.0, 0], ["tabouret_souche", 47.5, -55.8, 0.0, 0], ["cabane_livres", 53.4, -54.6, 200.0, 0], ["totem", 47.6, -61.6, 20.0, 0], ["reserve_buches", 57.2, -56.2, 300.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 4.0)
+	# la plage du nord
+	for q: Array in [["chaise_longue", 23.6, -68.0, 180.0, 0], ["parasol", 25.0, -67.6, 0.0, 0], ["chaise_longue", 26.4, -68.0, 180.0, 1], ["voile_ombrage", 31.4, -67.6, 180.0, 0], ["cabine_plage", 34.8, -66.6, 180.0, 0], ["cabine_plage", 36.3, -66.5, 180.0, 1], ["chateau_sable", 28.6, -69.4, 0.0, 0],
+			["phare", 20.6, -68.4, 180.0, 0], ["ancre", 18.6, -67.4, 20.0, 0], ["barbecue", 33.2, -63.6, 180.0, 0], ["girouette_macareux", 38.8, -67.6, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 4.0)
+	# le jardin de sable, au nord-est
+	for q: Array in [["jardin_sable", 64.6, -44.0, 0.0, 0], ["lanterne_pierre", 62.8, -45.2, 0.0, 0], ["lanterne_pierre", 66.6, -42.6, 0.0, 0], ["fontaine_bambou", 61.6, -42.6, 30.0, 0], ["bassin", 68.6, -44.8, 0.0, 0], ["rocher_moussu", 66.4, -46.2, 20.0, 0], ["banc", 64.6, -41.0, 180.0, 0], ["buis_boules", 70.6, -42.6, 0.0, 0], ["statue_lune", 59.8, -45.0, 20.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 4.0)
+	for k in 6:
+		_try_put("cloture_bambou", 62.0 + k * float(Db.items["cloture_bambou"].taille[0]), -47.6, 0.0, 0, 0.5)
+	# les deux côtes
+	for q: Array in [["telescope", 86.4, -14.2, 90.0, 0], ["banc", 86.0, -10.2, 90.0, 0], ["table_pique_nique", 79.0, -14.6, 0.0, 0], ["parasol", 80.8, -15.4, 0.0, 2], ["velo_fleuri", 76.4, -7.6, 60.0, 0], ["rose_vents", 84.0, -17.6, 0.0, 0],
+			["buis_lapin", -76.6, -14.0, 0.0, 0], ["buis_boules", -78.8, -14.6, 0.0, 0], ["buis_spirale", -81.0, -14.6, 0.0, 0], ["buis_lapin", -83.0, -14.0, 0.0, 0], ["statue_renard", -79.8, -17.4, 0.0, 0], ["banc", -86.0, -10.2, 270.0, 0], ["bain_oiseaux", -76.0, -8.0, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 3.0)
+	for k in 6:
+		_try_put("haie", -82.4 + k * float(Db.items["haie"].taille[0]), -19.6, 0.0, 0, 0.5)
+	# des lampadaires tout le long
+	for p: Vector2 in [Vector2(-33.4, -34.0), Vector2(-39.2, -42.0), Vector2(-24.0, -48.0), Vector2(-13.0, -48.2), Vector2(-1.0, -49.0), Vector2(9.0, -50.4), Vector2(21.0, -50.2), Vector2(33.0, -46.8), Vector2(43.4, -41.6), Vector2(51.4, -35.0), Vector2(51.0, -26.0), Vector2(70.0, -4.6), Vector2(81.0, -9.8), Vector2(-62.0, -7.0), Vector2(-71.0, -8.6), Vector2(-80.6, -10.0)]:
+		_put("lampadaire", p.x, p.y, 0.0, 0, 2.5)
+	wm.build_grid()
+	print("TERRES NEUVES poses=%d arbres=%d fleurs=%d chemins=%d" % [w.poses.size(), w.arbres.size(), w.fleurs.size(), w.chemins.size()])
+
+
+func _lane(points: Array, style: int, half: float) -> void:
+	## Un chemin qui ondule d'un point à l'autre ; ce qui poussait dessus, ou juste au bord, s'en va.
+	for i in points.size() - 1:
+		var a: Vector2 = points[maxi(i - 1, 0)]
+		var b: Vector2 = points[i]
+		var c: Vector2 = points[i + 1]
+		var d: Vector2 = points[mini(i + 2, points.size() - 1)]
+		var n := ceili(b.distance_to(c) / 0.3)
+		for s in n + 1:
+			var p := b.cubic_interpolate(c, a, d, float(s) / n)
+			te.paint(p, style, half)
+			_sweep(p, half + 0.25)
+			_uproot(func(q: Vector2, wide: float) -> bool: return q.distance_to(p) < half + wide)
+
+
+func _glade(r: Rect2) -> void:
+	## Une place nette : ni arbre, ni buisson, ni rocher, ni fleur sauvage.
+	_uproot(func(q: Vector2, wide: float) -> bool: return r.grow(wide * 0.6).has_point(q))
+	for id: String in Jeu.monde.fleurs.keys():
+		if r.has_point(Vector2(Jeu.monde.fleurs[id].x, Jeu.monde.fleurs[id].z)):
+			na.take_away("fleur", id)
+			Jeu.monde.fleurs.erase(id)
+
+
+func _uproot(there: Callable) -> void:
+	for l: Array in [["arbres", "arbre", 0.9], ["buissons", "buisson", 0.7], ["rochers", "rocher", 0.7]]:
+		for id: String in Jeu.monde[l[0]].keys():
+			if there.call(Vector2(Jeu.monde[l[0]][id].x, Jeu.monde[l[0]][id].z), l[2]):
+				na.take_away(l[1], id)
+				Jeu.monde[l[0]].erase(id)
+
+
+func _grow(kind: String, x: float, z: float) -> void:
+	var id := Monde.numero(Jeu.monde)
+	Jeu.monde.arbres[id] = {"t": kind, "x": snappedf(x, 0.01), "z": snappedf(z, 0.01), "r": float(rng.randi_range(0, 359)), "s": snappedf(rng.randf_range(0.92, 1.06), 0.01), "j": 1}
+	na.put("arbre", id)
 
 
 ## des endroits dégagés où un nouvel objet trouve toujours sa place : la prairie de l'est, celle de l'ouest, la plage, les abords des boutiques

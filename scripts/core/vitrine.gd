@@ -148,6 +148,7 @@ static func prepare() -> void:
 	s.name = "Alix"
 	s.look = Avatar.default_look().merged({"corps": "f", "skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3, "top": ["robe", 0], "hat": ["couronne", 0], "shoes": ["bottes", 0]}, true)
 	s.world = Db.read_json("res://data/vitrine.json")
+	s.world["cadre"] = 1                 # le fichier est déjà dans le grand cadre
 	s.world["nu"] = 1                    # son décor est celui d'une île finie : il reste
 	Monde.roulettes(s.world)
 	Jeu._whole_numbers(s.world)
@@ -155,6 +156,7 @@ static func prepare() -> void:
 	Monde.parceller(s.world)
 	Monde.liberer(s.world)               # le camp d'Aubin et la boîte aux lettres
 	Monde.elargir(s.world)               # les deux plaines du nord
+	Monde.etendre(s.world)               # et les terres de la 0.27
 	Monde.degager(s.world)
 	s.eclats = Jeu.threshold(Jeu.LEVEL_ALL)
 	s.vu_niveau = Jeu.LEVEL_ALL

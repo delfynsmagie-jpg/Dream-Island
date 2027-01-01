@@ -83,8 +83,8 @@
   "tortue": {
    "nom": "L'Îlot qui respire",
    "mot": "Le sol est tiède. On jurerait qu'il vient de soupirer.",
-   "x": 61.0,
-   "z": -58.0,
+   "x": 66.0,
+   "z": -94.0,
    "r": 7.4,
    "poses": [
     [
@@ -104,8 +104,8 @@
   "epave": {
    "nom": "La Crique de l'Épave",
    "mot": "Un bateau s'est posé là un jour. Il n'est jamais reparti.",
-   "x": -61.0,
-   "z": -57.0,
+   "x": -66.0,
+   "z": -93.0,
    "r": 7.6,
    "poses": [
     [
@@ -138,8 +138,8 @@
   "macareux": {
    "nom": "Le Rocher aux Macareux",
    "mot": "Ils sont cinq. Ils font semblant de ne pas t'avoir vu.",
-   "x": 3.0,
-   "z": -68.0,
+   "x": 2.0,
+   "z": -98.5,
    "r": 7.0,
    "poses": [
     [
@@ -332,32 +332,32 @@
    53.0
   ],
   [
-   86.0,
-   22.0
+   104.0,
+   24.0
   ],
   [
-   80.0,
-   -32.0
+   100.0,
+   -42.0
   ],
   [
-   28.0,
-   -56.0
+   30.0,
+   -86.0
   ],
   [
-   -24.0,
-   -58.0
+   -26.0,
+   -86.0
   ],
   [
-   -82.0,
-   -28.0
+   -101.0,
+   -40.0
   ],
   [
-   -86.0,
-   26.0
+   -104.0,
+   24.0
   ]
  ],
  "large": {
-  "x": 104.0,
-  "z": 94.0
+  "x": 124.0,
+  "z": 117.0
  }
 }

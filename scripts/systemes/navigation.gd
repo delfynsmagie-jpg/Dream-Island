@@ -152,7 +152,7 @@ static func deep(w: WalkMap, p: Vector2, r := BOUT) -> bool:
 
 static func offshore(w: WalkMap, p: Vector2) -> bool:
 	## Est-on au large ? Là où l'on n'a plus pied depuis longtemps.
-	return deep(w, p, 5.5) and w.data.height(p.x, p.y) < -2.3 or absf(p.x) > 82.0 or absf(p.y) > 80.0
+	return deep(w, p, 5.5) and w.data.height(p.x, p.y) < -2.3 or absf(p.x) > w.data.size * 0.5 or absf(p.y) > w.data.size * 0.5
 
 
 static func bottles_of(w: WalkMap, seed_: int, tour: int) -> Dictionary:
@@ -163,7 +163,7 @@ static func bottles_of(w: WalkMap, seed_: int, tour: int) -> Dictionary:
 	for t in 400:
 		if out.size() >= BOUTEILLES:
 			break
-		var p := Vector2(rng.randf_range(-92.0, 92.0), rng.randf_range(-80.0, 80.0))
+		var p := Vector2(rng.randf_range(-112.0, 112.0), rng.randf_range(-106.0, 84.0))
 		if deep(w, p, 3.0) and out.values().all(func(q: Vector2) -> bool: return q.distance_to(p) > 34.0):
 			out[out.size()] = p
 	return out

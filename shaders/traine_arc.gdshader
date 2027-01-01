@@ -13,5 +13,5 @@ void fragment() {
 	float onde = 0.86 + 0.14 * sin(UV.y * 22.0 - TIME * 5.0);
 	float bord = smoothstep(0.0, 0.10, x) * smoothstep(1.0, 0.90, x);
 	ALBEDO = c * (0.92 + 0.22 * onde);
-	ALPHA = bord * pow(1.0 - UV.y, 0.8) * smoothstep(0.0, 0.05, UV.y) * 0.85 * force * onde;
+	ALPHA = bord * pow(clamp(1.0 - UV.y, 0.0, 1.0), 0.8) * smoothstep(0.0, 0.05, UV.y) * 0.85 * force * onde;
 }

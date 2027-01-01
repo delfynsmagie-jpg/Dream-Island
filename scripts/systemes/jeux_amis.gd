@@ -386,7 +386,7 @@ func _start(d: Dictionary) -> void:
 			var way: Array[Vector2] = []
 			for p in Protocole.list(data.get("way"), 40):
 				if p is Array and p.size() == 2:
-					way.append(Vector2(Protocole.real(p[0], -80, 80), Protocole.real(p[1], -80, 80)))
+					way.append(Vector2(Protocole.metre(p[0]), Protocole.metre(p[1])))
 			main.race.start_with(way, crew.find(me()), crew.size(), kind == "roues")
 		"etoiles":
 			step = "jeu"
@@ -496,7 +496,7 @@ func _show_stars(l: Array) -> void:
 	for s in l:
 		if not s is Array or s.size() != 3:
 			continue
-		var p := Vector2(Protocole.real(s[0], -80, 80), Protocole.real(s[1], -80, 80))
+		var p := Vector2(Protocole.metre(s[0]), Protocole.metre(s[1]))
 		var worth := Protocole.num(s[2], 1, 3, 1)
 		var n := MeshInstance3D.new()
 		n.mesh = star_mesh()
@@ -558,7 +558,7 @@ func _start_deco(p: Dictionary) -> void:
 	for id in p:
 		var v := Protocole.list(p[id], 2)
 		if id is int and v.size() == 2:
-			plots[id] = Vector2(Protocole.real(v[0], -80, 80), Protocole.real(v[1], -80, 80))
+			plots[id] = Vector2(Protocole.metre(v[0]), Protocole.metre(v[1]))
 	_draw_plots()
 	if not plots.has(me()):
 		return

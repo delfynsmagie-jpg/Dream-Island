@@ -219,6 +219,55 @@ def grandir(g):
     out = dict(g); out.update(H=H, d=d, sand=sand, rock=rock, slope=slope, zones=zones, water=water, neuf=neuf, d0=d0); return out
 
 
+# --------------------------------------------------------------------------- l'agrandissement de la 0.27
+CADRE = 224.0                             # le nouveau cadre : 64 points de plus de chaque cote ; le milieu de la carte n'a pas bouge
+AJOUT = [(-33.0, -46.0, 47.0, 27.5, 91), (37.0, -47.0, 46.0, 27.0, 92), (67.0, -8.0, 27.0, 37.0, 93), (-67.0, -6.0, 27.0, 35.0, 94)]      # la prairie du nord, en deux morceaux, puis une bande a l'est et une a l'ouest
+LARGES = [(-66.0, -93.0, 24.0), (66.0, -94.0, 24.0), (2.0, -98.5, 24.5), (-57.0, 62.0, 25.0), (58.0, 61.0, 25.0)]                     # les ilots : la cote s'arrete a cette distance, les bateaux passent
+LAC = (-31.0, -57.5, 7.6, 5.4)           # le lac du nord : centre, demi-axes
+
+
+def cadrer(g, size=CADRE):
+    """La meme ile, au milieu d'une mer plus large. Chaque point garde sa place dans le monde et sa hauteur au bit pres ; les fonctions de ce
+    fichier travaillent ensuite sur le nouveau cadre."""
+    global SIZE, N, ax, X, Z
+    bord = SIZE / 2; n1 = int(size / STEP) + 1; k = (n1 - N) // 2; SIZE, N = size, n1; ax = np.linspace(-SIZE / 2, SIZE / 2, N); X, Z = np.meshgrid(ax, ax)
+    loin = np.hypot(np.maximum(np.abs(X) - bord, 0), np.maximum(np.abs(Z) - bord, 0)); P = lambda F: np.pad(F, k, mode="edge"); hors = loin > 0
+    d = P(g["d"]) - loin; beach = np.interp(d, [-16, -8, -3, 0], [-3.4, -2.3, -0.85, 0.0]); H = np.where(hors, np.minimum(P(g["H"]), beach), P(g["H"])); assert H[hors].max() < -1.0
+    gy, gx = np.gradient(H, STEP); out = dict(g)
+    out.update(H=H, d=d, pl=P(g["pl"]) + loin, fresh=P(g["fresh"]) + loin, upf=P(g["upf"]) + loin, pd=P(g["pd"]) + loin, sand=P(g["sand"]) + loin, rock=np.where(hors, -3.0, P(g["rock"])), slope=np.where(hors, np.hypot(gx, gy), P(g["slope"])),
+               zones=np.where(hors, 4, P(g["zones"])).astype(np.uint8), tone=P(g["tone"]), water=P(g["water"]) | hors, eau=np.where(hors, -100.0, P(g["eau"])), lvl=P(g["lvl"]), courant=np.pad(g["courant"], ((k, k), (k, k), (0, 0))), neuf=np.zeros_like(hors), d0=d.copy())
+    return out
+
+
+def etendre(g):
+    """Une grande prairie au nord, derriere la falaise, et une bande de terre de plus a l'est et a l'ouest. La regle est la meme que dans la 0.25 :
+    au-dela de sept metres de l'ancien rivage, rien ne bouge."""
+    H0, d0 = g["H"], g["d"]; d = d0.copy(); smax_ = lambda a, b, k: (lambda h: b * (1 - h) + a * h + k * h * (1 - h))(np.clip(0.5 + 0.5 * (a - b) / k, 0, 1))
+    for cx, cz, rx, rz, sd in AJOUT:
+        a = np.arctan2((Z - cz) / rz, (X - cx) / rx); q = np.hypot((X - cx) / rx, (Z - cz) / rz); m = (rx + rz) / 2
+        lobe = (1 - q) * m * (0.62 + 0.38 * np.clip(q, 0, 1)) + 1.3 * np.sin(a * 3 + sd) + 0.9 * np.sin(a * 5 - sd) + 0.7 * np.sin(a * 8 + 2 * sd) + 1.1 * vnoise(sd, 14)
+        for ix, iz, r in LARGES: lobe = -smax_(-lobe, r - np.hypot(X - ix, Z - iz), 5.0)
+        lobe = lobe - 34.0 * ss(-6.0, 26.0, Z)                                  # la cote sud, avec ses ports, garde exactement sa ligne
+        d = np.where(lobe > d - 9, smax_(lobe, d, 7.0), d)
+    d = np.maximum(d, d0); neuf = d > d0 + 0.02; w = ss(INTACT, INTACT - 3.2, d0) * neuf
+    beach = np.interp(d, [-16, -8, -3, 0, 3.0, 6.5, 10.5, 14], [-3.4, -2.3, -0.85, 0.0, 0.34, 0.72, 1.12, 1.22])
+    plaine = beach + ss(8, 16, d) * (0.20 * vnoise(95, 22, 2) + 0.07 * vnoise(96, 7, 2)); H = H0 * (1 - w) + np.maximum(H0, plaine) * w
+    lisse = ndi.gaussian_filter(H, 1.1); H = np.where(w > 0, H * (1 - w) + np.where(H0 > plaine + 0.35, H, lisse) * w, H0)
+    # le lac du nord : des bords doux, une plage de galets, pas de courant
+    lx, lz, la, lb = LAC; dm = (np.hypot((X - lx) / la, (Z - lz) / lb) - 1) * (la + lb) / 2 * 0.94 + 0.8 * vnoise(97, 6, 2); pres = dm < 4.0; assert (w[pres] > 0.999).all(), "le lac touche l'ancienne ile"
+    bw = ss(3.2, 0.4, dm); H = H * (1 - bw) + np.minimum(H, 0.90 + 0.35 * np.clip(dm, 0, 1.5) / 1.5 * 1.2) * bw; H = np.where(dm < 0, np.minimum(H, 0.80 - 0.22 - 0.46 * ss(0.0, -1.8, dm)), H); H = np.where(pres, ndi.gaussian_filter(H, 0.9), H)
+    fresh = np.minimum(g["fresh"], dm); eau = np.where((dm < 0.02) & (H < 0.77), 0.80, g["eau"])
+    gy, gx = np.gradient(H, STEP); slope = np.where(neuf, np.hypot(gx, gy), g["slope"])
+    sable = 6.3 - d + 1.3 * vnoise(98, 8, 2) - 4.5 * ss(8.0, 3.0, g["pl"]) * ss(1.6, 4.2, d); sable = np.where(H > 2.4, -3, sable); sable = np.where(pres, np.maximum(sable, (0.34 - np.clip(dm, 0, 2)) * 1.6 - 0.1), sable)
+    v = ss(0.0, 1.4, d - d0) * (g["fresh"] > 2.5) * (g["upf"] > 2.5); sand = np.where(neuf, g["sand"] * (1 - v) + np.minimum(g["sand"], sable) * v, g["sand"]); sand = np.where((d0 < 1.0) & neuf, sable, sand)
+    roche = (slope - 1.02) * 2.4; rock = np.where(w > 0.5, roche, g["rock"]); tone = np.where(d0 < 4, 0.5 + 0.5 * (0.6 * vnoise(51, 14, 2) + 0.4 * vnoise(52, 5, 2)), g["tone"]); f_ = ss(4, 8, d0); tone = tone * (1 - f_) + g["tone"] * f_
+    zones = g["zones"].copy(); ici = neuf & (g["zones"] != 2) & (g["zones"] != 5) & (g["fresh"] > 0.7) & (g["upf"] > 0.7)
+    z_ = np.zeros_like(zones); z_[sand > 0] = 1; z_[rock > 0] = 3; z_[(dm < 0.7) & (dm >= 0)] = 5; z_[(H < -0.02) | (dm < 0)] = 4; zones[ici] = z_[ici]
+    water = np.where(ici, (H < -0.02) | (dm < 0), g["water"]); fixe = ~(w > 0); assert (H[fixe] == H0[fixe]).all() and (d0[w > 0] < INTACT).all()
+    terre = lambda F: (F > 0).sum() * STEP * STEP; print("terre : %.0f m2 avant, %.0f m2 maintenant" % (terre(d0), terre(d)))
+    out = dict(g); out.update(H=H, d=d, sand=sand, rock=rock, slope=slope, zones=zones, water=water, neuf=neuf, d0=d0, fresh=fresh, eau=eau, tone=tone, lac=dm); return out
+
+
 def save_water(g, stem="data/ile"):
     if stem == "data/ile": (np.clip(g["d"], 0, 25.5) * 10).round().astype(np.uint8).tofile(os.path.join(ROOT, stem + "_cote.bin"))
     g["eau"].astype("<f4").tofile(os.path.join(ROOT, stem + "_eau.bin")); (np.clip(g["courant"], -1, 1) * 127).round().astype(np.int8).tofile(os.path.join(ROOT, stem + "_courant.bin"))
@@ -230,7 +279,7 @@ def sample(F, x, z):
 
 
 def save_textures(g, sols="ile_sols", eau="ile_eau"):
-    up = lambda F: ndi.zoom(F, (640 / N, 640 / N), order=1)
+    px = int(round(SIZE * 4)); up = lambda F: ndi.zoom(F, (px / N, px / N), order=1)
     tex = np.stack([up(g["enc"](g["sand"])), up(g["enc"](-g["pd"])), up(g["enc"](g["rock"])), up(g["tone"])], -1)
     Image.fromarray((np.clip(tex, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(ROOT, "assets/textures/%s.png" % sols))
     # eau de mer : R = profondeur (0..3 m), G = distance a la cote (0..8 m)
@@ -484,22 +533,73 @@ def peupler(g, data):
     print("plaines du nord :", {k: len(data[k]) - v for k, v in data["avant3"].items()}, "| coquillages deplaces", n, "| trouvailles", m); return data
 
 
+def peupler_large(g, data):
+    """Les terres de la 0.27 : des bosquets en lisiere et au pied de la falaise, des saules autour du lac, des palmiers sur la nouvelle plage, des
+    massifs la ou passait l'ancien rivage. Tout s'ajoute a la fin des listes. Le milieu de la prairie reste libre : on est venu pour batir."""
+    r_ = np.random.default_rng(20270101); val = lambda k, x, z: float(sample(g[k], x, z)[0]); live = lambda l: [t for t in l if t["t"] != "-"]
+    trees, rocks, bushes, flowers = (data[k] for k in ("arbres", "rochers", "buissons", "fleurs")); data["avant4"] = {k: len(data[k]) for k in ("arbres", "rochers", "buissons", "fleurs")}
+    placed = [(t["x"], t["z"], 1.6) for t in live(trees)] + [(t["x"], t["z"], 0.8 * t["s"]) for t in live(rocks)] + [(t["x"], t["z"], 0.9) for t in live(bushes)] + [(f["x"], f["z"], 0.4) for f in live(flowers)]
+    free = lambda x, z, r: all((x - i) ** 2 + (z - j) ** 2 > (r + c) ** 2 for i, j, c in placed); ici = lambda x, z: val("d", x, z) - val("d0", x, z) > 1.0 and val("d0", x, z) < INTACT and val("lac", x, z) > 1.3
+    herbe = lambda x, z: val("sand", x, z) < -0.8 and val("H", x, z) > 0.55 and val("slope", x, z) < 0.40; plage = lambda x, z: val("sand", x, z) > 0.7 and 0.30 < val("H", x, z) < 0.80 and val("slope", x, z) < 0.35
+    spot = lambda: (float(r_.uniform(-93, 93)), float(r_.uniform(-76, 40)))
+    def seme(n, cond, r, fait):
+        c = 0
+        for _ in range(90000):
+            if c >= n: break
+            x, z = spot()
+            if not ici(x, z) or not cond(x, z) or not free(x, z, r): continue
+            fait(round(x, 2), round(z, 2)); placed.append((x, z, r)); c += 1
+        assert c == n, "pas assez de place : %d sur %d" % (c, n)
+    lisiere = lambda x, z: herbe(x, z) and val("d", x, z) < 11.0; falaise = lambda x, z: herbe(x, z) and 2.2 < val("pl", x, z) < 6.5; lac = lambda x, z: herbe(x, z) and 2.2 < val("lac", x, z) < 5.4
+    bois = lambda cx, cz, rx, rz: (lambda x, z: herbe(x, z) and ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 < 1)
+    arbre = lambda k: (lambda x, z: trees.append(dict(t=k[int(r_.integers(len(k)))], x=x, z=z, r=round(float(r_.uniform(0, 360)), 0), s=round(float(r_.uniform(0.88, 1.14)), 2))))
+    seme(16, lisiere, 2.4, arbre(["cerisier", "pommier", "pommier", "sapin"])); seme(7, falaise, 2.1, arbre(["sapin"])); seme(5, lac, 2.1, arbre(["cerisier", "cerisier", "pommier"])); seme(13, plage, 3.6, arbre(["palmier"]))
+    seme(9, bois(50.0, -60.0, 11.0, 6.5), 2.0, arbre(["sapin", "sapin", "sapin", "pommier"])); seme(8, bois(-60.0, -52.0, 8.0, 7.0), 2.0, arbre(["cerisier", "cerisier", "pommier"])); seme(5, bois(82.0, -13.0, 6.5, 13.0), 2.1, arbre(["pommier", "sapin"])); seme(5, bois(-82.0, -11.0, 6.5, 13.0), 2.1, arbre(["sapin", "cerisier"]))
+    pierre = lambda lo, hi: (lambda x, z: rocks.append(dict(t="rocher%d" % r_.integers(1, 4), x=x, z=z, r=int(r_.integers(360)), s=round(float(r_.uniform(lo, hi)), 2))))
+    seme(9, lisiere, 1.3, pierre(0.62, 0.98)); seme(5, falaise, 1.2, pierre(0.7, 1.0)); seme(12, lambda x, z: -0.55 < val("H", x, z) < 0.15, 1.2, pierre(0.7, 1.4))
+    buisson = lambda x, z: bushes.append(dict(t=["buisson", "buisson_fleuri", "buisson_baies"][int(r_.integers(3))], x=x, z=z, r=int(r_.integers(360)), s=round(float(r_.uniform(0.85, 1.18)), 2)))
+    seme(14, lisiere, 1.3, buisson); seme(4, lac, 1.2, buisson); seme(4, falaise, 1.2, buisson)
+    for bx, bz, k in ((-46.0, -40.0, "cosmos"), (-20.0, -52.5, "marguerite"), (8.0, -52.0, "jacinthe"), (30.0, -45.0, "tulipe"), (58.0, -42.5, "marguerite"), (76.0, -16.0, "cosmos"), (-77.0, -17.0, "tulipe"), (-41.5, -63.5, "jacinthe")):
+        c = 0
+        for _ in range(600):
+            if c >= 10: break
+            q, w = np.sqrt(r_.uniform()) * 2.0, r_.uniform(0, 2 * np.pi); x, z = bx + np.cos(w) * q, bz + np.sin(w) * q
+            if not herbe(x, z) or any(f["t"] != "-" and (x - f["x"]) ** 2 + (z - f["z"]) ** 2 < 0.44 ** 2 for f in flowers) or not free(x, z, 0.1): continue
+            flowers.append(dict(t=k if r_.uniform() < 0.86 else ["tulipe", "cosmos", "jacinthe", "marguerite"][int(r_.integers(4))], c=int(r_.integers(4)), x=round(float(x), 2), z=round(float(z), 2))); c += 1
+        assert c >= 6, (bx, bz, c)
+    shore, neuve = data["rivage"], lambda x, z: 0.05 < val("H", x, z) < 0.55 and val("sand", x, z) > 1.0 and val("slope", x, z) < 0.35 and val("fresh", x, z) > 0.8
+    def echoue():
+        for _ in range(90000):
+            x, z = spot()
+            if ici(x, z) and neuve(x, z) and free(x, z, 0.45) and all((x - s_[0]) ** 2 + (z - s_[1]) ** 2 > 9 for s_ in shore): return [round(x, 2), round(z, 2)]
+        raise AssertionError("plage pleine")
+    n = 0
+    for i, (x, z) in enumerate(shore):
+        if not neuve(x, z) and val("d", x, z) - val("d0", x, z) > 0.5: shore[i] = echoue(); n += 1
+    for _ in range(26): shore.append(echoue())
+    drops = data["trouvailles"]; m = 0
+    for _ in range(90000):
+        if m >= 46: break
+        x, z = spot()
+        if not ici(x, z) or not herbe(x, z) or not free(x, z, 0.35) or any((x - s_[0]) ** 2 + (z - s_[1]) ** 2 < 14 for s_ in drops): continue
+        drops.append([round(x, 2), round(z, 2)]); m += 1
+    print("terres de la 0.27 :", {k: len(data[k]) - v for k, v in data["avant4"].items()}, "| coquillages deplaces", n, "| trouvailles", m); return data
+
+
 def main():
     g = build()
-    for p in ("data", "assets/models", "assets/textures"): os.makedirs(os.path.join(ROOT, p), exist_ok=True)
-    g["H"].astype("<f4").tofile(os.path.join(ROOT, "data/ile_relief.bin")); g["zones"].tofile(os.path.join(ROOT, "data/ile_zones.bin"))
-    save_textures(g); ground_mesh(g); save_water(g); foot, fdir = [float(g["foot"][0]), 0.8, float(g["foot"][1])], [float(g["dv"][0]), float(g["dv"][1])]
+    foot, fdir = [float(g["foot"][0]), 0.8, float(g["foot"][1])], [float(g["dv"][0]), float(g["dv"][1])]
     trees, rocks, bushes, flowers, mush, shore, drops = scatter(g, foot)          # sur le relief d'avant : les numeros des parties commencees n'en bougent pas
     data = dict(version=1, taille=SIZE, pas=STEP, n=N, maison=HOUSE, camp=CAMP, ponton=DOCK, pont=BRIDGE, belvedere=LOOKOUT, cascade=dict(pied=foot, dir=fdir), bassin=list(POND), mare=list(MARE), butte=list(BUTTE), places=[list(q) for q in PLACES], avant=dict(arbres=AVANT[0], buissons=AVANT[1], rochers=AVANT[2], fleurs=AVANT[3]), depart=[-9.6, 4.2],
                 arbres=trees, rochers=rocks, buissons=bushes, fleurs=flowers, champignons=mush, rivage=shore, trouvailles=drops, chemins=[[[round(float(a), 2), round(float(b), 2)] for a, b in p[::3]] for p in PATHS])
     assert (len(trees), len(bushes), len(rocks)) == AVANT2, "l'ile d'avant l'abondance a change : les parties commencees ne la reconnaitraient plus"
     enrich(g, data); data["rochers"][1].update(x=38.15, z=27.7)                   # ce rocher-la a ete decale a la main (0.8.1)
-    peupler(grandir(g), data)
+    g25 = grandir(g); peupler(g25, data); G = etendre(cadrer(g25)); peupler_large(G, data); data.update(taille=SIZE, n=N, lac=list(LAC))
     json.dump(data, open(os.path.join(ROOT, "data/ile.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
     print("arbres", Counter(t["t"] for t in trees), "| rochers", len(rocks), "| buissons", len(bushes), "| fleurs", len(flowers), "| champignons", len(mush), "| rivage", len(shore), "| trouvailles", len(drops))
     # apercu vu du ciel
-    H = g["H"]; img = np.zeros((N, N, 3)); z = g["zones"]
+    H = G["H"]; img = np.zeros((N, N, 3)); z = G["zones"]
     pal = {0: (0.52, 0.76, 0.42), 1: (0.96, 0.87, 0.66), 2: (0.80, 0.66, 0.48), 3: (0.62, 0.58, 0.60), 4: (0.36, 0.70, 0.86), 5: (0.88, 0.82, 0.70)}
     for k, c in pal.items(): img[z == k] = c
     sh = np.clip(1 + (np.gradient(H, axis=1) + np.gradient(H, axis=0)) * 0.55, 0.45, 1.35); img = np.clip(img * sh[..., None] * (0.9 + 0.03 * H[..., None].clip(-3, 6)), 0, 1)

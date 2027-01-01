@@ -79,7 +79,8 @@ static func things(l: Dictionary, what: String) -> void:
 			l.erase(id)
 		else:
 			for k: String in ["r", "s", "v", "h", "j", "c", "l", "y"]:
-				if k != what and o.has(k) and _kind(o[k]) != "n":
+				# « s » : la taille d'un arbre, mais, pour un objet posé, le nom du meuble qui le porte
+				if k != what and o.has(k) and _kind(o[k]) != ("s" if k == "s" and what == "i" else "n"):
 					o.erase(k)
 			if what in ["i", "b", "t"] and what != "t" and not o.has("r"):
 				o["r"] = 0.0

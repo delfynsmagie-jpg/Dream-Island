@@ -16,13 +16,13 @@ const TEX_DETAIL := preload("res://assets/textures/sol_details.png")
 const TEX_ROCHE := preload("res://assets/textures/roche.png")
 const TEX_VAGUES := preload("res://assets/textures/eau_vagues.png")
 const TEX_CARTE := preload("res://assets/textures/ile_eau.png")
-const CELL := 18.0
+const CELL := 18.0                   ## côté d'une dalle d'herbe
 const FAMILLE := {"cerisier": 1, "sapin": 2, "palmier": 2}    ## saisons : cerisier à part, arbres toujours verts
 const CROWN := 2.0                   ## rayon moyen d'une couronne d'arbre, en mètres
-const GRASS_HALF := 72.0
-const GRASS_CELLS := 8
 
 var data: IslandData
+var _cells := 8                      ## dalles d'herbe de chaque côté, et la moitié du terrain qu'elles couvrent : selon la taille de l'île
+var _half := 72.0
 var day: DayCycle
 var eaux: EauDouce
 var meshes := {}
@@ -91,9 +91,11 @@ func change(d: IslandData) -> void:
 	if data.id() == Nuages.ID:
 		sea_mat.set_shader_parameter("matiere", load("res://assets/textures/nuages_sol.png"))
 	sea_mat.set_shader_parameter("carte", _map_of("eau"))
+	sea_mat.set_shader_parameter("taille_ile", data.size)
 	day.above = data.id() == Nuages.ID
 	if _grass_mat:
 		_grass_mat.set_shader_parameter("zones", _map_of("sols"))
+		_grass_mat.set_shader_parameter("taille_ile", data.size)
 
 
 func _map_of(what: String) -> Texture2D:
@@ -120,7 +122,10 @@ func _build_ground() -> void:
 			nuage_mat.set_shader_parameter("matiere", load("res://assets/textures/nuages_sol.png"))
 		mat = nuage_mat
 	mat.set_shader_parameter("zones", _map_of("sols"))
+	_cells = maxi(8, ceili((data.size - 32.0) / CELL))
+	_half = _cells * CELL * 0.5
 	if mat == sol_mat:
+		sol_mat.set_shader_parameter("taille_ile", data.size)
 		# la cendre du volcan ; ailleurs, les couleurs du dessin d'origine
 		var tones: Dictionary = Cimes.ILES[data.id()].sol if Cimes.is_one(data.id()) else {}
 		for k: String in ["herbe_a", "herbe_b", "sable_a", "sable_b", "terre", "roche_a", "roche_b"]:
@@ -146,18 +151,19 @@ func _build_water() -> void:
 	sea_mat = ShaderMaterial.new()
 	sea_mat.shader = SH_MER
 	sea_mat.set_shader_parameter("carte", TEX_CARTE)
+	sea_mat.set_shader_parameter("taille_ile", data.size)
 	sea_mat.set_shader_parameter("vagues", TEX_VAGUES)
 	var near := MeshInstance3D.new()
 	near.name = "Mer"
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(160, 160)
-	pm.subdivide_width = 40
-	pm.subdivide_depth = 40
+	pm.size = Vector2(224, 224)          # toute la mer que l'on voit de près : le cadre de la plus grande île
+	pm.subdivide_width = 56
+	pm.subdivide_depth = 56
 	near.mesh = pm
 	near.material_override = sea_mat
 	add_child(near)
 	# large : quatre bandes autour du carré central, sans subdivision
-	for r in [Rect2(-240, -240, 480, 160), Rect2(-240, 80, 480, 160), Rect2(-240, -80, 160, 160), Rect2(80, -80, 160, 160)]:
+	for r in [Rect2(-272, -272, 544, 160), Rect2(-272, 112, 544, 160), Rect2(-272, -112, 160, 224), Rect2(112, -112, 160, 224)]:
 		var q := MeshInstance3D.new()
 		var qm := PlaneMesh.new()
 		qm.size = r.size
@@ -237,10 +243,11 @@ func build_grass(density: float) -> void:
 		_grass_mat = ShaderMaterial.new()
 		_grass_mat.shader = SH_HERBE
 		_grass_mat.set_shader_parameter("zones", _map_of("sols"))
+		_grass_mat.set_shader_parameter("taille_ile", data.size)
 		_grass_mat.set_shader_parameter("detail", TEX_DETAIL)
 		_tint_grass(Cimes.ILES[data.id()].sol if Cimes.is_one(data.id()) else {})
-	for cx in GRASS_CELLS:
-		for cz in GRASS_CELLS:
+	for cx in _cells:
+		for cz in _cells:
 			_grass_cell(Vector2i(cx, cz))
 			if Souffle.due():
 				await Souffle.wait()
@@ -256,10 +263,10 @@ func thin_grass(density: float, near: Vector2) -> void:
 		return
 	_density = density
 	_grass_todo.clear()
-	for cx in GRASS_CELLS:
-		for cz in GRASS_CELLS:
+	for cx in _cells:
+		for cz in _cells:
 			_grass_todo.append(Vector2i(cx, cz))
-	var at := (near + Vector2(GRASS_HALF, GRASS_HALF)) / CELL - Vector2(0.5, 0.5)
+	var at := (near + Vector2(_half, _half)) / CELL - Vector2(0.5, 0.5)
 	_grass_todo.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return at.distance_squared_to(a) < at.distance_squared_to(b))
 
 
@@ -267,10 +274,10 @@ func refresh_grass(center: Vector2, radius: float) -> void:
 	## Refait seulement les dalles d'herbe autour d'un endroit modifié, une par image pour rester fluide.
 	if _density <= 0.0:
 		return
-	var a := Vector2i(((center - Vector2(radius, radius)) / CELL + Vector2(GRASS_HALF, GRASS_HALF) / CELL).floor())
-	var b := Vector2i(((center + Vector2(radius, radius)) / CELL + Vector2(GRASS_HALF, GRASS_HALF) / CELL).floor())
-	for cx in range(maxi(a.x, 0), mini(b.x, GRASS_CELLS - 1) + 1):
-		for cz in range(maxi(a.y, 0), mini(b.y, GRASS_CELLS - 1) + 1):
+	var a := Vector2i(((center - Vector2(radius, radius)) / CELL + Vector2(_half, _half) / CELL).floor())
+	var b := Vector2i(((center + Vector2(radius, radius)) / CELL + Vector2(_half, _half) / CELL).floor())
+	for cx in range(maxi(a.x, 0), mini(b.x, _cells - 1) + 1):
+		for cz in range(maxi(a.y, 0), mini(b.y, _cells - 1) + 1):
 			if not _grass_todo.has(Vector2i(cx, cz)):
 				_grass_todo.append(Vector2i(cx, cz))
 
@@ -288,8 +295,8 @@ func _grass_cell(c: Vector2i) -> void:
 	rng.seed = 4242 + c.x * 131 + c.y * 9973
 	var lists := {"herbe": [], "herbe_haute": [], "trefle": []}
 	for i in int(440 * _density):
-		var x := -GRASS_HALF + (c.x + rng.randf()) * CELL
-		var z := -GRASS_HALF + (c.y + rng.randf()) * CELL
+		var x := -_half + (c.x + rng.randf()) * CELL
+		var z := -_half + (c.y + rng.randf()) * CELL
 		var r := rng.randf()
 		var s := rng.randf_range(0.75, 1.25)
 		var turn := rng.randf() * TAU

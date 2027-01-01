@@ -72,7 +72,7 @@ void fragment() {
 	float b = texture(vagues, wp.xz * 0.171 + vec2(-TIME * 0.017, TIME * 0.023) + 0.37).r;
 	float ride = pow(clamp(1.0 - abs(a - b) * 5.0, 0.0, 1.0), 4.0) * smoothstep(-0.15, 0.75, n.y);
 	c += vec3(0.62, 0.95, 1.0) * ride * 0.30;
-	float bord = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.6);
+	float bord = pow(clamp(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0), 2.6);
 	c += vec3(0.40, 0.78, 1.0) * bord * 0.22;
 	float loin = smoothstep(devant - 0.6, derriere, wp.z) * voile;
 	c = mix(c, mix(eau_bas, eau_haut, clamp((wp.y - plancher) / (plafond - plancher), 0.0, 1.0)), loin);

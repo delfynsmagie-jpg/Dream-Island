@@ -709,7 +709,7 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 		var l := []
 		for s: Variant in Protocole.list(d.get("places"), 20):
 			if s is Array and s.size() == 4:
-				var p := Vector2(Protocole.real(s[0], -80, 80), Protocole.real(s[1], -80, 80))
+				var p := Vector2(Protocole.metre(s[0]), Protocole.metre(s[1]))
 				if CacheCache.PARC.has_point(p):
 					l.append([p.x, p.y, Protocole.num(s[2], 0, CacheCache.SORTES.size() - 1), Protocole.real(s[3], -PI, PI)])
 		var order := Protocole.list(d.get("ou"), 20).filter(func(x: Variant) -> bool: return x is int and x >= 0 and x < l.size())

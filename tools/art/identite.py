@@ -103,7 +103,7 @@ def island_map(marine=False):
     d = json.load(open(os.path.join(ROOT, "data/ile.json"))); n = d["n"]; size = d["taille"]
     H = np.fromfile(os.path.join(ROOT, "data/ile_relief.bin"), np.float32).reshape(n, n)
     Z = np.fromfile(os.path.join(ROOT, "data/ile_zones.bin"), np.uint8).reshape(n, n)
-    x0, x1, z0, z1 = (-78.0, 78.0, -47.0, 53.0) if not marine else (-106.0, 106.0, -94.0, 94.0); S = 8.0 if not marine else 5.0                                         # etendue de la carte (metres) et pixels par metre
+    x0, x1, z0, z1 = (-98.0, 98.0, -79.0, 53.0) if not marine else (-128.0, 128.0, -116.0, 98.0); S = 6.4 if not marine else 4.2                                         # etendue de la carte (metres) et pixels par metre
     P, Q = int((x1 - x0) * S), int((z1 - z0) * S); ii = lambda a, b, k: (np.linspace(a, b, k) + size / 2) / size * (n - 1); X, Y = np.meshgrid(ii(x0, x1, P), ii(z0, z1, Q))
     from scipy.ndimage import map_coordinates
     h = map_coordinates(H, [Y, X], order=1, mode="nearest"); u = S / 8.0                                                   # u : ce qui se compte en pixels suit l'echelle
@@ -193,7 +193,7 @@ def _au_large(q, to, S):
     x, y = at("epave", 0.2, -0.3); q.save(); q.translate(x, y); q.rotate(-math.radians(14)); q.scale(S, S); q.move_to(-3.0, -0.9); q.curve_to(-1, -1.2, 1.6, -1.1, 3.1, 0); q.curve_to(1.6, 1.1, -1, 1.2, -3.0, 0.9); q.close_path(); q.set_source_rgb(*rgb("#8a5a44")); q.fill(); q.rectangle(-1.9, -0.55, 3.2, 1.1); q.set_source_rgb(*rgb("#5c4634")); q.fill(); q.restore()
     for dx, dz in I["macareux"]["nids"]: x, y = at("macareux", dx, dz); rond(x, y, 3.4, "#ffffff"); rond(x + 0.6, y, 1.9, "#3b3850")
     # la rose des vents, en bas a droite
-    x, y = to(88.0, 78.0); rond(x, y, 44, "#ffffff", 0.22)
+    x, y = to(110.0, 82.0); rond(x, y, 44, "#ffffff", 0.22)
     for k in range(8):
         L_ = 40 if k % 2 == 0 else 23; w = 8 if k % 2 == 0 else 5.5; q.save(); q.translate(x, y); q.rotate(k * PI / 4)
         for s_, c in ((-1, "#ffffff"), (1, "#5fa9cf" if k else "#f27c6b")): q.move_to(0, -L_); q.line_to(s_ * w, -w); q.line_to(0, 0); q.close_path(); q.set_source_rgb(*rgb(c)); q.fill()
@@ -201,10 +201,10 @@ def _au_large(q, to, S):
     rond(x, y, 4, "#fff6e6"); q.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); q.set_font_size(17); e = tuple(q.text_extents("N")); q.move_to(x - e[2] / 2 - e[0], y - 47); q.set_source_rgb(1, 1, 1); q.show_text("N")
     # des vaguelettes, loin de tout
     g = np.random.default_rng(7); q.set_line_width(3.0); q.set_line_cap(cairo.LINE_CAP_ROUND); P_ = []
-    plein = [(I[k]["x"], I[k]["z"], 15) for k in I] + [(b[0], b[1], 8) for b in M["bouees"]] + [(88, 78, 17)]
+    plein = [(I[k]["x"], I[k]["z"], 15) for k in I] + [(b[0], b[1], 8) for b in M["bouees"]] + [(110, 82, 17)]
     for _ in range(900):
-        a, b = g.uniform(-101, 101), g.uniform(-89, 89)
-        if (a / 82) ** 2 + (b / 56) ** 2 < 1.0 or any(math.hypot(a - p[0], b - p[1]) < p[2] for p in plein) or any(math.hypot(a - p[0], b - p[1]) < 15 for p in P_): continue
+        a, b = g.uniform(-123, 123), g.uniform(-111, 93)
+        if (a / 100) ** 2 + ((b + 14) / 68) ** 2 < 1.0 or any(math.hypot(a - p[0], b - p[1]) < p[2] for p in plein) or any(math.hypot(a - p[0], b - p[1]) < 15 for p in P_): continue
         P_.append((a, b)); vx, vy = to(a, b); q.move_to(vx - 11, vy); q.curve_to(vx - 7, vy - 7, vx - 4, vy - 7, vx, vy); q.curve_to(vx + 4, vy - 7, vx + 7, vy - 7, vx + 11, vy); q.set_source_rgba(1, 1, 1, 0.42); q.stroke()
 
 

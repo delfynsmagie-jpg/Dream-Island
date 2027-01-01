@@ -3,7 +3,7 @@ extends Node
 ## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
-
+const Ancien := preload("res://tests/ancien.gd")
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
@@ -25,6 +25,7 @@ const GROUPS := {
 	"abysses": ["direct", "abysses", "remonter", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
+	"prairie": ["direct", "prairie"],
 	"volcan": ["direct", "cartes", "volcan", "lave", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
@@ -2539,41 +2540,32 @@ func e_vitrine() -> void:
 	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 34 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
+	# 0.27 : les terres neuves sont aménagées elles aussi, et l'on va partout à pied
+	for v: Array in [["promenade", Vector2(-20.0, -50.2), 1.2, 12.0], ["lac", Vector2(-30.5, -48.8), 0.0, 13.0], ["verger", Vector2(-52.4, -40.4), 1.57, 13.0], ["foot", Vector2(-7.3, -53.2), 0.0, 14.0], ["fleurs", Vector2(13.3, -54.8), 0.0, 13.0], ["clairiere", Vector2(49.6, -55.4), 0.3, 12.0],
+			["plage", Vector2(28.0, -65.0), 0.2, 12.0], ["jardin", Vector2(64.6, -39.4), 0.0, 12.0], ["cote_est", Vector2(83.0, -11.8), -1.57, 12.0], ["cote_ouest", Vector2(-82.0, -11.8), 1.57, 12.0]]:
+		await check("%s : on y va a pied" % v[0], _reached(v[1]))
+		await view(main.walk.nearest_free(v[1]), v[2], v[3], 0.44)
+		await shot("vitrine_" + v[0])
 
 
 func e_plaines() -> void:
-	## 0.25 : une partie de la 0.24, avec un banc et un aéroport sur la côte nord, s'ouvre sur l'île agrandie : rien ne manque, l'aéroport a
-	## suivi la côte, on va sur les deux plaines à pied, on y pose, on y bâtit, on les voit sur la carte, et le bateau en fait le tour.
+	## 0.25 : une partie de la 0.24, avec un banc et un aéroport sur la côte nord d'alors, s'ouvre sur l'île d'aujourd'hui : rien ne manque,
+	## l'aéroport a suivi la côte, on va sur les deux plaines à pied, on y pose et on y bâtit.
 	await wait(playing, 8.0)
 	on_day(AVRIL + 1, 11.0)
-	var L: Dictionary = Db.ile
 	Jeu.state.eclats = Jeu.threshold(26)
 	Jeu.state.songes = 20000
 	Jeu.set_flag("rencontre_neree")
 	Jeu.set_flag("saut_du_bateau")
 	Jeu.state["vehicules"] = {"a": {"bateau": 1, "velo": 1}, "choix": "velo"}
 	var w: Dictionary = Jeu.monde
+	Ancien.cadre(w)
 	w.erase("nord")
-	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
-		for id: String in w[k].keys():
-			if int(id.substr(1)) >= int(L.avant3[k]):
-				w[k].erase(id)
+	Ancien.pousses(w, "avant3")
 	Monde.poser(w.poses, w, "banc", -47.0, -15.5, 0.0)
 	w.batiments["aeroport"] = {"b": "aeroport", "x": -50.0, "z": -27.0, "r": 30.0, "g": [-46.6, -18.4], "v": 0, "j": 0}
-	var had: Dictionary = w.duplicate(true)
-	Jeu.state = Jeu._migrate(Jeu.state.duplicate(true))
-	Jeu.state.pos = [-7.6, -0.4]
-	await _start_state()
-	await pause(1.5)
-	await shot("plaines_annonce")
+	await _reopened("plaines", w.duplicate(true), "Deux plaines de plus")
 	w = Jeu.monde
-	var gone := []
-	for s: String in ["arbres", "buissons", "rochers", "poses", "ponts", "relief", "batiments"]:
-		for id: String in had[s]:
-			if not w[s].has(id) or had[s][id] is int and w[s][id] != had[s][id] or had[s][id] is Dictionary and id != "aeroport" and (w[s][id].x != had[s][id].x or w[s][id].z != had[s][id].z):
-				gone.append(s + " " + id)
-	await check("rien n'a bouge, rien n'a disparu %s" % str(gone.slice(0, 4)), gone.is_empty())
-	await check("Aubin l'ecrit", Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.titre == "Deux plaines de plus"))
 	var air: Dictionary = w.batiments.aeroport
 	await check("l'aeroport a suivi la cote (%.0f m, en %.1f %.1f)" % [Vector2(air.x, air.z).distance_to(Vector2(-50, -27)), air.x, air.z], Vector2(air.x, air.z).distance_to(Vector2(-50, -27)) > 3.0)
 	await check("il flotte, tout entier", main.batiments._floats("aeroport", Vector2(air.x, air.z), deg_to_rad(air.r)))      # l'avion-école est déjà garé dessus : « check » le verrait
@@ -2593,23 +2585,52 @@ func e_plaines() -> void:
 		main.cam.pitch = 0.42
 		await pause(0.8)
 		await shot("plaine_" + p[0])
-		for k in 3:
-			await view(main.walk.nearest_free(p[1] + Vector2.from_angle(k * TAU / 3.0 + 0.4) * 7.0), k * TAU / 3.0 + p[3], 16.0, 0.62)
-			await shot("plaine_%s_%d" % [p[0], k + 1])
 	await view(Vector2(-46.5, -21.0), 0.0, 13.0, 0.5)
 	await check("un banc se pose sur la plaine", _place_out("banc", Vector2(-46.0, -23.0)) != "")
-	# un vrai chantier, sur la plaine de l'est
-	await view(Vector2(46.0, -20.0), 0.0, 13.0, 0.5)
+	await _raise_there("plaines", Vector2(46.0, -26.0))
+
+
+func _reopened(tag: String, had: Dictionary, letter: String) -> void:
+	## Rouvre une partie d'une ancienne version : rien n'a bougé, rien n'a disparu, et Aubin raconte ce qui est nouveau.
+	Jeu.state = Jeu._migrate(Jeu.state.duplicate(true))
+	Jeu.state.pos = [-7.6, -0.4]
+	await _start_state()
+	await pause(1.5)
+	await shot(tag + "_annonce")
+	var w: Dictionary = Jeu.monde
+	var gone := []
+	for s: String in ["arbres", "buissons", "rochers", "fleurs", "poses", "ponts", "batiments"]:
+		for id: String in had[s]:
+			var at := Vector2(had[s][id].x, had[s][id].z)
+			if not w[s].has(id) and s in Village.VERT and not id.contains("n") and range(9).any(func(k: int) -> bool:
+				var q := at + (Vector2.from_angle(k * TAU / 8.0) * 1.1 if k < 8 else Vector2.ZERO)
+				return main.data.zone(q.x, q.y) == IslandData.Zone.CHEMIN):
+				continue                     # il poussait tout seul, là où passe l'allée qui suit l'aéroport : il est dans la réserve
+			if not w[s].has(id) or id != "aeroport" and (w[s][id].x != had[s][id].x or w[s][id].z != had[s][id].z):
+				gone.append(s + " " + id)
+	# les cases gardent leur place dans le monde, même si leur numéro a changé
+	var off := (main.data.n - Monde.ANCIEN) / 2
+	for s: String in ["relief", "eau"]:
+		for k: String in had[s]:
+			if w[s].get("%d,%d" % [int(k.get_slice(",", 0)) + off, int(k.get_slice(",", 1)) + off]) != had[s][k]:
+				gone.append(s + " " + k)
+	await check("rien n'a bouge, rien n'a disparu %s" % str(gone.slice(0, 4)), gone.is_empty())
+	await check("Aubin l'ecrit", Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.titre == letter))
+
+
+func _raise_there(tag: String, at: Vector2) -> void:
+	## Un vrai chantier à cet endroit, du choix de la place au bâtiment ouvert.
+	await view(at + Vector2(0, 6.0), 0.0, 13.0, 0.5)
 	for m: String in Db.batiments.remise.mat:
 		Jeu.add_stock(m, int(Db.batiments.remise.mat[m]))
 	Ouvrages.pace = 0.002
-	var c := main.batiments.suggest("remise", Vector2(46.0, -26.0), 0.0)
-	await check("la mairie accepte la plaine de l'est", main.batiments.check("remise", c.x, c.y, 0.0) == "" and c.y < -18.0)
+	var c := main.batiments.suggest("remise", at, 0.0)
+	await check("la mairie accepte cet endroit (%.0f, %.0f)" % [c.x, c.y], main.batiments.check("remise", c.x, c.y, 0.0) == "" and c.distance_to(at) < 12.0)
 	if await check("le mode construction s'ouvre", main.chantier.open("batiment")):
 		main.chantier.start_building("remise")
 		main.chantier._move_to(c)
 		await pause(0.5)
-		await shot("plaines_pose")
+		await shot(tag + "_pose")
 		await check("l'endroit convient %s" % main.chantier.ghost.get("why", ""), main.chantier.ghost.get("ok", false))
 		main.chantier.confirm()
 		await pause(0.3)
@@ -2618,28 +2639,80 @@ func e_plaines() -> void:
 	await check("bati", await wait(func(): return main.batiments.opened("remise") and not main.batiments.nodes.remise.work, 20.0))
 	Ouvrages.pace = 1.0
 	await view(c + Vector2(2.0, 7.0), 0.25, 14.0, 0.45)
-	await shot("plaines_batiment")
+	await shot(tag + "_batiment")
+
+
+const NORD := [
+	## Les terres de la 0.27 : nom, endroit, d'où regarder, distance, hauteur du regard.
+	["prairie", Vector2(2.0, -54.0), 0.0, 15.0, 0.40], ["prairie_ouest", Vector2(-50.0, -47.0), 0.7, 15.0, 0.42], ["prairie_est", Vector2(37.0, -50.0), -0.6, 15.0, 0.42],
+	["lac", Vector2(-31.0, -50.6), 0.0, 13.0, 0.46], ["bois", Vector2(46.0, -53.0), 0.3, 13.0, 0.40], ["plage_nord", Vector2(26.0, -68.0), 2.6, 15.0, 0.44], ["falaise", Vector2(8.0, -45.0), 3.1, 16.0, 0.34],
+	["cote_est", Vector2(80.0, -12.0), 1.2, 15.0, 0.44], ["cote_ouest", Vector2(-80.0, -12.0), -1.2, 15.0, 0.44], ["ancien_rivage", Vector2(60.0, -31.0), 0.8, 15.0, 0.44]]
+
+
+func e_prairie() -> void:
+	## 0.27 : une partie de la 0.26 s'ouvre sur l'île agrandie : la grande prairie derrière la falaise, son lac, son bois, et deux côtes plus larges.
+	## Rien n'a bougé ; on y va à pied, on y pêche, on y pose, on y bâtit, on la voit sur la carte, et le bateau en fait le tour.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	Jeu.state.eclats = Jeu.threshold(26)
+	Jeu.state.songes = 20000
+	Jeu.set_flag("rencontre_neree")
+	Jeu.set_flag("saut_du_bateau")
+	Jeu.state["vehicules"] = {"a": {"bateau": 1, "velo": 1}, "choix": "velo"}
+	if "canne" not in Jeu.state.outils:
+		Jeu.state.outils.append("canne")
+	var w: Dictionary = Jeu.monde
+	Ancien.cadre(w)
+	Monde.poser(w.poses, w, "banc", -46.0, -23.0, 0.0)
+	w.relief["64,120"] = 45                # une petite butte sur la plaine de l'ouest, telle que la 0.26 la gardait
+	w.relief["65,120"] = 45
+	w.batiments["aeroport"] = {"b": "aeroport", "x": 62.0, "z": -44.5, "r": 340.0, "v": 0, "j": 0}
+	Navigation.store().ou = [-62.0, -42.0, 0.0]      # et le bateau laissé là où il y a maintenant de l'herbe
+	await _reopened("prairie", w.duplicate(true), "Derrière la falaise")
+	w = Jeu.monde
+	var air: Dictionary = w.batiments.aeroport
+	await check("l'aeroport flotte toujours (en %.1f %.1f)" % [air.x, air.z], main.batiments._floats("aeroport", Vector2(air.x, air.z), deg_to_rad(air.r)))
+	await check("on y entre a pied", _reached(main.batiments.threshold("aeroport")))
+	var boat: Vector2 = main.sea.where()[0]
+	await check("le bateau est a l'eau (%s)" % boat, Navigation.deep(main.walk, boat, 0.4))
+	# à pied, du village à la prairie, par les deux côtés de la falaise
+	for p: Array in [["ouest", Vector2(-14.0, -1.0), Vector2(-46.0, -48.0), 0.5], ["est", Vector2(20.0, -4.0), Vector2(44.0, -47.0), -0.5]]:
+		main.player.teleport(main.walk.nearest_free(p[1]), Vector2(0, -1))
+		main.cam.yaw = p[3]
+		main.cam.snap()
+		await pause(0.3)
+		await check("par l'%s : on y va a pied" % p[0], await go_near(p[2], 1.2, 90.0))
+		await check("par l'%s : de l'herbe seche" % p[0], main.data.zone(main.player.pos2().x, main.player.pos2().y) == IslandData.Zone.HERBE)
+	await check("derriere la falaise, d'un bout a l'autre", await go_near(Vector2(-46.0, -46.0), 1.2, 90.0))
+	for v: Array in NORD:
+		await view(main.walk.nearest_free(v[1]), v[2], v[3], v[4])
+		await shot("nord_" + v[0])
+	# le lac : on y pêche, et l'on y boit
+	await check("au bord du lac", await go_near(Vector2(-31.0, -50.6), 1.5, 40.0))
+	await check("on peut y pecher", await wait(func(): return main.fishing.water != null, 6.0))
+	await check("un banc se pose au bord du lac", _place_out("banc", Vector2(-24.0, -50.0)) != "")
+	await _raise_there("prairie", Vector2(16.0, -54.0))
 	main._open_panel(CartePanel.new())
 	await pause(0.9)
-	await shot("plaines_carte")
+	await shot("prairie_carte")
 	await shut()
 	await wait(playing, 6.0)
-	# le tour en bateau, par les passes du nord
+	# le tour en bateau, entre la côte et les îlots
 	var S := main.sea
 	main.player.teleport(Vector2(main.places.pier.x, main.places.pier.y) + Vector2(-0.2, 9.2), Vector2(-1, 0.3))
 	await wait(func(): return main.current == S._boat_i, 8.0)
 	await steady()
 	await act()
 	if await check("a bord", await wait(func(): return main.player.floats() and playing(), 10.0)):
-		for q: Vector2 in [Vector2(-14, 60), Vector2(-40, 52), Vector2(-76, 40), Vector2(-84, 10), Vector2(-84, -26), Vector2(-76, -42), Vector2(-46, -50), Vector2(-14, -56), Vector2(14, -54), Vector2(44, -50), Vector2(76, -44), Vector2(85, -26), Vector2(85, 12), Vector2(76, 40), Vector2(36, 54), Vector2(2, 56)]:
+		for q: Vector2 in [Vector2(-14, 60), Vector2(-40, 52), Vector2(-76, 40), Vector2(-101, 12), Vector2(-104, -20), Vector2(-96, -54), Vector2(-82, -74), Vector2(-62, -79), Vector2(-34, -86), Vector2(0, -86), Vector2(34, -86), Vector2(62, -79), Vector2(84, -73), Vector2(98, -52), Vector2(104, -20), Vector2(101, 12), Vector2(76, 40), Vector2(36, 54), Vector2(2, 56)]:
 			if not await check("en bateau par %.0f, %.0f" % [q.x, q.y], await sail_to(q, 3.5, 40.0)):
 				break
-			if q.y < -48.0 and absf(q.x) > 40.0:
-				main.cam.yaw = PI
+			if q.x in [-96.0, -34.0, 34.0, 98.0]:
+				main.cam.yaw = atan2(q.x, q.y + 14.0)
 				main.cam.pitch = 0.5
 				main.cam.dist = 16.0
 				await pause(0.5)
-				await shot("plaines_mer_%s" % ("ouest" if q.x < 0.0 else "est"))
+				await shot("prairie_mer_%d" % int(q.x))
 		# le tour fini, on descend au ponton : la suite se passe à terre
 		var pier: Vector2 = main.places.pier
 		await _float_at(pier + Vector2(-5.5, 15.0), Vector2(0.4, -1))

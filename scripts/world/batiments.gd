@@ -761,7 +761,7 @@ func _check_sea(b: String, c: Vector2, yaw: float, ignore := "") -> String:
 		for i in n + 1:
 			for j in m + 1:
 				var q := local2(c, yaw, z[0].x + z[1].x * (2.0 * i / n - 1.0), z[0].y + z[1].y * (2.0 * j / m - 1.0))
-				if absf(q.x) > 78.5 or absf(q.y) > 78.5:
+				if maxf(absf(q.x), absf(q.y)) > world.data.size * 0.5 - 1.5:
 					return "C'est trop loin de l'île"
 				if not _sea(q):
 					return "Il faut de l'eau tout autour : cherche une côte plus droite"
@@ -824,16 +824,19 @@ func berth(b: String, p: Vector2, ignore := "") -> Dictionary:
 	return first
 
 
+const MILIEU := Vector2(0.0, -14.0)  ## le milieu des terres de l'île
+
+
 func suggest_sea(b: String, around: Vector2) -> Dictionary:
 	## La bonne place la plus proche, tout le long de la côte.
 	var spots := []
-	for k in 60:
-		var d := Vector2.from_angle(k * TAU / 60.0) * Vector2(1.55, 1.0)
-		var t := 58.0
-		while t > 4.0 and _sea(d * t):
+	for k in 90:
+		var d := Vector2.from_angle(k * TAU / 90.0) * Vector2(1.45, 1.0)
+		var t := 72.0
+		while t > 4.0 and _sea(MILIEU + d * t):
 			t -= 1.0
 		if t > 4.0:
-			spots.append(d * t)
+			spots.append(MILIEU + d * t)
 	spots.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_to(around) < q.distance_to(around))
 	for p: Vector2 in spots:
 		var o := berth(b, p)
@@ -863,7 +866,7 @@ func _port_sea(id: String, o: Dictionary) -> String:
 		for i: int in step.x + 1:
 			for j: int in step.y + 1:
 				var q := Places.from(o, sea[0] + Vector2(sea[1].x * (2.0 * i / step.x - 1.0), sea[1].y * (2.0 * j / step.y - 1.0)))
-				if absf(q.x) > 92.0 or absf(q.y) > 92.0:
+				if maxf(absf(q.x), absf(q.y)) > world.data.size * 0.5 - 1.5:
 					return TROP_LOIN
 				if world.data.height(q.x, q.y) > -0.30:
 					return "Il faut assez d'eau devant pour %s" % ("le paquebot" if id == "quai" else "les bateaux")

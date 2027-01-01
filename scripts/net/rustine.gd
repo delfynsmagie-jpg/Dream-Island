@@ -205,21 +205,21 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 		"batiments":
 			if not v is Dictionary or not v.get("b") is String or not Db.batiments.has(v.b) or not Db.points.has(v.b) and v.b != "maison":
 				return null
-			var b := {"b": String(v.b), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "j": Protocole.num(v.get("j"), 0, 999999)}
+			var b := {"b": String(v.b), "x": Protocole.metre(v.get("x")), "z": Protocole.metre(v.get("z")), "r": Protocole.real(v.get("r"), -720, 720), "j": Protocole.num(v.get("j"), 0, 999999)}
 			if v.has("v"):
 				b["v"] = Protocole.num(v.v, 0, 63)
 			var g := Protocole.list(v.get("g"), 2)
 			if g.size() == 2:
-				b["g"] = [Protocole.real(g[0], -80, 80), Protocole.real(g[1], -80, 80)]      # pied de la passerelle d'un ouvrage en mer
+				b["g"] = [Protocole.metre(g[0]), Protocole.metre(g[1])]      # pied de la passerelle d'un ouvrage en mer
 			return _works(v, b)
 		"ponts":
 			if not v is Dictionary or not v.get("s") is String or not Terrain.is_bridge(v.s):
 				return null
-			return _works(v, {"s": String(v.s), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "l": Protocole.real(v.get("l"), 1, 30, 4), "y": Protocole.real(v.get("y"), -3, 20)})
+			return _works(v, {"s": String(v.s), "x": Protocole.metre(v.get("x")), "z": Protocole.metre(v.get("z")), "r": Protocole.real(v.get("r"), -720, 720), "l": Protocole.real(v.get("l"), 1, 30, 4), "y": Protocole.real(v.get("y"), -3, 20)})
 		"reperes":
 			if not v is Dictionary or not k in Places.REPERES:
 				return null
-			return {"x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720)}
+			return {"x": Protocole.metre(v.get("x")), "z": Protocole.metre(v.get("z")), "r": Protocole.real(v.get("r"), -720, 720)}
 		"maison":
 			if k == "niveau":
 				return Protocole.num(v, 1, 9, 1)
@@ -237,19 +237,19 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 			var o := {"etat": v.etat if v.get("etat") in ["tente", "installe"] else ""}
 			var t := Protocole.list(v.get("place"), 3)
 			if t.size() == 3:
-				o["place"] = [Protocole.real(t[0], -80, 80), Protocole.real(t[1], -80, 80), Protocole.real(t[2], -720, 720)]
+				o["place"] = [Protocole.metre(t[0]), Protocole.metre(t[1]), Protocole.real(t[2], -720, 720)]
 			return o
 		"sol":
 			var a := Protocole.list(v, 4)
 			var slot := k.split(":")
 			if a.size() != 4 or not a[0] is String or not Db.items.has(a[0]) or not Db.items[a[0]].has("glb") or slot.size() != 2 or not slot[0] in SLOTS or not slot[1].is_valid_int():
 				return null
-			return [String(a[0]), Protocole.real(a[1], -80, 80), Protocole.real(a[2], -80, 80), Protocole.real(a[3], -10, 10)]
+			return [String(a[0]), Protocole.metre(a[1]), Protocole.metre(a[2]), Protocole.real(a[3], -10, 10)]
 		"fentes":
 			var a := Protocole.list(v, 3)
 			if a.size() < 2 or not k.is_valid_int():
 				return null
-			var at := [Protocole.real(a[0], -80, 80), Protocole.real(a[1], -80, 80)]
+			var at := [Protocole.metre(a[0]), Protocole.metre(a[1])]
 			return at if a.size() == 2 else at + [1]
 		"fete":
 			return record("poses", k, v)
@@ -266,7 +266,7 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 	## Un élément remis au propre, ou rien s'il n'est pas recevable.
 	if s in CELLS:
 		var c := k.split(",")
-		if c.size() != 2 or not c[0].is_valid_int() or not c[1].is_valid_int() or int(c[0]) < 0 or int(c[1]) < 0 or int(c[0]) > 320 or int(c[1]) > 320 or not (v is int or v is float):
+		if c.size() != 2 or not c[0].is_valid_int() or not c[1].is_valid_int() or int(c[0]) < 0 or int(c[1]) < 0 or maxi(int(c[0]), int(c[1])) >= int(Db.ile.n) or not (v is int or v is float):
 			return null
 		return Protocole.num(v, 0, 63) if s == "chemins" else Protocole.num(v, -900, 1500)
 	if s == "maison" and k.begins_with("dessin:"):
@@ -302,7 +302,7 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 		if c.size() != 2 or c[0] == "" or c[0].length() > 20 or not c[0].is_valid_identifier() or not c[1].is_valid_int() or int(c[1]) < 0 or int(c[1]) > 9:
 			return null
 		return Ferme.clean(v)
-	var o := {"x": snappedf(Protocole.real(v.get("x"), -80.0, 80.0), 0.01), "z": snappedf(Protocole.real(v.get("z"), -80.0, 80.0), 0.01)}
+	var o := {"x": snappedf(Protocole.metre(v.get("x")), 0.01), "z": snappedf(Protocole.metre(v.get("z")), 0.01)}
 	match s:
 		"arbres", "buissons", "rochers":
 			if not v.get("t") in KINDS[s]:

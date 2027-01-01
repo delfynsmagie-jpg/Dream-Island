@@ -213,7 +213,7 @@ def finish(ms, **k):
 def main():
     t = np.concatenate([f() for f in MOTIFS]); Image.fromarray((np.clip(t, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(os.path.join(ROOT, "assets/textures/chemins.png")); print("motifs", t.shape)
     print(save_static(os.path.join(ROOT, "assets/models/terrain.glb"), {"pont_bois": finish(pont_bois(), wall=True), "pont_pierre": finish(pont_pierre(), wall=True), "pont_lune": finish(pont_lune(), wall=True), "parcelle": finish(parcelle(False)), "parcelle_humide": finish(parcelle(True))}))
-    H_ = np.fromfile(os.path.join(ROOT, "data/ile_relief.bin"), "<f4").reshape(321, 321); occ = np.clip(1 - np.clip(ndi.gaussian_filter(H_, 5) - H_, 0, 1.2) * 0.42, 0.45, 1); (occ * 255 + 0.5).astype(np.uint8).tofile(os.path.join(ROOT, "data/ile_ao.bin"))
+    H_ = np.fromfile(os.path.join(ROOT, "data/ile_relief.bin"), "<f4"); H_ = H_.reshape((int(round(len(H_) ** 0.5)),) * 2); occ = np.clip(1 - np.clip(ndi.gaussian_filter(H_, 5) - H_, 0, 1.2) * 0.42, 0.45, 1); (occ * 255 + 0.5).astype(np.uint8).tofile(os.path.join(ROOT, "data/ile_ao.bin"))
 
 
 if __name__ == "__main__":

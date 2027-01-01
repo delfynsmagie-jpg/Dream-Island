@@ -16,6 +16,6 @@ void fragment() {
 	float t = TIME * 0.10 + phase;
 	float plis = 0.55 + 0.45 * sin(UV.x * 46.0 + sin(UV.x * 13.0 + t * 3.0) * 2.4 + t * 4.0);
 	float souffle = 0.60 + 0.40 * sin(UV.x * 6.0 - t * 5.0);
-	float a = plis * souffle * smoothstep(0.0, 0.10, UV.y) * pow(1.0 - UV.y, 1.5) * smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);
+	float a = plis * souffle * smoothstep(0.0, 0.10, UV.y) * pow(clamp(1.0 - UV.y, 0.0, 1.0), 1.5) * smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);
 	ALBEDO = mix(bas.rgb, haut.rgb, smoothstep(0.05, 0.75, UV.y)) * a * mix(0.05, 0.62, night);
 }

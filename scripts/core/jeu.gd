@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 9
+const VERSION := 10
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_ALL := 30                ## à ce niveau, tout est débloqué. Il n'y a pas de dernier niveau : la suite est sans fin
@@ -499,8 +499,12 @@ func _migrate(d: Dictionary) -> Dictionary:
 		d.eclats = mini(80, picked + Reparer.num(Reparer.box(d.get("friends")).get("aubin"), 0))
 	d.version = ver
 	_fill(d, base)
+	for k: String in base:
+		if base[k] is int and d[k] is float:
+			d[k] = int(clampf(d[k], -1.0e9, 1.0e9))      # un nombre démesuré
 	if not d.get("world") is Dictionary:
 		d.world = Monde.nouveau(1)
+	Monde.recadrer(d.world)              # 0.27 : avant tout le reste, qui lit le terrain case par case
 	_fill(d.world, Monde.vide(1))
 	Reparer.mend(d)
 	# un objet inconnu (fichier bricolé, objet retiré du jeu) bloquerait le sac ou la réserve
@@ -514,8 +518,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 		for l in range(1, LEVEL_ALL + 1):
 			if int(d.eclats) >= _short(l):
 				lv = l
-		for id: String in Db.secretes:
-			if not Db.items[id].has("saison") and lv >= int(Db.recettes[id].niv) and not d.recettes.has(id):
+		for id: String in Db.secretes:       # un objet secret peut ne pas se fabriquer du tout
+			if Db.recettes.has(id) and not Db.items[id].has("saison") and lv >= int(Db.recettes[id].niv) and not d.recettes.has(id):
 				d.recettes.append(id)
 		_give_bench(d)
 		if d.get("started", false):
@@ -538,6 +542,10 @@ func _migrate(d: Dictionary) -> Dictionary:
 		Monde.elargir(d.world)           # 0.25 : deux plaines de plus au nord de l'île
 		if d.get("started", false):
 			d.flags["ile_nord"] = 1
+	if not d.world.has("large"):
+		Monde.etendre(d.world)           # 0.27 : la prairie du nord, son lac, et les deux côtes
+		if d.get("started", false):
+			d.flags["ile_large"] = 1
 	if not d.world.has("nu"):
 		# 0.27 : plus aucun décor ajouté par le jeu, et tous les bâtiments se déplacent
 		var was := Village.common(d.world)

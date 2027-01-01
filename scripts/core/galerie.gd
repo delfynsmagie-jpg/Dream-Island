@@ -341,7 +341,7 @@ static func undress(look: Dictionary) -> void:
 	## Enlève d'une tenue ce qui n'est pas (ou plus) à nous.
 	for slot: String in Avatar.SLOTS:
 		var w: Variant = look.get(slot)
-		if w is Array and w.size() == 2 and Db.wardrobe_item(String(w[0])).has("galerie") and not has_look(String(w[0])):
+		if w is Array and w.size() == 2 and w[0] is String and Db.wardrobe_item(w[0]).has("galerie") and not has_look(w[0]):
 			look[slot] = {"top": ["tee", 0], "bottom": ["jogging", 0], "shoes": ["baskets", 0]}.get(slot, [])
 	var cuts: Array = Db.wardrobe.hair
 	var h: Dictionary = cuts[clampi(int(look.get("hair", 0)), 0, cuts.size() - 1)]

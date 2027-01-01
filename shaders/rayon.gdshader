@@ -6,7 +6,7 @@ uniform float force = 1.0;
 uniform float longueur = 1.0;
 
 void fragment() {
-	float t = abs(UV.x - 0.5) * 2.0;
+	float t = min(abs(UV.x - 0.5) * 2.0, 1.0);
 	float coeur = 1.0 - smoothstep(0.0, 0.28, t);
 	float halo = pow(1.0 - t, 2.2);
 	float vie = 0.86 + 0.14 * sin(TIME * 3.0 - UV.y * longueur * 5.0);

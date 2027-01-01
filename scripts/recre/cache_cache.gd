@@ -892,7 +892,7 @@ func hears(from: int, d: Dictionary) -> void:
 					count = maxf(c, 0.01)
 				var p := Protocole.list(d.get("p"), 2)
 				if seeker and p.size() == 2:
-					seeker.job["p"] = Vector2(Protocole.real(p[0], -80, 80), Protocole.real(p[1], -80, 80))
+					seeker.job["p"] = Vector2(Protocole.metre(p[0]), Protocole.metre(p[1]))
 					seeker.job["s"] = Protocole.text(d.get("s"), 10)
 					if seeker.job.s != "court":
 						spying = false
@@ -917,7 +917,7 @@ func hears(from: int, d: Dictionary) -> void:
 		"or":
 			var p := Protocole.list(d.get("p"), 2)
 			if not boss and p.size() == 2:
-				_show_gold(Protocole.num(d.get("n"), 0, 999), Vector2(Protocole.real(p[0], -80, 80), Protocole.real(p[1], -80, 80)))
+				_show_gold(Protocole.num(d.get("n"), 0, 999), Vector2(Protocole.metre(p[0]), Protocole.metre(p[1])))
 		"prise":
 			for g in _golds.duplicate():
 				if int(g.id) == Protocole.num(d.get("n"), 0, 999, -1):

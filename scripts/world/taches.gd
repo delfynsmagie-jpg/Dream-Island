@@ -4,7 +4,7 @@ extends Node3D
 ## Ce qui ne bouge pas est dessiné dans une petite image que le sol consulte ; chaque personnage a sa propre tache.
 
 const PX := 4.0                      ## points de l'image par mètre
-const SPAN := 160.0
+var _span := 160.0                   ## côté du terrain, en mètres
 const BORD := 0.42                   ## largeur du fondu, en mètres
 const FORCE := 1.0
 
@@ -84,7 +84,11 @@ func _process(delta: float) -> void:
 # --- ce qui ne bouge pas ------------------------------------------------------------------------------
 
 func draw_ground() -> void:
-	var n := int(SPAN * PX)
+	_span = main.data.size
+	var n := int(_span * PX)
+	if _im != null and _im.get_width() != n:
+		_im = null                       # une autre île, plus grande ou plus petite
+		_tex = null
 	if _im == null:
 		_im = Image.create(n, n, false, Image.FORMAT_LA8)
 	_im.fill(Color.WHITE)
@@ -112,7 +116,7 @@ func _stamp(at: Vector2, half: Vector2, rot: float, disc: bool, dark: float, fad
 	if s == null:
 		s = _make(h, a, disc, dark, fade)
 		_stamps[key] = s
-	var p := (at + Vector2.ONE * SPAN * 0.5) * PX - Vector2(s.get_size()) * 0.5
+	var p := (at + Vector2.ONE * _span * 0.5) * PX - Vector2(s.get_size()) * 0.5
 	_im.blend_rect(s, Rect2i(Vector2i.ZERO, s.get_size()), Vector2i(p.round()))
 
 
