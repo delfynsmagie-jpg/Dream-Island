@@ -154,7 +154,7 @@ func _copies() -> void:
 	if Jeu.has_save and not Jeu.away():
 		var c := Bouton.pill("Copier ma partie", Style.MENTHE, "copier", 26)
 		c.pressed.connect(func() -> void:
-			var n := "living-lands_%s_jour%d.ile" % [String(Jeu.state.name).to_lower().validate_filename().replace(" ", "-"), int(Jeu.state.day)]
+			var n := "living-lands_%s_jour%d.ile" % [String(Jeu.state.name).to_lower().validate_filename().replace(" ", "-"), Jeu.days_here()]
 			Fichiers.save_as(n, Jeu.export_bytes(), "*.ile;Partie;application/octet-stream", say.bind(_list.get_node("Reponse"))))
 		_list.add_child(c)
 	if not in_game:
@@ -382,7 +382,7 @@ static func report() -> String:
 	var s := DisplayServer.window_get_size()
 	return "\n".join(["%s %s" % [Style.game_name(), ProjectSettings.get_setting("application/config/version")], "%s %s, %s" % [OS.get_name(), OS.get_version(), OS.get_model_name()], "%s, %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()],
 		"écran %d x %d, qualité %s%s, %d images par seconde demandées, %d obtenues" % [s.x, s.y, Settings.QUALITY_NAMES[int(Settings.get_v("quality"))], " (automatique)" if Settings.get_v("quality_auto") else "", int(Settings.get_v("fps")), int(Engine.get_frames_per_second())],
-		"mémoire %d Mo, jour %d, niveau %d" % [OS.get_static_memory_usage() / 1048576, int(Jeu.state.day), Jeu.level()]])
+		"mémoire %d Mo, jour %d, niveau %d" % [OS.get_static_memory_usage() / 1048576, Jeu.days_here(), Jeu.level()]])
 
 
 static func licences() -> String:

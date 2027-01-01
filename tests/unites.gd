@@ -1638,6 +1638,17 @@ func t_mois() -> void:
 	p.queue_free()
 
 
+func t_vrais_jours() -> void:
+	## Le titre, le profil et les autres parties montrent de vrais jours, jamais les demi-heures que l'île a vécues.
+	Jeu.state.name = "Mika"
+	Jeu.state.day = 108
+	Jeu.state.created = Time.get_datetime_string_from_unix_time((AVRIL - 10) * 86400 + 18 * 3600)
+	check("onze jours, pas cent huit (%d)" % Jeu.days_here(), Jeu.days_here() == 11)
+	check("le profil dit la meme chose", ProfilPanel.summary().any(func(l: Array) -> bool: return l[1] == "Jours passés ici" and l[2] == "11"))
+	for f: String in ["titre", "reglages", "amis_panel"]:
+		check("%s ne montre pas les demi-heures" % f, "Jeu.state.day" not in FileAccess.get_file_as_string("res://scripts/ui/%s.gd" % f))
+
+
 func t_doubles() -> void:
 	## Une page n'est jamais à deux endroits : ni dans le carnet et le téléphone, ni dans l'un d'eux et sur un bouton toujours à l'écran.
 	var all := ["quetes", "succes", "collections", "recettes", "potager", "animaux", "habitants", "profil", "messages", "appels", "nouvelles", "evenements", "amis", "photo", "album", "meteo", "codes"]

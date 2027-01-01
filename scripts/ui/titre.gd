@@ -36,7 +36,7 @@ func _ready() -> void:
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_box)
 	if Jeu.has_save:
-		var c := Bouton.pill("Solo  ·  %s, jour %d" % [Jeu.state.name, int(Jeu.state.day)], Style.CORAIL, "ile" if ResourceLoader.exists("res://assets/icons/ile.png") else "soleil", 34)
+		var c := Bouton.pill("Solo  ·  %s, jour %d" % [Jeu.state.name, Jeu.days_here()], Style.CORAIL, "ile" if ResourceLoader.exists("res://assets/icons/ile.png") else "soleil", 34)
 		c.name = "Continuer"
 		c.sound = "ui_valider"
 		c.pressed.connect(func() -> void: _leave(resume))

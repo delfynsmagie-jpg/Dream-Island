@@ -248,7 +248,8 @@ func read_clock() -> void:
 
 
 func days_here() -> int:
-	## Vrais jours écoulés depuis le premier matin de cette partie, aujourd'hui compris.
+	## Vrais jours écoulés depuis le premier matin de cette partie, aujourd'hui compris. À ne pas confondre avec « state.day », qui compte
+	## les demi-heures de l'île (voir Clock) et ne se montre jamais.
 	var born := String(state.created).left(19)
 	if born == "":
 		return 1
@@ -282,7 +283,7 @@ func peek(s: String) -> Dictionary:
 	slot = s
 	var out := {}
 	if load_game():
-		out = {"day": int(state.day), "name": state.name, "salon": state.get("salon", {}), "vu": int(state.get("vu", 0)), "creatif": state.world.has("creatif"),
+		out = {"day": days_here(), "name": state.name, "salon": state.get("salon", {}), "vu": int(state.get("vu", 0)), "creatif": state.world.has("creatif"),
 			"ile": String(state.world.get("nom", "")) if String(state.world.get("nom", "")) != "" else "L'île " + Style.de(String(state.get("salon", {}).get("par", state.name)))}
 	slot = was
 	state = here
