@@ -2396,23 +2396,6 @@ func ami_jeux() -> void:
 
 # --- un jeu interrompu : rien ne doit rester en travers -----------------------------------------------------------------------------------
 
-func _unlike(a: Variant, b: Variant) -> void:
-	## Écrit dans le journal ce qui distingue deux relevés de l'île.
-	var x: Variant = JSON.parse_string(a) if a is String else a
-	var y: Variant = JSON.parse_string(b) if b is String else b
-	if not x is Dictionary or not y is Dictionary:
-		log_line("releves : %s / %s" % [str(a).left(200), str(b).left(200)])
-		return
-	for k: Variant in x:
-		if not y.has(k):
-			log_line("   parti : %s %s" % [k, x[k]])
-		elif JSON.stringify(x[k]) != JSON.stringify(y[k]):
-			log_line("   change : %s %s -> %s" % [k, x[k], y[k]])
-	for k: Variant in y:
-		if not x.has(k):
-			log_line("   en plus : %s %s" % [k, y[k]])
-
-
 func hote_arret() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
@@ -7082,6 +7065,8 @@ func ami_petits() -> void:
 	for k in PETITS.size():
 		if not _asked_for(PETITS[k][0]):
 			continue
+		if PETITS[k][0] == "minuit":
+			Jeu.state.minuit["jour"] = Clock.today()      # sa lumière est déjà passée cette nuit, donc éteinte chez elle : elle part quand même avec Mika
 		await _little_game(PETITS[k][0], PETITS[k][1], k % 2 == 1, 120)
 		flag("b_%d" % k)
 		await until("a_%d" % k, 120.0)

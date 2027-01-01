@@ -12,6 +12,7 @@ var main: Main
 var L := {}
 var suns := {}                       ## soleil_1… -> {node, face, rays, up, base}
 var heart := {}                      ## le Grand Soleil
+var _mass := {}                      ## sa place dans l'air, sa couronne comprise : elle tourne avec lui (voir _masses)
 var trees := {}                      ## numéro -> Node3D
 var crystals := {}
 var whale: Node3D
@@ -398,14 +399,19 @@ func _masses() -> void:
 		var r := maxf(ball.size.x, ball.size.y) * 0.5 * float(l[4])
 		var mid: float = l[0].base.y - g.y + float(l[5]) + ball.get_center().y * float(l[4])
 		var vol := []
-		for k in ceili((mid + r) / 0.30):
+		# éveillé, le Grand Soleil porte sa couronne de rayons : un grand disque plat, debout autour de lui
+		var ring := Modeles.mesh(FICHIER, "couronne").get_aabb().size.x * 0.5 * float(l[4]) if is_same(l[0], heart) and heart.eveil else 0.0
+		for k in ceili((mid + maxf(r, ring)) / 0.30):
 			var y := (k + 0.5) * 0.30
 			var wide: float = l[2] if y < float(l[3]) else (sqrt(r * r - (y - mid) * (y - mid)) if absf(y - mid) < r else 0.0)
+			var half := sqrt(ring * ring - (y - mid) * (y - mid)) if absf(y - mid) < ring else 0.0
 			var row := []
-			row.resize(16)
-			row.fill(wide * 100.0)
+			for a in 16:
+				var way := Vector2.from_angle(a / 16.0 * TAU).abs()
+				row.append(maxf(wide, minf(half / maxf(way.x, 0.05), 0.35 / maxf(way.y, 0.05))) * 100.0)
 			vol.append(row)
-		out.append({"vol": vol, "at": g, "cos": 1.0, "sin": 0.0, "large": maxf(float(l[2]), r), "noeud": l[0].node})
+		out.append({"vol": vol, "at": g, "cos": 1.0, "sin": 0.0, "large": maxf(float(l[2]), maxf(r, ring)), "noeud": l[0].node})
+	_mass = out[0]
 	main.batiments.others.assign(out)
 
 
@@ -601,6 +607,9 @@ func _process(delta: float) -> void:
 	var h: Node3D = heart.node
 	h.position = heart.base + Vector3(0, float(heart.haut) + sin(_t * 0.8) * (0.16 if heart.eveil else 0.05), 0)
 	h.rotation.y = lerp_angle(h.rotation.y, clampf(atan2(eye.x - h.position.x, eye.z - h.position.z), -1.2, 1.2) if heart.eveil else 0.0, 1.0 - exp(-delta * 1.2))
+	if not _mass.is_empty():
+		_mass.cos = cos(h.rotation.y)
+		_mass.sin = sin(h.rotation.y)
 	heart.orbite.rotation.y = _t * (0.5 if heart.eveil else 0.10)
 	heart.couronne.rotation.z = _t * 0.12
 	# la baleine

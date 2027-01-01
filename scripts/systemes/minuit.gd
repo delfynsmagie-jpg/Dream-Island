@@ -299,9 +299,11 @@ func act(i: Interactable) -> bool:
 func play_together() -> void:
 	## Mes amis y vont aussi : si la lumière ne m'a pas encore emporté, elle me prend là où je suis.
 	if not place() is GrandeCage:
-		if step != "" or not shining():
+		if step != "":
 			main.duel.quit()
 			return
+		# la mienne n'est pas encore allumée, ou elle s'est éteinte après ma visite de cette nuit : je pars quand même avec eux, et je reviens ici
+		var from := spot if shining() else main.player.pos2()
 		step = "monte"
 		main.mode = Main.Mode.CINEMATIQUE
 		main._busy = true
@@ -313,7 +315,7 @@ func play_together() -> void:
 		await main.voile.close(0.6)
 		mine().jour = Clock.today()
 		Jeu.stat("nuits")
-		main._gate = [spot, Vector2(0, 1)]
+		main._gate = [from, Vector2(0, 1)]
 		main._enter_room_now(LIEU)
 		await main._frames(2)
 		await main.voile.open(0.5)

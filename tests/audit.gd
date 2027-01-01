@@ -19,7 +19,7 @@ func _ready() -> void:
 	Themes.force = "aucun"
 	Fichiers.muted = true
 	alone = true
-	Relais.apart = 9990
+	Relais.apart = 10000 + randi() % 80000
 	var what := "boutons"
 	var only_ := ""
 	for a in OS.get_cmdline_user_args():

@@ -284,16 +284,34 @@ func plane(box: Rect2) -> Dictionary:
 			for a in range(-3, 4):
 				for b in range(-3, 4):
 					near[k + b * data.n + a] = true
-	if near.is_empty():
-		return {"relief": {}, "eau": {}}
-	var r := Rabot.clean(data, _water0, near, COTE, 12, _planted)
-	var next := {}
-	var wet := {}
-	for k: int in r.sol:
-		next[Vector2i(k % data.n, k / data.n)] = r.sol[k]
-	for k: int in r.eau:
-		wet[Vector2i(k % data.n, k / data.n)] = r.eau[k]
-	return _apply(next, wet)
+	var out := {"relief": {}, "eau": {}}
+	for tour in 4:
+		if near.is_empty():
+			break
+		var r := Rabot.clean(data, _water0, near, COTE, 12, _planted)
+		var next := {}
+		var wet := {}
+		for k: int in r.sol:
+			next[Vector2i(k % data.n, k / data.n)] = r.sol[k]
+		for k: int in r.eau:
+			wet[Vector2i(k % data.n, k / data.n)] = r.eau[k]
+		var old := _apply(next, wet)
+		for w: String in old:
+			for key: String in old[w]:
+				if not out[w].has(key):
+					out[w][key] = old[w][key]
+		# ce qui vient de changer tout au bord de ce que l'on regardait laissait un trou, ou de l'eau en l'air, un pas plus loin : on y regarde aussi
+		var more := {}
+		for w: Dictionary in [old.relief, old.eau]:
+			for key: String in w:
+				var k := _index(key)
+				if near.has(k + 2) and near.has(k - 2) and near.has(k + data.n * 2) and near.has(k - data.n * 2):
+					continue
+				for a in range(-3, 4):
+					for b in range(-3, 4):
+						more[k + b * data.n + a] = true
+		near = more
+	return out
 
 
 # --- repères ------------------------------------------------------------------------------------------

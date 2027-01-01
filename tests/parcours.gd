@@ -107,7 +107,7 @@ func _ready() -> void:
 			steps = ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut"]      # l'iPhone virtuel dessine sans carte graphique
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
-	Relais.apart = 9991                  # quoi qu'il arrive, un essai ne va pas dans la ville des vrais joueurs
+	Relais.apart = 10000 + randi() % 80000      # chaque essai a sa ville à lui : il n'y croise ni vrais joueurs, ni les autres téléphones d'essai du même moment
 	Jeu.erase()
 	if apart:
 		Settings.set_v("ville_multi", false)
@@ -455,6 +455,23 @@ func shut() -> bool:
 		if button(func(b): return b.icon == Style.icon("fermer")) != null:
 			await press_icon("fermer")
 	return playing()
+
+
+func _unlike(a: Variant, b: Variant) -> void:
+	## Écrit dans le journal ce qui distingue deux relevés de l'île.
+	var x: Variant = JSON.parse_string(a) if a is String else a
+	var y: Variant = JSON.parse_string(b) if b is String else b
+	if not x is Dictionary or not y is Dictionary:
+		log_line("releves : %s / %s" % [str(a).left(200), str(b).left(200)])
+		return
+	for k: Variant in x:
+		if not y.has(k):
+			log_line("   parti : %s %s" % [k, x[k]])
+		elif JSON.stringify(x[k]) != JSON.stringify(y[k]):
+			log_line("   change : %s %s -> %s" % [k, x[k], y[k]])
+	for k: Variant in y:
+		if not x.has(k):
+			log_line("   en plus : %s %s" % [k, y[k]])
 
 
 func press_node(b: Control) -> void:
@@ -6042,7 +6059,9 @@ func e_vraies_fetes() -> void:
 	await wait(playing, 8.0)
 	Saison.force_meteo = "soleil"
 	on_day(AVRIL + 1, 14.0)
+	main.town._fold_camp()               # Aubin plie son campement quand il entre à la mairie : tout de suite, et pas au milieu de l'essai
 	var before := JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief)
+	var was := [Jeu.monde.poses.duplicate(true), Jeu.monde.arbres.duplicate(true), Jeu.monde.relief.duplicate(true)]
 	var door := main.batiments.threshold("maison")
 	var up := func(f: String) -> bool: return main.deco.theme == f and main.deco._root != null and main.deco._root.get_child_count() > 20
 	for fete: String in ["valentin", "carnaval", "juillet"]:
@@ -6101,7 +6120,9 @@ func e_vraies_fetes() -> void:
 	Themes.essai[1] = Time.get_ticks_msec()
 	main.deco._look = 0.0
 	await check("deux minutes plus tard, l'ile se rhabille", await wait(func(): return main.deco.theme == "", 10.0))
-	await check("et rien n'a bouge sur l'ile", before == JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief))
+	if not await check("et rien n'a bouge sur l'ile", before == JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief)):
+		for k in 3:
+			_unlike(was[k], [Jeu.monde.poses, Jeu.monde.arbres, Jeu.monde.relief][k])
 	# l'Avent
 	var A := main.avent
 	await check("en avril, pas de calendrier", A._root == null and Avent.left() == 0)
@@ -6554,6 +6575,7 @@ func e_reglages() -> void:
 	await shot("reglages_partie")
 	Jeu.state.songes = 4321
 	var alone := not Fichiers.ready_()
+	var copy := "living-lands_mika_jour%d.ile" % Jeu.days_here()      # le nom que le jeu donne à la copie
 	log_line("FENETRE enregistrer" if not alone else "pas de fenetre de fichiers ici : copie dans les documents")
 	await press_text("Copier ma partie")
 	await wait(func(): return _reply(p).begins_with("Enregistré"), 20.0 if alone else 240.0)
@@ -6567,7 +6589,7 @@ func e_reglages() -> void:
 	await pause(1.0)
 	p = await _settings_tab("Partie")
 	if alone:
-		var f := where.path_join("living-lands_mika_jour3.ile")
+		var f := where.path_join(copy)
 		var b := FileAccess.get_file_as_bytes(f)
 		DirAccess.remove_absolute(f)
 		await check("le fichier copie est complet", b.size() > 1000)
@@ -6576,7 +6598,7 @@ func e_reglages() -> void:
 	else:
 		await press_text("Reprendre une copie")
 		await pause(0.3)
-		log_line("FENETRE ouvrir living-lands_mika_jour3.ile")
+		log_line("FENETRE ouvrir " + copy)
 		await press_text("Remplacer")
 	await wait(func(): return Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321 and not main.voile.is_open(), 10.0 if alone else 240.0)
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 40.0)
@@ -8470,7 +8492,11 @@ func e_soleils() -> void:
 	await pause(1.6)
 	await shot("ciel_derriere_le_soleil")
 	var eye := main.cam.cam.global_position
-	await check("la camera ne passe pas a travers le Grand Soleil", not main.batiments.others.any(func(m: Dictionary) -> bool: return Batiments.holds(m, eye, 0.1)))
+	await check("la camera ne passe pas a travers le Grand Soleil", not main.batiments.others.any(func(m: Dictionary) -> bool: return Batiments.holds(m, eye, 0.1)) or main.batiments.degage.gone(main.clouds.decor.heart.node) >= 1.0)
+	await check("et sa couronne ne cache pas le joueur", main.batiments.degage.gone(main.clouds.decor.heart.node) >= 1.0)
+	await view(Vector2(float(c[0]), float(c[1]) + 6.0), 0.0, CameraRig.WALK, 0.40)
+	await pause(1.0)
+	await check("vu de devant, il est la tout entier", main.batiments.degage.gone(main.clouds.decor.heart.node) <= 0.0)
 
 
 func e_baleineau() -> void:
@@ -14675,10 +14701,12 @@ func _land_faults(area: Rect2) -> Array:
 				continue
 			var above := 0
 			var below := 0
+			var rim := false                 # au bord d'un lac : ce que l'on voit à côté, c'est l'eau, pas son fond
 			for o: int in near:
-				above += 1 if h - D.heights[k + o] > 0.45 else 0
+				above += 1 if h - maxf(D.heights[k + o], D.water[k + o]) > 0.45 else 0
+				rim = rim or D.water[k + o] > IslandData.SEC and absf(h - D.water[k + o]) < 0.30
 				below += 1 if D.heights[k + o] - h > 0.45 else 0
-			if above == 4 and not te._busy_spot(at) and not te._planted(k, false, h - 1.0):      # un objet, ou le coin d'une maison, garde son bout de terre
+			if (above == 4 or above == 3 and rim) and not te._busy_spot(at) and not te._planted(k, false, h - 1.0):      # un objet, ou le coin d'une maison, garde son bout de terre
 				out.append("pic en %s (%.2f)" % [at, h])
 			if below == 4 and D.water[k] <= IslandData.SEC and not te._planted(k, false, h + 1.0):      # sous une maison ou un pont, le sol garde sa hauteur
 				out.append("trou en %s (%.2f)" % [at, h])
@@ -14789,6 +14817,11 @@ func e_modeler_hasard() -> void:
 	var bugs := []
 	var slow := 0.0
 	var seen := {}
+	var spots := []                      # où regarder de près, à la fin
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("voir="):       # « voir=20.5,-33+1.5,-22.5 » : photographier aussi ces endroits-là
+			for s: String in a.trim_prefix("voir=").split("+"):
+				spots.append(Vector2(float(s.get_slice(",", 0)), float(s.get_slice(",", 1))))
 	for g in many:
 		var c := Vector2(rng.randf_range(-58.0, 58.0), rng.randf_range(-36.0, 27.0)) if rng.randf() < 0.5 else Vector2(rng.randf_range(-96.0, 96.0), rng.randf_range(-92.0, 27.0))      # les terres de la 0.27 aussi
 		var h0 := main.world.data.heights.duplicate()
@@ -14870,7 +14903,8 @@ func e_modeler_hasard() -> void:
 			log_line(bugs[-1])
 			var spot := (l2[0] as String).get_slice("(", 1).get_slice(")", 0).split(",")
 			if spot.size() == 2:
-				_land_map(Vector2(float(spot[0]), float(spot[1])), h0, w0)
+				spots.append(Vector2(float(spot[0]), float(spot[1])))
+				_land_map(spots[-1], h0, w0)
 	log_line("graine %d : %s ; refuses : %d ; au pire %.0f ms" % [seed_, done, refused, slow])
 	await pause(0.5)
 	main.terrain.finish()
@@ -14892,6 +14926,17 @@ func e_modeler_hasard() -> void:
 		far = maxf(far, absf(h1[k] - main.world.data.heights[k]))
 		wet = maxf(wet, absf(w1[k] - main.world.data.water[k]))
 	await check("graine %d : relue a l'identique (%.3f, %.3f)" % [seed_, far, wet], far < 0.012 and wet < 0.012)
+	for k in mini(spots.size(), 6):
+		var q: Vector2 = spots[k]
+		var g3 := Vector3(q.x, main.world.data.height(q.x, q.y), q.y)
+		main.player.teleport(Vector2(main.walk.nearest_free(q + Vector2(0, 7))), Vector2(0, -1))
+		for a in 4:
+			var d := Vector2.from_angle(a * PI * 0.5 + 0.6)
+			main.cam.set_shot(g3 + Vector3(d.x, 0.62, d.y) * 6.0, g3, 40.0)
+			main.cam.shot_now()
+			await pause(0.5)
+			await shot("defaut_%d_%d" % [k, a])
+		main.cam.clear_shot(true)
 	if relief0 == "":
 		log_line("rien")
 	Saison.force_meteo = ""

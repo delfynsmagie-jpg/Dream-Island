@@ -307,10 +307,10 @@ def r_neige():
     sol_ += sol(-6.2, 6.2, 9.2, dv + 1.0, "parquet", ("#B98A5E", "#AC7D52", "#C6986C"), 0.5, 9, ombre=0.0)
     ring_ = [La([(R - 0.05, 0.0), (R + 0.10, 0.10), (R + 0.42, 0.14), (R + 0.52, 0.02), (R + 0.52, -0.5)], 0, 0, 0, 0, OR, 96)]
     deco = list(ring_)
-    for q in np.linspace(0, 2 * PI, 17)[:-1]:                                # les reflets du verre : de fins arceaux, ouverts devant
-        if np.cos(q) > 0.62: continue
-        deco.append(Tu([(np.sin(q) * (R + 0.28) * np.sin(t), (R + 0.2) * 0.86 * np.cos(t) + 0.10, np.cos(q) * (R + 0.28) * np.sin(t)) for t in np.linspace(0.05, PI / 2, 20)], 0.045, 0, H("#DDF1FF"), 5, glow=0.35))
-    for y, k in ((2.6, 0.95), (5.2, 0.76)): deco.append(Tu([(np.sin(q) * (R + 0.28) * k, y, np.cos(q) * (R + 0.28) * k) for q in np.linspace(0.95, 2 * PI - 0.95, 57)], 0.030, 0, H("#DDF1FF"), 5, glow=0.3))
+    for q in np.linspace(0, 2 * PI, 25)[:-1]:                                # les reflets du verre : de fins arceaux, au fond seulement. Devant ou au-dessus, ils passaient entre la camera et les joueurs
+        if np.cos(q) > -0.20: continue
+        deco.append(Tu([(np.sin(q) * (R + 0.28) * np.sin(t), (R + 0.2) * 0.86 * np.cos(t) + 0.10, np.cos(q) * (R + 0.28) * np.sin(t)) for t in np.linspace(0.80, PI / 2, 14)], 0.036, 0, H("#DDF1FF"), 5, glow=0.35))
+    for y, k in ((2.6, 0.95), (4.9, 0.79)): deco.append(Tu([(np.sin(q) * (R + 0.28) * k, y, np.cos(q) * (R + 0.28) * k) for q in np.linspace(1.80, 2 * PI - 1.80, 41)], 0.026, 0, H("#DDF1FF"), 5, glow=0.3))
     obst = []                                                                # ce qui abrite : un bonhomme geant, des sapins, des congeres
     deco += pose(bonhomme(2.7), T(0, 0, -0.2)); obst.append([0, -0.2, 0.78])
     for x, z, k in ((-4.2, -4.6, 1.35), (4.2, -4.6, 1.35), (-4.4, 4.0, 1.2), (4.4, 4.0, 1.2), (-7.6, -2.6, 1.5), (7.6, -2.6, 1.5), (0, -7.4, 1.7), (-1.6, -8.2, 1.2), (1.7, -8.3, 1.25)): deco += pose(sapin(k), T(x, 0, z) @ Ry(x * 30)); obst.append([x, z, 0.50 * k])

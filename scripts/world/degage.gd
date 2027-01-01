@@ -7,9 +7,9 @@ extends RefCounted
 
 const FOND := 0.22                   ## secondes pour s'en aller, ou pour revenir
 const PRES := 4.6                    ## au-delà de cette distance de l'objectif, un bâtiment ne gêne plus la vue : il cache seulement ce qui est derrière lui
-const MOITIE := 4                    ## ou s'il prend autant de ces huit endroits de l'image, la moitié
+const MOITIE := 3                    ## ou s'il prend autant de ces huit endroits de l'image : un toit qui remplit le bas de l'écran gêne déjà
 const COINS: Array[Vector2] = [Vector2(-0.80, -0.62), Vector2(-0.36, -0.62), Vector2(0.36, -0.62), Vector2(0.80, -0.62), Vector2(-0.80, 0.10), Vector2(-0.36, 0.10), Vector2(0.36, 0.10), Vector2(0.80, 0.10)]
-const FONDS: Array[float] = [4.1, 3.1, 2.1, 1.1]
+const FONDS: Array[float] = [5.3, 4.2, 3.1, 2.1, 1.1]
 
 static var _clear := {}              ## matière pleine -> la même, qui sait s'en aller
 

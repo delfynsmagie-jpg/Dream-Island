@@ -3538,6 +3538,25 @@ func t_rabot() -> void:
 	te.plane(area)
 	check("sans rives, il ne reste pas d'eau suspendue", Rabot.alone(D, te._water0).is_empty() and (D.level(43.5, -8) <= IslandData.SEC or D.height(41.4, -8) > 2.5))
 	wipe.call()
+	# un trait qui s'arrête juste avant le bout d'une tranchée : le rabot la comble, et ne laisse pas de puits un pas plus loin
+	var pits := []
+	for e in 7:
+		var o := te.node_at(Vector2(40, -9))
+		var wide := 0
+		for i in range(-8, 16):
+			for j in range(-7, 8):
+				var k := (o.y + j) * D.n + o.x + i
+				var ditch: bool = j == 0 and i >= 0 and i <= 7
+				te.set_height("%d,%d" % [o.x + i, o.y + j], 0 if ditch else roundi((Terrain.ETAGES[1] - te._base[k]) * 100.0))
+				wide += 1
+		te.plane(Rect2(te.pos_of(o + Vector2i(-6, -2)), Vector2(6 + e, 4) * D.step))
+		for i in range(-8, 16):
+			for j in range(-7, 8):
+				var k := (o.y + j) * D.n + o.x + i
+				if absf(D.heights[k] - te._base[k]) > 0.004 and Rabot.hollow(D.heights, D.water, D.n, k) < INF or i >= 0 and i <= 7 and j == 0 and Rabot.hollow(D.heights, D.water, D.n, k) < INF:
+					pits.append([e, i, j])
+		wipe.call()
+	check("aucun puits au bord de ce que l'on vient de raboter %s" % [pits.slice(0, 6)], pits.is_empty())
 	# un joueur qui dessine n'importe quoi, gêné par des endroits protégés : jamais de pic, et tout s'annule
 	var h0 := D.heights.duplicate()
 	var w0 := D.water.duplicate()
