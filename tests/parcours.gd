@@ -11633,6 +11633,7 @@ func e_colosse() -> void:
 	await check("cinq contre lui", g.folk.size() == 5 and g.balls.size() == 3)
 	await pause(0.8)
 	await shot("colosse_debut")
+	g._coups = ["poing", "pneus"]        # ses coups sont tirés au sort : on lui fait commencer par les deux que l'on vérifie
 	g.robot = _colosse_robot(g)
 	var seen := {}
 	var tried := {}                      # même un coup vite interrompu compte
