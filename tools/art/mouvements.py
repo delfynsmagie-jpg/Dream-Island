@@ -91,9 +91,24 @@ def bravo_haut(t, T):
     p.hips(0, 0.060 * h - 0.012); p.add("Head", -10, 0, 5 * w); p.tail(24, 30 * w); p.ears(-6 * h); return p
 
 
+def equilibre(t, T):
+    """Sur la glace, l'elan continue tout seul : les bras ecartes, les genoux un peu plies, et l'on tangue."""
+    p = Pose(); a = PI2 * t / T; s, c = np.sin(a), np.sin(2 * a + 0.6)
+    for sd, k in (("Left", 1), ("Right", -1)): up(p, sd, 1.0, 44 + 15 * k * s + 5 * c, 20 + 5 * c, 10); p.leg(sd, 16 - 12 * k + 3 * s, 24 + 5 * c, -6, 9, 12)
+    p.hips(0.012 * s, -0.022 + 0.005 * c, 0); p.add("Hips", 6, 0, 4 * s); p.add("Chest", 0, 4 * s, -7 * s); p.add("Head", -2, -4 * s, 6 * s); p.tail(20, 22 * c); p.ears(6 * c); return p
+
+
+def patine(t, T):
+    """Un grand pas a gauche, un grand pas a droite, le buste penche : on patine."""
+    p = Pose(); a = PI2 * t / T; s = np.sin(a); g, d = max(0.0, s), max(0.0, -s)
+    p.leg("Left", 20 - 52 * g ** 0.8, 26 + 20 * g, -16 * g, 6 + 22 * g, 10); p.leg("Right", 20 - 52 * d ** 0.8, 26 + 20 * d, -16 * d, 6 + 22 * d, 10)
+    p.arm("Left", -46 * s, 4, 0, 26 + 10 * d, 0); p.arm("Right", 46 * s, 4, 0, 26 + 10 * g, 0); p.hips(-0.040 * s, -0.030 + 0.012 * abs(s), 0.01); p.add("Hips", 15, 9 * s, 6 * s); p.add("Spine", 6); p.add("Chest", 3, -12 * s, 0); p.add("Head", -15, 3 * s, -4 * s); p.tail(26, 24 * s); p.ears(10); return p
+
+
 #  nom : [fonction, duree, images, en boucle]
 TOUS = {"tape": [tape, 1.10, 33, 0], "calin": [calin, 2.60, 52, 0], "duo_danse": [duo_danse, 1.60, 32, 1], "glisse": [glisse, 1.20, 18, 1], "parachute": [parachute, 2.40, 24, 1],
-        "cheval": [cheval, 3.0, 24, 1], "galop": [lambda t, T: cheval(t, T, True), 0.52, 16, 1], "borne": [borne, 2.0, 40, 1], "tir": [tir, 0.62, 24, 0], "planche": [planche, 0.90, 24, 0], "cuisine": [cuisine, 2.0, 30, 1], "hourra": [bravo_haut, 1.0, 24, 1]}
+        "cheval": [cheval, 3.0, 24, 1], "galop": [lambda t, T: cheval(t, T, True), 0.52, 16, 1], "borne": [borne, 2.0, 40, 1], "tir": [tir, 0.62, 24, 0], "planche": [planche, 0.90, 24, 0], "cuisine": [cuisine, 2.0, 30, 1], "hourra": [bravo_haut, 1.0, 24, 1],
+        "equilibre": [equilibre, 1.50, 30, 1], "patine": [patine, 1.30, 30, 1]}
 
 if __name__ == "__main__":
     out = {}

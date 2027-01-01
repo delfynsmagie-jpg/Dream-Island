@@ -4,6 +4,7 @@ extends Node3D
 
 signal arrived
 signal stepped(surface: String, running: bool)
+signal slid(begins: bool)            ## on file sur la glace ; « begins » : on vient de se laisser glisser
 signal landed
 signal water(entered: bool)
 signal fell                          ## retombé du haut d'une falaise
@@ -20,6 +21,9 @@ var sitting := false
 var dir := Vector2(0, 1)
 var speed := 0.0
 var stick := Vector2.ZERO            ## direction voulue dans le plan du monde, longueur 0..1
+var slip := 0.0                      ## la glace sous les pieds : voir WalkMap.slick
+var _pushes := false
+var _frost := 0.0
 var path := PackedVector2Array()
 var jump_t := -1.0
 var aloft := false                   ## en plein rebond : c'est le trampoline qui tient la hauteur
@@ -357,7 +361,14 @@ func _advance(delta: float) -> void:
 			var k := want.length()
 			var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
 			target_v = want.normalized() * (v if not swimming else v * 0.58) * pace * sway
-		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
+		var hold := 12.0 if want != Vector2.ZERO else 16.0
+		if jump_t < 0.0:
+			slip = walk.slick(global_position.x, global_position.z) if not (locked or sitting or swimming or hovers() or floats()) else 0.0
+		if slip > 0.0:
+			# sur la glace, l'élan vient doucement et il reste ; quand on suit un chemin touché du doigt, on se retient un peu
+			hold *= pow((5.0 if path.size() > 0 else (2.3 if want != Vector2.ZERO else 1.2)) / hold, slip)
+			_slide(delta, want != Vector2.ZERO)
+		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * hold))
 	if _vel.length() < 0.03:
 		_vel = Vector2.ZERO
 	var before := pos2()
@@ -369,6 +380,8 @@ func _advance(delta: float) -> void:
 			p = walk.slide(before, _vel * delta, girth() if path.is_empty() else RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
 		global_position.x = p.x
 		global_position.z = p.y
+		if slip > 0.0 and p.distance_to(before) < _vel.length() * delta * 0.6:
+			_vel = (p - before) / maxf(delta, 0.0001)      # contre un mur, la glissade s'arrête
 		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:
 			_stuck += delta
 			if _stuck > 0.5:
@@ -397,6 +410,18 @@ func _advance(delta: float) -> void:
 	else:
 		_animate(delta)
 	RenderingServer.global_shader_parameter_set("player_pos", global_position)
+
+
+func _slide(delta: float, pushes: bool) -> void:
+	## Sur la glace : un peu de givre derrière soi, et l'on se laisse porter dès que l'on ne pousse plus.
+	Gestes.teach(avatar)
+	if _pushes and not pushes and _vel.length() > 1.3:
+		slid.emit(true)
+	_pushes = pushes
+	_frost -= delta
+	if _frost <= 0.0 and _vel.length() > 1.6 and jump_t < 0.0:
+		_frost = 0.14
+		slid.emit(false)
 
 
 func _drive(delta: float, want: Vector2) -> void:
@@ -513,6 +538,12 @@ func _animate(_delta: float) -> void:
 			return
 		if avatar.in_action():
 			avatar.stop_action()
+		if slip > 0.3 and not _pushes and speed > 0.35 and avatar.has_anim("equilibre"):
+			avatar.play_loop("equilibre", 0.18)      # l'élan continue tout seul : on tient debout comme on peut
+			return
+		if not walk.rinks.is_empty() and slip > 0.3 and avatar.has_anim("patine"):
+			avatar.play_loop("patine", 0.2, clampf(speed / 3.4, 0.6, 1.4))
+			return
 		var running := speed > 2.6
 		var n := "run" if running else "walk"
 		var rate := speed / (RUN_SPEED * 0.94 if running else WALK_SPEED * 0.92)

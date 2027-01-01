@@ -341,8 +341,8 @@ func _names(y := 1.50) -> void:
 		if key == my_key():
 			continue
 		var b := body(key)
-		if b == null or not b.visible:
-			continue
+		if b == null or not b.visible or b is Copain and (b as Copain).words_left > 0.0:
+			continue                     # quand il parle, sa bulle prend la place de son nom
 		_text(Style.F_FORT, _short(name_key(key)), over_head(b.global_position + Vector3(0, y, 0)) + Vector2(0, -6), 18, Color(tint(key).lightened(0.45), 0.55 if key in gone else 1.0))
 
 

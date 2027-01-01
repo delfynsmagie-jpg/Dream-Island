@@ -3,7 +3,7 @@ extends RefCounted
 ## Les mouvements de la 0.25 (tools/art/mouvements.py) : à deux, sur le toboggan, sous un parachute, à cheval, devant une borne… Ils ne sont
 ## pas rangés dans chaque personnage : on les apprend à celui qui en a besoin, joueur, ami ou habitant.
 
-const TOUS := ["tape", "calin", "duo_danse", "glisse", "parachute", "cheval", "galop", "borne", "tir", "planche", "cuisine", "hourra"]
+const TOUS := ["tape", "calin", "duo_danse", "glisse", "parachute", "cheval", "galop", "borne", "tir", "planche", "cuisine", "hourra", "equilibre", "patine"]
 
 static var _book := {}
 

@@ -175,6 +175,8 @@ static func make(g: String) -> PartieRecre:
 			return MiniGolf.new()
 		"voleur":
 			return VoleurDeChapeau.new()
+		"mode":
+			return DefileDeMode.new()
 	return null
 
 

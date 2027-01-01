@@ -230,9 +230,16 @@ func _panel(w: float, h: float, y := 0.5) -> PanelContainer:
 	p.add_theme_stylebox_override("panel", Style.box(Style.CREME, 36, 24, 14))
 	p.custom_minimum_size = Vector2(w, h)
 	_ui.add_child(p)
-	p.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_MINSIZE)
-	p.position.y = size.y * y - h * 0.5
+	_centred.call_deferred(p, y)
 	return p
+
+
+func _centred(p: PanelContainer, y: float) -> void:
+	## Une fois remplie, la fiche se place au milieu.
+	if is_instance_valid(p):
+		p.reset_size()
+		p.position = Vector2((size.x - p.size.x) * 0.5, clampf(size.y * y - p.size.y * 0.5, 104.0, maxf(104.0, size.y - p.size.y - 10.0)))
+		p.pivot_offset = p.size * 0.5
 
 
 func _clear_ui() -> void:
@@ -252,6 +259,7 @@ func _show_card() -> void:
 	p.add_child(v)
 	var i := TextureRect.new()
 	i.texture = Style.icon("melon" if bad else "recherche")
+	i.modulate = Color.WHITE if bad else Style.MENTHE.darkened(0.15)
 	i.custom_minimum_size = Vector2(96, 96)
 	i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -262,7 +270,6 @@ func _show_card() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 560
 		v.add_child(l)
-	p.pivot_offset = Vector2(310, 150)
 	p.scale = Vector2(0.1, 1.0)
 	create_tween().tween_property(p, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
@@ -745,8 +752,6 @@ func _pick_ui(title: String, cb: Callable) -> void:
 		var c := CarteJoueur.make(self, key)
 		c.picked.connect(cb.bind(key))
 		g.add_child(c)
-	p.reset_size()
-	p.position = Vector2(size.x * 0.5 - p.size.x * 0.5, maxf(108.0, size.y * 0.56 - p.size.y * 0.5))
 
 
 # --- le vote ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -817,7 +822,7 @@ func _reveal() -> void:
 
 func camera(delta: float) -> Array:
 	if step_ == "soiree" or step_ == "alarme":
-		return follow_me(delta, 6.2, 6.0, Vector2(6.2, 4.6), 46.0)
+		return follow_me(delta, 6.2, 6.0, Vector2(4.4, 3.6), 48.0)
 	if step_ == "verdict" and step_t > 0.4:
 		var p := at_of(thief)
 		if p.x < 900.0:
@@ -913,7 +918,7 @@ func _log() -> void:
 		draw_string(Style.F_TEXTE, Vector2(at.x + 38.0, c.y + px * 0.36), Langue.t(l[k][1]), HORIZONTAL_ALIGNMENT_LEFT, w - 54.0, px, Style.NUIT)
 	if me.size() == 2 and not i_steal():
 		var saw := _witnessed(my_key()).map(func(o: String) -> String: return name_key(o))
-		_text(Style.F_FORT, "Tu as vu près du chapeau : %s" % ", ".join(saw) if not saw.is_empty() else "Tu n'as rien vu : écoute bien les autres", Vector2(size.x * 0.5, word_y - 18.0), 24, Color("#ffe08a"))
+		_text(Style.F_FORT, "Tu as vu près du chapeau : %s" % ", ".join(saw) if not saw.is_empty() else "Tu n'as rien vu : écoute bien les autres", Vector2(size.x * 0.5 + 16.0, size.y - m.w - 20.0), 22, Color("#ffe08a"))
 
 
 func _tally() -> void:

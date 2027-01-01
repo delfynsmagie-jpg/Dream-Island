@@ -14,6 +14,7 @@ const NAMES := ["Lou", "Noa", "Sasha", "Charlie", "Alix", "Camille", "Eden", "Mi
 var look := {}
 var creation := true
 var salon := false                   ## chez Basile, en ville : la coiffure seulement, avec ses coupes et ses couleurs à lui
+var pret := ""                       ## au défilé de Madame Satin : le thème à suivre. Tous les vêtements sont prêtés, et l'on ne change que de tenue
 var _came := {}                      ## l'allure en arrivant
 var _by_body := {}                   ## la tenue et la coiffure où l'on a laissé l'homme et la femme
 
@@ -46,7 +47,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	theme = Style.theme()
-	_title = Style.title("Qui es-tu ?" if creation else ("Les Mèches Folles" if salon else "Mon dressing"), 46, Color.WHITE)
+	_title = Style.title("Qui es-tu ?" if creation else ("Les Mèches Folles" if salon else ("Mon dressing" if pret == "" else pret)), 46 if pret == "" else 36, Color.WHITE)
 	_title.add_theme_color_override("font_outline_color", Style.NUIT)
 	_title.add_theme_constant_override("outline_size", 16)
 	add_child(_title)
@@ -58,7 +59,7 @@ func _ready() -> void:
 	_tabs.add_theme_constant_override("separation", 6)
 	_panel.add_child(_tabs)
 	for i in TABS.size():
-		if creation and TABS[i][0] == "cintre" or salon and TABS[i][0] != "cheveux":
+		if creation and TABS[i][0] == "cintre" or salon and TABS[i][0] != "cheveux" or pret != "" and TABS[i][0] in ["corps", "visage", "cheveux", "cintre"]:
 			continue
 		var b := Bouton.disc(TABS[i][0], 74, Color("#ece3f4"), Style.NUIT)
 		b.pressed.connect(func() -> void: _select(i))
@@ -83,7 +84,7 @@ func _ready() -> void:
 	_dice = Bouton.disc("hasard", 84, Style.LAVANDE, Color.WHITE)
 	_dice.pressed.connect(_random)
 	add_child(_dice)
-	_ok = Bouton.pill("C'est moi !" if creation else ("Adopter" if salon else "Garder"), Style.CORAIL, "valider", 32)
+	_ok = Bouton.pill("C'est moi !" if creation else ("Adopter" if salon else ("Garder" if pret == "" else "C'est prêt !")), Style.CORAIL, "valider", 32)
 	_ok.sound = "ui_valider"
 	_ok.pressed.connect(_finish)
 	add_child(_ok)
@@ -93,6 +94,7 @@ func _ready() -> void:
 		_want = false
 		cancelled.emit())
 	add_child(_back)
+	_back.visible = pret == ""
 	resized.connect(_layout)
 	_layout()
 	_select(2 if salon else (0 if creation else 3))
@@ -118,7 +120,7 @@ func _layout() -> void:
 	_scroll.position = Vector2(20 + d + 18, 22)
 	_scroll.size = Vector2(pw - d - 58, _panel.size.y - 40)
 	_back.position = Vector2(m.x, m.y)
-	_title.position = Vector2(m.x + 96, m.y + 6)
+	_title.position = Vector2(m.x + 96, m.y + (6 if pret == "" else 12))
 	var left_w := size.x - pw - m.z - m.x
 	_ok.size = _ok.custom_minimum_size
 	var y := size.y - m.w - 84.0
@@ -144,6 +146,11 @@ func corps() -> String:
 func _fits(it: Dictionary) -> bool:
 	## Un homme ne voit que les vêtements d'homme, une femme que ceux de femme. Dans l'île terminée, on voit tout.
 	return Vitrine.here() or Avatar.fits(it, corps())
+
+
+func _mine(it: Dictionary) -> bool:
+	## À moi, ou prêté le temps du défilé.
+	return Jeu.owns(it) or pret != "" and not it.has("galerie")
 
 
 func _cut(i: int) -> bool:
@@ -387,9 +394,9 @@ func _items(t: String, slot: String, optional: bool) -> void:
 			_fill_keep()
 			look_edited.emit(look, slot))
 		f.add_child(none)
-	var elsewhere := Db.wardrobe_slot(slot).filter(func(x: Dictionary) -> bool: return not _fits(x) and x.has("verrou") and Jeu.owns(x)).size()
+	var elsewhere := Db.wardrobe_slot(slot).filter(func(x: Dictionary) -> bool: return not _fits(x) and x.has("verrou") and Jeu.owns(x)).size() if pret == "" else 0
 	for it in Db.wardrobe_slot(slot).filter(_fits):
-		var own: bool = Jeu.owns(it) and not (creation and it.has("verrou"))
+		var own: bool = _mine(it) and not (creation and it.has("verrou"))
 		if not own and (creation or it.has("prix") or it.has("galerie")):
 			continue                      # la collection de Boréal se découvre dans sa boutique
 		var worn: bool = cur.size() == 2 and cur[0] == it.id
@@ -431,7 +438,7 @@ func _items(t: String, slot: String, optional: bool) -> void:
 	var hints := locked.filter(func(x): return not x.has("prix")).map(func(x): return "%s (%s)" % [x.name, x.verrou])
 	if sold > 0:
 		hints.append("%d modèle%s chez Boréal, à la maison de couture" % [sold, "s" if sold > 1 else ""])
-	if not creation and not hints.is_empty():
+	if not creation and pret == "" and not hints.is_empty():
 		var l := Style.label("À découvrir : " + ", ".join(hints), 19, Style.NUIT_DOUX)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -515,7 +522,7 @@ func _random() -> void:
 		if optional and _rng.randf() < (0.35 if slot == "hat" else 0.72):
 			look[slot] = []
 			continue
-		var list := Db.wardrobe_slot(slot).filter(func(x): return Jeu.owns(x) and not (creation and x.has("verrou")) and _fits(x))
+		var list := Db.wardrobe_slot(slot).filter(func(x): return _mine(x) and not (creation and x.has("verrou")) and _fits(x))
 		if list.is_empty():      # aucun effet à soi : la case reste vide
 			look[slot] = []
 			continue
@@ -534,7 +541,8 @@ func _finish() -> void:
 		if n == "":
 			return
 		look.name = n
-	Jeu.state["allures"] = _by_body
+	if pret == "":
+		Jeu.state["allures"] = _by_body
 	_want = false
 	done.emit(look)
 

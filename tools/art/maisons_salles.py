@@ -526,7 +526,7 @@ def haie(w, h=0.62, d=0.46, graine=1, fleurs=True):
 def r_golf():
     rx, rz, h, dv = 9.4, 8.0, 5.0, 7.4; r = np.random.default_rng(31); Q = []
     for i, x in enumerate(np.arange(-rx, rx - 0.01, 0.94)):
-        for z in np.arange(-rz, dv, 1.1): a, b, c, d = x, min(x + 0.94, rx), z, min(z + 1.1, dv); o = lambda u, v: 1.0 - 0.30 * max(0.0, 1.0 - min(u + rx, rx - u, v + rz) / 1.4) ** 1.5; Q.append((((a, 0, d), (b, 0, d), (b, 0, c), (a, 0, c)), H("#9BD886") if i % 2 else H("#8CCD78"), (o(a, d), o(b, d), o(b, c), o(a, c))))
+        for z in np.arange(-rz, dv, 1.1): a, b, c, d = x, min(x + 0.94, rx), z, min(z + 1.1, dv); o = lambda u, v: 1.0 - 0.30 * max(0.0, 1.0 - min(u + rx, rx - u, v + rz) / 1.4) ** 1.5; Q.append((((a, 0, d), (b, 0, d), (b, 0, c), (a, 0, c)), (H("#F1E0BE") if (i + int(round((z + rz) / 1.1))) % 2 else H("#E6CFA4")) * r.uniform(0.985, 1.015), (o(a, d), o(b, d), o(b, c), o(a, c))))
     fixe = [quads(Q)] + mur((-rx, dv), (-rx, -rz), h, papier="#BFE6F7", raie="#B6E0F4", bas="#F6EAD6", corniche="#63B060", hbas=0.8) + mur((-rx, -rz), (rx, -rz), h, papier="#BFE6F7", raie="#B6E0F4", bas="#F6EAD6", corniche="#63B060", hbas=0.8) + mur((rx, -rz), (rx, dv), h, papier="#BFE6F7", raie="#B6E0F4", bas="#F6EAD6", corniche="#63B060", hbas=0.8)
     # le mur du fond est peint : des collines, des nuages, un soleil, un vrai moulin en relief
     peint = lambda x, y, a, b, c, z: Ex([(max(-rx + 0.05, x - a), 0.82), (min(rx - 0.05, x + a), 0.82)] + [(u, 0.82 + max(0.004, (y - 0.82) + b * np.sqrt(max(0.0, 1 - ((u - x) / a) ** 2)))) for u in np.linspace(max(-rx + 0.05, x - a), min(rx - 0.05, x + a), 31)[::-1]], 0.02, 0, 0, z, 0, H(c), 0.0)

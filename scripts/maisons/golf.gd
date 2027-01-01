@@ -52,7 +52,7 @@ func _prepare(d: Dictionary) -> void:
 	add_pad("")
 	pad.sling = true
 	pad.let_go.connect(_shoot)
-	_fill(d, _bench)
+	_fill(d, _bench, Vector2(0, 1))
 	for key: String in keys():
 		balls[key] = {"b": {}, "n": put("golf_trous/balle", Vector3.ZERO, 0.0, {"teinte_a": tint(key)}), "coups": 0, "fini": false, "notes": [], "think": randf_range(1.0, 3.0), "eau": 0.0}
 	for i in 9:
@@ -65,12 +65,13 @@ func _prepare(d: Dictionary) -> void:
 
 
 func _bench(i: int) -> Vector2:
-	## Où l'on attend : derrière le trou, chacun à sa place.
-	return _centre + Vector2((i - 2.5) * 1.25, -3.95)
+	## Où l'on attend : de chaque côté du trou, sans jamais cacher une balle.
+	return _centre + Vector2(6.45 if i % 2 else -6.45, -1.9 + 1.5 * (i / 2))
 
 
 func start_at() -> Array:
-	return [place.to_world(_bench(seat_of(my_key()))), Vector2(0, 1)]
+	var p := _bench(seat_of(my_key()))
+	return [place.to_world(p), Vector2(-signf(p.x - _centre.x), 0)]
 
 
 func may_move() -> bool:
@@ -378,30 +379,19 @@ func _settled(key: String, own: bool) -> void:
 
 
 func _place_people(delta: float) -> void:
-	## Chacun suit sa balle, derrière le trou, sans se marcher dessus.
-	var l := keys()
-	l.sort_custom(func(a: String, b: String) -> bool: return _want(a) < _want(b))
-	var x := -9.0
-	for key: String in l:
-		x = clampf(maxf(x + 0.85, _want(key)), -6.6, 6.6 - 0.85 * (l.size() - 1 - l.find(key)))
-		var to := place.to_world(_centre + Vector2(x, -3.95))
+	## Chacun suit sa balle des yeux.
+	for key: String in keys():
+		var s: Dictionary = balls.get(key, {})
+		if s.is_empty() or s.b.is_empty():
+			continue
+		var to := place.to_world(_centre + s.b.p)
 		if key == my_key():
-			var p := main.player.pos2()
-			var step := (to - p).limit_length(delta * 3.4)
-			main.player.place(p + step)
-			main.player.dir = step.normalized() if step.length() > 0.02 else Vector2(0, 1)
-			main.player.speed = step.length() / maxf(delta, 0.001)
+			var d := to - main.player.pos2()
+			main.player.dir = main.player.dir.slerp(d.normalized(), minf(1.0, delta * 5.0)) if main.player.dir.dot(d) > -0.9 * d.length() else d.normalized()
 		elif key.begins_with("b"):
 			var c := bot(key)
-			var step := (to - c.at).limit_length(delta * 3.0)
-			c.follow(c.at + step, delta)
-			if step.length() < 0.01:
-				c.face = c.face.slerp(Vector2(0, 1), minf(1.0, delta * 6.0)) if c.face.length() > 0.1 else Vector2(0, 1)
-
-
-func _want(key: String) -> float:
-	var s: Dictionary = balls.get(key, {})
-	return s.b.p.x + seat_of(key) * 0.001 if not s.is_empty() and not s.b.is_empty() else float(seat_of(key))
+			c.face = (to - c.at).normalized()
+			c.step(delta)
 
 
 func _show_aim(o: Vector3) -> void:
@@ -515,8 +505,8 @@ func camera(delta: float) -> Array:
 	var q := Vector2.ZERO
 	var s: Dictionary = balls.get(my_key(), {})
 	if not s.is_empty() and not s.b.is_empty():
-		q = s.b.p * 0.16
-	return glide(Vector3(_centre.x + q.x, 7.7, _centre.y + 5.7 + q.y), Vector3(_centre.x + q.x, 0.0, _centre.y - 0.10 + q.y), 46.0, delta, 2.6)
+		q = Vector2(clampf(s.b.p.x * 0.34, -1.5, 1.5), s.b.p.y * 0.14)      # la balle n'est jamais au bord : il reste de la place pour tirer en arrière
+	return glide(Vector3(_centre.x + q.x, 6.3, _centre.y + 4.9 + q.y), Vector3(_centre.x + q.x, 0.0, _centre.y - 0.25 + q.y), 46.0, delta, 2.6)
 
 
 func tune() -> String:

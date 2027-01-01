@@ -65,7 +65,7 @@ def froid():
     s.path([(7.0, -7.4), (0.5, -7.2), (-6.0, -7.8), (-11.0, -8.6)])
     s.rampe([(-11.0, -8.6), (-17.2, -9.2), (-19.0, -13.6), (-14.6, -17.4), (-7.6, -16.4), (-1.2, -15.0)], [(0, 3.7), (0.16, 3.7), (0.66, 7.25), (1, 7.3)])
     s.path([(6.8, 20), (15.0, 17.5), (21.5, 15.0)]); s.path([(6.8, 20), (0.5, 21.5), (-9.5, 21.0), (-18.0, 17.0), (-22.0, 9.5)]); s.path([(13.6, -6.6), (19.5, -8.8), (24.0, -8.6)])
-    s.level(6.6, 20, 2.0, 4.0, 1.2); s.level(-1.0, -15.2, 2.6, 4.6, 7.3); s.level(21.5, 15.0, 2.0, 3.8, 1.2); s.level(-22.2, 9.2, 1.8, 3.4, 1.25); s.level(24.0, -8.6, 1.8, 3.4, 3.7)
+    s.level(6.6, 20, 2.0, 4.0, 1.2); s.level(-1.0, -14.0, 3.7, 5.3, 7.3); s.level(21.5, 15.0, 2.0, 3.8, 1.2); s.level(-22.2, 9.2, 1.8, 3.4, 1.25); s.level(24.0, -8.6, 1.8, 3.4, 3.7)
     g = s.finish()
     L = dict(nom="L'île du Grand Froid", saison="hiver", climat="froid", portee=58, depart=[6, 26], ponton=dict(x=6.0, z=34), secret=[-25.5, -2.0, 90], stele=[9.6, 21.8, 0], bassin=[-4.5, 10.5, 6.4], niveau_bassin=0.86,
              porte=[-1.0, -16.2], cime=[-1.0, -28.0], blocs=[[-22.2, 9.2], [24.0, -8.6], [-3.6, 24.0]], maison=[21.5, 15.0])
@@ -103,7 +103,7 @@ def main(noms):
         if "lave" in L:                                                                  # la lave suit le vrai fond, une fois tout lisse
             f = np.array([float(sample(g["H"], a, b)[0]) for a, b, _ in L["lave"]]); f = np.maximum(np.minimum.accumulate(f + 0.05), f - 0.10); L["lave"] = [[a, b, round(float(q), 2)] for (a, b, _), q in zip(L["lave"], f)]
         clairs = [(L["cime"][0], L["cime"][1], 14.6), (L["porte"][0], L["porte"][1] + 2.5, 3.2), (L["maison"][0], L["maison"][1], 3.6)] + [(a, b, 2.4) for a, b in L.get("braseros", L.get("blocs", []))] + [(a, b, 1.9) for a, b, _ in L.get("lave", [])[::4]]
-        if s.id == "froid": clairs.append((-4.5, 10.5, 7.2))
+        if s.id == "froid": clairs += [(-4.5, 10.5, 7.2), (L["porte"][0], L["porte"][1] + 3.1, 4.4)]      # le lac, et le parvis gele devant la porte
         garder(L, clairs)
         if "lave" in L: L["lave"] = creuser(g, L)
         g["H"].astype("<f4").tofile(os.path.join(ROOT, "data/iles/%s_relief.bin" % s.id)); g["zones"].tofile(os.path.join(ROOT, "data/iles/%s_zones.bin" % s.id)); json.dump(L, open(os.path.join(ROOT, "data/iles/%s.json" % s.id), "w"), ensure_ascii=False, separators=(",", ":"))

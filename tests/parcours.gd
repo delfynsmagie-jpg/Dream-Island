@@ -10693,6 +10693,62 @@ func e_volcan() -> void:
 	await _cime("volcan")
 
 
+func _slides(what: String, at: Vector2, way: Vector2, lo: float, hi: float) -> void:
+	## Court dans cette direction, lâche le joystick, et mesure jusqu'où l'élan porte.
+	main.player.teleport(at, way)
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.3)
+	await check("%s : c'est de la glace (%.2f)" % [what, main.walk.slick(at.x, at.y) if not main.inside else main.room.walk.slick(at.x, at.y)], (main.walk if not main.inside else main.room.walk).slick(at.x, at.y) > 0.3)
+	var c := Vector2(170, 430)
+	touch(c, true)
+	for k in 10:
+		move(c + way * 9.0 * (k + 1), way * 9.0)
+		await pause(0.05)
+	await wait(func(): return main.player.speed > 2.2, 2.0)
+	log_line("%s : a %.2f m du depart, %.2f m/s, mode %s, verrou %s, manche %s" % [what, at.distance_to(main.player.pos2()), main.player.speed, main.mode, main.player.locked, main.player.stick])
+	touch(c + way * 90.0, false)
+	await pause(0.1)
+	var p0 := main.player.pos2()
+	await pause(0.25)
+	var loop := main.player.avatar.base_loop
+	await shot("glisse_" + what)
+	await wait(func(): return main.player.speed < 0.15, 6.0)
+	var d := p0.distance_to(main.player.pos2())
+	await check("%s : on glisse encore de %.2f m, puis on s'arrete (%s)" % [what, d, loop], d > lo and d < hi and main.player.speed < 0.3 and loop == "equilibre")
+
+
+func e_glisse() -> void:
+	## Sur toute la glace du Grand Froid, on glisse : le lac, le parvis devant la grande porte, et le sol du palais.
+	await wait(playing, 8.0)
+	Jeu.state.calendrier["train"] = -1
+	Cimes.store("froid")["faits"] = [0, 1, 2]
+	await main.travel.go("froid")
+	await check("au Grand Froid", await wait(func(): return playing() and main.data.id() == "froid", 60.0))
+	var L: Dictionary = main.data.layout
+	var gate := Vector2(L.porte[0], L.porte[1])
+	await view(gate + Vector2(0, 7.5), 0.0, 9.0, 0.26)
+	await pause(0.8)
+	await shot("glisse_porte")
+	await view(gate + Vector2(0.4, 3.6), 0.0, 5.0, 0.20)
+	await shot("glisse_porte_pres")
+	await _slides("parvis", gate + Vector2(-2.2, 3.2), Vector2(1, 0), 0.8, 4.5)
+	await _slides("lac", Vector2(L.bassin[0] - float(L.bassin[2]) * 0.6, L.bassin[1]), Vector2(1, 0), 0.8, 4.5)
+	# sur la neige, le pied tient
+	var q := gate + Vector2(5.5, 9.0)
+	q = Vector2(main.walk.nearest_free(q)) if main.walk.blocked(q, 0.3) else q
+	await check("a cote, la neige ne glisse pas", main.walk.slick(q.x, q.y) == 0.0)
+	main._go_in("glacier")
+	await check("on entre au palais", await wait(func(): return main.inside and main.room is LieuGlacier and playing(), 14.0))
+	await pause(0.8)
+	await shot("glisse_vestibule")
+	await _slides("palais", main.player.pos2() + Vector2(-2.0, -1.2), Vector2(1, 0), 0.5, 3.0)
+	main._go_out("")
+	await check("et l'on ressort devant la porte", await wait(func(): return not main.inside and playing(), 14.0))
+	await pause(0.6)
+	await shot("glisse_sortie")
+
+
 func e_froid() -> void:
 	await _cime("froid")
 
@@ -12290,6 +12346,74 @@ func e_voleur() -> void:
 	log_line("la soiree : %s ; les points %s" % [seen.keys(), g.points if is_instance_valid(g) else {}])
 	await check("trois manches, et au moins deux vols", ["verdict_0", "verdict_1", "verdict_2"].all(func(x: String) -> bool: return seen.has(x)) and seen.keys().filter(func(x: String) -> bool: return x.begins_with("vote")).size() >= 2)
 	await _house_end("chapeau_vole", had)
+
+
+func e_mode() -> void:
+	## Le podium de mode : un thème, on s'habille avec des vêtements prêtés, on défile, on donne des étoiles, et l'on retrouve ses habits.
+	if not await _house_in("podium_mode"):
+		return
+	var had := int(Defis.mine().podium_mode.pts)
+	var mine := JSON.stringify(Jeu.state.look)
+	var wardrobe := JSON.stringify(Jeu.state.outfits)
+	var g := await _house_play("podium_mode", "mode", 0) as DefileDeMode
+	if g == null:
+		return
+	await pause(1.4)
+	await shot("mode_theme")
+	await check("on s'habille", await wait(func(): return g.step_ == "habille" and is_instance_valid(g._dress), 10.0))
+	await pause(1.2)
+	await shot("mode_habille")
+	var th: Dictionary = DefileDeMode.THEMES[g.theme_]
+	# au doigt : un onglet, puis un vêtement que l'on ne possède pas
+	var tabs := g._dress._tabs.get_children()
+	await check("seulement les vetements, pas le visage (%d onglets)" % tabs.size(), tabs.size() == 5)
+	await tap((tabs[3] as Control).get_global_rect().get_center())
+	await pause(0.5)
+	var cases := g._dress._list.find_children("*", "Case", true, false)
+	await check("les chapeaux sont pretes (%d)" % cases.size(), cases.size() > 20)
+	await tap((cases[5] as Control).get_global_rect().get_center())
+	await pause(0.5)
+	await check("le mannequin le porte", g.looks[g.my_key()].hat.size() == 2 and g.model.look.hat.size() == 2)
+	await shot("mode_chapeau")
+	# puis une belle tenue dans le thème
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var best := {}
+	var bv := -1.0
+	for k in 12:
+		var l := DefileDeMode.compose(th, 1.0, rng)
+		if DefileDeMode.taste(l, th) > bv:
+			bv = DefileDeMode.taste(l, th)
+			best = l
+	g._dress.look.merge({"top": best.top, "bottom": best.bottom, "shoes": best.shoes, "hat": best.hat}, true)
+	await tap(g._dress._ok.get_global_rect().get_center())
+	var seen := {}
+	while is_instance_valid(g) and g.running and g.t < 260.0:
+		await pause(0.2)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if g.step_ == "passe" and not seen.has(g.who):
+			seen[g.who] = true
+			await wait(func(): return not is_instance_valid(g) or g.step_t > DefileDeMode.MARCHE + 0.4, 8.0)
+			if not is_instance_valid(g) or not is_instance_valid(g._ui):
+				continue
+			var row: HBoxContainer = g._ui.get_child(0)
+			await tap((row.get_child(3) as Control).get_global_rect().get_center())
+			await pause(0.3)
+			if g.who == g.my_key():
+				await check("ma pose", g._posed != "")
+				await shot("mode_moi")
+			else:
+				if seen.size() <= 2:
+					await shot("mode_passe_%d" % seen.size())
+				await check("quatre etoiles pour %s" % g.name_key(g.who), int(g.stars.get(g.who, {}).get(g.my_key(), 0)) == 4)
+		if g.step_ == "palmares" and not seen.has("fin"):
+			seen["fin"] = true
+			await pause(1.0)
+			await shot("mode_palmares")
+	await check("les six ont defile", seen.size() == 7)
+	await check("j'ai retrouve mes vetements, et rien de prete n'est reste", JSON.stringify(Jeu.state.look) == mine and JSON.stringify(Jeu.state.outfits) == wardrobe and main.player.visible)
+	await _house_end("podium_mode", had)
 
 
 func e_patinoire() -> void:

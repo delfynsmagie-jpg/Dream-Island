@@ -246,14 +246,148 @@ def cloche_nord():
     return ms + [La([(0, 1.62), (0.10, 1.60), (0.20, 1.46), (0.25, 1.12), (0.36, 0.92), (0.38, 0.86), (0.30, 0.86), (0.18, 1.10), (0, 1.40)], 0, 0, 0, 0, A("#FFD98A"), 22, glow=0.35), Sp(0.085, 0.085, 0.085, 0, 0.88, 0, 0, A("#D99A3A"), 11, 8), St(0.10, 0, 1.24, 0.27, 0, GLACE_C, 0.02, glow=0.9)]
 
 
-def facade_froid():
-    """L'entree du Palais : deux colonnes torsadees, un fronton de givre, trois etoiles qui attendent les cloches."""
+def ogive(w, s_, a, n=17):
+    """Une arche en pointe, du pied droit au pied gauche : demi-largeur, naissance, sommet."""
+    h = a - s_
+    if h < w: return [(w * cos(q), s_ + h * sin(q)) for q in np.linspace(0, PI, 2 * n - 1)]      # trop basse pour une pointe : une anse de panier
+    c = (h * h - w * w) / (2 * w); r = w + c; q1 = np.arctan2(h, c); d = [(-c + r * cos(q), s_ + r * sin(q)) for q in np.linspace(0, q1, n)]; return d + [(-x, y) for x, y in d[::-1][1:]]
+
+
+PORTE = (1.36, 1.85, 3.55)                                                   # celle du Palais de glace
+
+
+def _plan(region, z, couleur, glow=0.0):
+    """Un polygone dresse face a +z (trous compris). couleur(x, y) -> trois valeurs."""
+    import mapbox_earcut
     ms = []
+    for g in (region.geoms if hasattr(region, "geoms") else [region]):
+        if g.is_empty or g.geom_type != "Polygon" or g.area < 1e-4: continue
+        an = [np.array(g.exterior.coords)[:-1]] + [np.array(k.coords)[:-1] for k in g.interiors]; V = np.vstack(an); F_ = mapbox_earcut.triangulate_float64(V, np.cumsum([len(k) for k in an]).astype(np.uint32)).reshape(-1, 3).astype(int)
+        m = Mesh(np.array([(x, y, z) for x, y in V]), F_); m.recompute_normals(); mal = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])[:, 2] < 0; m.f[mal] = m.f[mal][:, ::-1]; m.n[:] = (0, 0, 1); m.c[:, :3] = [couleur(x, y) for x, y in V]; m.mat = "objet"; ms.append(z2(m, 0, glow))
+    return ms
+
+
+def _bande(P, z0, z1, c0, c1, dehors=True, glow=0.0):
+    """Ce qui relie deux copies d'un contour, l'une a z0, l'autre a z1 : l'epaisseur d'un mur, l'interieur d'une arche."""
+    V, F_, C = [], [], []
+    for k in range(len(P) - 1):
+        (x0, y0), (x1, y1) = P[k], P[k + 1]; b = len(V); V += [(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)]; C += [c0, c0, c1, c1]; F_ += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+    m = Mesh(np.array(V, float), np.array(F_)); m.recompute_normals(); ctr = np.array(P, float).mean(0); mid = m.v[m.f].mean(1)[:, :2] - ctr; n = m.n[m.f[:, 0]][:, :2]; mal = ((mid * n).sum(1) < 0) == dehors; m.f[mal] = m.f[mal][:, ::-1]; m.recompute_normals(); m.c[:, :3] = np.array(C); m.mat = "objet"; return [z2(m, 0, glow)]
+
+
+def flocon(R, z, c=BLANC, r=0.03, glow=0.6, cx=0.0, cy=0.0, demi=0):
+    """Un flocon a six branches ; demi = 1 ou -1 : seulement sa moitie droite ou gauche."""
+    ms = []
+    for k in range(6):
+        q = k * PI / 3 + PI / 6; d = np.array([cos(q), sin(q)])
+        if demi and abs(d[0]) > 0.01 and d[0] * demi < 0: continue
+        L = [[(0, 0), (d[0] * R, d[1] * R)]] + [[(d[0] * R * t, d[1] * R * t), (d[0] * R * t + cos(q + s * 1.0) * R * e, d[1] * R * t + sin(q + s * 1.0) * R * e)] for t, e in ((0.42, 0.24), (0.70, 0.22)) for s in (-1, 1)]
+        for a, b in L:
+            if demi and (b[0] * demi < -0.01): continue
+            ms.append(Tu([(cx + a[0], cy + a[1], z), (cx + b[0], cy + b[1], z)], r, 0, c, 6, n=2, glow=glow))
+    return ms
+
+
+def facade_froid():
+    """La porte du Palais : un petit chateau de blocs de glace qui entre dans la montagne, une arche en pointe, deux tours, de la neige partout.
+    Trois etoiles y attendent les cloches ; derriere les battants, voir vestibule."""
+    from shapely.geometry import Polygon, box as boite
+    r = np.random.default_rng(21); ms = []; zf, zb = 0.62, -2.9; L = 2.50; arche = Polygon(ogive(*PORTE) + [(-PORTE[0], -0.2), (PORTE[0], -0.2)])
+    toit = [(-L, 4.15), (-1.62, 4.55), (-0.80, 5.10), (0, 5.95), (0.80, 5.10), (1.62, 4.55), (L, 4.15)]; mur_ = Polygon([(-L, -0.35), (L, -0.35)] + toit[::-1]).difference(arche)
+    ton = lambda y, k: np.clip(mixc(A("#5C97CF"), A("#A9DCF6"), np.clip(np.array([y / 5.2]), 0, 1))[0] * k, 0, 1)
+    ms += _plan(mur_, zf - 0.03, lambda x, y: ton(y, 0.72))
+    for j in range(15):                                                      # les blocs, un rang sur deux decale
+        y = -0.35 + 0.44 * j
+        for i in range(-5, 6):
+            x = i * 0.80 + (0.40 if j % 2 else 0.0); g = boite(x - 0.385, y + 0.02, x + 0.385, y + 0.42).intersection(mur_.buffer(-0.01))
+            if not g.is_empty: k = r.uniform(0.93, 1.07); ms += _plan(g, zf + r.uniform(-0.010, 0.016), lambda a, b, k=k: ton(b, k * (1.05 if b > y + 0.3 else 0.97)), 0.06)
+    # l'epaisseur : les cotes, le dessous de l'arche, le toit de neige
     for s in (-1, 1):
-        P = [(s * 1.70 + 0.07 * cos(t * 11), t * 3.0, 0.35 + 0.07 * sin(t * 11)) for t in np.linspace(0, 1, 26)]; ms += [B(0.80, 0.30, 0.80, s * 1.70, 0, 0.35, 0, GLACE_F, 0.06), Tu(P, 0.23, 0, GLACE_C, 9, n=40, glow=0.25), B(0.74, 0.24, 0.74, s * 1.70, 2.92, 0.35, 0, GLACE, 0.05)] + [m.transform(T(s * 2.75, 0, 0.0)) for m in stalagmites(3 + s, 6, 0.75, 3.4)]
-    ms += [Ex([(-2.25, 3.10), (2.25, 3.10), (1.55, 3.78), (0.75, 3.98), (0, 4.95), (-0.75, 3.98), (-1.55, 3.78)], 0.55, 0, 0, 0.35, 0, GLACE, 0.07), Ex([(-1.95, 3.20), (1.95, 3.20), (0, 4.45)], 0.10, 0, 0, 0.66, 0, GLACE_C, 0.03, glow=0.2)]
-    ms += [La([(0.09, 0), (0.004, -(0.30 + 0.28 * ((k * 5) % 4) / 3))][::-1], x, 3.10, 0.45, 0, GLACE_C, 6, glow=0.3) for k, x in enumerate(np.linspace(-1.25, 1.25, 9))]
-    return ms + [Sp(0.70, 0.13, 0.40, x, y, 0.35, 0, NEIGE, 13, 6) for x, y in ((-1.7, 3.62), (1.7, 3.62), (0, 4.95))] + [Ex([(cos(k * PI / 3) * 0.06 - sin(k * PI / 3) * 0.02, 0) for k in range(1)] + [(0.3, 0.02), (0, 0.3)], 0.02, 50, -50, 0, 0, GLACE, 0.0)][:0]
+        ms += [B(0.10, 4.5, zf - zb, s * (L - 0.05), -0.35, (zf + zb) / 2, 0, ton(1.6, 0.86), 0.0)]
+        for j in range(9):
+            for i in range(4): ms.append(B(0.03, 0.40, 0.76, s * (L + 0.005), -0.33 + 0.44 * j + 0.02, zf - 0.45 - 0.80 * i - 0.25 * (j % 2), 0, ton(0.44 * j, r.uniform(0.92, 1.06)), 0.0))
+    og = ogive(*PORTE); ms += _bande([(PORTE[0], -0.2)] + og + [(-PORTE[0], -0.2)], zf, -0.28, A("#BFE8FB"), A("#5C97CF"), False, 0.12)
+    neige = [(x * 1.04, y + 0.10 + 0.05 * sin(x * 5)) for x, y in toit]; V = [(x, y + dy, z) for z in (zf + 0.16, zb) for x, y in neige for dy in (0.0, 0.20)]
+    for k in range(len(neige) - 1):                                          # une epaisse couche de neige, bien ronde au bord
+        (x0, y0), (x1, y1) = neige[k], neige[k + 1]; ms.append(Ex([(x0, y0 - 0.16), (x1, y1 - 0.16), (x1, y1 + 0.16), (x0, y0 + 0.16)], zf - zb + 0.24, 0, 0, (zf + zb) / 2 + 0.06, 0, NEIGE, 0.0))
+    ms.append(Tu([(x, y + 0.02, zf + 0.17) for x, y in neige], 0.20, 0, NEIGE, 10, n=40))
+    for k in range(17): x = -2.30 + 0.2875 * k; y = np.interp(x, [a for a, _ in toit], [b for _, b in toit]); h = 0.18 + 0.30 * ((k * 7) % 5) / 4; ms.append(La([(0.004, -h), (0.045, -h * 0.45), (0.075, 0)], x, y + 0.02, zf + 0.16, 0, GLACE_C, 7, glow=0.35))
+    # les voussures : trois cordons qui suivent l'arche, et une cle de voute
+    for w, c, e, z, g in ((0.10, BLANC, 0.085, 0.70, 0.25), (0.28, A("#F2BE4E"), 0.045, 0.66, 0.15), (0.43, A("#8CCBF0"), 0.075, 0.66, 0.15)): P = ogive(PORTE[0] + w, PORTE[1], PORTE[2] + w * 1.15, 21); ms += [Tu([(P[0][0], 0.30, z)] + [(x, y, z) for x, y in P] + [(P[-1][0], 0.30, z)], e, 0, c, 8, n=72, glow=g)]
+    for s in (-1, 1): ms += [B(0.62, 0.34, 0.46, s * (PORTE[0] + 0.28), 0, 0.68, 0, A("#DDF4FF"), 0.06, 2), B(0.52, 0.10, 0.38, s * (PORTE[0] + 0.28), 0.34, 0.68, 0, A("#F2BE4E"), 0.03)]
+    ms += [Cy(0.27, 0.27, 0.10, 0, 0, 0, 0, A("#3F78BC"), 26, M=T(0, 5.18, 0.62) @ Rx(90))] + [Tu([(cos(q) * 0.27, 5.18 + sin(q) * 0.27, 0.74) for q in np.linspace(0, 2 * PI, 27)], 0.035, 0, A("#F2BE4E"), 7, n=27, caps=False)] + flocon(0.21, 0.75, BLANC, 0.018, 0.8, 0, 5.18)
+    # deux tours de glace, coiffees d'une fleche
+    for s in (-1, 1):
+        x, z = s * 2.62, 0.42; ms += [La([(0.66, -0.3), (0.66, 0.30), (0.56, 0.42), (0.52, 2.2), (0.50, 4.10), (0.64, 4.26), (0.64, 4.62), (0, 4.62)], x, 0, z, 0, A("#9CD2F2"), 8), La([(0.665, 0.28), (0.70, 0.33), (0.60, 0.42)], x, 0, z, 0, BLANC, 8), La([(0.645, 4.32), (0.675, 4.40), (0.645, 4.48)], x, 0, z, 0, A("#F2BE4E"), 8)]
+        ms += [La([(0, 0), (0.62, 0.0), (0.50, 0.34), (0.26, 1.10), (0.05, 2.00), (0, 2.05)], x, 4.62, z, 0, A("#7DB9E6"), 8, glow=0.12), La([(0.50, 0.0), (0.72, 0.02), (0.70, 0.14), (0.52, 0.30), (0.40, 0.36)], x, 4.60, z, 0, NEIGE, 18), Sp(0.085, 0.085, 0.085, x, 6.72, z, 0, A("#F2BE4E"), 12, 9), St(0.17, x, 6.95, z, 0, A("#FFE08A"), 0.05, glow=0.9)]
+        for y in (1.45, 2.95): ms += [Ex([(cx, cy) for cx, cy in ((-0.13, 0), (0.13, 0), (0.13, 0.42), (0, 0.66), (-0.13, 0.42))], 0.05, x, y, z + 0.485, 0, A("#FFE9A8"), 0.0, glow=0.85), Tu([(x - 0.15, y, z + 0.50), (x - 0.15, y + 0.43, z + 0.50), (x, y + 0.69, z + 0.50), (x + 0.15, y + 0.43, z + 0.50), (x + 0.15, y, z + 0.50), (x - 0.15, y, z + 0.50)], 0.026, 0, BLANC, 5, n=22)]
+        ms += [La([(0, 0), (0.10, 0.02), (0.13, 0.14), (0.09, 0.26), (0, 0.30)], s * 1.98, 2.20, 0.90, 0, A("#BFEFFF"), 8, glow=1.0), La([(0.09, 0), (0.15, 0.01), (0.02, 0.10), (0, 0.10)], s * 1.98, 2.49, 0.90, 0, A("#F2BE4E"), 10), Tu([(s * 1.98, 2.58, 0.90), (s * 1.98, 2.78, 0.88), (s * 1.98, 2.80, 0.60)], 0.020, 0, A("#F2BE4E"), 6, n=9)]
+        ms += [m.transform(T(s * 3.55, 0, 0.15)) for m in stalagmites(3 + s, 6, 0.62, 2.7)] + [Sp(0.85, 0.20, 0.62, s * 2.70, 0.0, 0.85, 0, NEIGE, 16, 7)]
+    # le seuil : deux dalles, un flocon grave
+    ms += [B(3.4, 0.05, 1.30, 0, -0.02, 1.15, 0, A("#CFEBFA"), 0.02), B(2.5, 0.05, 0.95, 0, 0.01, 1.08, 0, A("#EAF7FF"), 0.02)] + [m.transform(T(0, 0.062, 1.08) @ Rx(-90)) for m in flocon(0.36, 0, A("#7DB9E6"), 0.016, 0.3)]
+    return ms
+
+
+def battant_glace():
+    """Le battant de gauche, charniere a gauche, en haut il suit l'arche. Ferme, sa moitie de flocon rejoint celle de l'autre."""
+    from shapely.geometry import Polygon
+    w, s_, a = PORTE; h = a - s_; c = (h * h - w * w) / (2 * w); rr = w + c; haut = lambda x, e=0.0: s_ + np.sqrt(max(0.0, (rr - e) ** 2 - (max(0.0, w - x) + c) ** 2)) if (max(0.0, w - x) + c) < rr - e else s_ * 0.0
+    X = np.linspace(0.012, w - 0.006, 17); forme = lambda e: Polygon([(X[0] + e, 0.02 + e)] + [(X[-1] - e, 0.02 + e)] + [(x, max(0.3, haut(x, e + 0.006) )) for x in np.clip(X[::-1], X[0] + e, X[-1] - e)]).buffer(0)
+    P = forme(0.0); bleu = lambda x, y: mixc(A("#3F78BC"), A("#6FB2E6"), np.clip(np.array([y / 3.4]), 0, 1))[0]; pale = lambda x, y: mixc(A("#8CC9F0"), A("#D5F2FF"), np.clip(np.array([y / 3.4]), 0, 1))[0]; ms = []
+    for z, sg in ((0.10, 1), (-0.10, -1)):
+        f = _plan(P, 0.10, bleu, 0.08) + [m for reg in (forme(0.13).intersection(Polygon([(0, 0), (w, 0), (w, 1.02), (0, 1.02)])), forme(0.13).intersection(Polygon([(0, 1.14), (w, 1.14), (w, 4), (0, 4)]))) for m in _plan(reg, 0.118, pale, 0.16)]
+        if sg < 0:
+            for m in f: m.v[:, 2] *= -1; m.n[:, 2] *= -1; m.f = m.f[:, ::-1]
+        ms += f
+    C_ = np.array(P.exterior.coords); ms += _bande([tuple(q) for q in C_], 0.10, -0.10, A("#DDF4FF"), A("#DDF4FF"), True, 0.1)
+    bord = [(0.10, 0.10)] + [(x, haut(x, 0.10)) for x in np.linspace(0.10, w - 0.09, 12)] + [(w - 0.09, 0.10), (0.10, 0.10)]
+    for z in (0.125, -0.125):
+        ms += [Tu([(x, y, z) for x, y in bord], 0.026, 0, A("#F2BE4E"), 6, n=60, caps=False), B(w - 0.20, 0.075, 0.03, w / 2 + 0.005, 1.045, z, 0, A("#F2BE4E"), 0.012)]
+        ms += [B(0.58, 0.085, 0.03, 0.31, y, z, 0, A("#F2BE4E"), 0.02) for y in (0.46, 1.62)] + [Sp(0.05, 0.05, 0.03, 0.60, y + 0.042, z, 0, A("#F2BE4E"), 9, 6) for y in (0.46, 1.62)]
+        ms += flocon(0.66, z + (0.012 if z > 0 else -0.012), BLANC, 0.028, 0.55, w, 2.12, -1)
+        ms += [Tu([(w - 0.24 + cos(q) * 0.11, 0.98 + sin(q) * 0.11, z * 1.5) for q in np.linspace(0, 2 * PI, 21)], 0.026, 0, A("#FFE08A"), 7, n=21, caps=False), Sp(0.05, 0.05, 0.05, w - 0.24, 1.09, z * 1.3, 0, A("#F2BE4E"), 9, 7)]
+    return ms
+
+
+def vestibule(feu=False):
+    """Ce que l'on voit quand la grande porte est ouverte : une galerie voutee qui s'enfonce, et une lumiere au bout. Elle retrecit un peu, pour
+    sembler plus longue que la montagne n'est profonde."""
+    if feu: w, s_, a, fond_, k1, N_ = 1.66, 2.15, 3.12, -4.0, 0.60, 5; M0, M1, SOL0, SOL1, NERF, METAL_, FIN0, FIN1, LUE = A("#4A3046"), A("#C4623C"), A("#5A4250"), A("#7A5560"), A("#8A6A62"), BRONZE, A("#FFF0B0"), A("#FF8A3C"), A("#FFB04A")
+    else: w, s_, a, fond_, k1, N_ = 1.76, 2.05, 3.72, -4.7, 0.56, 5; M0, M1, SOL0, SOL1, NERF, METAL_, FIN0, FIN1, LUE = A("#3E6FB4"), A("#C8EEFF"), A("#9CCBEC"), A("#E4F5FF"), A("#F2FBFF"), A("#F2BE4E"), A("#FFFFFF"), A("#A9DFFB"), A("#CFF4FF")
+    O = ogive(w, s_, a, 13); O = [(w, 0.0), (w, s_ * 0.5)] + O + [(-w, s_ * 0.5), (-w, 0.0)]; zs = np.linspace(-0.26, fond_, 15); kk = lambda z: 1.0 + (k1 - 1.0) * ((z - zs[0]) / (fond_ - zs[0])) ** 0.9; ms = []; V, F_, Co = [], [], []
+    clair = lambda z: ((z - zs[0]) / (fond_ - zs[0])) ** 1.5; r = np.random.default_rng(8)
+    for i in range(len(zs) - 1):                                             # les parois, bloc par bloc
+        for k in range(len(O) - 1):
+            b = len(V); q = [(O[k], zs[i]), (O[k + 1], zs[i]), (O[k + 1], zs[i + 1]), (O[k], zs[i + 1])]; V += [(x * kk(z), y * kk(z), z) for (x, y), z in q]; j = r.uniform(0.92, 1.06) * (1.0 if (i + k) % 2 else 0.94); Co += [np.clip(mixc(M0, M1, np.array([clair(z)]))[0] * j, 0, 1) for _, z in q]; F_ += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+    m = Mesh(np.array(V), np.array(F_)); m.recompute_normals(); mid = m.v[m.f].mean(1); mal = (mid[:, 0] * m.n[m.f[:, 0]][:, 0] + (mid[:, 1] - 1.5) * m.n[m.f[:, 0]][:, 1]) > 0; m.f[mal] = m.f[mal][:, ::-1]; m.recompute_normals(); m.c[:, :3] = np.array(Co); m.mat = "objet"; ms.append(z2(m, 0, 0.42))
+    V, F_, Co = [], [], []; nx = 6                                            # le sol : un damier qui brille, et trois marches au bout
+    for i in range(len(zs) - 1):
+        for k in range(nx):
+            u0, u1 = -1 + 2 * k / nx, -1 + 2 * (k + 1) / nx; b = len(V); V += [(u0 * w * kk(zs[i]), 0.03, zs[i]), (u1 * w * kk(zs[i]), 0.03, zs[i]), (u1 * w * kk(zs[i + 1]), 0.03, zs[i + 1]), (u0 * w * kk(zs[i + 1]), 0.03, zs[i + 1])]; c = SOL1 if (i + k) % 2 else SOL0; t = clair((zs[i] + zs[i + 1]) / 2); Co += [np.clip(c * (0.80 + 0.28 * t), 0, 1)] * 4; F_ += [(b, b + 2, b + 1), (b, b + 3, b + 2)]
+    m = Mesh(np.array(V), np.array(F_)); m.recompute_normals()
+    if m.n[:, 1].mean() < 0: m.f = m.f[:, ::-1]
+    m.recompute_normals(); m.c[:, :3] = np.array(Co); m.mat = "objet"; ms.append(z2(m, 0, 0.34))
+    for j, z in enumerate(np.linspace(-0.95, fond_ + 0.45, N_)):              # les nervures, leurs colonnes, et une lampe sur deux
+        k = kk(z) * 0.965; P = [(x * k, y * k, z) for x, y in ogive(w, s_, a, 13)]; c = np.clip(NERF * (0.86 + 0.14 * clair(z)), 0, 1); ms += [Tu(P, 0.085 * k, 0, c, 7, n=40, glow=0.30), Sp(0.11 * k, 0.11 * k, 0.09 * k, 0, (a - 0.02) * k, z, 0, METAL_, 10, 7, glow=0.2)]
+        for s in (-1, 1): ms += [Cy(0.105 * k, 0.095 * k, s_ * k - 0.10, s * w * k, 0.08, z, 0, c, 9, glow=0.26), B(0.30 * k, 0.16 * k, 0.28 * k, s * w * k, 0.02, z, 0, METAL_, 0.03), B(0.28 * k, 0.13 * k, 0.26 * k, s * w * k, s_ * k - 0.06, z, 0, METAL_, 0.03)]
+        if j % 2 == 0:
+            ms += [Cy(0.012, 0.012, 0.50 * k, 0, (a - 0.55) * k, z, 0, METAL_, 5), La([(0, 0), (0.09 * k, 0.06 * k), (0.12 * k, 0.17 * k), (0.07 * k, 0.30 * k), (0, 0.34 * k)], 0, (a - 0.88) * k, z, 0, LUE, 8, glow=1.0)]
+    k = kk(fond_); P = [(x * k, y * k) for x, y in O]; ctr = (0.0, 1.35 * k); V = [(ctr[0], ctr[1], fond_ + 0.02)] + [(x, y, fond_ + 0.02) for x, y in P]; m = Mesh(np.array(V), np.array([(0, i, i + 1) for i in range(1, len(P))] + [(0, len(P), 1)])); m.recompute_normals()      # la lumiere du bout
+    if m.n[:, 2].mean() < 0: m.f = m.f[:, ::-1]
+    m.n[:] = (0, 0, 1); m.c[0, :3] = FIN0; m.c[1:, :3] = FIN1; m.mat = "objet"; ms.append(z2(m, 0, 1.0))
+    for j in range(4): z = fond_ + 0.14 + 0.24 * (3 - j); ms.append(B(1.62 * kk(z) * 1.05, 0.13 * (j + 1), 0.26, 0, 0.02, z, 0, np.clip(mixc(SOL0, FIN0, np.array([0.25 + 0.2 * j]))[0], 0, 1), 0.02, glow=0.45))
+    if feu:
+        for s in (-1, 1): ms += [_ruban_lave([(s * 1.28 * kk(z), 0.045, z) for z in zs], 0.13), *[La([(0, 0), (0.10, 0.0), (0.16, 0.16), (0.13, 0.17), (0, 0.10)], s * 1.10 * kk(z), 0.95, z, 0, BRONZE, 12) for z in (-1.75,)], *[La([(0, 0), (0.09, 0.05), (0.07, 0.18), (0, 0.34)], s * 1.10 * kk(z), 1.06, z, 0, A("#FFC24A"), 10, glow=1.0) for z in (-1.75,)], *[Cy(0.05, 0.035, 0.95, s * 1.10 * kk(z), 0.02, z, 0, BRONZE, 8) for z in (-1.75,)]]
+    else:
+        for s in (-1, 1): ms += [m.transform(T(s * 1.00, 0.03, -2.15) @ Ry(-16 * s) @ S(0.60)) for m in statue_ours()]
+        ms += [La([(0.003, -h), (0.03, -h * 0.4), (0.055, 0)], x, np.interp(abs(x), [0, 0.6, 1.2], [3.38, 3.1, 2.55]), -0.62, 0, GLACE_C, 6, glow=0.5) for x, h in ((-1.05, 0.34), (-0.72, 0.52), (-0.36, 0.36), (0.0, 0.58), (0.40, 0.40), (0.76, 0.54), (1.08, 0.32))]
+    return ms
+
+
+def _ruban_lave(P, l):
+    V = [(x + d * l * (0.5 + 0.5 * abs(x) / 1.28), y, z) for x, y, z in P for d in (-1, 1)]; n = len(P); m = Mesh(np.array(V), np.array([t for i in range(n - 1) for t in ((2 * i, 2 * i + 1, 2 * i + 3), (2 * i, 2 * i + 3, 2 * i + 2))])); m.recompute_normals()
+    if m.n[:, 1].mean() < 0: m.f = m.f[:, ::-1]
+    m.n[:] = (0, 1, 0); m.c[:, :3] = [mixc(LAVE, LAVE_C, np.array([0.5 + 0.5 * sin(i * 1.3)]))[0] for i in range(n) for _ in (0, 1)]; m.mat = "objet"; return z2(m, 0, 1.0)
 
 
 def etoile_porte(): return [St(0.24, 0, 0, 0, 0, BLANC, 0.05, glow=1.0)]
@@ -572,9 +706,9 @@ def roc(k):
 
 
 DEHORS = {
-    "volcan": {"roc_1": lambda: roc(1), "roc_2": lambda: roc(2), "roc_3": lambda: roc(3), "cime": cime_volcan, "coulees": coulees, "cratere": cratere, "facade": facade_volcan, "rune": rune, "battant": lambda: battant_pierre(BASALTE, BASALTE_C, BRONZE), "pont": pont_basalte, "brasero": brasero, "flamme": flamme, "colonnes_1": lambda: colonnes(1, 13, 1.0, 0.6, 2.7), "colonnes_2": lambda: colonnes(2, 19, 1.35, 0.8, 3.9), "colonnes_3": lambda: colonnes(3, 8, 0.72, 0.3, 1.3),
+    "volcan": {"roc_1": lambda: roc(1), "roc_2": lambda: roc(2), "roc_3": lambda: roc(3), "cime": cime_volcan, "coulees": coulees, "cratere": cratere, "facade": facade_volcan, "rune": rune, "battant": lambda: battant_pierre(BASALTE, BASALTE_C, BRONZE), "vestibule": lambda: vestibule(True), "pont": pont_basalte, "brasero": brasero, "flamme": flamme, "colonnes_1": lambda: colonnes(1, 13, 1.0, 0.6, 2.7), "colonnes_2": lambda: colonnes(2, 19, 1.35, 0.8, 3.9), "colonnes_3": lambda: colonnes(3, 8, 0.72, 0.3, 1.3),
                "arbre_brule_1": lambda: arbre_brule(1, 2.3), "arbre_brule_2": lambda: arbre_brule(5, 3.0), "fumerolle": fumerolle, "forge": forge_dehors},
-    "froid": {"cime": cime_froid, "facade": facade_froid, "etoile": etoile_porte, "battant": lambda: battant_pierre(GLACE, NEIGE, OR), "bloc": bloc_glace, "cloche": cloche_nord, "stalagmites_1": lambda: stalagmites(1, 7, 0.8, 2.2), "stalagmites_2": lambda: stalagmites(2, 11, 1.2, 3.4), "stalagmites_3": lambda: stalagmites(5, 5, 0.55, 1.1),
+    "froid": {"cime": cime_froid, "facade": facade_froid, "etoile": etoile_porte, "battant": battant_glace, "vestibule": vestibule, "bloc": bloc_glace, "cloche": cloche_nord, "stalagmites_1": lambda: stalagmites(1, 7, 0.8, 2.2), "stalagmites_2": lambda: stalagmites(2, 11, 1.2, 3.4), "stalagmites_3": lambda: stalagmites(5, 5, 0.55, 1.1),
               "arche": arche_glace, "bonhomme": bonhomme, "igloo": igloo, "traineau": traineau},
 }
 DEDANS = {
@@ -583,7 +717,7 @@ DEDANS = {
     "glacier": {"pan": pan_g1, "pan_fenetre": pan_g2, "pan_portrait": pan_g3, "pan_porte": pan_g_porte, "battant": battant_g, "pan_bas": pan_g_bas, "dalle": dalle_g, "tapis_long": tapis_g, "bougies": lustre_g, "armure": statue_ours, "coffre": lambda: coffre_c(A("#6FA8D8"), NEIGE, A("#1E2C55"), (GLACE_C, A("#FFE08A"), A("#C79BFF"), BLANC)), "couvercle": lambda: couvercle_c(A("#8FC4EA"), NEIGE, A("#FFE08A")),
                 "fontaine": source_g, "buse": buse_g, "feu_froid": jet_g, "trone": trone_g, "boule": boule_neige, "lanceur": lanceur, "flocon": flocon_vole, "herisson": herisson_glace, "morse": morse_garde, "glaglagla": roi_glaglagla},
 }
-SANS_OMBRE = ("coulees", "dalle", "tapis_long", "feu_froid", "buse", "flamme", "cratere", "rune", "etoile")
+SANS_OMBRE = ("vestibule", "coulees", "dalle", "tapis_long", "feu_froid", "buse", "flamme", "cratere", "rune", "etoile")
 
 
 def main(quoi=()):

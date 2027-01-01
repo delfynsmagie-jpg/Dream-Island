@@ -206,6 +206,7 @@ func _build() -> void:
 	player.walk = walk
 	add_child(player)
 	player.stepped.connect(_on_step)
+	player.slid.connect(_on_slide)
 	player.landed.connect(func() -> void:
 		Son.play("chute", -12.0, 1.3)
 		if not inside:
@@ -1162,8 +1163,6 @@ func _process(delta: float) -> void:
 	for s in systems:
 		s.tick(delta)
 	_control()
-	if inside and room is LieuPatinoire:
-		(room as LieuPatinoire).skate(self, delta)
 	_find_interaction()
 	_follow_pending(delta)
 	_look_around()
@@ -1388,6 +1387,14 @@ func _on_step(surface: String, running: bool) -> void:
 			Son.step("eau", running)
 	elif running and surface in ["terre", "sable"]:
 		fx.burst("poussiere", p + Vector3(0, 0.04, 0), 2)
+
+
+func _on_slide(begins: bool) -> void:
+	## Sur la glace : du givre derrière nous, et un long « fssss » quand on se laisse porter.
+	if begins:
+		Son.play("glissade", -12.0, 1.3)
+	else:
+		fx.burst("neige", player.global_position + Vector3(-player.dir.x * 0.25, 0.05, -player.dir.y * 0.25), 2)
 
 
 func _on_jump() -> void:

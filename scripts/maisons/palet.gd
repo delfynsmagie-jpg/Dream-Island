@@ -48,15 +48,6 @@ func _make_ball(tints: Dictionary) -> BallonGeant:
 	return Disque.new(tints)
 
 
-func drive() -> Vector2:
-	## Sur la glace, l'élan vient doucement, et il reste.
-	var ice := stade as LieuPatinoire
-	var want := super()
-	var out := ice.glide(want if may_move() else Vector2.ZERO, minf(get_process_delta_time(), 0.1))
-	ice.scratch(main.player.pos2(), main.player.dir, main.player.speed, main.fx, get_process_delta_time())
-	return out if running and not held else Vector2.ZERO
-
-
 func _kick(b: BallonGeant, way: Vector2, force: float, _up: float) -> void:
 	super(b, way, force * 1.06, 0.0)
 	b.p.y = 0.0

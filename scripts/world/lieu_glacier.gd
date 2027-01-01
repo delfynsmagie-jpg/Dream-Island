@@ -16,6 +16,7 @@ const TONS := {"teinte_a": Color("#6f9fe0"), "teinte_b": Color("#e4f3ff"), "tein
 func _place() -> void:
 	set_look(SALLES_GLACE, "glacier", TONS, Color("#cfeaff"))
 	_raise()
+	walk.frozen = 0.75                   # tout le sol est en glace : on y glisse, sans que le donjon en devienne trop dur
 
 
 func _outside() -> void:

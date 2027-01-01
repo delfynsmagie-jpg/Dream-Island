@@ -27,6 +27,7 @@ const ILES := {
 }
 const ROUGE := Color("#ff9a4a")
 const GLACE := Color("#a8e4ff")
+const PARVIS := Vector2(3.0, 2.9)    ## devant la porte de la montagne : à quelle distance, et de quel rayon
 
 var _acts: Array[Interactable] = []
 var _node: Node3D
@@ -142,6 +143,7 @@ func clear() -> void:
 	_marks.clear()
 	_doors.clear()
 	_walls.clear()
+	main.walk.ponds.clear()
 	if _node:
 		_node.queue_free()
 		_node = null
@@ -209,13 +211,14 @@ func _act(i: Interactable) -> Interactable:
 func _gate(id: String, p: Vector2, y: float, glow: ShaderMaterial) -> void:
 	## La façade, ses deux battants et ses trois lumières.
 	_put(id, "facade", Vector3(p.x, y, p.y), 0.0, glow)
+	_put(id, "vestibule", Vector3(p.x, y, p.y), 0.0, LieuSpecial.neon()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # la galerie, derrière les battants
 	for s: float in [-1.0, 1.0]:
 		# le battant de droite est l'image de celui de gauche dans un miroir : ses ferrures et son anneau sont du bon côté
 		_doors.append(_put(id, "battant", Vector3(p.x + s * 1.36, y, p.y + 0.18), 0.0, glow, Vector3(-s, 1.0, 1.0)))
-		main.walk.add_circle(p.x + s * 2.1, p.y + 0.15, 0.80)
+		main.walk.add_circle(p.x + s * (2.1 if id == "volcan" else 2.45), p.y + (0.15 if id == "volcan" else 0.35), 0.80 if id == "volcan" else 0.95)
 	_walls.append(main.walk.add_box(p.x, p.y - 0.10, 1.5, 0.35))
 	for k in CLES:
-		var at: Vector3 = [Vector3(-1.62, 1.75, 0.80), Vector3(0, 4.02, 0.78), Vector3(1.62, 1.75, 0.80)][k] if id == "volcan" else [Vector3(-0.78, 3.45, 0.76), Vector3(0, 3.86, 0.76), Vector3(0.78, 3.45, 0.76)][k]
+		var at: Vector3 = [Vector3(-1.62, 1.75, 0.80), Vector3(0, 4.02, 0.78), Vector3(1.62, 1.75, 0.80)][k] if id == "volcan" else [Vector3(-1.52, 3.72, 0.74), Vector3(0, 4.50, 0.74), Vector3(1.52, 3.72, 0.74)][k]
 		var m := _put(id, "rune" if id == "volcan" else "etoile", Vector3(p.x, y, p.y) + at, 0.0, Modeles.objet({"lueur_jour": 1.0}), Vector3.ONE * (1.05 if id == "volcan" else 1.0))
 		_marks.append(m)
 		_mark(k, k < lit(id))
@@ -225,6 +228,14 @@ func _gate(id: String, p: Vector2, y: float, glow: ShaderMaterial) -> void:
 	i.stand = p + Vector2(0, 1.5)
 	_act(i)
 	main.lights.put("porte_cime", Vector3(p.x, y + 2.2, p.y + 1.6), ROUGE if id == "volcan" else GLACE, 1.3, 6.0, 0.3)
+	if opened(id):
+		_hall_light(id)
+
+
+func _hall_light(id: String) -> void:
+	## La lueur de la galerie, quand la porte est ouverte.
+	var l: Array = main.data.layout.porte
+	main.lights.put("galerie_cime", Vector3(l[0], main.data.height(l[0], l[1] + 1.5) + 1.7, l[1] - 2.2), ROUGE if id == "volcan" else GLACE, 1.6, 5.5, 0.25)
 
 
 func _mark(k: int, on: bool) -> void:
@@ -410,6 +421,39 @@ func _ice(L: Dictionary) -> void:
 		# un disque, en six bandes qui se croisent
 		var a := PI * k / 6.0
 		main.walk.add_floor(b[0], b[1], r * 1.08, r * 0.31, a, func(_x: float, _z: float) -> float: return y)
+	main.walk.ponds.append(Vector3(b[0], b[1], r * 1.10))
+	_forecourt(Vector2(L.porte[0], L.porte[1] + PARVIS.x), PARVIS.y)
+
+
+func _forecourt(c: Vector2, r: float) -> void:
+	## Le parvis gelé, devant la grande porte : un miroir de glace posé sur la neige, où l'on arrive en glissant.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 9
+	var n := 44
+	for i in rings + 1:
+		for k in n:
+			var a := TAU * k / n
+			var q := r * i / rings * (1.0 + 0.05 * sin(a * 3.0 + 0.7) + 0.03 * sin(a * 7.0))
+			var x := c.x + cos(a) * q * 1.12
+			var z := c.y + sin(a) * q * 0.92
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(float(i) / rings, 0))
+			st.add_vertex(Vector3(x, main.data.height(x, z) + 0.035, z))
+	for i in rings:
+		for k in n:
+			var p := i * n + k
+			var q := i * n + (k + 1) % n
+			for v: int in [p, p + n, q + n, p, q + n, q]:
+				st.add_index(v)
+	var mi := MeshInstance3D.new()
+	mi.name = "Parvis"
+	mi.mesh = st.commit()
+	mi.material_override = (_node.get_node("Glace") as MeshInstance3D).material_override
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 | 2
+	_node.add_child(mi)
+	main.walk.ponds.append(Vector3(c.x, c.y, r * 0.93))
 
 
 func _home_of(id: String, L: Dictionary, glow: ShaderMaterial) -> void:
@@ -442,6 +486,8 @@ func _dressing(id: String, L: Dictionary, glow: ShaderMaterial) -> void:
 	for k: String in ["depart", "secret", "stele", "porte", "maison"]:
 		taken.append(Vector3(L[k][0], L[k][1], 3.4))
 	taken.append(Vector3(L.cime[0], L.cime[1], 11.6))
+	if id == "froid":
+		taken.append(Vector3(L.porte[0], L.porte[1] + PARVIS.x, PARVIS.y * 1.2))      # le parvis gelé reste libre
 	taken.append(Vector3(L.bassin[0], L.bassin[1], float(L.bassin[2]) + 1.0))
 	taken.append(Vector3(L.ponton.x, L.ponton.z, 3.0))
 	for q: Array in L[ILES[id].points]:
@@ -589,8 +635,10 @@ func _show_gate(id: String) -> void:
 	main.fx.burst("etoile", _marks[clampi(n - 1, 0, CLES - 1)].global_position + Vector3(0, 0, 0.3), 14)
 	await main._wait(0.8)
 	if opened(id):
-		Son.play("eboulis", -2.0, 0.7)
+		Son.play("eboulis", -6.0, 0.7)
+		Son.play("grande_porte", -1.0)
 		Settings.vibrate(70)
+		_hall_light(id)
 		var tw := create_tween()
 		tw.tween_method(func(v: float) -> void:
 			_open = v

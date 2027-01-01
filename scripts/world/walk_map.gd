@@ -33,8 +33,26 @@ var _way_ids := {}                      ## clef -> [premier numéro dans le grap
 var _next := 0
 
 
+var frozen := 0.0                       ## une salle toute en glace : 0, le pied tient ; 1, presque rien ne freine
+var ponds: Array[Vector3] = []          ## les lacs gelés : x, z, rayon
+var rinks: Array[Rect2] = []            ## les patinoires
+
+
 func setup(d: IslandData) -> void:
 	data = d
+
+
+func slick(x: float, z: float) -> float:
+	## La glace sous les pieds, de 0 à 1 : l'élan y vient doucement, et il y reste (voir Player).
+	if frozen > 0.0:
+		return frozen
+	for c in ponds:
+		if (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) < c.z * c.z:
+			return 1.0
+	for r in rinks:
+		if r.has_point(Vector2(x, z)):
+			return 1.0
+	return 0.0
 
 
 var soft := {}                       ## obstacles souples (décor des fêtes) : ils arrêtent les pas, pas la construction
@@ -73,6 +91,9 @@ func clear_shapes() -> void:
 	floors.clear()
 	_ways.clear()
 	ways.clear()
+	ponds.clear()
+	rinks.clear()
+	frozen = 0.0
 	raft = Vector3.ZERO
 
 
