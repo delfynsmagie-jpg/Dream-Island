@@ -7286,6 +7286,7 @@ func e_plaisirs() -> void:
 	# les petites annonces
 	await check("Tamaris est la", await keeper("voisins", 16.0))
 	await ask_keeper("Lire les annonces")
+	main.bugs._spawn = 600.0             # un insecte posé près de l'objet perdu prendrait le grand bouton (un joueur a « Ramasser » à côté)
 	await check("trois annonces affichees", await wait(func(): return main.panel is ChoixPanel, 5.0) and Plaisirs.jobs().size() == Plaisirs.JOBS)
 	await pause(0.6)
 	await shot("ville_annonces")
@@ -7297,6 +7298,7 @@ func e_plaisirs() -> void:
 	await check("une annonce acceptee : %s" % main.fun.job_text(), not j.is_empty())
 	if not j.is_empty() and int(j.e) == 1:
 		var lost := _any_kind("perdu")
+		main.bugs.clear()
 		await _stand_at(lost, 1.0)
 		await shot("ville_objet_perdu")
 		await act()
