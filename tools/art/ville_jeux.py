@@ -126,7 +126,46 @@ def balance():
     return ms
 
 
-PIECES = dict(soleil_tete=soleil_tete, soleil_rayons=soleil_rayons, soleil_socle=soleil_socle, dalle_soleil=dalle_soleil, dalle_lune=dalle_lune, dalle_etoile=dalle_etoile, dalle_coeur=dalle_coeur, de_question=de_question, balance=balance)
+# --------------------------------------------------------------------------- le marche des joueurs
+def etal():
+    """L'etal d'un joueur : six casiers en pente, un auvent a rayures, une enseigne a son nom, une tirelire. Devant : +Z. Large de 2,10 m."""
+    ms = [B(1.96, 0.60, 0.66, 0, 0.0, -0.06, 1, None, 0.05, 2), B(2.06, 0.06, 0.78, 0, 0.60, -0.04, 0, BOIS_C, 0.02, 2)]
+    for k in range(9): ms.append(B(0.020, 0.56, 0.012, -0.84 + 0.21 * k, 0.02, 0.275, 0, CREME, 0))
+    for k in range(6):                                                        # les casiers
+        x = -0.645 + 0.645 * (k % 3); z = 0.14 if k < 3 else -0.22; y = 0.68 if k < 3 else 0.82; M = T(x, y, z) @ Rx(20)
+        ms += [B(0.60, 0.035, 0.33, 0, -0.02, 0, 0, BOIS, 0, M=M)] + [B(0.60, 0.10, 0.025, 0, 0, s_ * 0.155, 0, BOIS_C, 0, M=M) for s_ in (-1, 1)] + [B(0.025, 0.10, 0.33, s_ * 0.29, 0, 0, 0, BOIS_C, 0, M=M) for s_ in (-1, 1)]
+    ms.append(B(1.90, 0.20, 0.26, 0, 0.64, -0.26, 0, BOIS_F, 0.02))
+    for s_ in (-1, 1): ms += [Cy(0.040, 0.040, 2.02, s_ * 0.99, 0.0, 0.28, 0, WHITE, 12), Cy(0.040, 0.040, 2.16, s_ * 0.99, 0.0, -0.40, 0, WHITE, 12)]
+    n = 8
+    for k in range(n):                                                        # l'auvent
+        x0, x1 = -1.12 + 2.24 * k / n, -1.12 + 2.24 * (k + 1) / n; V, F_ = [], []
+        for j in range(8): t = j / 7; z = -0.58 + 1.22 * t; y = 2.30 - 0.34 * t ** 1.5; V += [(x0, y, z), ((x0 + x1) / 2, y + 0.012, z), (x1, y, z)]
+        V += [(x0, 1.84, 0.665), ((x0 + x1) / 2, 1.765, 0.668), (x1, 1.84, 0.665)]
+        for j in range(8):
+            for i in range(2): a = j * 3 + i; F_ += [(a, a + 3, a + 4), (a, a + 4, a + 1)]
+        for inv in (0, 1): ms.append(z2(facette([(x, y - 0.012 * inv, z) for x, y, z in V], [(a, c, b) for a, b, c in F_] if inv else F_, WHITE), 1 if k % 2 == 0 else 2))
+    # l'enseigne, et la tirelire
+    ms += [B(1.30, 0.30, 0.05, 0, 2.30, 0.10, 0, BOIS_F, 0.03, 2), B(1.20, 0.22, 0.02, 0, 2.34, 0.130, 0, CREME, 0.015)] + [Cy(0.018, 0.018, 0.20, s_ * 0.50, 2.18, 0.08, 0, BOIS_F, 8) for s_ in (-1, 1)]
+    ms += [Sp(0.085, 0.075, 0.10, 0.88, 0.745, 0.18, 0, ROSE_, 16, 10), Sp(0.034, 0.030, 0.02, 0.88, 0.745, 0.282, 0, H("#FF7FA8"), 10, 7), B(0.040, 0.010, 0.014, 0.88, 0.816, 0.17, 0, NOIR, 0.003)] + [Cy(0.018, 0.018, 0.05, 0.88 + a * 0.045, 0.66, 0.18 + b * 0.05, 0, ROSE_, 7) for a in (-1, 1) for b in (-1, 1)]
+    return ms
+
+
+def portique():
+    """L'entree du marche, en travers de la rue : deux mats, une banderole. Passage de 5,2 m."""
+    ms = []
+    for s_ in (-1, 1): ms += [Cy(0.17, 0.15, 0.20, s_ * 2.85, 0, 0, 0, CREME, 22), Cy(0.065, 0.055, 3.50, s_ * 2.85, 0.16, 0, 0, BOIS_C, 14), Sp(0.11, 0.11, 0.11, s_ * 2.85, 3.74, 0, 0, GOLD, 16, 10)]
+    V, F_ = [], []; n = 26
+    for i in range(n + 1): t = i / n; x = -2.80 + 5.60 * t; y = 3.40 - 0.42 * sin(PI * t); V += [(x, y, 0.0), (x, y - 0.52, 0.0)]
+    for i in range(n): a = 2 * i; F_ += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
+    for inv in (0, 1): ms.append(z2(facette([(x, y, z + (0.008 if not inv else -0.008)) for x, y, z in V], [(a, c, b) for a, b, c in F_] if inv else F_, WHITE), 1))
+    for k in range(17):
+        t = (k + 0.5) / 17; x = -2.80 + 5.60 * t; y = 2.88 - 0.42 * sin(PI * t); ms.append(Ex([(-0.13, 0), (0.13, 0), (0, -0.24)], 0.012, 0, 0, 0, 0, [SOLEIL, MENTHE_, CORAIL_, CIEL_][k % 4], 0.003, M=T(x, y, 0)))
+    for s_ in (-1, 1):
+        for k in range(5): a = k * 72; ms.append(Sp(0.075, 0.075, 0.05, s_ * 2.85 + 0.10 * cos(np.radians(a)), 3.34 + 0.10 * sin(np.radians(a)), 0.07, 0, ROSE_ if s_ > 0 else SOLEIL_C, 9, 6))
+    return ms
+
+
+PIECES = dict(etal=etal, portique=portique, soleil_tete=soleil_tete, soleil_rayons=soleil_rayons, soleil_socle=soleil_socle, dalle_soleil=dalle_soleil, dalle_lune=dalle_lune, dalle_etoile=dalle_etoile, dalle_coeur=dalle_coeur, de_question=de_question, balance=balance)
 
 if __name__ == "__main__":
     F_ = {k: finish(f()) for k, f in PIECES.items()}

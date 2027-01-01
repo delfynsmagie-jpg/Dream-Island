@@ -5,6 +5,7 @@ extends JeuChacun
 ## Les chars avancent tout seuls, à la même heure sur tous les téléphones (voir Defile) ; on ne s'envoie que ses gestes et ses cœurs.
 
 const GESTES := [["klaxon", "sifflet", "Klaxon"], ["confettis", "joie", "Confettis"], ["salut", "salut", "Saluer"]]
+const RECUL := 8.6                   ## la caméra suit le char à cette distance, sur le même chemin
 const AVANT := 7.2                   ## mètres avant le groupe où il commence à demander
 const APRES := 1.4
 const COEURS := 10
@@ -132,14 +133,21 @@ func _exit_tree() -> void:
 
 
 func _camera(delta: float) -> Array:
-	## Derrière mon char, un peu de côté : on voit sa décoration, et le public qui arrive.
+	## Au-dessus du chemin que mon char vient de suivre, un peu de côté : on le voit en entier, le suivant devant, et le public qui arrive.
 	var f := show_.floats[_mine]
 	var p := f.position
 	var d := Vector3(sin(f.rotation.y), 0, cos(f.rotation.y))
-	var side := Vector3(d.z, 0, -d.x)
-	var to := p - d * 5.6 + side * 1.9 + Vector3(0, 3.5, 0)
+	var s := show_.at(_mine, t)
+	var l := Defile.line()
+	var q := l.sample_baked(maxf(0.0, s - RECUL))
+	var from := Vector3(q.x, p.y, q.y)
+	if s < RECUL:
+		var q2 := l.sample_baked(1.0)
+		from -= Vector3(q2.x - q.x, 0, q2.y - q.y).normalized() * (RECUL - s)
+	var way := (p - from).normalized()
+	var to := from - Vector3(way.z, 0, -way.x) * 1.9 + Vector3(0, 4.9, 0)
 	_eye = to if _eye == Vector3.INF or _eye.distance_to(to) > 14.0 else _eye.lerp(to, 1.0 - exp(-delta * 2.4))
-	return [_eye, p + d * 1.7 + Vector3(0, 1.15, 0), 50.0]
+	return [_eye, p + d * 2.4 + Vector3(0, 1.25, 0), 48.0]
 
 
 func _ride() -> void:

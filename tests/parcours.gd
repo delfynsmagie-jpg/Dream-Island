@@ -30,7 +30,7 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours", "histoires"],
-	"jeux": ["direct", "soleil", "quiz", "bouchons", "labyrinthe", "parade"],
+	"jeux": ["direct", "soleil", "quiz", "bouchons", "labyrinthe", "parade", "marche_joueurs"],
 	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
@@ -11991,3 +11991,172 @@ func e_histoires() -> void:
 			await _tale(Feuilleton.BROUILLE)
 	if main.inside:
 		await leave_shop()
+
+
+# --- le marché des joueurs -------------------------------------------------------------------------------------------------------------
+
+func _stall_tab(t: String) -> void:
+	for b: Node in (main.panel as LivrePanel)._tab_row.get_children():
+		if b.get_meta("tab", "") == t and not b.is_queued_for_deletion():
+			await press_node(b as Control)
+			break
+	await pause(0.35)
+
+
+func _market_says(q: Array, ok_: Callable) -> bool:
+	main.bazaar.ask(q)
+	return await wait(func(): return not main.bazaar.busy and main.bazaar._queue.is_empty() and ok_.call(), 20.0)
+
+
+func e_marche_joueurs() -> void:
+	## Le marché des joueurs, rue de l'ouest. Sans internet, les habitants vendent et achètent ; avec le serveur d'essai, Léa pose ses
+	## tomates, Mika les lui achète, et chacun reçoit ce qui lui revient, une seule fois.
+	Porte.web_off = true
+	await _to_town(11.0)
+	var B := main.bazaar
+	var S := Marche
+	# --- les règles
+	await check("quatre-vingts denrees au moins, et pas un outil (%d)" % S.goods().size(), S.goods().size() >= 80 and not S.goods().has("hache") and S.goods().has("tomate"))
+	await check("jamais moins que la boutique, jamais plus du double", S.goods().keys().all(func(id: String) -> bool:
+		var l := S.prices(id)
+		return l.size() == 5 and int(l[0]) == S.least(id) and int(l[4]) == S.most(id) and range(1, 5).all(func(k: int) -> bool: return int(l[k]) >= int(l[k - 1]))))
+	await check("les trois premiers prix plaisent aux habitants, les deux autres non", S.wanted("tomate", S.prices("tomate")[2]) and not S.wanted("tomate", S.prices("tomate")[3]))
+	await check("ce qui vient d'internet est remis au propre", S.clean_lots([[1, "tomate", 5, 999999], [2, "hache", 1, 10], "x", [3, "tomate"], [4, "pomme", -3, -8]]) == [[1, "tomate", 5, S.most("tomate"), 0], [4, "pomme", 1, S.least("pomme"), 0]])
+	for p: Array in S.PLACES:
+		var at: Vector2 = p[0] + Vector2(p[1] * 1.35, 0)
+		await check("on peut venir devant l'etal (%.1f, %.1f)" % [at.x, at.y], not main.walk.blocked(at, 0.3) and main.walk.connected(main.player.pos2(), at))
+		var back: Vector2 = p[0] + Vector2(-p[1] * 0.98, 0)
+		await check("et se tenir derriere", not main.walk.blocked(back, 0.24))
+	await check("la parade ne passe pas par la", S.PLACES.all(func(p: Array) -> bool: return Defile.line().get_closest_point(p[0]).distance_to(p[0]) > 2.6))
+	# --- les étals des habitants
+	var folk := B.townsfolk()
+	await check("cinq habitants vendent aujourd'hui, a des prix permis", folk.size() == S.HABITANTS and folk.all(func(e: Dictionary) -> bool: return e.lots.size() >= 2 and e.lots.all(func(l: Array) -> bool: return int(l[3]) >= S.least(l[1]) and int(l[3]) <= S.most(l[1]))))
+	await check("le premier se tient derriere son etal", not S.post(folk[0].habitant).is_empty() and S.post(folk[2].habitant).is_empty())
+	await go_near(Vector2(-31.6, 9.8), 0.8, 90.0)
+	main.cam.yaw = 0.0
+	await pause(1.6)
+	await shot("marche_entree")
+	var k := 4
+	await go_near(S.PLACES[k][0] + Vector2(S.PLACES[k][1] * 1.35, 0), 0.5, 40.0)
+	await pause(0.5)
+	await shot("marche_etal")
+	await act()
+	if not await check("son etal s'ouvre", await wait(func(): return main.panel is MarchePanel, 5.0)):
+		return
+	await pause(0.6)
+	await shot("marche_acheter")
+	var mp := main.panel as MarchePanel
+	var first: Dictionary = B.at_stall(k)
+	await check("ses marchandises viennent d'abord", mp.sel.begins_with(first.id + "/"))
+	var l0: Array = first.lots[0]
+	Jeu.state.songes = 5000
+	mp.refresh()
+	var had := Jeu.total(l0[1])
+	await press_node(mp._btns.get_child(0) as Control)
+	await pause(0.3)
+	await check("une piece achetee, au prix ecrit", Jeu.total(l0[1]) == had + 1 and int(Jeu.state.songes) == 5000 - int(l0[3]))
+	await check("il en reste une de moins", (int(l0[2]) == 1 and B.at_stall(k).lots[0][0] != l0[0]) or int(B.at_stall(k).lots[0][2]) == int(l0[2]) - 1)
+	Jeu.state.songes = 0
+	await check("sans piecettes, on dit ce qu'il manque", "manque" in B.buy(B.at_stall(k), B.at_stall(k).lots[0], 1) and int(Jeu.state.songes) == 0)
+	# --- mon étal
+	Jeu.add_item("tomate", 12, true)
+	var toms := Jeu.total("tomate")
+	await _stall_tab("etal")
+	await shot("marche_mon_etal_vide")
+	await check("six places libres", mp._grid.get_child_count() == S.LOTS)
+	await press_node(mp._btns.get_child(0) as Control)
+	await check("on passe a la vente", mp.tab == "vendre")
+	for c: Case in mp._grid.get_children():
+		if c.get_meta("id", "") == "tomate":
+			mp._sc.ensure_control_visible(c)
+			await pause(0.2)
+			await press_node(c)
+	await pause(0.3)
+	await shot("marche_vendre")
+	await check("cinq tomates, au bon prix", mp.sel == "tomate" and mp._n == 5 and mp._prix == 2)
+	await press_node(mp._text.find_child("Combien", true, false).get_node("Plus") as Control)
+	await pause(0.2)
+	await press_node(mp._text.find_child("Prix", true, false).get_node("Plus") as Control)
+	await pause(0.2)
+	await check("six tomates, un peu plus cher", mp._n == 6 and mp._prix == 3)
+	await shot("marche_trop_cher")
+	await press_node(mp._text.find_child("Prix", true, false).get_node("Moins") as Control)
+	await pause(0.2)
+	await press_node(mp._btns.get_child(0) as Control)
+	await pause(0.4)
+	await check("elles quittent le sac et sont sur mon etal", Jeu.total("tomate") == toms - 6 and B.my_lots().size() == 1 and B.my_lots()[0][1] == "tomate" and int(B.my_lots()[0][2]) == 6 and mp.tab == "etal")
+	await shot("marche_mon_etal")
+	await press_node(mp._btns.get_child(0) as Control)
+	await pause(0.3)
+	await check("je les reprends", Jeu.total("tomate") == toms and B.my_lots().is_empty())
+	await check("une fortune pour une tomate : non", B.sell("tomate", 2, 99999) and int(B.my_lots()[0][3]) == S.most("tomate"))
+	await check("ni vingt et une a la fois, ni ce que l'on n'a pas", not B.sell("tomate", 21, 30) and not B.sell("courge", 99, 90))
+	B.sell("tomate", 4, S.prices("tomate")[1])
+	await shut()
+	await go_near(S.PLACES[0][0] + Vector2(S.PLACES[0][1] * 1.35, 0), 0.5, 40.0)
+	await pause(0.5)
+	await shot("marche_le_mien")
+	# une demi-journée plus tard
+	for l: Array in S.mine().ici:
+		l[4] = int(l[4]) - 13 * 3600
+	var gold := int(Jeu.state.songes)
+	B._locals()
+	await check("une demi-journee plus tard, les habitants ont achete le lot raisonnable", int(Jeu.state.songes) == gold + 4 * int(S.prices("tomate")[1]) and B.my_lots().size() == 1)
+	await pause(1.2)
+	await shot("marche_vendu")
+	for l: Array in S.mine().ici:
+		l[4] = int(l[4]) - 5 * 86400
+	B._locals()
+	await check("cinq jours plus tard, l'autre revient", B.my_lots().is_empty() and Jeu.total("tomate") == toms - 4)
+	if fair == "":
+		return
+	# --- avec le serveur : Léa pose six tomates
+	Porte.web_off = false
+	Settings.set_v("salon_internet", true)
+	Caisse.server = fair
+	Settings.set_v("cle_marche", "")
+	S.mine()["envois"] = {}
+	Jeu.state.name = "Léa"
+	var n0 := Jeu.total("tomate")
+	await check("Lea pose six tomates (%s)" % B.trouble, B.sell("tomate", 6, 40) and await wait(func(): return not B.busy and B._queue.is_empty() and B.mine_.size() == 1, 20.0))
+	await check("elles ont quitte son sac, rien en chemin", Jeu.total("tomate") == n0 - 6 and S.mine().envois.is_empty())
+	var lea: String = Settings.get_v("cle_marche")
+	# la réponse s'est perdue : le jeton dit que l'envoi était bien arrivé
+	S.mine().envois["0123456789abcdef"] = ["tomate", 2, 40]
+	await _market_says(["voir"], func(): return true)
+	await check("un envoi jamais arrive revient dans le sac", S.mine().envois.is_empty() and Jeu.total("tomate") == n0 - 4)
+	# Mika
+	Settings.set_v("cle_marche", "")
+	Jeu.state.name = "Mika"
+	Jeu.state.songes = 1000
+	B.mine_ = []
+	S.mine()["recus"] = []
+	await check("Mika voit l'etal de Lea", await _market_says(["voir"], func(): return B.stalls.size() == 1 and B.stalls[0].nom == "Léa"))
+	await go_near(S.PLACES[1][0] + Vector2(S.PLACES[1][1] * 1.35, 0), 0.5, 40.0)
+	await pause(0.8)
+	await shot("marche_etal_de_lea")
+	await act()
+	await wait(func(): return main.panel is MarchePanel and not B.busy, 8.0)
+	mp = main.panel as MarchePanel
+	await pause(0.5)
+	await shot("marche_chez_lea")
+	n0 = Jeu.total("tomate")
+	await press_node(mp._btns.get_child(1) as Control)
+	await check("il lui achete les six (%s)" % B.trouble, await wait(func(): return not B.busy and B._queue.is_empty() and Jeu.total("tomate") == n0 + 6, 20.0))
+	await check("pour deux cent quarante piecettes, et l'etal est vide", int(Jeu.state.songes) == 760 and B.stalls.is_empty())
+	await _market_says(["voir"], func(): return true)
+	await check("le colis ne compte qu'une fois", Jeu.total("tomate") == n0 + 6 and int(Jeu.state.songes) == 760)
+	await shut()
+	# Léa revient
+	Settings.set_v("cle_marche", lea)
+	Jeu.state.name = "Léa"
+	gold = int(Jeu.state.songes)
+	var won := int(S.mine().gagne)
+	await _market_says(["voir"], func(): return true)
+	await check("Lea recoit ses piecettes (%d, et %d en tout ; %s)" % [int(Jeu.state.songes) - gold, int(S.mine().gagne) - won, B.trouble], int(S.mine().gagne) == won + 240 and int(Jeu.state.songes) >= gold + 240)
+	await pause(1.0)
+	await shot("marche_lea_a_vendu")
+	await _market_says(["voir"], func(): return true)
+	await check("une seule fois", int(S.mine().gagne) == won + 240 and B.mine_.is_empty())
+	Caisse.server = ""
+	Porte.web_off = true

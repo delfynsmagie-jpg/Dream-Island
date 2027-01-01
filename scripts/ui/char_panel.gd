@@ -45,20 +45,20 @@ func _build() -> void:
 	_vp.add_child(_cam)
 	_cam.position = Vector3(0, 2.5, 8.4)
 	_cam.look_at_from_position(_cam.position, Vector3(0, 1.10, 0))
-	Etalage.backdrop(_cam, Style.CIEL, 1.1)
 	var round_ := ShaderMaterial.new()
 	round_.shader = preload("res://shaders/coins_ronds.gdshader")
 	_view.material = round_
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color("#a9dbf5")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color("#eee8ff")
-	env.environment.ambient_light_energy = 0.66
+	env.environment.ambient_light_energy = 0.9
 	_vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("#fff0d8")
-	sun.light_energy = 1.05
+	sun.light_energy = 1.7
 	sun.rotation_degrees = Vector3(-42, 36, 0)
 	_vp.add_child(sun)
 	_char = Char.new()
@@ -105,7 +105,7 @@ func _row(k: int) -> void:
 		r.draw_texture_rect(Style.icon(LIGNES[k][1]), Rect2(16, r.size.y * 0.5 - 17, 34, 34), false, Style.LAVANDE)
 		if k == 1:
 			for j in 3:
-				r.draw_circle(Vector2(r.size.x - 218.0 + j * 27.0, r.size.y * 0.5), 12.0, Char.COULEURS[deco[1]][1 + j], true, -1.0, true))
+				r.draw_circle(Vector2(256.0 + j * 26.0, r.size.y * 0.5), 11.0, Char.COULEURS[deco[1]][1 + j], true, -1.0, true))
 	_list.add_child(r)
 	_rows.append(r)
 	var t := Style.label(LIGNES[k][0], 23, Style.NUIT_DOUX, Style.F_FORT)
@@ -189,8 +189,9 @@ func _layout() -> void:
 		b.position = Vector2(r - 14.0 - 62.0, h * 0.5 - 27.0)
 		a.position = Vector2(178, h * 0.5 - 27.0)
 		var n: Label = q.get_node("Nom")
-		n.position = Vector2(236, 0)
-		n.size = Vector2(b.position.x - 240.0, h)
+		var free := 82.0 if k == 1 else 0.0      # la couleur se montre aussi en trois pastilles
+		n.position = Vector2(236.0 + free, 0)
+		n.size = Vector2(b.position.x - 240.0 - free, h)
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_any.size = _any.custom_minimum_size
 	_any.position = Vector2(x, body.size.y - _any.size.y)

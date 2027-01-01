@@ -7,7 +7,7 @@ const PARTY := [20.0, 1.0]           ## la fête du soir, tous les jours
 ## occupations ouvertes à tous, en plus de celles que chacun préfère
 const ENVIES := {
 	"flaner": 2.4, "vitrine": 2.2, "courses": 2.0, "manger": 1.6, "banc": 1.6, "bavarder": 2.4, "blague": 0.8, "fontaine": 1.6, "quai": 1.4, "photo": 1.2, "balade": 1.6,
-	"regarder": 1.4, "roue": 1.0, "visite": 0.8, "danse": 0.6,
+	"regarder": 1.4, "roue": 1.0, "visite": 0.8, "danse": 0.6, "marche": 2.0,
 }
 ## les habitudes prises sur une île, et ce qu'elles deviennent en ville
 const EN_VILLE := {"plage": "quai", "vue": "quai", "peche": "peche", "explorer": "flaner", "feu": "fontaine", "cafe": "manger", "rocher": "flaner", "potager": "fleurs", "insectes": "photo", "cueillir": "manger", "aider": "bavarder", "observer": "photo"}
@@ -186,6 +186,11 @@ static func trip(walk: WalkMap, a: Vector2, b: Vector2) -> PackedVector2Array:
 # --- ce qu'il fait ---------------------------------------------------------------------------------------------------------
 
 static func activity(folk: Habitants, v: Voisin) -> Dictionary:
+	# son étal au marché des joueurs, s'il en tient un aujourd'hui
+	var post := Marche.post(v.id)
+	if not post.is_empty():
+		var how: Array = [["idle", "content", "wave"], ["talk", "rieur", "nod"], ["lookout", "content", "wave"]][v._rng.randi_range(0, 2)]
+		return folk._spot_at(post.p, post.face, how[0], how[1], [16, 30], {"geste": how[2], "rythme": 5.0})
 	if party() or _coming():
 		var s := _at_party(folk, v)
 		if not s.is_empty():
@@ -200,7 +205,7 @@ static func activity(folk: Habitants, v: Voisin) -> Dictionary:
 	if Saison.raining():
 		taste = {"abri": 2.5, "courses": 4.0, "manger": 4.0, "visite": 2.5, "flaner": 1.0, "vitrine": 1.0, "quai": 0.5}
 	if Clock.is_between(21.5, 6.5):
-		for k in ["vitrine", "peindre", "photo", "fleurs", "sport", "lire"]:
+		for k in ["vitrine", "marche", "peindre", "photo", "fleurs", "sport", "lire"]:
 			taste.erase(k)
 		taste["quai"] = float(taste.get("quai", 0.0)) + 2.0
 		taste["banc"] = float(taste.get("banc", 0.0)) + 1.5
@@ -253,6 +258,11 @@ static func make(v: Voisin, kind: String, folk: Habitants) -> Dictionary:
 			var hf := Batiments.half_of(b)
 			var p := folk.free_spot(v, Vector2(o.x + (hf.x * 0.62) * (1.0 if rng.randf() < 0.5 else -1.0), o.z + hf.y + 1.0), 0.0, 0.7)
 			return folk._spot_at(p, Vector2(0, -1), "lookout" if rng.randf() < 0.6 else "think", "content", [7, 14], {"geste": "nod", "rythme": 4.0}) if p != Vector2.INF else {}
+		"marche":
+			# il fait le tour des étals, rue de l'ouest
+			var s: Array = Marche.PLACES[rng.randi_range(0, Marche.PLACES.size() - 1)]
+			var p := folk.free_spot(v, s[0] + Vector2(s[1] * 1.45, rng.randf_range(-0.5, 0.5)), 0.0, 0.35)
+			return folk._spot_at(p, Vector2(-s[1], 0), "lookout" if rng.randf() < 0.6 else "think", "content", [8, 16], {"geste": "nod", "rythme": 4.0}) if p != Vector2.INF else {}
 		"courses":
 			var l := open_shops(v.home).filter(func(b: String) -> bool: return b not in ["casserole"])
 			if l.is_empty():
