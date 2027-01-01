@@ -566,6 +566,8 @@ func catch_up(v: Villager) -> void:
 				if not at.is_empty():
 					main.bugs._forget(main.bugs.live[at[0]])
 					main.bugs.live.remove_at(at[0])
+			elif main.current != null and main.current.kind == "fouille":
+				main.digs._forget(main.digs._marks, int(main.current.data.n))      # de même pour un trésor enterré à ses pieds
 		main.player.go_to(v.pos2() + (main.player.pos2() - v.pos2()).normalized() * 0.9)
 		if k % 10 == 9:
 			log_line("poursuite %d : joueur %s (chemin %d), %s %s mode %d, chemin %d, occupation %s, roule %s, action %s" % [k, main.player.pos2().round(), main.player.path.size(), v.id, v.pos2().snapped(Vector2.ONE * 0.1), v.mode, v._path.size(), str(v._spot).left(90), v.get("ride") if "ride" in v else "", main.current.kind if main.current else "rien"])
@@ -7910,7 +7912,7 @@ func e_ventre() -> void:
 			break
 	await check("on pose une fontaine", id != "")
 	var o: Dictionary = Jeu.monde.poses[id]
-	main.player.teleport(main.walk.nearest_free(Vector2(o.x, o.z + 1.7)), Vector2(0, -1))
+	main.player.teleport(Vector2(o.x, o.z + 1.7), Vector2(0, -1))
 	# un insecte se pose juste devant : « Boire » reste proposé à côté, et il marche
 	var at := main.player.pos2()
 	main.bugs.clear()
@@ -14678,7 +14680,7 @@ func _land_faults(area: Rect2) -> Array:
 				below += 1 if D.heights[k + o] - h > 0.45 else 0
 			if above == 4 and not te._busy_spot(at) and not te._planted(k, false, h - 1.0):      # un objet, ou le coin d'une maison, garde son bout de terre
 				out.append("pic en %s (%.2f)" % [at, h])
-			if below == 4 and D.water[k] <= IslandData.SEC:
+			if below == 4 and D.water[k] <= IslandData.SEC and not te._planted(k, false, h + 1.0):      # sous une maison ou un pont, le sol garde sa hauteur
 				out.append("trou en %s (%.2f)" % [at, h])
 			if D.water[k] > IslandData.SEC and D.water[k] > h + 0.02:
 				for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:

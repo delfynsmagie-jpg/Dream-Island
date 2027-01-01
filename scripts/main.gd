@@ -1286,13 +1286,13 @@ func _extras(i: Interactable) -> Array:
 	return out
 
 
-const AUSSI := ["lampe", "mairie"]   ## ce que le gros bouton cache souvent, dans une pièce : un petit bouton pour lui aussi.
-									 ## Au bord de l'eau, c'est quelqu'un que « Pêcher » cache
+const AUSSI := ["lampe", "mairie"]   ## ce que le gros bouton cache souvent, dans une pièce : un petit bouton pour lui aussi
+const PAR_TERRE := ["eau_peche", "fouille", "trou", "objet", "fleur", "greve"]      ## ce qui prend le bouton aux pieds de quelqu'un : « Parler » reste alors à côté
 
 
 func _beside(i: Interactable) -> Interactable:
 	## La lampe ou le registre à portée de main, quand l'action proposée est une autre.
-	var kinds: Array = AUSSI if inside else (["habitant"] if i.kind == "eau_peche" else [])
+	var kinds: Array = AUSSI if inside else (["habitant"] if i.kind in PAR_TERRE else [])
 	if kinds.is_empty():
 		return null
 	for o in _spots()._near(player.global_position):
