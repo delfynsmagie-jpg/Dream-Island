@@ -4,13 +4,14 @@ extends Panneau
 
 signal chosen(g: String, r: int, how: String, against: bool)
 
-const TEINTES := {"cherche": Color("#6fcbaa"), "cache": Color("#7db8f2"), "couleurs": Color("#ff8d78"), "fanions": Color("#8f7ce8")}
+const TEINTES := {"cherche": Color("#6fcbaa"), "cache": Color("#7db8f2"), "soleil": Color("#f5a623"), "quiz": Color("#e0679a"), "couleurs": Color("#ff8d78"), "fanions": Color("#8f7ce8"), "peche": Color("#4fa8d8")}
 
 var recess: Recre
 var what := "cherche"
 var rank := 0
 var against := false
 
+var _sc: ScrollContainer
 var _games: VBoxContainer
 var _title: Label
 var _help: Label
@@ -35,10 +36,13 @@ func _build() -> void:
 	if not _led.is_empty():
 		what = _led.g
 		rank = _led.r
+	_sc = Panneau.scroll()
+	_sc.name = "Defilement"
+	body.add_child(_sc)
 	_games = VBoxContainer.new()
 	_games.name = "Jeux"
 	_games.add_theme_constant_override("separation", 10)
-	body.add_child(_games)
+	_sc.add_child(_games)
 	for g: String in Recre.JEUX:
 		var f: Dictionary = Recre.JEUX[g]
 		var t := Tuile.new(Vector2(500, 112), f.nom, f.dit, Style.icon(f.icone), TEINTES[g])
@@ -96,6 +100,16 @@ func _build() -> void:
 			_refresh())
 		body.add_child(_teams)
 	_refresh()
+	_show_choice()
+
+
+func _show_choice() -> void:
+	## La liste défile jusqu'au jeu choisi : celui de la dernière fois, ou celui que l'on nous propose.
+	for k in 2:
+		await get_tree().process_frame
+	for t: Tuile in _games.get_children():
+		if t.get_meta("id") == what:
+			_sc.ensure_control_visible(t)
 
 
 func _choose(how: String) -> void:
@@ -136,9 +150,10 @@ func _layout() -> void:
 	if _games == null or _hards == null or _go == null or _marks == null:
 		return
 	var l := body.size.x * 0.46
-	_games.size = Vector2(l, 0)
+	_sc.position = Vector2.ZERO
+	_sc.size = Vector2(l, body.size.y)
 	for t: Tuile in _games.get_children():
-		t.custom_minimum_size = Vector2(l, maxf(112.0, t.needed(l)))
+		t.custom_minimum_size = Vector2(l - 14.0, maxf(112.0, t.needed(l - 14.0)))
 	var x := l + 30.0
 	var w := body.size.x - x
 	_title.position = Vector2(x, 0)

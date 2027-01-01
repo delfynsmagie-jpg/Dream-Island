@@ -30,6 +30,7 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours", "histoires"],
+	"jeux": ["direct", "soleil", "quiz", "bouchons"],
 	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
@@ -6430,7 +6431,10 @@ func _kiosk(g: String, hard := "Facile") -> PartieRecre:
 		return null
 	var p: RecrePanel = main.panel
 	await pause(0.4)
-	await press_node(p._games.get_children().filter(func(t: Tuile) -> bool: return t.get_meta("id") == g)[0])
+	var tile: Tuile = p._games.get_children().filter(func(t: Tuile) -> bool: return t.get_meta("id") == g)[0]
+	p._sc.ensure_control_visible(tile)      # en bas de la liste : on fait défiler
+	await pause(0.3)
+	await press_node(tile)
 	await press_node(p._hards.get_node(hard))
 	await shot("recre_" + g + "_choix")
 	await press_node(p._go)
@@ -6637,6 +6641,125 @@ func e_recre() -> void:
 		await press_node(button(func(x: Bouton) -> bool: return x.text == "Arrêter"))
 		await check("on se retrouve au kiosque", await wait(func(): return playing() and main.recess.step == "", 10.0) and main.recess.game == null)
 	await pause(0.4)
+
+
+func e_soleil() -> void:
+	## « 1, 2, 3, soleil » : on court quand il dort, on se fige quand il regarde, on se fait voir une fois, et l'on finit les trois manches.
+	await _to_town(16.0)
+	for r in 3:
+		var l: Array = UnDeuxTrois.cycles(4711, 1, r)
+		await check("le soleil compte pareil sur tous les telephones (%s)" % Recre.DUR[r], l.size() > 8 and str(l) == str(UnDeuxTrois.cycles(4711, 1, r)) and str(l) != str(UnDeuxTrois.cycles(4712, 1, r)) and l.all(func(c: Dictionary) -> bool: return float(c.n[0]) < float(c.n[1]) and float(c.n[2]) < float(c.s) and float(c.b) - float(c.s) > UnDeuxTrois.TOURNE + float(UnDeuxTrois.RANGS[r].grace) + 0.85))
+	var g := await _kiosk("soleil") as UnDeuxTrois
+	if not await check("le grand soleil est au bout de l'avenue, et sept habitants courent avec moi", g != null and g.pals.size() == 7 and g.keys().size() == 8):
+		return
+	await check("tout le monde est derriere la ligne", g.pals.all(func(c: Copain) -> bool: return c.at.y > UnDeuxTrois.LIGNE) and main.player.pos2().y > UnDeuxTrois.LIGNE)
+	await check("rien sur la piste ne barre la route", range(-2, 3).all(func(k: int) -> bool: return range(21, 41).all(func(z: int) -> bool: return not main.walk.blocked(Vector2(k * 1.15, z), 0.24))))
+	await wait(func(): return g.t > g.t0 + 0.3, 6.0)
+	await shot("soleil_dort")
+	# on court pendant qu'il compte, et l'on continue quand il regarde : il nous voit
+	main.hud.stick = Vector2(0, -0.95)
+	await wait(func(): return main.player.pos2().y < UnDeuxTrois.LIGNE - 3.0, 12.0)
+	var far := main.player.pos2().y
+	await check("celui qui bouge encore est vu", await wait(func(): return g.seen == 1, 12.0))
+	await shot("soleil_vu")
+	main.hud.stick = Vector2.ZERO
+	await check("il recule, et reste fige un instant", main.player.pos2().y > far - 6.0 and main.player.locked)
+	await check("puis il repart", await wait(func(): return not main.player.locked, 3.0))
+	var photo := true
+	while g.running:
+		var ok: bool = g.t > g.t0 and not g._looks and g._i < g.cycle.size() and g.t - g.t0 < float(g.cycle[g._i].s) - 0.05 and not g.arrived
+		main.hud.stick = Vector2(clampf(-main.player.pos2().x * 0.3, -0.4, 0.4), -0.95) if ok else Vector2.ZERO
+		if photo and g._looks and g.t - g.t0 > float(g.cycle[g._i].s) + 0.5:
+			photo = false
+			await shot("soleil_regarde")
+		await get_tree().process_frame
+	main.hud.stick = Vector2.ZERO
+	await check("qui s'arrete a temps n'est plus jamais vu", g.seen == 1)
+	await check("trois manches, et des points (%s)" % str(g.points), g.round_ == UnDeuxTrois.MANCHES - 1 and int(g.points[g.my_key()]) >= 6)
+	await check("le resultat s'affiche", await wait(func(): return main.panel is ConcertPanel, 8.0) and int(Jeu.state.stats.get("recre_soleil", 0)) == 1)
+	await pause(1.6)
+	await shot("soleil_resultat")
+	await _recess_end()
+	await check("le soleil est range, l'avenue est libre", await wait(playing, 10.0) and main.recess.game == null and main.world.get_node_or_null("GrandSoleil") == null and main.player.sway == 1.0 and not main.cam.pilot.is_valid())
+
+
+func e_quiz() -> void:
+	## Le grand quiz : on lit, on court sur la bonne dalle ; une erreur coûte un cœur ; on va jusqu'au bout.
+	await _to_town(19.2)
+	await check("cent quarante questions au moins, quatre reponses differentes a chacune", Db.quiz.size() >= 140 and Db.quiz.all(func(q: Dictionary) -> bool: return q.r.size() == 4 and q.r.all(func(a: String) -> bool: return q.r.count(a) == 1)))
+	for r in 3:
+		var l := GrandQuiz.draw_questions(r, [])
+		await check("douze questions differentes (%s)" % Recre.DUR[r], l.size() == GrandQuiz.TOURS and l.all(func(k: int) -> bool: return l.count(k) == 1))
+	var g := await _kiosk("quiz") as GrandQuiz
+	if not await check("le quiz commence, quatre dalles sur l'esplanade", g != null and g._pads.size() == 4 and g.pals.size() == 7):
+		return
+	await check("on peut aller a pied sur chaque dalle", GrandQuiz.DALLES.all(func(p: Vector2) -> bool: return main.walk.find_path(main.player.pos2(), p).size() > 0 and not main.walk.blocked(p, 0.3)))
+	await wait(func(): return g.k_ == 0, 4.0)
+	await pause(1.0)
+	await shot("quiz_question")
+	# la première : juste. La deuxième : fausse. La troisième : nulle part.
+	main.player.teleport(GrandQuiz.DALLES[g.good()] + Vector2(0.4, 0.5))
+	await check("bonne reponse : je garde mes coeurs", await wait(func(): return g._judged == 0, 20.0) and g.right == 1 and int(g.hearts[g.my_key()]) == 3 and int(g.points[g.my_key()]) == 1)
+	await pause(0.5)
+	await shot("quiz_bonne")
+	await wait(func(): return g.k_ == 1, 8.0)
+	main.player.teleport(GrandQuiz.DALLES[(g.good() + 1) % 4])
+	await check("mauvaise reponse : un coeur de moins", await wait(func(): return g._judged == 1, 20.0) and g.right == 1 and int(g.hearts[g.my_key()]) == 2)
+	await shot("quiz_ratee")
+	await wait(func(): return g.k_ == 2, 8.0)
+	main.player.teleport(Vector2(main.walk.nearest_free(GrandQuiz.MILIEU)))
+	await check("hors des dalles : un coeur de moins aussi", await wait(func(): return g._judged == 2, 20.0) and int(g.hearts[g.my_key()]) == 1)
+	while g.running:
+		if g.k_ >= 3 and not g._shut and main.player.pos2().distance_to(GrandQuiz.DALLES[g.good()]) > 1.0:
+			main.player.teleport(GrandQuiz.DALLES[g.good()] + Vector2(0.3, -0.4))
+		await get_tree().process_frame
+	await check("je suis encore debout, avec %d bonnes reponses" % g.right, g.alive(g.my_key()) and g.right >= 4 and g.rank_of(g.my_key()) <= 3)
+	await check("ceux qui n'ont plus de coeur sont sortis du jeu", g.keys().filter(func(k: String) -> bool: return not g.alive(k)).all(func(k: String) -> bool: return g.out_at.has(k) and k in g.gone))
+	await check("le resultat du quiz s'affiche", await wait(func(): return main.panel is ConcertPanel, 8.0) and int(Jeu.state.stats.get("recre_quiz", 0)) == 1)
+	await pause(1.6)
+	await shot("quiz_resultat")
+	await _recess_end()
+	await check("les dalles sont rangees", await wait(playing, 10.0) and main.recess.game == null and not main.cam.pilot.is_valid())
+
+
+func e_bouchons() -> void:
+	## Le concours de pêche : on lance, on remonte, la balance mesure ; à la cloche, le plus gros gagne.
+	await _to_town(10.0)
+	Jeu.state.outils.erase("canne")
+	var g := await _kiosk("peche") as ConcoursPeche
+	if not await check("le concours commence, des habitants a cote de moi", g != null and g.pals.size() >= 5):
+		return
+	var all := range(12).map(func(k: int) -> Vector2: return g._spot(k))
+	await check("douze places au bord du quai, et de l'eau devant chacune", all.all(func(p: Vector2) -> bool: return not main.walk.blocked(p, 0.24) and main.fishing.water.shore(p, Vector2(0, 1), Peche.AU_BORD) != Vector2.INF))
+	await check("sans canne a moi, on m'en prete une", not Jeu.has_tool("canne") and await wait(func(): return main.current != null and main.current.kind == "eau_peche", 5.0))
+	await pause(0.6)
+	await shot("concours_peche")
+	var had := int(Jeu.state.stats.get("poissons", 0))
+	for n in 2:
+		main.fishing.lucky = ["p_sardine", "p_bar"][n]
+		await wait(func(): return main.current != null and main.current.kind == "eau_peche" and main.mode == Main.Mode.JEU, 8.0)
+		await act()
+		if await wait(func(): return main.fishing.step == Peche.Etape.TOUCHE, 25.0):
+			main.fishing.press(true)
+			while main.fishing.step == Peche.Etape.REMONTE:
+				main.fishing.held = main.fishing.tension < 0.75
+				if n == 1 and main.fishing.progress > 0.5:
+					await shot("concours_remonte")
+				await get_tree().process_frame
+		await wait(func(): return g.catches == n + 1, 20.0)
+	main.fishing.lucky = ""
+	await check("mes deux prises sont pesees, la plus grosse compte (%s)" % str(g.best.get(g.my_key())), g.catches == 2 and int(Jeu.state.stats.poissons) == had + 2 and g.best[g.my_key()][0] == "p_bar" and int(g.points[g.my_key()]) == roundi(float(g.best[g.my_key()][1]) * 10.0))
+	await check("elles sont dans mon sac", Jeu.count("p_bar") >= 1 and Jeu.count("p_sardine") >= 1)
+	await wait(playing, 8.0)
+	await check("les habitants attrapent quelque chose aussi", await wait(func(): return g.pals.any(func(c: Copain) -> bool: return int(g.points["b%d" % int(c.job.k)]) > 0), 70.0))
+	await shot("concours_tableau")
+	g.t = ConcoursPeche.DUREE - 2.0
+	await check("la cloche sonne : on range les cannes", await wait(func(): return g.stop, 8.0))
+	await check("le resultat du concours s'affiche", await wait(func(): return main.panel is ConcertPanel, 24.0) and int(Jeu.state.stats.get("recre_peche", 0)) == 1)
+	await pause(1.6)
+	await shot("concours_resultat")
+	await _recess_end()
+	await check("tout est rendu : plus de canne pretee", await wait(playing, 10.0) and not main.fishing.lent and main.inter.only.is_empty())
 
 
 func _look_in(c: CacheCache, n: int) -> void:

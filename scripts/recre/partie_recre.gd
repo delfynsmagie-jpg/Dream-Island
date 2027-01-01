@@ -23,6 +23,7 @@ var marks: Array[Node3D] = []        ## objets posés le temps du jeu
 var word_y := 154.0                  ## hauteur des grands mots, sous la pastille
 var plate := 330.0                   ## largeur de la pastille du haut
 var shut := false                    ## les yeux fermés : rien d'autre à l'écran
+var acts: Array = ["rien"]           ## ce que le gros bouton propose encore pendant la partie
 
 var _close: Bouton
 var _word := ""
@@ -78,6 +79,21 @@ func result() -> Dictionary:
 	return {"etoiles": 0, "part": 0.0, "mot": "", "lignes": [], "gagne": false}
 
 
+func cheers(_c: Copain, _res: Dictionary) -> bool:
+	## Cet habitant saute-t-il de joie à la fin ?
+	return true
+
+
+func my_start() -> Array:
+	## [ma place au départ, où je regarde] ; vide : devant le kiosque.
+	return []
+
+
+func covers(_p: Vector2) -> bool:
+	## Un passant qui flâne ici gênerait la partie.
+	return false
+
+
 func _paint() -> void:
 	pass
 
@@ -87,6 +103,11 @@ func _paint() -> void:
 func paused() -> bool:
 	## Seul, ouvrir son sac ou la carte arrête le jeu. À plusieurs, il continue pour tout le monde.
 	return alone() and (main.mode != Main.Mode.JEU or main._busy)
+
+
+func veiled() -> bool:
+	## Seul, quand autre chose occupe l'écran, l'affichage du jeu s'efface.
+	return main.mode != Main.Mode.JEU and alone()
 
 
 func _process(delta: float) -> void:
@@ -191,7 +212,7 @@ func say(text: String, seconds := 1.8, col := Color.WHITE) -> void:
 # --- affichage ----------------------------------------------------------------------------------------------------------------------------
 
 func _draw() -> void:
-	if main == null or main.mode != Main.Mode.JEU and alone():
+	if main == null or veiled():
 		return
 	_bubbles()
 	_paint()

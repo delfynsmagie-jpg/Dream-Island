@@ -4,6 +4,7 @@ extends Systeme
 ## en surveillant sa tension. Ce qui mord dépend de l'eau, de la saison, de l'heure et du temps.
 
 signal finished(id: String)          ## « » si le poisson s'est sauvé
+signal landed(id: String, cm: float)      ## un poisson vient d\'être pris, et mesuré
 
 const WEIGHT := [60.0, 24.0, 8.0, 2.2]      ## chances selon la rareté
 const SHADOWS := 7
@@ -45,6 +46,7 @@ var progress := 0.0
 var ui: PecheUI
 var held := false
 var lucky := ""                      ## poisson imposé (essais)
+var lent := false                    ## au concours de pêche, la canne est prêtée
 
 var _shadows: Array = []             ## [{node, id, p, dir, to, kind, k, t, cle, ronde, libre…}] : « cle » est la même chez tous ceux qui le voient (voir Vivants)
 var _place: Interactable
@@ -626,8 +628,12 @@ func _offer() -> void:
 		main.refresh_action()
 
 
+func _rod() -> bool:
+	return lent or Jeu.has_tool("canne")
+
+
 func _water_ahead() -> bool:
-	if main.inside or main.player.swimming or not Jeu.has_tool("canne") or Jeu.right() < Protocole.Droit.RAMASSER:
+	if main.inside or main.player.swimming or not _rod() or Jeu.right() < Protocole.Droit.RAMASSER and not lent:
 		return false
 	var p := main.player.pos2()
 	if main.player.floats():
@@ -678,7 +684,7 @@ func act(i: Interactable) -> bool:
 func world_tap(_screen: Vector2, g: Vector3) -> bool:
 	## Toucher l'eau depuis la rive lance la ligne à cet endroit.
 	var p := Vector2(g.x, g.z)
-	if not Jeu.has_tool("canne") or not _place.enabled or main.player.sitting or water.kind(p) == "" or not water.open_sky(p):
+	if not _rod() or not _place.enabled or main.player.sitting or water.kind(p) == "" or not water.open_sky(p):
 		return false
 	var d := p - main.player.pos2()
 	if d.length() > 7.5 or water.shore(main.player.pos2(), d.normalized(), 2.4) == Vector2.INF:
@@ -1025,7 +1031,8 @@ func _catch() -> void:
 	var old := float(Jeu.state.collection.get(id, {}).get("max", 0.0))
 	var first := Jeu.discover(id, cm)
 	Jeu.stat("poissons")
-	Jeu.wear("canne")
+	if not lent:
+		Jeu.wear("canne")
 	if fish.get("kind", "") == "large":
 		Jeu.stat("peche_large")
 	if fish.has("geant"):
@@ -1035,11 +1042,20 @@ func _catch() -> void:
 	Jeu.gain(3 + int(Db.items[id].rarete) * 4 + (10 if first else 0) + (40 if fish.has("geant") else 0))
 	await main.celebrate(id, "%s cm" % _cm(cm) if not fish.has("geant") else ("%.2f mètres" % (cm / 100.0)).replace(".", ","), first, not first and cm > old)
 	Jeu.add_item(id, 1, true)
+	landed.emit(id, cm)
 	_end(id)
 
 
 static func _cm(v: float) -> String:
 	return ("%d" % int(v) if absf(v - roundf(v)) < 0.05 else "%.1f" % v).replace(".", ",")
+
+
+func let_go() -> void:
+	## La cloche du concours a sonné depuis longtemps : le poisson encore au bout repart.
+	if step == Etape.REMONTE:
+		_flee("La cloche a sonné : on lui rend sa liberté.")
+	else:
+		cancel()
 
 
 func cancel() -> void:

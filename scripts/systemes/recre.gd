@@ -1,7 +1,8 @@
 class_name Recre
 extends Parties
 ## La récré de Belle-Étoile : un kiosque coiffé d'une casquette, sur la place, où l'on choisit un jeu.
-## Cache-cache dans le parc (chercher ou se cacher), bataille des couleurs et fanions sur la place. Des habitants complètent toujours les équipes.
+## Cache-cache dans le parc (chercher ou se cacher), bataille des couleurs et fanions sur la place, « 1, 2, 3, soleil » sur l'avenue, grand quiz
+## sur l'esplanade, concours de pêche au bout du quai. Des habitants complètent toujours les parties.
 ## À plusieurs, l'un ouvre la partie, les autres le rejoignent au kiosque. Celui qui l'ouvre la mène ; la ville passe ses messages.
 
 const KIOSQUE := Vector2(-11.0, 14.9)
@@ -10,10 +11,16 @@ const JEUX := {
 		"aide": "Tu fermes les yeux, ils filent se cacher. Regarde dans les buissons, les tonneaux, les cartons, les tas de feuilles et les tentes. Tends l'oreille : ils ont du mal à ne pas rire."},
 	"cache": {"nom": "Cache-cache : je me cache", "icone": "tente", "dit": "Un habitant te cherche. Tiens jusqu'au bout sans te faire voir.",
 		"aide": "Choisis une cachette avant la fin du compte. La lumière au sol montre ce qu'il regarde. S'il approche, sors et cours ailleurs. Ose ramasser les étoiles d'or quand il a le dos tourné."},
+	"soleil": {"nom": "1, 2, 3, soleil !", "icone": "soleil", "dit": "Un soleil géant, sur l'avenue. Cours tant qu'il dort, fige-toi quand il regarde.",
+		"aide": "Le soleil compte jusqu'à trois, côté lune : cours vers lui. À « Soleil ! », il se retourne : lâche tout et ne bouge plus. S'il te voit bouger, tu recules. Trois manches, et des points pour ceux qui le touchent."},
+	"quiz": {"nom": "Le grand quiz", "icone": "question", "dit": "Une question, quatre dalles : cours sur la bonne réponse. Le dernier debout gagne.",
+		"aide": "Lis la question, puis cours te placer sur la dalle de ta réponse avant la fin du temps. Tu as trois cœurs : une erreur, un cœur de moins. Sans cœur, on peut encore répondre, pour les points."},
 	"couleurs": {"nom": "La bataille des couleurs", "icone": "pinceau", "dit": "Deux équipes, une place à peindre. La couleur qui couvre le plus gagne.",
 		"aide": "La place se peint sous tes pieds. Saute pour éclabousser. Renverse le seau quand il apparaît. Dans la peinture des autres, on avance moins vite."},
 	"fanions": {"nom": "Les fanions", "icone": "drapeau", "dit": "Prends le fanion d'en face et rapporte-le dans ton camp.",
 		"aide": "Chez toi, touche ceux d'en face : ils repartent de leur camp. Chez eux, évite-les : leur cercle est un abri tant que tu n'as pas pris le fanion. Le premier à trois gagne."},
+	"peche": {"nom": "Le concours de pêche", "icone": "poisson", "dit": "Cinq minutes au bout du quai. Le plus gros poisson gagne.",
+		"aide": "Lance ta ligne dans la mer, et ferre quand le bouchon plonge. La balance mesure chaque prise : seule la plus grosse compte. Les grandes ombres donnent les grands poissons, mais elles tirent plus fort. Ta canne est prêtée."},
 }
 const DUR := ["Facile", "Normal", "Difficile"]
 const PAIE := [15, 40, 75, 110]      ## piécettes, selon les étoiles
@@ -21,7 +28,8 @@ const FOIS := [1.0, 1.25, 1.5]
 const PLEINS := 5                    ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 ## étoiles en tout -> cadeau
 const CADEAUX := [[5, "fanion_soleils"], [12, "fanion_lunes"], [21, "cabane_carton"], [32, "sifflet_or"]]
-const EQUIPIERS := {"cherche": 6, "cache": 6, "couleurs": 8, "fanions": 6}      ## vrais joueurs au plus dans une partie
+const EQUIPIERS := {"cherche": 6, "cache": 6, "couleurs": 8, "fanions": 6, "soleil": 12, "quiz": 12, "peche": 12}      ## vrais joueurs au plus dans une partie
+const CHACUN := ["soleil", "quiz", "peche"]      ## chacun y joue pour soi
 const DIT := 1.4                     ## secondes entre deux annonces d'une partie ouverte
 
 var step := ""                       ## « », attente, entree, jeu, fin
@@ -53,6 +61,11 @@ static func stars(g: String, r: int) -> int:
 
 static func total() -> int:
 	return mine().etoiles.values().reduce(func(a: int, b: Variant) -> int: return a + int(b), 0)
+
+
+static func most() -> int:
+	## Toutes les étoiles du kiosque.
+	return JEUX.size() * DUR.size() * 3
 
 
 static func open_to_me() -> bool:
@@ -292,6 +305,13 @@ func begin(g: String, r: int, eq: Array = [], against := false) -> void:
 			d["ou"] = order
 			d["qui"] = players(int(f.copains) + 1)
 			d["nb"] = maxi(2, int(f.copains) - (eq.size() - 1))
+		"soleil", "quiz", "peche":
+			d["graine"] = randi() % 1000000
+			d["qui"] = players(12)
+			if g == "quiz":
+				var seen: Array = mine().get_or_add("vues", [])
+				d["q"] = GrandQuiz.draw_questions(r, seen)
+				mine()["vues"] = (seen + d.q).slice(-GrandQuiz.VUES)
 		_:
 			var camps := {}
 			for k in eq.size():
@@ -328,7 +348,7 @@ func _run(d: Dictionary) -> void:
 	if main.wheels.riding():
 		main.wheels.step_off()
 	d["mene"] = d.eq[0] == me()
-	var n: PartieRecre = CacheCache.new() if d.k in ["cherche", "cache"] else Couleurs.new() if d.k == "couleurs" else Fanions.new()
+	var n := _make(d.k)
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
@@ -339,7 +359,7 @@ func _run(d: Dictionary) -> void:
 	main.player.teleport(at[0], at[1])
 	main.cam.yaw = 0.0
 	main.cam.snap()
-	main.inter.only = ["cachette"] if n is CacheCache else ["rien"]
+	main.inter.only = n.acts
 	main.refresh_action()
 	main.hud.set_visible_hud(true)
 	main.hud.set_bare(true)
@@ -364,9 +384,25 @@ func _run(d: Dictionary) -> void:
 		await _over(n)
 
 
+static func _make(g: String) -> PartieRecre:
+	match g:
+		"cherche", "cache":
+			return CacheCache.new()
+		"couleurs":
+			return Couleurs.new()
+		"soleil":
+			return UnDeuxTrois.new()
+		"quiz":
+			return GrandQuiz.new()
+		"peche":
+			return ConcoursPeche.new()
+	return Fanions.new()
+
+
 func _place(n: PartieRecre, d: Dictionary) -> Array:
-	if n is JeuEquipe:
-		return (n as JeuEquipe).my_start()
+	var own := n.my_start()
+	if not own.is_empty():
+		return own
 	var k: int = (d.eq as Array).find(me())
 	var p := CacheCache.CAMP + Vector2(0.0, 1.3) + Vector2([0.0, -1.1, 1.1, -2.1, 2.1, 0.0][k % 6], 0.9 if k == 5 else 0.0)
 	return [Vector2(main.walk.nearest_free(p)), Vector2(0, -1) if d.k == "cherche" and k == 0 else Vector2(0, 1)]
@@ -384,9 +420,7 @@ func _quiet() -> void:
 
 
 func _in_the_way(p: Vector2) -> bool:
-	if game is JeuEquipe:
-		return p.distance_to(JeuEquipe.C) < JeuEquipe.R + 1.0
-	return game is CacheCache and CacheCache.PARC.grow(1.0).has_point(p)
+	return is_instance_valid(game) and game.covers(p)
 
 
 func _process(delta: float) -> void:
@@ -441,7 +475,7 @@ func _over(n: PartieRecre) -> void:
 	main.player.avatar.play_action("happy")
 	main.player.avatar.set_expression("rieur" if res.gagne else "content", 5.0)
 	for c in n.pals:
-		if is_instance_valid(c) and c.visible and (n is CacheCache or (c.team == (n as JeuEquipe).side) == bool(res.gagne)):
+		if is_instance_valid(c) and c.visible and n.cheers(c, res):
 			c.stop()
 			c.hop(0.5)
 			c.mood("rieur", 5.0)
@@ -510,7 +544,7 @@ func _score(n: PartieRecre, res: Dictionary) -> Dictionary:
 		Jeu.stat("gagne_" + n.kind)
 	if k > had:
 		Jeu.stat("etoiles_recre", k - had)
-		l.append(["etoile", "%d étoile%s de récré sur %d" % [total(), "s" if total() > 1 else "", JEUX.size() * DUR.size() * 3]])
+		l.append(["etoile", "%d étoile%s de récré sur %d" % [total(), "s" if total() > 1 else "", most()]])
 	while int(m.cadeaux) < CADEAUX.size() and total() >= int(CADEAUX[int(m.cadeaux)][0]):
 		var id: String = CADEAUX[int(m.cadeaux)][1]
 		m.cadeaux = int(m.cadeaux) + 1
@@ -585,7 +619,7 @@ func hears(from: int, d: Dictionary) -> void:
 	match Protocole.text(d.get("e"), 12):
 		"ouvert":
 			var g := Protocole.text(d.get("g"), 12)
-			var eq := Protocole.list(d.get("eq"), 8).filter(func(x: Variant) -> bool: return x is int)
+			var eq := Protocole.list(d.get("eq"), 12).filter(func(x: Variant) -> bool: return x is int)
 			if not JEUX.has(g) or from not in eq:
 				return
 			_offer = {"id": from, "g": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "t": DIT * 3.0}
@@ -624,8 +658,8 @@ func hears(from: int, d: Dictionary) -> void:
 static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 	## La partie qu'annonce celui qui mène, remise au propre. Vide si quelque chose ne va pas.
 	var g := Protocole.text(d.get("k"), 12)
-	var eq := Protocole.list(d.get("eq"), 8).filter(func(x: Variant) -> bool: return x is int)
-	if not JEUX.has(g) or eq.size() < 2 or eq[0] != from or mine_ not in eq:
+	var eq := Protocole.list(d.get("eq"), 12).filter(func(x: Variant) -> bool: return x is int)
+	if not JEUX.has(g) or eq.size() < 2 or eq.size() > int(EQUIPIERS[g]) or eq[0] != from or mine_ not in eq:
 		return {}
 	var who := Protocole.list(d.get("qui"), 12).filter(func(w: Variant) -> bool: return w is String and Citadins.townie(w))
 	var o := {"k": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "qui": who}
@@ -640,6 +674,14 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 		if l.size() < 6 or order.size() != l.size() or who.size() < 3:
 			return {}
 		o.merge({"places": l, "ou": order, "nb": Protocole.num(d.get("nb"), 1, 8, 2)})
+	elif g in CHACUN:
+		if who.size() < 12:
+			return {}
+		o["graine"] = Protocole.num(d.get("graine"), 0, 999999)
+		if g == "quiz":
+			o["q"] = Protocole.list(d.get("q"), GrandQuiz.TOURS).filter(func(x: Variant) -> bool: return x is int and x >= 0 and x < Db.quiz.size())
+			if (o.q as Array).size() != GrandQuiz.TOURS:
+				return {}
 	else:
 		var camps := {}
 		var given := Protocole.dict(d.get("camps"))

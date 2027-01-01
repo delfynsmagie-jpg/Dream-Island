@@ -36,6 +36,7 @@ var village_avant := {}              ## l'ancien plan (0.8.1 à 0.9), pour recon
 var ville := {}                      ## Belle-Étoile : ce qui lui est propre
 var livres := {}                     ## livres de la bibliothèque
 var cultures := {}                   ## légumes : jours de croissance, récolte, saisons préférées
+var quiz := []                       ## les questions du grand quiz, en ville : {q, r: [bonne, trois autres], n: difficulté}
 var niveaux := []
 var sommets := []                    ## titres des niveaux qui suivent le trentième
 var questions := {}                  ## celles des habitants difficiles : qui -> {intro, manches…}
@@ -101,6 +102,7 @@ func reload() -> void:
 	missions.histoires.merge(ciel.histoires)
 	missions.histoires.merge(cimes.histoires)
 	cultures = read_json("res://data/cultures.json")
+	quiz = read_json("res://data/quiz_ville.json")
 	succes = read_json("res://data/succes.json")
 	objectifs = read_json("res://data/objectifs.json")
 	collections = read_json("res://data/collections.json")

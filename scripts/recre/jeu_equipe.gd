@@ -1,5 +1,5 @@
 class_name JeuEquipe
-extends PartieRecre
+extends JeuPlace
 ## Deux équipes sur la place de l'Étoile, autour de la fontaine : les Soleils à l'ouest, les Lunes à l'est.
 ## Les places libres sont prises par des habitants. À plusieurs, celui qui a lancé la partie les fait bouger et compte les points.
 
@@ -13,8 +13,6 @@ var sides := {}                      ## joueur -> équipe
 var side := 0                        ## la mienne
 var per_team := 4
 var bibs: Array[Node3D] = []
-
-var _tell := 0.0
 
 
 func _prepare(d: Dictionary) -> void:
@@ -78,6 +76,14 @@ func _exit_tree() -> void:
 	super()
 
 
+func cheers(c: Copain, res: Dictionary) -> bool:
+	return (c.team == side) == bool(res.gagne)
+
+
+func covers(p: Vector2) -> bool:
+	return p.distance_to(C) < R + 1.0
+
+
 func inside(p: Vector2, pad := 0.0) -> bool:
 	var l := p.distance_to(C)
 	return l < R - pad and l > TROU + pad
@@ -104,50 +110,6 @@ func bodies() -> Array:
 func left_by(id: int) -> void:
 	sides.erase(id)
 	super(id)
-
-
-# --- à plusieurs ------------------------------------------------------------------------------------------------------------------------
-
-func _spread(delta: float, every := 0.17) -> bool:
-	## Il est temps de dire aux autres où sont les habitants.
-	if alone() or not boss:
-		return false
-	_tell -= delta
-	if _tell > 0.0:
-		return false
-	_tell = every
-	var b := PackedByteArray()
-	b.resize(pals.size() * 4)
-	for k in pals.size():
-		b.encode_s16(k * 4, roundi(pals[k].at.x * 100.0))
-		b.encode_s16(k * 4 + 2, roundi(pals[k].at.y * 100.0))
-	recess.tell({"e": "suite", "t": snappedf(t, 0.1), "b": b})
-	return true
-
-
-func _follow_boss(d: Dictionary) -> void:
-	t = Protocole.real(d.get("t"), 0.0, limit)
-	var b: Variant = d.get("b")
-	if b is PackedByteArray and b.size() == pals.size() * 4:
-		for k in pals.size():
-			pals[k].job["p"] = Vector2(b.decode_s16(k * 4) / 100.0, b.decode_s16(k * 4 + 2) / 100.0)
-
-
-func _drift(delta: float) -> void:
-	for c in pals:
-		c.follow(c.job.get("p", c.at), delta)
-
-
-func _apart(delta: float) -> void:
-	## Les habitants ne se marchent pas dessus.
-	for a in pals.size():
-		for b in range(a + 1, pals.size()):
-			var d := pals[a].at - pals[b].at
-			var l := d.length()
-			if l < 0.62 and l > 0.01:
-				var push := d / l * (0.62 - l) * minf(1.0, delta * 6.0)
-				pals[a].at = main.walk.slide(pals[a].at, push, Copain.LARGE)
-				pals[b].at = main.walk.slide(pals[b].at, -push, Copain.LARGE)
 
 
 # --- affichage --------------------------------------------------------------------------------------------------------------------------------

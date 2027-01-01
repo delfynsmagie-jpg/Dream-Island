@@ -50,13 +50,18 @@ var _repath := 0.0
 var _cone: MeshInstance3D
 var _cone_mesh: ImmediateMesh
 var _limits: MeshInstance3D
-var _tell := 0.0
 var _busy := 0.0
 var _checked := 0
 var _opened := 0                     ## cachettes que l'habitant a déjà ouvertes
+var _tell := 0.0
+
+
+func covers(p: Vector2) -> bool:
+	return PARC.grow(1.0).has_point(p)
 
 
 func _prepare(d: Dictionary) -> void:
+	acts = ["cachette"]
 	word_y = 196.0
 	seeking = kind == "cherche" and boss
 	var r: Dictionary = RANGS[rank]
