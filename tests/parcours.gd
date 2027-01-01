@@ -6283,6 +6283,7 @@ func e_ports() -> void:
 	await check("au niveau 15, le jeu annonce le paquebot", Jeu.level() == 15 and Progres.gains_of(15).any(func(g: Dictionary) -> bool: return String(g.t).contains("Belle-Étoile")))
 	var cards: Array = ([main.news._data] + main.news._queue).filter(func(d: Array) -> bool: return not d.is_empty() and String(d[0]).begins_with("Niveau 15"))
 	await check("tout est dit, en %d cartes de quatre lignes au plus" % cards.size(), cards.reduce(func(n: int, d: Array) -> int: return n + d[2].size(), 0) == Progres.gains_of(15).size() and cards.all(func(d: Array) -> bool: return d[2].size() <= Annonce.LIGNES))
+	await wait(func(): return main.news.busy() and String(main.news._data[0]).begins_with("Niveau 15") and main.news._card.has_meta("la"), 30.0)
 	await shot("niveau_15")
 
 
