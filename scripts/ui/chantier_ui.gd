@@ -189,12 +189,12 @@ func show_tab(t: String) -> void:
 				b.pressed.connect(func() -> void: show_job(m[0]))
 			b.name = "Metier_" + m[0]
 			_modes.add_child(b)
-		if not Jeu.guest() and Rangement.new(chantier.main).why_not() == "":
-			var tidy := Bouton.pill("Ranger mon île", Style.CREME, "eclat", 24)
-			tidy.ink = Style.NUIT
-			tidy.name = "Ranger"
-			tidy.pressed.connect(ask_tidy)
-			_modes.add_child(tidy)
+		if Menage.new(chantier.main).why_not() == "":
+			var empty_ := Bouton.pill("Tout enlever", Style.CREME, "ranger", 24)
+			empty_.ink = Style.NUIT
+			empty_.name = "ToutEnlever"
+			empty_.pressed.connect(ask_clear)
+			_modes.add_child(empty_)
 		if chantier.main.cam.free:
 			# pour modeler, on regarde l'île de plus haut : les toits ne cachent plus le sol
 			chantier.main.cam.pitch = 1.18 if job == "ile" else 0.98
@@ -402,52 +402,44 @@ func hush() -> void:
 	_refresh()
 
 
-# --- ranger mon île ----------------------------------------------------------------------------------------------------------------
+# --- tout enlever --------------------------------------------------------------------------------------------------------------------
 
-var _tidying := false                ## le jeu range : les doigts attendent
-var _verdict: PanelContainer         ## « Garder » ou « Remettre comme avant »
+var _clearing := false               ## le jeu enlève tout : les doigts attendent
+var _verdict: PanelContainer         ## « Garder l'île vide » ou « Remettre comme avant »
 
 
-func ask_tidy() -> void:
-	if _tidying:
+func ask_clear() -> void:
+	## On demande toujours avant : toute la décoration va partir d'un coup.
+	if _clearing:
 		return
 	chantier.drop_ghost()
 	chantier.set_tool("")
-	var r := Rangement.new(chantier.main)
-	var near := r.things().size()
-	var all := r.things(true).size()
-	var p := ChoixPanel.new("Ranger mon île", "Je range tes affaires par coins : salon dehors, potager, animaux, statues, jeux et lumières. Rien n'est vendu ni perdu, et tu pourras tout remettre comme avant.", Vector2(1000, 600))
-	p.options.append(["Autour de ma maison", "%d objets à ranger" % near if near > 1 else "Il n'y a presque rien à ranger ici", "maison", func() -> void: tidy(false), near > 0, Style.MENTHE])
-	if all > near:
-		p.options.append(["Toute mon île", "%d objets : ceux qui sont loin reviennent aussi près de ta maison" % all, "ile", func() -> void: tidy(true), true, Style.LAVANDE])
-	if Rangement.can_go_back():
-		p.options.append(["Remettre comme avant", "Chaque objet retrouve la place qu'il avait avant le dernier rangement", "annuler", untidy, true, Style.PECHE])
+	var m := Menage.new(chantier.main)
+	var n := m.things().size()
+	var f := m.flowers().size()
+	var p := ChoixPanel.new("Tout enlever ?", "Tu es sûr de vouloir enlever tous les objets posés sur ton île ? Ils iront dans ta réserve : rien n'est vendu ni perdu. Ta maison, les bâtiments, les arbres et les rochers restent.", Vector2(1000, 640))
+	p.options.append(["Oui, enlever tous mes objets", "%d objets. Les fleurs et les chemins ne bougent pas" % n if n > 1 else ("Un seul objet" if n == 1 else "Il n'y a aucun objet à enlever"), "ranger", func() -> void: clear_island(false), n > 0, Style.CORAIL])
+	p.options.append(["Oui, et aussi les fleurs et les chemins", "%d objets et %d fleurs, et de l'herbe partout" % [n, f], "plaine", func() -> void: clear_island(true), n + f + m.paths() > 0, Style.PECHE])
+	if Menage.can_go_back():
+		p.options.append(["Remettre comme avant", "Chaque objet retrouve la place qu'il avait avant que tu enlèves tout", "annuler", bring_back, true, Style.LAVANDE])
+	p.options.append(["Non, je garde tout", "Rien ne bouge", "fermer", func() -> void: pass, true, Style.CIEL])
 	add_child(p)
 
 
-func tidy(everywhere: bool) -> void:
-	_tidying = true
+func clear_island(all: bool) -> void:
+	_clearing = true
 	_drop_verdict()
-	say("Je range…", 60.0)
+	say("J'enlève tout…", 60.0)
 	var m := chantier.main
-	var r := Rangement.new(m)
-	r._look()
-	# on regarde la maison de haut pendant que tout se met en place
-	var c := r.at(0.0, 2.5)
 	m.cam.pitch = 1.05
 	m.cam.dist = 25.0
-	create_tween().tween_property(chantier.focus, "global_position", m.world.ground_pos(c.x, c.y), 0.5).set_trans(Tween.TRANS_SINE)
-	await get_tree().create_timer(0.55).timeout
-	var got: Dictionary = await r.run(everywhere)
-	for d: Dictionary in r._done:
-		var q := r.at(d.u, d.v)
-		m.fx.burst("etoile", m.world.ground_pos(q.x, q.y) + Vector3(0, 0.6, 0), 10)
-	Son.play("bravo", -8.0)
+	await get_tree().create_timer(0.35).timeout
+	var got := Menage.new(m).run(all)
+	Son.play("ranger", -2.0)
 	Settings.vibrate(30)
-	_tidying = false
+	_clearing = false
 	_message_t = 0.0
-	var back: Array = got.reserve
-	say("C'est rangé : %d objets%s. Tu peux encore tout déplacer" % [int(got.n) - back.size(), "" if back.is_empty() else ", et %d dans ta réserve" % back.size()], 9.0)
+	say("C'est fait : %d objets dans ta réserve. À toi de décorer !" % int(got.objets) if not all else "C'est fait : %d objets et %d fleurs dans ta réserve. À toi de décorer !" % [int(got.objets), int(got.fleurs)], 9.0)
 	_ask_verdict()
 	_fill()
 
@@ -458,14 +450,14 @@ func _ask_verdict() -> void:
 	_verdict.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.97), 34, 14, 10))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
-	var keep := Bouton.pill("Garder", Style.MENTHE, "valider", 26)
+	var keep := Bouton.pill("Garder l'île vide", Style.MENTHE, "valider", 26)
 	keep.pressed.connect(func() -> void:
-		Rangement.new(chantier.main).keep()
+		Menage.new(chantier.main).keep()
 		_drop_verdict()
-		say("Ton île est rangée. Touche un objet pour le déplacer", 4.0))
+		hush())
 	h.add_child(keep)
 	var no := Bouton.pill("Remettre comme avant", Style.PECHE, "annuler", 26)
-	no.pressed.connect(untidy)
+	no.pressed.connect(bring_back)
 	h.add_child(no)
 	_verdict.add_child(h)
 	add_child(_verdict)
@@ -479,9 +471,9 @@ func _drop_verdict() -> void:
 	_verdict = null
 
 
-func untidy() -> void:
+func bring_back() -> void:
 	_drop_verdict()
-	var n := Rangement.new(chantier.main).go_back()
+	var n := Menage.new(chantier.main).go_back()
 	Son.play("ui_fermer", -4.0)
 	say("Tout est revenu comme avant" if n > 0 else "Il n'y a rien à remettre", 4.0)
 	_fill()
@@ -581,7 +573,7 @@ func _restore_look() -> void:
 
 func _leave_mode() -> void:
 	## « Terminer » avec quelque chose en main : on prévient une fois, au lieu de l'abandonner en silence.
-	if _tidying:
+	if _clearing:
 		return
 	if not chantier.ghost.is_empty() and chantier.ghost != _warned:
 		_warned = chantier.ghost
@@ -768,7 +760,7 @@ func _limit() -> Rect2:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if _gone or _tidying:
+	if _gone or _clearing:
 		return
 	if e is InputEventScreenTouch:
 		_down(e.index, e.position) if e.pressed else _up(e.index, e.position)

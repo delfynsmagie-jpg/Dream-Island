@@ -1678,111 +1678,119 @@ func _scatter(seed_ := 7) -> int:
 
 
 func e_ranger() -> void:
-	## « Ranger mon île » : tout le bazar rejoint son coin, rien n'est perdu, et l'on peut revenir en arrière.
+	## « Tout enlever » : le jeu demande d'abord, tout va dans la réserve, rien n'est perdu, et l'on peut remettre tout comme avant.
 	await wait(playing, 6.0)
 	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(24))
-	Jeu.set_flag("ranger_propose")
-	var seed_ := 7
-	var quick := false
-	var id_ := main.batiments.find("maison")
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("graine="):
-			seed_ = int(a.trim_prefix("graine="))
-		elif a == "vite":
-			quick = true
-		elif a.begins_with("maison="):
-			# la même chose, avec la maison ailleurs : x, z, angle
-			var v := a.trim_prefix("maison=").split_floats(",")
-			var free := main.batiments.suggest("maison", Vector2(v[0], v[1]), v[2])
-			main.batiments.take_away(id_)
-			Jeu.monde.batiments[id_].merge({"x": free.x, "z": free.y, "r": v[2]}, true)
-			main.batiments.put(id_)
-			main.outside.reserved = main.batiments.reserved()
-			log_line("maison en %s" % free)
-	var o: Dictionary = Jeu.monde.batiments[id_]
-	var c := Vector2(o.x, o.z)
 	var door := main.batiments.threshold("maison")
 	main.player.teleport(door + Vector2(0, 1.2), Vector2(0, 1))
 	main.cam.snap()
-	var n := _scatter(seed_)
-	log_line("%d objets poses en vrac" % n)
-	await pause(1.0)
-	if not quick:
-		await shot("ranger_1_avant")
+	log_line("%d objets poses en vrac" % _scatter(7))
+	# une parcelle semée, un meuble avec un petit objet dessus, une fleur plantée, un chemin peint
+	var spot := Vector2(door.x + 9.0, door.y + 7.0)
+	var crop := ""
+	for id: String in main.outside.store:
+		if Potager.is_plot(main.outside.store[id].i):
+			crop = id + ":0"
+			Jeu.monde.champs[crop] = {"c": "carotte", "g": 1.0, "e": Clock.today()}
+			main.garden.refresh(crop)
+			break
+	await pause(0.6)
+	await shot("enlever_1_avant")
 	await press_icon("construire")
 	await wait(func(): return main.chantier.active, 3.0)
 	await pause(0.6)
 	var ch := main.chantier
+	await check("plus de bouton « Ranger mon île »", button(func(b): return b.text.begins_with("Ranger mon")) == null)
 	var high := func() -> void:
-		ch.focus.global_position = main.world.ground_pos(c.x, c.y)
-		main.cam.dist = 46.0
-		main.cam.pitch = 1.35
-	if not quick:
-		high.call()
-		ch.ui.visible = false
-		await pause(1.0)
-		await shot("ranger_2_avant_haut")
-		ch.ui.visible = true
+		ch.focus.global_position = main.world.ground_pos(spot.x - 6.0, spot.y - 4.0)
+		main.cam.dist = 40.0
+		main.cam.pitch = 1.30
 	var had := _census()
 	var were := _spots_now()
-	var r := Rangement.new(main)
-	var got: Dictionary
-	if quick:
-		var t0 := Time.get_ticks_msec()
-		got = await r.run()
-		log_line("range en %d ms : %s" % [Time.get_ticks_msec() - t0, str(got)])
-	else:
-		await press_node(ch.ui._modes.find_child("Ranger", true, false))
-		await pause(0.6)
-		await shot("ranger_3_question")
-		for q: Tuile in ch.ui.find_children("*", "Tuile", true, false):
-			if q.get_meta("id", "") == "Autour de ma maison":
-				await tap(q.get_global_transform() * (q.size * 0.5))
-				break
-		await check("le jeu range tout seul", await wait(func(): return is_instance_valid(ch.ui._verdict), 40.0))
-		await pause(0.8)
-		await shot("ranger_4_reponse")
-		r._look()
+	var old_paths := JSON.stringify(Jeu.monde.chemins)
+	var n := Menage.new(main).things().size()
+	var stay := main.outside.store.size() - n
+	await check("il y a de quoi enlever (%d, et %d qui restent)" % [n, stay], n > 20)
+	await press_node(ch.ui._modes.find_child("ToutEnlever", true, false))
+	await pause(0.6)
+	await shot("enlever_2_question")
+	await check("le jeu demande si l'on est sur", ch.ui.find_children("*", "ChoixPanel", true, false).size() == 1 or ch.ui.get_children().any(func(c: Node) -> bool: return c is ChoixPanel))
+	await check("rien n'est parti avant la reponse", _spots_now() == were)
+	await _pick_choice("Non, je garde tout")
+	await pause(0.6)
+	await check("« Non » : tout est encore la", _spots_now() == were and _census() == had)
+	await press_node(ch.ui._modes.find_child("ToutEnlever", true, false))
+	await pause(0.5)
+	await _pick_choice("Oui, enlever tous mes objets")
+	await check("tout est parti d'un coup", await wait(func(): return is_instance_valid(ch.ui._verdict), 20.0))
+	await pause(0.5)
+	await shot("enlever_3_fait")
 	ch.ui.visible = false
 	high.call()
-	await pause(1.0)
-	await shot("ranger_5_apres_haut")
-	await check("rien n'est perdu ni invente", _census() == had)
-	if quick:
-		await check("presque tout a trouve sa place (%d dans la reserve : %s)" % [got.reserve.size(), str(got.reserve)], got.reserve.size() <= 2)
-	var wrong := []
-	for id: String in main.outside.store:
-		var q: Dictionary = main.outside.store[id]
-		if were.has(id) and Rangement.ours(q) and main.outside.check(q.i, q.x, q.z, q.r, id, float(q.get("h", 0.0))) != "":
-			wrong.append("%s : %s" % [q.i, main.outside.check(q.i, q.x, q.z, q.r, id)])
-	await check("chaque objet est a une place permise %s" % str(wrong.slice(0, 5)), wrong.is_empty())
-	for m: Dictionary in r._done:
-		var mid := r.at(m.u, m.v)
-		ch.focus.global_position = main.world.ground_pos(mid.x, mid.y)
-		main.cam.dist = 14.0
-		main.cam.pitch = 0.85
-		await pause(1.0)
-		await shot("ranger_6_" + String(m.nom))
+	await pause(0.8)
+	await shot("enlever_4_ile_vide")
 	ch.ui.visible = true
-	if quick:
-		ch.close()
-		await wait(playing, 5.0)
-		await pause(0.8)
-		await check("on sort toujours de chez soi", main.walk.connected(door, Main.START))
-		for m: Dictionary in r._done:
-			var front := r.at(m.u, float(m.v) + float(m.eh) * 0.5 + 0.4)
-			await check("on va a pied au coin %s" % m.nom, main.walk.connected(door, front))
-		await press_icon("construire")
-		await wait(func(): return main.chantier.active, 3.0)
-		var back := Rangement.new(main).go_back()
-		await pause(0.6)
-		await check("tout revient comme avant (%d)" % back, _spots_now() == were and _census() == had)
-	else:
-		await press_text("Remettre comme avant")
-		await pause(1.0)
-		await check("tout revient comme avant", _spots_now() == were and _census() == had)
+	var seeds := 1 if crop != "" else 0
+	await check("il ne reste que l'indispensable (%s)" % str(main.outside.store.values().map(func(o: Dictionary) -> String: return o.i)), main.outside.store.size() == stay)
+	var now := _census()
+	now["graine_carotte"] = int(now.get("graine_carotte", 0)) - seeds
+	if int(now.graine_carotte) == 0:
+		now.erase("graine_carotte")
+	await check("rien n'est perdu ni invente", now == had)
+	await check("les fleurs et les chemins n'ont pas bouge", were.keys().filter(func(k: String) -> bool: return k.begins_with("f")).all(func(k: String) -> bool: return _spots_now().has(k)) and JSON.stringify(Jeu.monde.chemins) == old_paths)
+	# on pose quelque chose, puis on change d'avis
+	await press_text("Remettre comme avant")
+	await pause(0.8)
+	await check("tout revient comme avant", _spots_now() == were and _census() == had)
+	await check("ce qui poussait pousse encore", crop == "" or String(Jeu.monde.champs.get(crop, {}).get("c", "")) == "carotte")
+	# cette fois, tout : objets, fleurs et chemins
+	await press_node(ch.ui._modes.find_child("ToutEnlever", true, false))
+	await pause(0.5)
+	await _pick_choice("Oui, et aussi les fleurs et les chemins")
+	await check("tout est parti, fleurs et chemins compris", await wait(func(): return is_instance_valid(ch.ui._verdict), 20.0) and Jeu.monde.fleurs.is_empty())
+	await check("de l'herbe partout (%d points de chemin)" % Menage.new(main).paths(), Menage.new(main).paths() == 0)
+	ch.ui.visible = false
+	high.call()
+	await pause(0.8)
+	await shot("enlever_5_herbe")
+	ch.ui.visible = true
+	# on pose un banc là où il y avait autre chose, et l'on revient en arrière : le banc va dans la réserve
+	Jeu.add_stock("banc", 1)
+	had["banc"] = int(had.get("banc", 0)) + 1
+	var id2 := Monde.poser(Jeu.monde.poses, Jeu.monde, "banc", door.x + 3.0, door.y + 3.0, 0.0)
+	Jeu.add_stock("banc", -1)
+	main.outside.put(id2)
+	await press_text("Remettre comme avant")
+	await pause(1.0)
+	await check("meme apres avoir repose un objet, tout revient comme avant", _spots_now() == were and _census() == had and JSON.stringify(_sorted(Jeu.monde.chemins)) == JSON.stringify(_sorted(JSON.parse_string(old_paths))))
+	# enlever, garder, puis annuler avec la flèche
+	await press_node(ch.ui._modes.find_child("ToutEnlever", true, false))
+	await pause(0.5)
+	await _pick_choice("Oui, enlever tous mes objets")
+	await wait(func(): return is_instance_valid(ch.ui._verdict), 20.0)
+	await press_text("Garder l'île vide")
+	await check("garder : on oublie l'ancienne decoration", not Menage.can_go_back())
+	await press_icon("annuler")
+	await pause(0.8)
+	await check("la fleche « annuler » remet tout aussi", _spots_now() == were and _census() == had)
 	await press_text("Terminer")
 	await wait(playing, 5.0)
+	await check("on sort toujours de chez soi", main.walk.connected(door, Main.START))
+
+
+func _sorted(d: Dictionary) -> Array:
+	var k := d.keys()
+	k.sort()
+	return k.map(func(x: String) -> Array: return [x, int(d[x])])
+
+
+func _pick_choice(title: String) -> void:
+	## Touche une réponse d'une fenêtre ouverte par-dessus le chantier.
+	for q: Tuile in main.chantier.ui.find_children("*", "Tuile", true, false):
+		if q.get_meta("id", "") == title:
+			await tap(q.get_global_transform() * (q.size * 0.5))
+			return
+	await check("la reponse « %s »" % title, false)
 
 
 func _census() -> Dictionary:

@@ -833,10 +833,10 @@ func _back_now(back: Array) -> String:
 
 
 func stays(id: String, o: Dictionary) -> bool:
-	## Ce que l'on ne range jamais tout seul : la boîte aux lettres, le panneau, la maison des bêtes, la tente d'Aubin.
+	## Ce que l'on ne range jamais tout seul : la boîte aux lettres, le panneau, la maison des bêtes, la tente où Aubin dort encore.
 	if main.inside:
 		return false
-	return o.i in GARDES or o.i == "tente" or main.farm.why_stay(id) != ""
+	return o.i in GARDES or o.i == "tente" and Jeu.quest("pierre") != "finie" or main.farm.why_stay(id) != ""
 
 
 func put_away(l: Array) -> Array:
