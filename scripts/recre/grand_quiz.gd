@@ -46,7 +46,7 @@ func _prepare(d: Dictionary) -> void:
 	if asked.size() != TOURS:
 		asked = draw_questions(rank, [])
 	limit = AVANT + TOURS * (float(RANGS[rank].temps) + BILAN) + 1.0
-	word_y = 188.0
+	word_y = 306.0                   # entre les dalles du fond et celles de devant : aucune réponse n'est cachée
 	orders = answers_of(int(d.get("graine", 0)))
 	_fill(d, _start_spot, Vector2(0, 1))
 	for key: String in keys():

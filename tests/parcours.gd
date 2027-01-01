@@ -6735,6 +6735,7 @@ func e_bouchons() -> void:
 	await pause(0.6)
 	await shot("concours_peche")
 	var had := int(Jeu.state.stats.get("poissons", 0))
+	var snapped_ := false
 	for n in 2:
 		main.fishing.lucky = ["p_sardine", "p_bar"][n]
 		await wait(func(): return main.current != null and main.current.kind == "eau_peche" and main.mode == Main.Mode.JEU, 8.0)
@@ -6743,7 +6744,8 @@ func e_bouchons() -> void:
 			main.fishing.press(true)
 			while main.fishing.step == Peche.Etape.REMONTE:
 				main.fishing.held = main.fishing.tension < 0.75
-				if n == 1 and main.fishing.progress > 0.5:
+				if n == 1 and main.fishing.progress > 0.5 and not snapped_:
+					snapped_ = true
 					await shot("concours_remonte")
 				await get_tree().process_frame
 		await wait(func(): return g.catches == n + 1, 20.0)
@@ -6842,7 +6844,12 @@ func e_parade() -> void:
 	Clock.hour = 18.0 + 12.0 / 3600.0
 	main.recess._look = 0.0
 	if Recre.rush("parade"):
-		main.player.teleport(Vector2(3.2, 33.0), Vector2(-1, 0.3))
+		# sur le trottoir, près d'un groupe de spectateurs, face à la rue
+		var at: Vector2 = Defile.PUBLIC[1]
+		var road := l.get_closest_point(at)
+		var out := (at - road).normalized()
+		main.player.teleport(main.walk.nearest_free(at + out * 0.2 + out.orthogonal() * 1.6), -out)
+		main.cam.yaw = atan2(out.x, out.y) + 0.5
 		await check("le samedi a 18 h, leurs chars passent dans la rue", await wait(func(): return is_instance_valid(main.recess._seen), 6.0) and main.recess._seen.floats.size() == 5)
 		await pause(2.5)
 		await shot("parade_samedi")

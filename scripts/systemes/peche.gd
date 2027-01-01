@@ -757,6 +757,12 @@ func _shot() -> void:
 	if side.dot(main.cam.cam.global_position - p) < 0.0:
 		side = -side
 	var mid := p.lerp(Vector3(spot.x, water.level(spot), spot.y), 0.55)
+	if lent:
+		# au concours, derrière le pêcheur : des parasols, des lampadaires et des voisins se tiennent à ses côtés
+		var back := p - d * 4.3 + side * 1.5 + Vector3(0, 3.0, 0)
+		main.cam.set_shot(back, p.lerp(Vector3(spot.x, water.level(spot), spot.y), 0.72) + Vector3(0, 0.3, 0), 46.0)
+		main.cam.stage([p, Vector3(spot.x, 0, spot.y)], [main.player])
+		return
 	var at := mid + side * 4.2 - d * 2.1
 	at.y = maxf(p.y, 0.0) + 2.7
 	if main.player.floats():

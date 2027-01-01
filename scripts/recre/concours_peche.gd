@@ -6,8 +6,8 @@ extends JeuChacun
 const DUREE := 300.0
 const FIN := 14.0                    ## pour finir de remonter une prise quand la cloche sonne
 const QUAI := 45.15                  ## tout au bord, face à la mer
-const OUEST := -34.0                 ## où commence la rangée de pêcheurs
-const PAS := 1.75
+const OUEST := -31.0                 ## où commence la rangée de pêcheurs, passé les parasols
+const PAS := 1.5
 ## facile, normal, difficile : secondes entre deux prises d'un habitant ; jusqu'où montent leurs prises, dans l'ordre des tailles (1 : le record)
 const RANGS := [
 	{"eux": [36.0, 64.0], "haut": 0.82},
