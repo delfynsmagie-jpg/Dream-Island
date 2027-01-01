@@ -7468,6 +7468,10 @@ func ami_demenage() -> void:
 	await pause(0.5)
 	for m: Array in [["batiments", main.batiments.find("cafe"), Vector2(50.0, -4.0)], ["reperes", "ponton", Vector2(-9.0, 30.0)], ["reperes", "pierre", Vector2(-28.0, -2.0)]]:
 		var no := await _move_thing(m[0], m[1], m[2])
+		for k in 12:
+			if no == "" or m[1] != "pierre":
+				break                        # un arbre pousse peut-être là : on essaie un peu plus loin
+			no = await _move_thing(m[0], m[1], (m[2] as Vector2) + Vector2.from_angle(k * 2.4) * (2.0 + k * 0.5))
 		await check("%s deplace %s" % [m[1], no], no == "")
 		await pause(0.6)
 	main.chantier.close()

@@ -11963,12 +11963,17 @@ func _house_in(h: String) -> bool:
 	await pause(0.8)
 	await shot(h + "_facade")
 	main._go_in(h)
-	if not await check("%s : on entre" % h, await wait(func(): return main.inside and main.room is LieuMaison and main.room.lieu == h and playing(), 20.0)):
+	if not await check("%s : on entre" % h, await wait(func(): return main.inside and main.room is LieuDefi and main.room.lieu == h and playing(), 20.0)):
 		return false
 	await pause(1.0)
 	await shot(h + "_accueil")
-	var r := main.room as LieuMaison
-	await check("%s : quelqu'un accueille, et l'on peut ressortir" % h, r.hosts.size() == 1 and r.walk.connected(main.player.pos2(), r.to_world(Vector2(r.info.sortie[0], r.info.sortie[1] - 0.8))))
+	var r := main.room as LieuDefi
+	var way := Vector2.INF
+	for cell: Array in r.inter._cells.values():
+		for i: Interactable in cell:
+			if i.kind == "sortie":
+				way = Vector2(i.pos.x, i.pos.z)
+	await check("%s : quelqu'un accueille, et l'on peut ressortir" % h, r.hosts.size() == 1 and way != Vector2.INF and r.walk.connected(main.player.pos2(), way - Vector2(0, 0.9)))
 	return true
 
 
@@ -12004,8 +12009,9 @@ func _house_end(h: String, had: int) -> void:
 	await pause(0.8)
 	await shot(h + "_boutique")
 	await check("%s : ses prix" % h, main.panel is PointsPanel and main.panel.goods.size() >= 3)
-	main.close_windows()
-	await wait(playing, 5.0)
+	if main.panel:
+		main.panel.close()
+	await check("%s : et l'on reprend la main" % h, await wait(playing, 5.0))
 
 
 func e_chaises() -> void:
@@ -12040,6 +12046,178 @@ func e_chaises() -> void:
 	await check("personne ne triche pendant la musique (%.2f)" % bad, bad < 0.12)
 	await check("il ne reste qu'un gagnant", is_instance_valid(g) and g.step_ == "fini")
 	await _house_end("chaises", had)
+
+
+func e_danse() -> void:
+	## La piste de danse : on suit les flèches, le sol s'allume, et les points montent.
+	if not await _house_in("piste_danse"):
+		return
+	var had := int(Defis.mine().piste_danse.pts)
+	var g := await _house_play("piste_danse", "danse", 1) as PisteDeDanse
+	if g == null:
+		return
+	g.concert.alone = true               # pas de carte son ici : le temps passe tout seul
+	await check("six danseurs, et des notes (%d)" % g.concert.notes.size(), g.keys().size() == 6 and g.concert.notes.size() > 60)
+	g.robot = func() -> void:
+		for n: Array in g.concert.notes:
+			var d := g.concert.t - float(n[0])
+			if d < 0.0:
+				break
+			if int(n[2]) == 0 and d < 0.08 and int(float(n[0]) * 10.0) % 9 != 0:
+				g.press(int(n[1]))
+	await pause(6.0)
+	await shot("danse_debut")
+	# et au vrai doigt : les trois touches répondent
+	var p := g.pad.center("haut")
+	touch(p, true)
+	await pause(0.1)
+	await check("la touche répond au doigt", g.pad.held("haut"))
+	touch(p, false)
+	await pause(14.0)
+	await shot("danse_milieu")
+	await check("le sol s'allume (%.2f), et l'on enchaine (%d)" % [g.heat, g.best], g.heat > 0.4 and g.best >= 5)
+	await wait(func(): return not is_instance_valid(g) or not g.running, 60.0)
+	await check("la plupart des pas sont justes", is_instance_valid(g) and g.concert.perfect + g.concert.good > g.concert.notes.size() * 0.6)
+	await _house_end("piste_danse", had)
+
+
+func e_bowling() -> void:
+	## Le bowling : six tours complets, des abats, des rigoles, et le compte juste.
+	await check("le compte : tout en abats", Bowling.score_of([[0, 0, 10], [1, 0, 10], [2, 0, 10]]) == 60)
+	await check("le compte : une reserve puis cinq", Bowling.score_of([[0, 0, 7], [0, 1, 3], [1, 0, 5], [1, 1, 2]]) == 22)
+	await check("le compte : rien de special", Bowling.score_of([[0, 0, 3], [0, 1, 4], [1, 0, 0], [1, 1, 9]]) == 16)
+	if not await _house_in("bowling"):
+		return
+	var had := int(Defis.mine().bowling.pts)
+	var g := await _house_play("bowling", "bowling", 0) as Bowling
+	if g == null:
+		return
+	await check("quatre pistes occupees, dix quilles chacune", g.lanes.size() == 4 and g.mine().pins.size() == 10)
+	await pause(1.0)
+	await shot("bowling_vise")
+	var st := {"t": 0.0, "n": 0}
+	g.robot = func(what: String) -> Variant:
+		if what == "manche":
+			return Vector2(sin(st.n * 1.7) * 0.4, 0) if g.phase == "vise" and not g.loading else Vector2.ZERO
+		if g.phase != "vise":
+			st.t = 0.0
+			return false
+		st.t += 1.0 / 20.0
+		if st.t > 0.6 and absf(g.aim - clampf(-g.at * 0.10 + 0.006, -0.08, 0.08)) < 0.012 and not g.loading:
+			st.n += 1
+			return true
+		return g.loading and g.power < 0.72
+	var shots := 0
+	while is_instance_valid(g) and g.running and g.t < 260.0:
+		await pause(0.15)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if shots < 1 and g.phase == "roule" and g.mine().p.y < -4.0:
+			shots += 1
+			await shot("bowling_roule")
+		elif shots == 1 and g.phase == "releve":
+			shots += 1
+			await shot("bowling_tombees")
+	var notes: Array = g.mine().notes if is_instance_valid(g) else []
+	log_line("mes lancers : %s ; les points %s" % [notes.map(func(n: Array) -> int: return int(n[2])), g.points if is_instance_valid(g) else {}])
+	await check("six tours joues", not notes.is_empty() and int(notes[-1][0]) == 5)
+	await check("des quilles tombent (%d)" % notes.reduce(func(a: int, n: Array) -> int: return a + int(n[2]), 0), notes.reduce(func(a: int, n: Array) -> int: return a + int(n[2]), 0) >= 15)
+	await check("jamais plus de dix par tour", range(6).all(func(k: int) -> bool: return notes.filter(func(n: Array) -> bool: return int(n[0]) == k).reduce(func(a: int, n: Array) -> int: return a + int(n[2]), 0) <= 10))
+	await _house_end("bowling", had)
+
+
+func e_neige_ville() -> void:
+	## La bataille de boules de neige : huit en piste, des murs, des bonshommes, et une équipe qui gagne.
+	if not await _house_in("boule_neige"):
+		return
+	var had := int(Defis.mine().boule_neige.pts)
+	var g := await _house_play("boule_neige", "neige", 0) as BatailleNeige
+	if g == null:
+		return
+	await check("quatre contre quatre", g.sides.values().count(0) == 4 and g.sides.values().count(1) == 4)
+	await pause(0.8)
+	await shot("neige_debut")
+	# un mur, au doigt
+	await tap(g.pad.center("mur"))
+	await pause(0.4)
+	await check("un mur de neige est bati", g.walls.values().any(func(w: Dictionary) -> bool: return w.de == g.my_key()))
+	await shot("neige_mur")
+	g.robot = func() -> Vector2:
+		var best := ""
+		var bd := 1e9
+		for key: String in g.folk:
+			if g.sides[key] != g.side and float(g.folk[key].gele) <= 0.0 and g.me_at().distance_to(g.at_of(key)) < bd:
+				bd = g.me_at().distance_to(g.at_of(key))
+				best = key
+		if best == "":
+			return Vector2.ZERO
+		var d := (g.at_of(best) - g.me_at()).normalized()
+		if bd < 6.5 and g.main.player.dir.dot(d) > 0.5:
+			g.shoot()
+		return d if bd > 3.6 else d.orthogonal() * 0.7 + d * 0.15
+	var shots := 0
+	var out := 0.0
+	while is_instance_valid(g) and g.running and g.t < 220.0:
+		await pause(0.25)
+		if not is_instance_valid(g) or not g.running:
+			break
+		out = maxf(out, g.me_at().length())
+		if shots < 1 and g.t > 14.0 or shots == 1 and not g._frozen.is_empty() or shots == 2 and g.t > 60.0:
+			shots += 1
+			await shot("neige_%d" % shots)
+	await check("personne ne sort du globe (%.2f)" % out, out <= BatailleNeige.RAYON + 0.1)
+	await check("des touches des deux cotes (%s)" % [g.score if is_instance_valid(g) else "-"], is_instance_valid(g) and g.score[0] > 0 and g.score[1] > 0)
+	await check("tout le monde est redevenu visible", g._frozen.is_empty() and main.player.visible)
+	await _house_end("boule_neige", had)
+
+
+func e_patinoire() -> void:
+	## La patinoire : on glisse librement, puis un match de palet.
+	if not await _house_in("patinoire"):
+		return
+	var ice := main.room as LieuPatinoire
+	main.player.teleport(ice.at_field(Vector2(0, 2.0)), Vector2(1, 0))
+	await pause(0.3)
+	var c := Vector2(170, 430)
+	touch(c, true)
+	for k in 10:
+		move(c + Vector2(9.0 * k, 0), Vector2(9.0, 0))
+		await pause(0.05)
+	await pause(0.9)
+	touch(c + Vector2(90, 0), false)
+	await pause(0.12)
+	var v0 := main.player.speed
+	var p0 := main.player.pos2()
+	await pause(0.5)
+	await check("sur la glace, on ne s'arrete pas tout de suite (%.1f m/s, encore %.2f m)" % [v0, p0.distance_to(main.player.pos2())], p0.distance_to(main.player.pos2()) > 0.5)
+	await shot("patinoire_libre")
+	await wait(func(): return main.player.speed < 0.2, 6.0)
+	await check("puis on s'arrete", main.player.speed < 0.3)
+	var had := int(Defis.mine().patinoire.pts)
+	main.defis.begin("palet", 0)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 16.0)
+	var g := main.defis.game as Palet
+	if not await check("le match demarre", g != null):
+		return
+	await check("trois contre trois, et un palet plat", g.folk.size() == 6 and g.ball is Palet.Disque and g.ball.r < 0.5)
+	await pause(0.7)
+	await shot("palet_debut")
+	g.robot = _foot_robot(g)
+	var shots := 0
+	var high := 0.0
+	var out := 0.0
+	while is_instance_valid(g) and g.running and g.t < 220.0:
+		await pause(0.3)
+		if not is_instance_valid(g) or not g.running:
+			break
+		high = maxf(high, g.ball.p.y)
+		out = maxf(out, maxf(absf(g.ball.p.x) - LieuStade.FX, absf(g.ball.p.z) - LieuStade.FZ))
+		if shots < 2 and int(g.t / 9.0) > shots:
+			shots += 1
+			await shot("palet_%d" % shots)
+	await check("le palet ne quitte jamais la glace (%.2f m, %.2f m)" % [high, out], high < 0.05 and out < 0.95)
+	await check("on a marque (%s)" % str(g.score if is_instance_valid(g) else "-"), is_instance_valid(g) and g.score[0] + g.score[1] > 0)
+	await _house_end("patinoire", had)
 
 
 func e_ballon_or() -> void:
@@ -12898,7 +13076,7 @@ func _land_faults(area: Rect2) -> Array:
 			for o: int in near:
 				above += 1 if h - D.heights[k + o] > 0.45 else 0
 				below += 1 if D.heights[k + o] - h > 0.45 else 0
-			if above == 4 and not te._busy_spot(at):      # un objet pose la garde son bout de terre
+			if above == 4 and not te._busy_spot(at) and not te._planted(k, false, h - 1.0):      # un objet, ou le coin d'une maison, garde son bout de terre
 				out.append("pic en %s (%.2f)" % [at, h])
 			if below == 4 and D.water[k] <= IslandData.SEC:
 				out.append("trou en %s (%.2f)" % [at, h])

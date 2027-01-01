@@ -828,7 +828,7 @@ func begin(g: String, r: int, eq: Array = []) -> void:
 			camps[eq[k]] = k if g == "boxe1" else k / 2
 		d["camps"] = camps
 		d["qui"] = players(4)
-	elif g in ["foot", "colosse"]:
+	elif g in ["foot", "colosse", "palet"]:
 		# à deux ou trois amis, on est dans la même équipe ; à partir de quatre, on se partage
 		var camps := {}
 		for k in eq.size():
@@ -1263,7 +1263,7 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 	if not JEUX.has(g) or eq.size() < 2 or eq.size() > int(JEUX[g].max) or eq[0] != from or mine_ not in eq:
 		return {}
 	var o := {"k": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "gr": Protocole.num(d.get("gr"), 0, 100000)}
-	if g.begins_with("boxe") or g in ["foot", "colosse"]:
+	if g.begins_with("boxe") or g in ["foot", "colosse", "palet"]:
 		var camps := {}
 		var given := Protocole.dict(d.get("camps"))
 		for id: int in eq:

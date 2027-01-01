@@ -7083,3 +7083,43 @@ func t_marche_joueurs() -> void:
 	check("une boite vide", Marche.clean_lots(null).is_empty() and Marche.clean_lots("x").is_empty() and Marche.clean_lots([[1, 2, 3, 4]]).is_empty())
 	Jeu.state = was
 
+
+
+func t_maisons() -> void:
+	## Les quatorze maisons de jeux : chaque salle se construit, on y entre, on en ressort, l'hôte est là, et tous les prix existent.
+	check("quatorze maisons", Maisons.TOUTES.size() == 14 and Maisons.TOUTES.all(func(h: String) -> bool: return Maisons.has(h) and Db.batiments.has(h)))
+	var seen := []
+	for h: String in Maisons.TOUTES:
+		var f: Dictionary = Maisons.INFO[h]
+		check("%s : un hote a lui" % h, Db.hotes.has(f.hote) and not f.hote in seen)
+		seen.append(f.hote)
+		for g: Array in f.get("prix", []):
+			var id := String(g[0])
+			var it: Dictionary = Db.wardrobe_item(id.trim_prefix("tenue:")) if id.begins_with("tenue:") else Db.items.get(id, {})
+			check("%s : le prix %s existe, avec son image" % [h, id], not it.is_empty() and Commerce.icon_of(id) != null)
+			check("%s : %s ne se trouve nulle part ailleurs" % [h, id], it.has("verrou") if id.begins_with("tenue:") else it.get("exclu", false))
+		for c: Array in f.get("cartes", []):
+			check("%s : le jeu %s est connu" % [h, c[5]], Defis.JEUX.has(c[5]) and Defis.JEUX[c[5]].lieu == h and Style.icon(c[2]) != null)
+			var n := Maisons.make(c[5])
+			check("%s : le jeu %s existe" % [h, c[5]], n != null)
+			if n:
+				n.free()
+		if not LieuMaison.book().has(h):
+			check("%s : sa salle est faite" % h, false)
+			continue
+		var r := LieuMaison.open(h)
+		add_child(r)
+		r.build(h, Node3D.new())
+		var lieu := r as LieuDefi
+		check("%s : un hote dans la salle" % h, lieu.hosts.size() == 1)
+		var ways := {}
+		for cell: Array in lieu.inter._cells.values():
+			for i: Interactable in cell:
+				ways[i.kind] = i.stand if i.stand != Vector2.INF and i.stand != Vector2.ZERO else Vector2(i.pos.x, i.pos.z)
+		check("%s : l'entree est libre" % h, lieu.walk.ground_ok(lieu.door.x, lieu.door.y) and not lieu.walk.blocked(lieu.door, 0.3))
+		for what: String in ["sortie", "hote"] + (["etagere"] if f.has("prix") else []):
+			check("%s : on va jusqu'a %s" % [h, what], ways.has(what) and lieu.walk.connected(lieu.door, ways[what]) and lieu.walk.free_spot(ways[what]).distance_to(ways[what]) < 1.1)
+		check("%s : et jusqu'au milieu" % h, lieu.walk.connected(lieu.door, lieu.walk.origin))
+		check("%s : pas un chemin de plus de quarante metres" % h, lieu.walk.path_length(lieu.door, ways.get("sortie", lieu.door)) < 40.0)
+		r.queue_free()
+	await get_tree().process_frame

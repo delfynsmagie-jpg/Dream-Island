@@ -190,7 +190,35 @@ static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary,
 			sol[k] = last[k]
 		if last.is_empty():
 			break
+	_hold(hs, ws, water0, watched, n, zone, sol, eau, lock)
 	return {"sol": sol, "eau": eau}
+
+
+static func _hold(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, watched: PackedByteArray, n: int, zone: PackedInt32Array, sol: Dictionary, eau: Dictionary, lock: Callable) -> void:
+	## Dernière sûreté : là où rien ne retient l'eau, la rive monte ; si l'on n'a pas le droit d'y toucher (une maison, la plage), c'est l'eau qui recule.
+	for tour in 6:
+		var back := PackedInt32Array()
+		for k in zone:
+			if ws[k] <= SEC or absf(ws[k] - water0[k]) < 0.004:
+				continue
+			for o: int in [1, -1, n, -n]:
+				var q := k + o
+				if ws[q] > SEC or hs[q] >= ws[k] - 0.10 or EauDouce.tumbles(hs[q], maxf(hs[q + o], ws[q + o]), maxf(hs[q + o * 2], ws[q + o * 2]), ws[k]):
+					continue
+				var to := ws[k] + 0.05
+				if watched[q] == 1 and not (lock.is_valid() and lock.call(q, false, to)):
+					hs[q] = to
+					sol[q] = to
+				else:
+					back.append(k)
+					break
+		for k in back:
+			hs[k] = ws[k] + 0.05
+			sol[k] = hs[k]
+			ws[k] = SEC
+			eau[k] = SEC
+		if back.is_empty():
+			break
 
 
 static func _sort(hs: PackedFloat32Array, ws: PackedFloat32Array, base: PackedFloat32Array, shore: PackedByteArray, n: int, k: int, coast: int) -> int:

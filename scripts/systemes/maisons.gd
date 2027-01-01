@@ -26,8 +26,8 @@ const INFO := {
 		"hote": "tempo", "teintes": ["#ff7fb0", "#fff6ff", "#7be0f5"], "pleins": 7,
 		"bonjour": ["Yo. Tempo. Je change de couleur avec la musique. C'est pratique, et un peu fatigant.", "Le sol s'ennuyait. Fais-lui plaisir, marche dessus en rythme."], "question": "On danse ?",
 		"regles": ["Les flèches montent. Touche la bonne quand elle arrive sur la ligne : juste à temps, c'est « Parfait ! ».", "Sans faute, ta série grandit, et tes points aussi.", "Plus on est nombreux à danser, plus le sol s'allume. Et toute la piste gagne un petit quelque chose."],
-		"cartes": [["Les Lampions", "Doux, pour s'échauffer.", "note", "menthe", "De 1 à 12 danseurs, tous en même temps.", "danse"], ["Petit Nuage", "Ça balance un peu plus.", "note", "ciel", "De 1 à 12 danseurs, tous en même temps.", "danse"], ["Minuit", "Vite, vite, vite !", "eclat", "corail", "De 1 à 12 danseurs, tous en même temps.", "danse"]],
-		"prix": [["boule_facettes", 60], ["dalle_disco", 90], ["geste:robot", 120], ["tenue:lunettes_disco", 140], ["geste:vague", 170]],
+		"cartes": [["Petit Nuage", "Doux, pour s'échauffer.", "note", "menthe", "De 1 à 12 danseurs, tous en même temps.", "danse"], ["Les Lampions", "Ça balance un peu plus.", "note", "ciel", "De 1 à 12 danseurs, tous en même temps.", "danse"], ["Minuit", "Vite, vite, vite !", "eclat", "corail", "De 1 à 12 danseurs, tous en même temps.", "danse"]],
+		"prix": [["boule_facettes", 60], ["dalle_disco", 90], ["tenue:lunettes_disco", 140]],
 		"rayon": ["Les prix de la piste", "points de danse"],
 	},
 	"cuisine_folle": {
@@ -43,7 +43,7 @@ const INFO := {
 		"bonjour": ["Attention, ça gl… voilà. Glissade, enchantée. Tu n'es pas le premier à entrer sur les fesses.", "Bon retour sur la glace ! Je viens de la lisser. Ne lui dis pas que tu vas la rayer."], "question": "Tu chausses les patins ?",
 		"regles": ["Sur la glace, on ne s'arrête pas tout de suite : vise un peu avant.", "Pousse le palet, et touche « Tirer » pour l'envoyer. Trois joueurs par équipe.", "Cinq buts, et c'est gagné. Pour seulement patiner, va sur la glace : elle est à tout le monde."],
 		"cartes": [["Le palet", "Trois contre trois, sur la glace.", "patin_glace", "ciel", "De 1 à 6 joueurs. Des habitants complètent les équipes.", "palet"]], "rangs": true,
-		"prix": [["palet_geant", 45], ["sapin_givre", 85], ["tenue:patins_glace", 140], ["coupe_glace", 200]],
+		"prix": [["palet_geant", 45], ["sapin_givre", 85], ["tenue:echarpe_patineur", 140], ["coupe_glace", 200]],
 		"rayon": ["Les prix de la patinoire", "points de glace"],
 	},
 	"chaises": {
@@ -91,7 +91,7 @@ const INFO := {
 		"bonjour": ["Bienvenue ! Cappucine. Le chocolat est chaud, les pions sont rangés par ordre de gourmandise.", "Ta table t'attend. Quelqu'un a laissé une dame dessus. Un pion, je veux dire."], "question": "On joue à quoi ?",
 		"regles": ["Les dames : avance en diagonale, saute par-dessus les pions de l'autre pour les prendre. Prendre est obligatoire. Au bout, le pion devient une dame.", "Quatre à la suite : laisse tomber tes jetons. Le premier qui en aligne quatre gagne, même en diagonale.", "Le memory : retourne deux cartes. Pareilles ? Elles sont à toi, et tu rejoues."],
 		"cartes": [["Les dames", "On prend, on saute, on devient dame.", "dames", "menthe", "À deux. Seul, un habitant s'assoit en face.", "dames"], ["Quatre à la suite", "Quatre jetons alignés, et c'est gagné.", "jeu", "ciel", "À deux. Seul, un habitant s'assoit en face.", "quatre"], ["Le memory", "Retrouve toutes les paires.", "carte", "corail", "De 1 à 4 joueurs. Seul, un habitant joue avec toi.", "memory"]], "rangs": true,
-		"prix": [["tasse_geante", 45], ["table_damier", 90], ["tenue:tablier_cafe", 120], ["comptoir_cafe", 200]],
+		"prix": [["tasse_geante", 45], ["table_damier", 90], ["tenue:beret_cafe", 120], ["comptoir_cafe", 200]],
 		"rayon": ["Les prix du café", "points du café"],
 	},
 	"studio_photo": {
@@ -163,6 +163,14 @@ static func make(g: String) -> PartieRecre:
 	match g:
 		"chaises":
 			return ChaisesMusicales.new()
+		"danse":
+			return PisteDeDanse.new()
+		"bowling":
+			return Bowling.new()
+		"neige":
+			return BatailleNeige.new()
+		"palet":
+			return Palet.new()
 	return null
 
 

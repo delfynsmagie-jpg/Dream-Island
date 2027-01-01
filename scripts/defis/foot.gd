@@ -239,7 +239,7 @@ func _think(key: String, x: Dictionary, delta: float) -> void:
 	if place_ == 0:
 		# derrière le ballon, dans l'axe du but
 		var to := (theirs - b).normalized()
-		var behind := b - to * (BallonGeant.R + 0.55)
+		var behind := b - to * (ball.r + 0.55)
 		want = behind if (p - b).dot(to) > 0.15 or p.distance_to(behind) > 1.2 else b
 	elif place_ == mates.size() - 1:
 		want = own.lerp(b, 0.20) if absf(b.x - own.x) > 4.0 else own.lerp(b, 0.55)

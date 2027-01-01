@@ -90,6 +90,27 @@ func find_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return out
 
 
+func connected(a: Vector2, b: Vector2) -> bool:
+	## Une salle a son propre quadrillage : sans cela, on croyait toujours qu'aucun chemin n'existait.
+	var s := nearest_free(a)
+	var e := nearest_free(b)
+	return s.x <= 9000 and e.x <= 9000 and not _grid.get_id_path(s, e).is_empty()
+
+
+func path_length(a: Vector2, b: Vector2) -> float:
+	var s := nearest_free(a)
+	var e := nearest_free(b)
+	if s.x > 9000 or e.x > 9000:
+		return -1.0
+	var pts := _grid.get_point_path(s, e)
+	if pts.is_empty():
+		return -1.0
+	var l := 0.0
+	for i in range(1, pts.size()):
+		l += pts[i - 1].distance_to(pts[i])
+	return l
+
+
 func _clear(a: Vector2, b: Vector2) -> bool:
 	var n := ceili(a.distance_to(b) / 0.12)
 	for k in range(1, n + 1):

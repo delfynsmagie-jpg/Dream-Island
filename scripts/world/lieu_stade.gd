@@ -24,6 +24,11 @@ func tints() -> Dictionary:
 	return TEINTES
 
 
+func file_of(_part: String) -> String:
+	## D'où vient cette pièce du terrain. La patinoire en remplace quelques-unes.
+	return "lieu_stade"
+
+
 func _place() -> void:
 	outdoors = false
 	view = [8.6, 0.44]
@@ -38,9 +43,9 @@ func _place() -> void:
 	door = _w(Vector2(0, 6.4))
 	_ground()
 	for n: String in ["pelouse", "lignes", "bords", "gradins"]:
-		show_mesh("lieu_stade", n, C + (Vector3(0, 0.012, 0) if n == "lignes" else Vector3.ZERO), 0.0, tints(), n in ["bords", "gradins"])
+		show_mesh(file_of(n), n, C + (Vector3(0, 0.012, 0) if n == "lignes" else Vector3.ZERO), 0.0, tints(), n in ["bords", "gradins"])
 	for s: int in [-1, 1]:
-		var g := show_mesh("lieu_stade", "but", C + Vector3(FX * s, 0, 0), 0.0 if s > 0 else PI, tints())
+		var g := show_mesh(file_of("but"), "but", C + Vector3(FX * s, 0, 0), 0.0 if s > 0 else PI, tints())
 		goals.append(g)
 	for p: Vector3 in [Vector3(-13.6, 0, -11.2), Vector3(13.6, 0, -11.2), Vector3(-13.9, 0, 4.4), Vector3(13.9, 0, 4.4)]:
 		show_mesh("lieu_stade", "mat", p, atan2(-p.x, C.z - p.z), tints())

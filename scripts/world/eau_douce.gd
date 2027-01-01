@@ -224,11 +224,12 @@ static func _surface(d: IslandData, i: int, j: int) -> float:
 
 static func drops(d: IslandData, i: int, j: int, o: Vector2i, w: float) -> bool:
 	## De ce côté, l'eau tombe-t-elle ? Le sol doit vraiment se dérober, pas seulement former une petite cuvette ; un ravin, lui, est bien assez creux.
-	if _surface(d, i + o.x * 3, j + o.y * 3) <= w - DROP:
-		return true
-	var foot := _surface(d, i + o.x, j + o.y)
-	var next := _surface(d, i + o.x * 2, j + o.y * 2)
-	return foot < w - 0.9 or foot <= w - DROP and next <= w - DROP or foot <= w - 0.3 and next <= w - 0.9
+	return tumbles(_surface(d, i + o.x, j + o.y), _surface(d, i + o.x * 2, j + o.y * 2), _surface(d, i + o.x * 3, j + o.y * 3), w)
+
+
+static func tumbles(foot: float, next: float, far: float, w: float) -> bool:
+	## Les trois points qui suivent le bord, l'un après l'autre : est-ce une vraie chute ? (La même règle sert à Rabot.)
+	return far <= w - DROP or foot < w - 0.9 or foot <= w - DROP and next <= w - DROP or foot <= w - 0.3 and next <= w - 0.9
 
 
 static func find_falls(d: IslandData) -> Array:

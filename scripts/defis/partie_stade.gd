@@ -59,7 +59,7 @@ func me_at() -> Vector2:
 
 
 func new_ball(at: Vector2, tints := {}) -> BallonGeant:
-	var b := BallonGeant.new(tints if not tints.is_empty() else stade.tints())
+	var b := _make_ball(tints if not tints.is_empty() else stade.tints())
 	var holder := Node3D.new()
 	holder.position = LieuStade.C
 	stade.add_child(holder)
@@ -68,6 +68,10 @@ func new_ball(at: Vector2, tints := {}) -> BallonGeant:
 	balls.append(b)
 	marks.append(holder)
 	return b
+
+
+func _make_ball(tints: Dictionary) -> BallonGeant:
+	return BallonGeant.new(tints)
 
 
 func nearest_ball(p: Vector2) -> BallonGeant:
@@ -142,11 +146,11 @@ func _contacts(delta: float) -> void:
 		var sp: float = main.player.speed if me else (x.pal as Copain).speed
 		for i in balls.size():
 			var b := balls[i]
-			if b.p.y - BallonGeant.R > 0.95:
+			if b.p.y - b.r > 0.95:
 				continue
 			var d := b.at2() - p
 			var l := d.length()
-			if l < BallonGeant.R + 0.30 and l > 0.001:
+			if l < b.r + 0.30 and l > 0.001:
 				var f: Vector2 = main.player.dir if me else (x.pal as Copain).face
 				var n := (d / l).lerp(f, 0.35).normalized() if sp > 0.5 else d / l
 				b.push(p, n, sp)
@@ -197,7 +201,7 @@ func kicked(_key: String, _b: BallonGeant) -> void:
 
 func _kick(b: BallonGeant, way: Vector2, force: float, up: float) -> void:
 	b.v = Vector3(way.x * force, up, way.y * force)
-	b.p.y = maxf(b.p.y, BallonGeant.R + 0.02)
+	b.p.y = maxf(b.p.y, b.r + 0.02)
 	Son.play("frappe", -3.0, randf_range(0.92, 1.06))
 	var at := b.global_position
 	main.fx.burst("etoile", at, 5)

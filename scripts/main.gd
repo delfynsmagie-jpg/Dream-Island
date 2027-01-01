@@ -1162,6 +1162,8 @@ func _process(delta: float) -> void:
 	for s in systems:
 		s.tick(delta)
 	_control()
+	if inside and room is LieuPatinoire:
+		(room as LieuPatinoire).skate(self, delta)
 	_find_interaction()
 	_follow_pending(delta)
 	_look_around()

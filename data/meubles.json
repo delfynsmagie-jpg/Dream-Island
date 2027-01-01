@@ -12074,58 +12074,48 @@
    "cat": "lumiere",
    "lieu": "partout",
    "style": "",
-   "glb": "nouveau_salon",
+   "glb": "maisons",
    "taille": [
-    0.33,
-    0.62
+    0.69,
+    0.49
    ],
-   "h": 1.18,
-   "prix": 300,
-   "niv": 8,
-   "recette": {
-    "cristal": 3,
-    "minerai": 2
-   },
+   "h": 1.55,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Deux cents petits miroirs, et pas un seul pour se coiffer.",
    "var": [
     [
-     "#FF8D78",
-     "#FBF7F0",
-     "#F0C25A"
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
     ],
     [
-     "#7FB9D9",
-     "#FFFFFF",
-     "#8E8AA0"
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
     ],
     [
-     "#8CCFB4",
-     "#F7F3EA",
-     "#E58A72"
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
     ],
     [
-     "#B9A5EE",
-     "#F5F1FA",
-     "#FFD35C"
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
     ]
    ],
-   "desc": "Mille petites lunes, et une seule chanson.",
+   "exclu": true,
    "rond": true,
-   "rayon": 0.2,
+   "rayon": 0.34,
    "lum": [
+    0.1,
+    1.15,
     0,
-    0.9,
-    0.25,
-    1.2,
-    4.8,
-    "#e8dcff"
-   ],
-   "tourne": [
-    "boule_miroir",
-    0,
-    0.88,
-    0,
-    "y",
-    0.8
+    1.0,
+    4.2,
+    "#f0d0ff"
    ]
   },
   "arbre_chat": {
@@ -21366,49 +21356,43 @@
    "nom": "Igloo de jardin",
    "genre": "m",
    "cat": "deco",
-   "lieu": "dehors",
+   "lieu": "partout",
    "style": "",
-   "glb": "cimes",
+   "glb": "maisons",
    "taille": [
-    2.18,
-    2.3
+    2.14,
+    2.92
    ],
-   "h": 1.04,
-   "prix": 1600,
-   "niv": 20,
-   "recette": {
-    "glace_bleue": 10,
-    "plume_neige": 3,
-    "perle_givre": 1
-   },
-   "desc": "Une seule pièce, vue sur rien, très calme.",
+   "h": 1.55,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Une chambre d'amis pour les amis qui ont trop chaud.",
    "var": [
     [
-     "#E0453F",
-     "#8A6248",
-     "#FFD35C"
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
     ],
     [
-     "#3F8FD0",
-     "#6A5648",
-     "#FFFFFF"
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
     ],
     [
-     "#8F7EE6",
-     "#5E4E62",
-     "#FFE08A"
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
     ]
    ],
+   "exclu": true,
    "rond": true,
-   "rayon": 1.02,
-   "lum": [
-    0.52,
-    0.12,
-    1.05,
-    0.9,
-    3.6,
-    "#ffd48a"
-   ]
+   "rayon": 1.05
   },
   "bonhomme_eternel": {
    "nom": "Bonhomme de neige éternel",
@@ -22018,69 +22002,42 @@
   "bibliotheque_secrete": {
    "nom": "Bibliothèque secrète",
    "genre": "f",
-   "cat": "rangement",
-   "lieu": "dedans",
+   "cat": "deco",
+   "lieu": "partout",
    "style": "",
-   "glb": "boutons",
+   "glb": "maisons",
    "taille": [
-    1.34,
-    0.4
+    1.36,
+    0.63
    ],
-   "h": 1.85,
-   "prix": 520,
-   "niv": 5,
-   "recette": {
-    "bois": 16,
-    "minerai": 3,
-    "cristal": 1
-   },
+   "h": 2.14,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Tire le livre doré. Il ne se passe rien. Du moins, c'est ce qu'elle veut te faire croire.",
    "var": [
     [
-     "#E58A72",
-     "#C79A6B",
-     "#FFD35C"
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
     ],
     [
-     "#7FA9C9",
-     "#A87B55",
-     "#FFF1D6"
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
     ],
     [
-     "#8DB87A",
-     "#E6C9A0",
-     "#FF8D78"
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
     ],
     [
-     "#B9A5EE",
-     "#8A6248",
-     "#FFE08A"
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
     ]
    ],
-   "desc": "Tirer le livre bleu. Non, l'autre bleu.",
-   "action": "porte_auto",
-   "porte": "glisse",
-   "piliers": [
-    [
-     -0.64,
-     0
-    ],
-    [
-     0.64,
-     0
-    ]
-   ],
-   "barre": [
-    0.6,
-    0.15
-   ],
-   "bouge": [
-    [
-     "bibliotheque_secrete_rayons",
-     0,
-     0.03,
-     0.02
-    ]
-   ]
+   "exclu": true
   },
   "echarpe_stade": {
    "nom": "Écharpe de supporter",
@@ -23258,6 +23215,1361 @@
      -0.37
     ]
    ]
+  },
+  "lampe_quille": {
+   "nom": "Lampe quille",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.5,
+    0.5
+   ],
+   "h": 1.05,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle éclaire debout. Ne lance rien dessus, elle est susceptible.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.25,
+   "lum": [
+    0,
+    0.95,
+    0,
+    1.0,
+    3.6,
+    "#ffe0a8"
+   ]
+  },
+  "boule_trophee": {
+   "nom": "Boule de champion",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.44,
+    0.44
+   ],
+   "h": 0.62,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Trois trous, et aucun doigt ne veut plus y entrer depuis la photo.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "mini_bowling": {
+   "nom": "Bowling de salon",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.64,
+    2.02
+   ],
+   "h": 0.86,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Une piste à la taille du tapis. Les voisins du dessous comptent les abats.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "bonhomme_poche": {
+   "nom": "Bonhomme de poche",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.77,
+    0.68
+   ],
+   "h": 0.93,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il ne fond pas. Il a signé un papier.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.34
+  },
+  "globe_neige": {
+   "nom": "Boule à neige",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.72,
+    0.72
+   ],
+   "h": 0.9,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Secoue-la : le petit bonhomme râle, puis il rit.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.37
+  },
+  "dalle_disco": {
+   "nom": "Dalle disco",
+   "genre": "f",
+   "cat": "tapis",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.5,
+    1.5
+   ],
+   "h": 0.08,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle s'allume toute seule. Tes pieds aussi.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "plat": true
+  },
+  "planche_legumes": {
+   "nom": "Planche du chef",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.67,
+    0.41
+   ],
+   "h": 0.17,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Les légumes sont faux. Le couteau aussi. L'envie de manger est vraie.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "marmite_cuivre": {
+   "nom": "Marmite en cuivre",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.96,
+    0.74
+   ],
+   "h": 0.87,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle a servi à deux équipes en même temps. Elle n'en parle jamais.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.44
+  },
+  "fourneau_chef": {
+   "nom": "Fourneau du chef",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.28,
+    0.81
+   ],
+   "h": 1.73,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il crie un peu quand il chauffe. Il tient ça de Marmite.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "palet_geant": {
+   "nom": "Palet-pouf",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.87,
+    0.87
+   ],
+   "h": 0.35,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "On s'assoit, et l'on a toujours l'impression de glisser.",
+   "var": [
+    [
+     "#4FA8E0",
+     "#FFFFFF",
+     "#F0705E"
+    ],
+    [
+     "#8F7EE6",
+     "#FFFFFF",
+     "#7FE0C8"
+    ],
+    [
+     "#F28CB4",
+     "#FFFFFF",
+     "#4F6FC8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.44,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.34
+    ]
+   ]
+  },
+  "sapin_givre": {
+   "nom": "Sapin givré",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.21,
+    1.24
+   ],
+   "h": 1.82,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il garde sa neige toute l'année. Il dit que c'est un choix.",
+   "var": [
+    [
+     "#4FA8E0",
+     "#FFFFFF",
+     "#F0705E"
+    ],
+    [
+     "#8F7EE6",
+     "#FFFFFF",
+     "#7FE0C8"
+    ],
+    [
+     "#F28CB4",
+     "#FFFFFF",
+     "#4F6FC8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.62,
+   "lum": [
+    0,
+    1.0,
+    0,
+    0.8,
+    3.4,
+    "#d8f0ff"
+   ]
+  },
+  "coupe_glace": {
+   "nom": "Coupe de glace",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.75,
+    0.47
+   ],
+   "h": 1.05,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "À ne pas confondre avec l'autre coupe de glace. Celle-ci ne se mange pas.",
+   "var": [
+    [
+     "#4FA8E0",
+     "#FFFFFF",
+     "#F0705E"
+    ],
+    [
+     "#8F7EE6",
+     "#FFFFFF",
+     "#7FE0C8"
+    ],
+    [
+     "#F28CB4",
+     "#FFFFFF",
+     "#4F6FC8"
+    ]
+   ],
+   "exclu": true
+  },
+  "chaise_doree": {
+   "nom": "Chaise dorée",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.46,
+    0.49
+   ],
+   "h": 1.06,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Celle qui manque toujours. Maintenant, elle est à toi.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.25,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.56
+    ]
+   ]
+  },
+  "pianola": {
+   "nom": "Piano du Maestro",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.45,
+    0.96
+   ],
+   "h": 1.45,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il s'arrête parfois au milieu d'un morceau. Cours t'asseoir, on ne sait jamais.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "trone_musique": {
+   "nom": "Trône des chaises musicales",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.9,
+    0.78
+   ],
+   "h": 1.92,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Une seule place, et personne pour te la prendre.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "assise": [
+    [
+     0,
+     0.04,
+     0,
+     0.5
+    ]
+   ]
+  },
+  "drapeau_golf": {
+   "nom": "Trou de golf",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.28,
+    1.02
+   ],
+   "h": 1.47,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Un trou, un drapeau, et la balle qui fait exprès de s'arrêter au bord.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.6
+  },
+  "nain_golfeur": {
+   "nom": "Nain golfeur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.79,
+    0.69
+   ],
+   "h": 0.95,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il vise depuis des années. Ne le déconcentre pas.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "moulin_golf": {
+   "nom": "Petit moulin de golf",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.4,
+    1.16
+   ],
+   "h": 1.68,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il arrête neuf balles sur dix. La dixième raconte tout aux autres.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.6
+  },
+  "projecteur_mode": {
+   "nom": "Projecteur de mode",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.59,
+    0.79
+   ],
+   "h": 1.76,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il suit la personne la mieux habillée. Parfois, il hésite.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.34,
+   "lum": [
+    0,
+    1.5,
+    0.25,
+    1.1,
+    4.2,
+    "#fff0c0"
+   ]
+  },
+  "mannequin_salon": {
+   "nom": "Mannequin de salon",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.76,
+    0.66
+   ],
+   "h": 1.53,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il ne bouge jamais et tout lui va. C'est agaçant.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.38
+  },
+  "podium_maison": {
+   "nom": "Podium à la maison",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.93,
+    1.09
+   ],
+   "h": 2.02,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Pour traverser le salon comme il se doit.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "porte_chapeaux": {
+   "nom": "Porte-chapeaux",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.83,
+    0.86
+   ],
+   "h": 1.72,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Trois chapeaux. Recompte-les de temps en temps.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.4
+  },
+  "loupe_geante": {
+   "nom": "Loupe géante",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.81,
+    0.34
+   ],
+   "h": 1.46,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Avec elle, une fourmi a l'air d'avoir des choses à cacher.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "bureau_inspectrice": {
+   "nom": "Bureau de l'inspectrice",
+   "genre": "m",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.36,
+    0.71
+   ],
+   "h": 1.14,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Six tiroirs. Le septième est secret, alors on dit six.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "sablier_geant": {
+   "nom": "Sablier géant",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.52,
+    0.52
+   ],
+   "h": 1.04,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il mesure exactement le temps qu'il faut pour se demander combien de temps il mesure.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.28
+  },
+  "coffre_enigme": {
+   "nom": "Coffre aux énigmes",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.86,
+    0.63
+   ],
+   "h": 0.68,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Quatre boutons, mille combinaisons, et à l'intérieur une petite feuille : « Bravo ».",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "tasse_geante": {
+   "nom": "Tasse géante",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.32,
+    1.09
+   ],
+   "h": 0.57,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Pour les très grosses faims de chocolat. Ou les bains de pieds.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.58
+  },
+  "table_damier": {
+   "nom": "Table à damier",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.86,
+    0.86
+   ],
+   "h": 0.74,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Une partie est commencée. C'est à toi de jouer.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "comptoir_cafe": {
+   "nom": "Comptoir du café",
+   "genre": "m",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.72,
+    0.68
+   ],
+   "h": 1.41,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il y a toujours quelqu'un qui s'y accoude pour raconter quelque chose.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "brouette_fleurie": {
+   "nom": "Brouette fleurie",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.73,
+    0.52
+   ],
+   "h": 0.7,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle a porté des pierres toute sa vie. Elle a bien mérité des fleurs.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "panneau_chantier": {
+   "nom": "Panneau de chantier",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.96,
+    0.33
+   ],
+   "h": 1.56,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "« Attention, travaux. » Personne n'a dit lesquels.",
+   "var": [
+    [
+     "#FFC23D",
+     "#FFF6E2",
+     "#F08A3C"
+    ],
+    [
+     "#FFC23D",
+     "#FFF6E2",
+     "#4F6FA8"
+    ]
+   ],
+   "exclu": true
+  },
+  "grue_jouet": {
+   "nom": "Petite grue",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    2.4,
+    0.62
+   ],
+   "h": 1.94,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle soulève une seule caisse, mais avec beaucoup de sérieux.",
+   "var": [
+    [
+     "#FFC23D",
+     "#FFF6E2",
+     "#F08A3C"
+    ],
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#4F6FA8"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FFC23D"
+    ]
+   ],
+   "exclu": true
+  },
+  "cle_ville": {
+   "nom": "Clé d'or de Belle-Étoile",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.76,
+    0.69
+   ],
+   "h": 1.94,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Quatorze tampons, une clé. Elle n'ouvre aucune porte : elles sont déjà toutes ouvertes pour toi.",
+   "var": [
+    [
+     "#8F7EE6",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.36
   }
  },
  "rythme": 2

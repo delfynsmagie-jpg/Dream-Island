@@ -17,8 +17,8 @@ static func book() -> Dictionary:
 	return _book
 
 
-static func open(where: String) -> LieuMaison:
-	return LieuMaison.new()
+static func open(where: String) -> LieuSpecial:
+	return LieuPatinoire.new() if where == "patinoire" else LieuMaison.new() as LieuSpecial
 
 
 func mood() -> Dictionary:
@@ -49,6 +49,18 @@ func _place() -> void:
 		walk.add_box(P.x + b[0], P.y + b[1], b[2], b[3], deg_to_rad(b[4]) if b.size() > 4 else 0.0)
 	for c: Array in info.get("ronds", []):
 		walk.add_circle(P.x + c[0], P.y + c[1], c[2])
+	if info.has("anneau"):
+		# une salle ronde, ouverte du côté de la caméra : [rayon, épaisseur, demi-angle de l'ouverture]
+		var a: Array = info.anneau
+		for k in 84:
+			var w := TAU * k / 84.0
+			if absf(wrapf(w, -PI, PI)) > float(a[2]):
+				walk.add_circle(P.x + sin(w) * a[0], P.y + cos(w) * a[0], a[1])
+	if info.has("ciel"):
+		var sky := {"soleil_dir": Vector3(-0.42, 0.55, -0.60).normalized(), "lune_dir": Vector3(0, -1, 0), "etoiles": 0.0}
+		for k: String in info.ciel:
+			sky[k] = Color(info.ciel[k]) if info.ciel[k] is String else info.ciel[k]
+		dome(sky)
 	for t: Array in info.get("tourne", []):
 		var n := show_mesh(file, t[0], Vector3(t[1], t[2], t[3]), 0.0, tints_, false)
 		parts[t[0]] = n

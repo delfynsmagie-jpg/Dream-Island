@@ -10,6 +10,7 @@ const GALERIE_SCENE := preload("res://assets/models/avatar_galerie.glb")      ##
 const PLONGEE_SCENE := preload("res://assets/models/avatar_plongee.glb")      ## le casque et les bouteilles du plongeur
 const HOMME_SCENE := preload("res://assets/models/avatar_homme.glb")          ## chapeaux d'homme et barbes
 const BIJOUX_SCENE := preload("res://assets/models/avatar_bijoux.glb")        ## lunettes, oreilles, casques de course, parure Comète
+const MAISONS_SCENE := preload("res://assets/models/avatar_maisons.glb")      ## les chapeaux gagnés dans les maisons de jeux de la ville
 const COUPES := {"h": preload("res://assets/models/avatar_h.glb"), "f": preload("res://assets/models/avatar_f.glb")}      ## les mêmes habits, coupés pour un homme ou pour une femme
 const SH_SKIN := preload("res://shaders/skin.gdshader")
 const SH_FACE := preload("res://shaders/face_human.gdshader")
@@ -117,7 +118,7 @@ func _ready() -> void:
 static func _load_head_meshes() -> void:
 	if not _head_meshes.is_empty():
 		return
-	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE, HOMME_SCENE, PLONGEE_SCENE, BIJOUX_SCENE]:
+	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE, HOMME_SCENE, PLONGEE_SCENE, BIJOUX_SCENE, MAISONS_SCENE]:
 		var inst := scene.instantiate()
 		for m in inst.find_children("*", "MeshInstance3D", true, false):
 			_head_meshes[String(m.name)] = m.mesh

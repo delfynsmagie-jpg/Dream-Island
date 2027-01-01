@@ -6,6 +6,7 @@ const R := 0.62
 const PESE := 15.0
 const VMAX := 16.0
 
+var r := R                           ## son rayon ; le palet de la patinoire est plus petit
 var p := Vector3(0, R, 0)
 var v := Vector3.ZERO
 var ouvert := true                   ## les buts laissent passer le ballon ; sinon, le terrain est fermé tout autour
@@ -26,8 +27,8 @@ func _ready() -> void:
 	position = p
 
 
-func put(at: Vector2, high := R) -> void:
-	p = Vector3(at.x, high, at.y)
+func put(at: Vector2, high := -1.0) -> void:
+	p = Vector3(at.x, high if high >= 0.0 else r, at.y)
 	v = Vector3.ZERO
 	quiet = 0.0
 	position = p
@@ -38,7 +39,7 @@ func at2() -> Vector2:
 
 
 func grounded() -> bool:
-	return p.y <= R + 0.02 and absf(v.y) < 0.6
+	return p.y <= r + 0.02 and absf(v.y) < 0.6
 
 
 func step(delta: float) -> int:
@@ -47,8 +48,8 @@ func step(delta: float) -> int:
 	v.y -= PESE * delta
 	p += v * delta
 	var goal := 0
-	if p.y < R:
-		p.y = R
+	if p.y < r:
+		p.y = r
 		if v.y < -1.6:
 			_thud(-v.y)
 			v.y = -v.y * 0.56
@@ -59,16 +60,16 @@ func step(delta: float) -> int:
 	var brake := 0.55 if grounded() else 0.10
 	v.x *= exp(-delta * brake)
 	v.z *= exp(-delta * brake)
-	var lz := LieuStade.FZ - R + 0.10
+	var lz := LieuStade.FZ - r + 0.10
 	if absf(p.z) > lz:
 		p.z = lz * signf(p.z)
 		v.z = -absf(v.z) * signf(p.z) * 0.76
 		_thud(absf(v.z))
-	var lx := LieuStade.FX - R + 0.10
+	var lx := LieuStade.FX - r + 0.10
 	if absf(p.x) > lx:
 		var inside := ouvert and absf(p.z) < LieuStade.BUT - 0.18 and p.y < LieuStade.HAUT - 0.12
 		if inside:
-			if absf(p.x) > LieuStade.FX + R * 0.35:
+			if absf(p.x) > LieuStade.FX + r * 0.35:
 				goal = int(signf(p.x))
 			if absf(p.x) > LieuStade.FX + 0.72:
 				p.x = (LieuStade.FX + 0.72) * signf(p.x)
@@ -77,16 +78,16 @@ func step(delta: float) -> int:
 			p.x = lx * signf(p.x)
 			v.x = -absf(v.x) * signf(p.x) * 0.76
 			_thud(absf(v.x))
-	if ouvert and p.y < LieuStade.HAUT + R:
+	if ouvert and p.y < LieuStade.HAUT + r:
 		for sx: int in [-1, 1]:
 			for sz: int in [-1, 1]:
 				# les poteaux renvoient
 				var d := Vector2(p.x - LieuStade.FX * sx, p.z - LieuStade.BUT * sz)
 				var l := d.length()
-				if l < R + 0.08 and l > 0.001:
+				if l < r + 0.08 and l > 0.001:
 					var n := d / l
-					p.x += n.x * (R + 0.08 - l)
-					p.z += n.y * (R + 0.08 - l)
+					p.x += n.x * (r + 0.08 - l)
+					p.z += n.y * (r + 0.08 - l)
 					var k := v.x * n.x + v.z * n.y
 					if k < 0.0:
 						v.x -= 1.7 * k * n.x
@@ -100,7 +101,7 @@ func step(delta: float) -> int:
 	quiet = quiet + delta if flat.length() < 0.35 else 0.0
 	position = p
 	if flat.length() > 0.01:
-		ball.global_rotate(Vector3(flat.y, 0, -flat.x).normalized(), flat.length() / R * delta)
+		ball.global_rotate(Vector3(flat.y, 0, -flat.x).normalized(), flat.length() / r * delta)
 	return goal
 
 
@@ -112,7 +113,7 @@ func _thud(force: float) -> void:
 
 func push(from: Vector2, n: Vector2, speed: float) -> void:
 	## Quelqu'un court dedans : le ballon part devant lui, jamais moins vite que lui.
-	var d := R + 0.30 - Vector2(p.x - from.x, p.z - from.y).length()
+	var d := r + 0.30 - Vector2(p.x - from.x, p.z - from.y).length()
 	p.x += n.x * maxf(d, 0.0)
 	p.z += n.y * maxf(d, 0.0)
 	var k := v.x * n.x + v.z * n.y
