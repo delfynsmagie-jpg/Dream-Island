@@ -6765,6 +6765,25 @@ func t_grands_jeux() -> void:
 	check("parade : un vrai tour de la ville (%d m)" % int(line.get_baked_length()), line.get_baked_length() > 150.0)
 
 
+func t_rayons() -> void:
+	## Tout ce que l'on peut posséder se trouve dans un rayon du mode construction, dehors comme dedans : sinon, on ne pourrait jamais le poser.
+	var shelves := func(l: Array) -> Array: return l.reduce(func(a: Array, d: Array) -> Array: return a + ChantierUI.CATS.get(d[0], []), [])
+	var out: Array = shelves.call(ChantierUI.OUT.decor)
+	var inn: Array = shelves.call(ChantierUI.IN)
+	var lost := []
+	var n := 0
+	for id: String in Db.items:
+		var it: Dictionary = Db.items[id]
+		if it.type != "meuble":
+			continue
+		n += 1
+		if it.lieu in ["dehors", "partout"] and it.cat not in out:
+			lost.append(id + " (dehors)")
+		if it.lieu != "dehors" and it.cat not in inn:
+			lost.append(id + " (dedans)")
+	check("chacun des %d objets a son rayon, dehors et dedans (%s)" % [n, ", ".join(lost.slice(0, 8))], n > 400 and lost.is_empty())
+
+
 func t_marche_joueurs() -> void:
 	## Le marché des joueurs : la même table de prix que le serveur, des bornes qui tiennent, et rien qui se perd.
 	var there := FileAccess.get_file_as_string("res://serveur/src/denrees.json")

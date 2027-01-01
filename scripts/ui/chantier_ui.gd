@@ -20,10 +20,11 @@ const SHAPES := {
 const DESSINS := {"rampe": "rampe", "meandre": "riviere", "plaine": "plaine"}      ## les autres formes : « f_ » et leur nom
 const TAILLES := ["Petit", "Moyen", "Grand"]
 const SHAPE_ICONS := {"etage0": "plaine", "eau": "riviere", "terre": "combler"}
-const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["cuisine", "Cuisine et bain", "manger"], ["ferme", "Animaux", "patte"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
+const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["plantes", "Plantes", "fleur"], ["cuisine", "Cuisine et bain", "manger"], ["ferme", "Animaux", "patte"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
+## ce que montre chaque rayon. Tout ce que l'on peut posséder doit s'y trouver, dehors comme dedans (essai t_rayons)
 const CATS := {
-	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"], "potager": ["potager"], "ferme": ["ferme"],
-	"siege": ["assise", "lit"], "table": ["table", "rangement", "mobilier"], "mur": ["mur"], "tapis": ["tapis"], "cuisine": ["cuisine", "bain"],
+	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit", "tapis"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"], "potager": ["potager"], "ferme": ["ferme"],
+	"siege": ["assise", "lit"], "table": ["table", "rangement", "mobilier"], "mur": ["mur"], "tapis": ["tapis"], "cuisine": ["cuisine", "bain"], "plantes": ["nature", "potager"],
 }
 const SHEET := 196.0
 

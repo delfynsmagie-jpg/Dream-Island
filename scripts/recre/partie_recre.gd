@@ -49,6 +49,7 @@ func setup(r: Parties, d: Dictionary) -> void:
 
 func go() -> void:
 	running = true
+	main.player.pace = 1.0               # le ventre vide ou un plat « Pied léger » ne comptent pas dans un jeu (voir Repas.tick, qui s'arrête parfois)
 
 
 func alone() -> bool:

@@ -29,6 +29,7 @@ Tout se joue seul aussi : des habitants complètent toujours la partie. Et tes a
 - À la pêche, tu te remets face à l'eau après chaque prise : tu relances tout de suite.
 - Sur un téléphone lent, ton personnage marche à sa vraie vitesse, et son compagnon aussi.
 - Dans un jeu, le ventre vide ne ralentit plus personne : tout le monde court pareil.
+- Les plantes en pot se posent enfin dans la maison (rayon « Plantes »), et les tapis dehors aussi.
 - Le jeu entier est traduit en anglais et en espagnol, questions du quiz comprises.
 
 ## 0.25

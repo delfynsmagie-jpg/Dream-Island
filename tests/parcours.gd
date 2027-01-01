@@ -1100,6 +1100,7 @@ func gather(mats: Dictionary, tries := 40) -> bool:
 				if t == null:
 					break
 				await reach(t)
+				await tidy_ground()          # ce qui est tombé au pied de l'arbre prend le grand bouton
 				await wait(func(): return main.current == t and not main.hud._more.is_empty(), 2.0)
 				await press_text("Couper du bois")
 				await pause(1.8)
@@ -1882,6 +1883,16 @@ func e_decoration() -> void:
 	await wait(func(): return main.chantier.active, 3.0)
 	await pause(0.7)
 	await shot("deco_maison")
+	# une plante en pot a son rayon dans la maison, un tapis de gymnastique a le sien dehors
+	Jeu.add_stock("monstera", 1)
+	main.chantier.ui.show_tab("plantes")
+	await pause(0.5)
+	await shot("deco_plantes")
+	await press_card("monstera")
+	await pause(0.4)
+	await check("une plante en pot se pose dans la maison", main.chantier.ghost.get("item", "") == "monstera")
+	main.chantier.drop_ghost()
+	await pause(0.3)
 	await press_icon("palette")
 	await pause(0.4)
 	await press_card("papier4")
@@ -1894,6 +1905,17 @@ func e_decoration() -> void:
 	await wait(playing, 5.0)
 	main._go_out()
 	await wait(func(): return not main.inside and playing(), 8.0)
+	Jeu.add_stock("tapis_yoga", 1)
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	main.chantier.ui.show_tab("mobilier")
+	await pause(0.5)
+	await press_card("tapis_yoga")
+	await pause(0.4)
+	await check("un tapis se pose dehors", main.chantier.ghost.get("item", "") == "tapis_yoga")
+	main.chantier.drop_ghost()
+	await press_text("Terminer")
+	await wait(playing, 5.0)
 
 
 func to_desk() -> void:
@@ -8672,6 +8694,7 @@ func e_parcours() -> void:
 		if k == 2:
 			Settings.set_v("faim", true)         # le plus dur se joue le ventre vide : dans un jeu, tout le monde court à la même vitesse
 			Jeu.state.ventre = {"faim": 0.0, "soif": 0.0}
+			await wait(func(): return main.player.pace < 0.8, 4.0)      # on arrive déjà affamé
 		main.defis.begin("parcours", k)
 		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
 		var g := main.defis.game as CourseMousse

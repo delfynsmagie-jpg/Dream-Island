@@ -428,8 +428,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Les plantes en pot n'avaient pas de rayon dans la maison, ni les tapis dehors : on les achetait sans pouvoir les poser | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `ChantierUI.CATS`, rayon « Plantes » ; l'essai `t_rayons` passe chaque objet en revue |
 | Le sac plein, la graine du Grand Soleil allait dans la réserve et ne germait jamais : la quête attendait pour toujours | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Nuages.at_home`. Le phare compte aussi les verres polis de la réserve |
-| Le ventre vide, on courait moins vite dans les jeux aussi : certains sauts du Grand Parcours devenaient impossibles | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Repas.tick`, dans un jeu tout le monde court à la même vitesse |
+| Le ventre vide, on courait moins vite dans les jeux aussi : certains sauts du Grand Parcours devenaient impossibles | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Repas.tick` et `PartieRecre.go`, dans un jeu tout le monde court à la même vitesse |
 | Sur un téléphone qui affiche moins de vingt images par seconde, le personnage marchait au ralenti | Trouvé sur un Android virtuel et corrigé avant la mise en ligne de la 0.26 : `Player._process`, deux petits pas au lieu d'un ; son compagnon aussi |
 | À « 1, 2, 3, soleil », un téléphone lent pouvait être puni alors que l'on avait lâché le manche | Trouvé sur un Android virtuel et corrigé avant la mise en ligne de la 0.26 : `UnDeuxTrois._judge` |
 | Au niveau 15, la grande nouvelle cachait la moitié de l'écran et un bouton | Trouvé sur un Android virtuel et corrigé avant la mise en ligne de la 0.26 : au plus quatre lignes par carte (`Annonce.LIGNES`) |
