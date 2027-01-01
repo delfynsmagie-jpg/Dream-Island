@@ -394,7 +394,7 @@ func _water() -> void:
 	line.position = at + Vector3(0, 4.6, 0)
 	add_child(line)
 	walk.add_circle(ORIGIN.x + at.x, ORIGIN.z + at.z, 0.30)
-	var i := Interactable.make("abysse_ancre", ORIGIN + at + Vector3(0, 1.2, 0), 2.2, "Remonter au bateau", "haut", {}, 1)
+	var i := Interactable.make("abysse_ancre", ORIGIN + at + Vector3(0, 1.2, 0), 2.2, "Remonter au bateau", "fleche_h", {}, 1)
 	inter.add(i)
 	# les points clairs qui dérivent partout dans l'eau
 	var quad := ArrayMesh.new()

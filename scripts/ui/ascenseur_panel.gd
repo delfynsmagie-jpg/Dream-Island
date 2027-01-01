@@ -31,7 +31,7 @@ func refresh() -> void:
 		c.queue_free()
 	if Appart.owned():
 		var h := int(Appart.store().get("coeurs", 0))
-		var v := _row("cle", Style.CORAIL, "Chez toi", "%d meuble%s%s" % [Appart.count(), "s" if Appart.count() > 1 else "", "  ·  %d cœur%s" % [h, "s" if h > 1 else ""] if h > 0 else ""], "Monter", "haut", func() -> void: flats.go_up("moi"), Appart.here and Appart.mine())
+		var v := _row("cle", Style.CORAIL, "Chez toi", "%d meuble%s%s" % [Appart.count(), "s" if Appart.count() > 1 else "", "  ·  %d cœur%s" % [h, "s" if h > 1 else ""] if h > 0 else ""], "Monter", "fleche_h", func() -> void: flats.go_up("moi"), Appart.here and Appart.mine())
 		var doors := HBoxContainer.new()
 		doors.name = "Portes"
 		doors.add_theme_constant_override("separation", 10)
@@ -51,7 +51,7 @@ func refresh() -> void:
 		_row("cle", Style.CORAIL, "Un appartement à toi", "%d piécettes, une seule fois. Il reste à toi pour toujours." % Appart.PRIX, "Acheter", "songe", func() -> void:
 			if flats.buy():
 				refresh(), false)
-	_row("oeil", Style.CIEL, "L'appartement témoin", "Meublé par Monsieur Paillasson, pour donner des idées", "Visiter", "haut", func() -> void: flats.go_up(Appart.TEMOIN, {}, "Monsieur Paillasson"), Appart.here and Appart.host == Appart.TEMOIN)
+	_row("oeil", Style.CIEL, "L'appartement témoin", "Meublé par Monsieur Paillasson, pour donner des idées", "Visiter", "fleche_h", func() -> void: flats.go_up(Appart.TEMOIN, {}, "Monsieur Paillasson"), Appart.here and Appart.host == Appart.TEMOIN)
 	var n := 0
 	for id: int in flats.mates():
 		if not flats.doors.has(id):
@@ -60,7 +60,7 @@ func refresh() -> void:
 		var door: int = flats.doors[id]
 		var here: bool = Appart.here and Appart.host == Immeuble.home_key(id)
 		var wait: bool = flats.ringing == id
-		_row("profil", Style.MENTHE, "Chez %s" % flats.name_of(id), "On attend qu'il réponde…" if wait else ["Sa porte est ouverte", "Il faut sonner", "Sa porte est fermée"][door], "Un cœur" if here else ["Entrer", "Sonner", ""][door], "coeur" if here else ["haut", "cloche", ""][door], func() -> void:
+		_row("profil", Style.MENTHE, "Chez %s" % flats.name_of(id), "On attend qu'il réponde…" if wait else ["Sa porte est ouverte", "Il faut sonner", "Sa porte est fermée"][door], "Un cœur" if here else ["Entrer", "Sonner", ""][door], "coeur" if here else ["fleche_h", "cloche", ""][door], func() -> void:
 			if here:
 				flats.heart(id)
 			else:

@@ -278,7 +278,7 @@ def mobilier():
     for x in (31.2, 41.4): add("banc", x, 44.35)
     for x in (9.6, 14.2, 23.4): deux("jardiniere", x, 44.4)
     for k, x in enumerate((-42.0, -38.6, -35.2)): add("table_mediterraneen", x, 44.0, 0, 1); add("parasol", x, 44.95, 0, k); add("chaise_mediterraneen", x - 0.95, 44.0, 90, 1); add("chaise_mediterraneen", x + 0.95, 44.0, -90, 1)
-    add("mat_drapeau", 5.6, 43.6); add("mat_drapeau", -5.6, 43.6); add("cabine_telephone", 6.0, 37.9, 0); add("panneau", -5.3, 37.9, 20)
+    add("mat_drapeau", 5.6, 43.6); add("mat_drapeau", -5.6, 43.6); add("cabine_telephone", 6.0, 37.9, 0); add("panneau", 3.9, 37.9, -20)
     for k, x in enumerate((29.6, 33.6)): add("etal", x, 45.0, 180, k)
     for x, r in ((44.2, 20), (45.0, -30), (43.4, 60)): add("tonneau", x, 45.2, r)
     add("casiers", 42.6, 45.1, 15); add("ancre", 48.3, 44.6, -20)

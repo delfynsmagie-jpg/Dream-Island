@@ -34,7 +34,7 @@ func _setup() -> void:
 	m.albedo_color = Color(0.93, 0.99, 1.0, 0.72)
 	m.rim_enabled = false
 	_ball.material = m
-	_bank = Interactable.make("berge", Vector3.ZERO, 1.0, "Sortir de l'eau", "haut", {}, 0)
+	_bank = Interactable.make("berge", Vector3.ZERO, 1.0, "Sortir de l'eau", "fleche_h", {}, 0)
 	_bank.enabled = false
 	main.inter.add(_bank, true)
 

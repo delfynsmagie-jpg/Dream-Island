@@ -435,6 +435,9 @@ func go_to(page: String) -> void:
 		"evenements":
 			main.board.open()
 			return
+		"ville":
+			main.board.open_town()
+			return
 		"photo":
 			main.photo.open()
 			return

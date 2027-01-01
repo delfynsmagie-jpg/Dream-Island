@@ -544,7 +544,7 @@ func _code_ui() -> void:
 		v.add_theme_constant_override("separation", 4)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		h.add_child(v)
-		var up := Bouton.disc("haut", 70.0, Style.CIEL, Color.WHITE)
+		var up := Bouton.disc("fleche_h", 70.0, Style.CIEL, Color.WHITE)
 		up.name = "Plus%d" % k
 		v.add_child(up)
 		var box := PanelContainer.new()
@@ -555,7 +555,7 @@ func _code_ui() -> void:
 		l.name = "Chiffre%d" % k
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(l)
-		var down := Bouton.disc("bas", 70.0, Style.CIEL, Color.WHITE)
+		var down := Bouton.disc("fleche_b", 70.0, Style.CIEL, Color.WHITE)
 		down.name = "Moins%d" % k
 		v.add_child(down)
 		for b: Array in [[up, 1], [down, 9]]:

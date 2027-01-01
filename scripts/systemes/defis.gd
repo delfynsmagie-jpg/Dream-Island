@@ -172,7 +172,7 @@ func room_ready(r: Interieur) -> void:
 			main.news.push("Le temple englouti", Style.icon("descendre"), [[Style.icon("bulles"), "Ici, on respire. Prends ton temps."], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CIEL)
 	elif r is LieuDefi and not r is LieuPre and not _met.has(r.lieu):
 		_met[r.lieu] = true
-		main.news.push(title(r.lieu), Style.icon(Db.batiments[r.lieu].icone if Db.batiments.has(r.lieu) else "labyrinthe"), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[hosts(r.lieu)].nom]], Style.CORAIL)
+		main.news.push(title(r.lieu), Style.icon(Db.batiments[r.lieu].icone if Db.batiments.has(r.lieu) else "labyrinthe"), [[Style.icon("parler"), String(Maisons.INFO[r.lieu].mot) if Maisons.has(r.lieu) and Maisons.INFO[r.lieu].has("mot") else "Parle à %s, au comptoir, pour jouer" % Db.hotes[hosts(r.lieu)].nom]], Style.CORAIL)
 
 
 func room_left() -> void:
@@ -521,11 +521,16 @@ func _open_room(g: String, r: int) -> void:
 	_show_wait()
 
 
-func join_soon() -> void:
-	## Depuis le panneau des jeux : on le referme, puis on rejoint.
+func join_soon(from := 0) -> void:
+	## Depuis le grand panneau : on le referme, puis on rejoint.
 	await get_tree().process_frame
 	if step == "" and not main._busy:
-		_join()
+		_join(from)
+
+
+func all_offers() -> Array:
+	## Toutes les parties ouvertes par d'autres, une par joueur qui attend.
+	return _offers.keys().map(func(id: int) -> Dictionary: return offer(id)).filter(func(o: Dictionary) -> bool: return not o.is_empty())
 
 
 func _join(from := 0) -> void:
@@ -912,6 +917,7 @@ func _run(d: Dictionary) -> void:
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
+	n.feast = Jeu.in_town() and Maisons.feast(JEUX[d.k].lieu)
 	n.setup(self, d)
 	var at := n.start_at()
 	main.player.teleport(at[0], at[1])
@@ -1102,6 +1108,9 @@ func _score(n: PartieRecre, res: Dictionary) -> Dictionary:
 	if tired:
 		pts *= 0.35
 		l.append(["chrono", "Beaucoup de parties aujourd'hui : on joue pour le plaisir"])
+	if pts > 0.0 and (n.feast or Maisons.feast(h)):      # commencée ou finie à la bonne heure : une partie à cheval compte aussi
+		pts *= 2.0
+		l.append(["eclat", "La maison de l'heure : points doublés !"])
 	m.pts = int(m.pts) + roundi(pts)
 	out["points"] = true
 	out.piecettes = roundi(pts)

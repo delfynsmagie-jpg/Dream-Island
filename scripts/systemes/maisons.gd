@@ -95,18 +95,18 @@ const INFO := {
 		"rayon": ["Les prix du café", "points du café"],
 	},
 	"studio_photo": {
-		"hote": "zoom", "teintes": ["#e9709f", "#fff6ec", "#4f6fc8"], "pleins": 4,
+		"hote": "zoom", "mot": "Parle à Zoom, au comptoir, pour une photo", "teintes": ["#e9709f", "#fff6ec", "#4f6fc8"], "pleins": 4,
 		"bonjour": ["Ne bouge plus ! … Trop tard. Zoom, photographe. Les sourires, je les attrape au vol.", "Encore toi ? Parfait. La dernière photo était très bien, sauf que tu clignais des deux yeux."], "question": "On fait une photo ?",
 		"cartes": [["Le portrait", "Rien que toi, ou toi et tes amis.", "profil", "rose", "De 1 à 12 joueurs. Huit décors, et toutes les poses.", "portrait"], ["La photo de groupe", "Des habitants viennent poser avec toi.", "amis", "ciel", "De 1 à 12 joueurs. Des habitants complètent la photo.", "photo"]],
 		"regles": ["Choisis un décor, puis place-toi devant avec tes amis. Chacun prend la pose qu'il veut.", "N'importe qui peut lancer le compte à rebours : trois, deux, un… Souriez !", "La photo est rangée dans ton album. Tu peux aussi l'encadrer, et l'accrocher chez toi."],
 	},
 	"hauts_forme": {
-		"hote": "paillasson", "teintes": ["#3f4c8c", "#ffefdc", "#d9709a"], "pleins": 4,
+		"hote": "paillasson", "mot": "L'ascenseur est au fond du hall, derrière la porte dorée", "teintes": ["#3f4c8c", "#ffefdc", "#d9709a"], "pleins": 4,
 		"bonjour": ["Monsieur Paillasson, concierge. Essuyez-vous sur… non, pas sur moi.", "Bonsoir. Le courrier est monté, l'ascenseur est descendu, et personne ne s'est croisé. Une belle journée."], "question": "Que puis-je pour toi ?",
 		"regles": ["Un appartement à toi, en pleine ville : tu l'achètes une fois, et il reste à toi.", "Meuble-le comme ta maison, avec ce que tu as dans ta réserve.", "Les joueurs de la ville peuvent sonner chez toi. C'est toi qui choisis si ta porte est ouverte."],
 	},
 	"grand_chantier": {
-		"hote": "truelle", "teintes": ["#ffc23d", "#f4f2ff", "#f08a3c"], "pleins": 4,
+		"hote": "truelle", "mot": "Apporte des bûches et des cailloux au monument", "teintes": ["#ffc23d", "#f4f2ff", "#f08a3c"], "pleins": 4,
 		"bonjour": ["Casque obligatoire ! Truelle, chef de chantier. Le monument pousse, mais il a faim : du bois, des pierres !", "Ah, des bras ! Le monument a pris un étage pendant que tu dormais. Enfin, un demi."], "question": "Tu apportes quelque chose ?",
 		"regles": ["Toute la ville construit le même monument. Chacun apporte ce qu'il veut, quand il veut.", "Chaque étape se voit : les fondations, les murs, le toit, puis l'inauguration.", "Les noms de ceux qui ont aidé sont gravés sur la plaque. Et le chantier d'après commence aussitôt."],
 		"prix": [["brouette_fleurie", 50], ["panneau_chantier", 80], ["tenue:casque_chantier", 130], ["grue_jouet", 220]],
@@ -119,6 +119,20 @@ const AVEC_RANG := ["golf", "danse"]      ## ici, la difficulté est dans le cho
 
 static func has(h: String) -> bool:
 	return INFO.has(h)
+
+
+## La maison de l'heure : chaque heure, les points comptent double dans l'une d'elles, pour que tout le monde s'y retrouve. L'heure et la date
+## suffisent à la trouver : c'est la même chez tous les joueurs, sans rien demander à personne. Dans la journée, chacune a son tour ; et à la
+## même heure, le lendemain, c'est une autre.
+const RONDE := ["bowling", "piste_danse", "stade", "boule_neige", "chaises", "minigolf", "arene", "cuisine_folle", "patinoire", "podium_mode", "manoir", "cafe_jeux", "chapeau_vole", "mystere"]
+
+
+static func of_hour(hour := -1.0, day := -1) -> String:
+	return RONDE[posmod((Clock.civil() if day < 0 else day) * 5 + int(floorf(Clock.hour if hour < 0.0 else hour)), RONDE.size())]
+
+
+static func feast(h: String) -> bool:
+	return h == of_hour()
 
 
 static func host(h: String) -> String:

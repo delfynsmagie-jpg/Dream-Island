@@ -20,6 +20,8 @@ func _init(title := "", list := [], unit_ := "points", icon_ := "etoile") -> voi
 	unit = unit_
 	ic = icon_
 	side_w = 390.0
+	if goods.size() <= 8:
+		cell = Vector2(196, 196)         # quelques prix seulement : on les voit en grand
 
 
 func _build() -> void:

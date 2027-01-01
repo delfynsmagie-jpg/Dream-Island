@@ -6730,7 +6730,10 @@ func e_recre() -> void:
 	await steady()
 	if await check("un panneau des jeux attend au bout du quai", main.current != null and main.current.kind == "evenements"):
 		await act()
-		if await check("il s'ouvre, le cache-cache en premier", await wait(func(): return main.panel is AffichePanel, 5.0) and (main.panel as AffichePanel)._all.keys()[0] == "cherche" and (main.panel as AffichePanel)._all.size() >= 11):
+		if await check("il s'ouvre", await wait(func(): return main.panel is VillePanel, 5.0)):
+			await press_node(main.panel._tab_row.get_child(1))
+			await check("tous les jeux y sont, le cache-cache aussi", (main.panel as VillePanel)._all.has("cherche") and (main.panel as VillePanel)._all.size() >= 30)
+			(main.panel as VillePanel).choose("cherche")
 			await pause(0.7)
 			await shot("ville_panneau_des_jeux")
 			await press_text("Voir sur la carte")
@@ -12452,6 +12455,107 @@ func e_mode() -> void:
 	await check("les six ont defile", seen.size() == 7)
 	await check("j'ai retrouve mes vetements, et rien de prete n'est reste", JSON.stringify(Jeu.state.look) == mine and JSON.stringify(Jeu.state.outfits) == wardrobe and main.player.visible)
 	await _house_end("podium_mode", had)
+
+
+func e_grand_panneau() -> void:
+	## Le grand panneau, à l'entrée de la ville : l'heure, ce qui se joue, ce qui vient, et le chemin jusqu'à la porte. Puis le passeport.
+	await _to_town(15.7)
+	var B := main.board
+	await check("le grand panneau est debout a l'entree", is_instance_valid(B._stand) and B._stand.get_node_or_null("Ecran") != null)
+	main.cam.yaw = 0.0
+	main.cam.pitch = 0.42
+	main.cam.snap()
+	await pause(1.0)
+	await shot("panneau_arrivee")
+	await check("on va a pied devant", await go_near(B._read.stand, 0.8) and await wait(func(): return main.current == B._read, 3.0))
+	await check("il dit l'heure qu'il est", await wait(func(): return B._ecran.time == Clock.label(), 3.0))
+	var h := Maisons.of_hour()
+	await check("en ce moment : la maison de l'heure", await wait(func(): return B._ecran.now.get("nom", "") == Db.batiments[h].nom, 12.0))
+	await check("bientot : le concours de peche, a 16 heures", await wait(func(): return B._ecran.soon.get("nom", "") == Recre.JEUX.peche.nom, 24.0))
+	await shot("panneau_de_pres")
+	await check("des ballons devant la maison de l'heure", is_instance_valid(B._feast) and Vector2(B._feast.position.x, B._feast.position.z).distance_to(main.batiments.threshold(h)) < 0.1)
+	# la fenêtre
+	await act()
+	if not await check("le programme s'ouvre", await wait(func(): return main.panel is VillePanel, 5.0)):
+		return
+	var p := main.panel as VillePanel
+	await pause(0.5)
+	await check("quatre pages", p.tabs.size() == 4)
+	await check("la maison de l'heure en premier", String(p._all.keys()[0]).begins_with("heure:") and p._all.values()[0].nom == Db.batiments[h].nom)
+	await shot("panneau_maintenant")
+	await press_node(p._tab_row.get_child(1))
+	await check("tous les jeux, les quatorze maisons comprises", Maisons.TOUTES.all(func(k: String) -> bool: return p._all.has(k)))
+	await shot("panneau_jeux")
+	await press_node(p._tab_row.get_child(2))
+	await check("les boutiques et leurs heures", p._all.size() == 7 and String(p._all["b:verriere"].s[0]).begins_with("Ouvert"))
+	await shot("panneau_boutiques")
+	await press_node(p._tab_row.get_child(3))
+	await check("quatorze places dans le passeport", p._grid.get_child_count() == 14)
+	for k: String in ["bowling", "chaises", "mystere", "minigolf", "podium_mode"]:
+		Passeport.stamp(k)
+	p.show_tab("passeport")
+	p.choose("bowling")
+	await pause(0.4)
+	await check("le tampon porte la date du jour", String(p._all.bowling.heures).contains("avril"))
+	await shot("panneau_passeport")
+	# « Y aller »
+	p.choose("bowling")
+	await pause(0.3)
+	await press_text("Y aller")
+	await check("le chemin s'allume, jusqu'a sa porte", await wait(func(): return main.panel == null and main.trail.led() == Db.batiments.bowling.nom and main.trail._path.size() > 0, 5.0))
+	await pause(0.6)
+	await check("les pas de lumiere sont au sol", main.trail._mm.multimesh.visible_instance_count > 4)
+	await shot("panneau_y_aller")
+	var door := main.batiments.threshold("bowling")
+	await check("on y arrive a pied", await go_near(door, 0.8, 60.0))
+	await check("et le chemin s'eteint : on y est", await wait(func(): return main.trail.led() == "", 3.0))
+	# le chemin s'efface si l'on touche le bouton
+	main.trail.lead(main.batiments.threshold("chaises"), "Les Chaises Musicales", "chaise")
+	await pause(0.5)
+	await check("le bouton dit ou l'on va", main.hud._lead.visible and main.hud._lead_text.text.begins_with("Les Chaises Musicales"))
+	await press_node(main.hud._lead)
+	await check("un doigt dessus, et il s'efface", main.trail.led() == "")
+	# l'heure tourne
+	Clock.hour = 16.02
+	var h2 := Maisons.of_hour()
+	await check("une heure plus tard, une autre maison", h2 != h)
+	await check("les ballons ont change de porte", await wait(func(): return is_instance_valid(B._feast) and Vector2(B._feast.position.x, B._feast.position.z).distance_to(main.batiments.threshold(h2)) < 0.1, 4.0))
+	# points doublés
+	main.trail.clear()
+	# le dernier tampon : la clé d'or
+	for k: String in Maisons.TOUTES:
+		if k != "cafe_jeux":
+			Passeport.stamp(k)
+	var coins := int(Jeu.state.songes)
+	await check("treize tampons : pas encore", not Passeport.reward(main) and Passeport.count() == 13)
+	Passeport.stamp("cafe_jeux")
+	await check("quatorze : la cle d'or et les piecettes", Passeport.reward(main) and Jeu.in_stock(Passeport.CLE) == 1 and int(Jeu.state.songes) == coins + Passeport.PIECES)
+	await pause(0.5)
+	await shot("panneau_cle_d_or")
+	await check("une seule fois", not Passeport.reward(main))
+	# et du téléphone
+	main.board.open_town("passeport")
+	await check("du telephone aussi", await wait(func(): return main.panel is VillePanel, 4.0) and (main.panel as VillePanel).tab == "passeport")
+	await pause(0.5)
+	await shot("panneau_passeport_plein")
+	await shut()
+	# de nuit, il brille
+	Clock.hour = 22.5
+	main.player.teleport(Affiche.EN_VILLE + Vector2(1.5, 4.0), Vector2(-0.2, -1))
+	main.cam.yaw = 0.0
+	main.cam.pitch = 0.42
+	main.cam.snap()
+	await pause(1.4)
+	await check("le soir : la fete", await wait(func(): return B._ecran.now.get("nom", "") == "La fête du soir", 14.0))
+	await shot("panneau_nuit")
+	# de dos
+	main.player.teleport(Affiche.EN_VILLE + Vector2(1.0, -5.0), Vector2(0, 1))
+	Clock.hour = 11.0
+	main.cam.yaw = PI
+	main.cam.pitch = 0.42
+	main.cam.snap()
+	await pause(1.0)
+	await shot("panneau_de_dos")
 
 
 func e_grand_chantier() -> void:

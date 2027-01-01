@@ -5,8 +5,12 @@ extends Systeme
 
 ## objet, bâtiment près duquel il se plaît
 const POSES := [["panneau_fetes", ["mairie", "maison"]], ["portail_rollers", ["loisirs", "salle_fetes", "mairie", "maison"]]]
-## à Belle-Étoile, un panneau attend au bout du quai : on passe devant en descendant du paquebot
-const EN_VILLE := Vector2(3.5, 38.0)
+## à Belle-Étoile, un grand panneau attend à l'entrée de l'avenue, un peu tourné vers ceux qui descendent du paquebot
+const EN_VILLE := Vector2(-5.1, 37.5)
+const TOURNE := 17.0
+const ECRAN := Vector3(3.52, 2.00, 2.06)      ## largeur, hauteur et milieu de son écran (voir tools/art/ville_jeux.py)
+const PRES := 46.0                   ## plus loin que cela, on ne lit plus rien : l'image attend
+const TOUR := 4.5                    ## secondes entre deux annonces, quand il y en a plusieurs
 ## les lettres qui annoncent ce qui vient de s'ouvrir : [clé, qui écrit, titre, texte]. La récré d'abord : c'est elle que l'on ne trouvait pas
 const LETTRES := [
 	["recre", "pepin", "On joue à cache-cache ?", "{nom},\n\nJ'enquête sur une affaire sérieuse : qui se cache le mieux, à Belle-Étoile ? Pour le savoir, on a ouvert la récré.\n\nC'est le kiosque à la grande casquette, sur la place, à gauche de la fontaine quand on arrive du bateau. On y joue à cache-cache, à la bataille des couleurs et aux fanions.\n\nTout seul, on joue avec toi. Avec tes amis, c'est encore mieux : vous venez en ville, l'un ouvre la partie, les autres touchent « Rejoindre ».\n\nJe me cache déjà.\n\nPépin"],
@@ -27,22 +31,133 @@ const LETTRES := [
 var _stand: Node3D
 var _read: Interactable
 var _post := 4.0
+var _vp: SubViewport                 ## l'image du grand panneau
+var _ecran: EcranVille
+var _said := ""                      ## ce qu'elle montre déjà
+var _look_t := 0.0
+var _turn_t := 0.0
+var _k := 0
+var _feast: Node3D                   ## les ballons devant la maison de l'heure
+var _feast_at := ""
 
 
 func load_world() -> void:
 	if not Jeu.in_town():
 		return
 	_stand = Node3D.new()
-	_stand.name = "PanneauDesJeux"
+	_stand.name = "GrandPanneau"
 	main.world.add_child(_stand)
 	_stand.position = main.world.ground_pos(EN_VILLE.x, EN_VILLE.y)
-	_stand.add_child(Modeles.show("panneau_fetes"))
-	var b: Array = Db.items.panneau_fetes.boite
-	main.walk.add_box(EN_VILLE.x, EN_VILLE.y, float(b[0]), float(b[1]), 0.0)
-	_read = main.inter.add(Interactable.make("evenements", _stand.position + Vector3(0, 0.9, 0.35), 2.0, "Les jeux de la ville", "jeu", {}, 2))
+	_stand.rotation_degrees.y = TOURNE
+	var m := MeshInstance3D.new()
+	m.mesh = Modeles.mesh("ville_jeux", "panneau_ville")
+	m.material_override = Modeles.objet({"lueur_jour": 0.55})
+	m.layers = 1 | 4
+	_stand.add_child(m)
+	_screen()
+	main.walk.add_box(EN_VILLE.x, EN_VILLE.y, 2.12, 0.44, deg_to_rad(TOURNE))
+	var front := Vector2(0, 1).rotated(-deg_to_rad(TOURNE))
+	_read = main.inter.add(Interactable.make("evenements", _stand.position + Vector3(front.x * 0.5, 1.0, front.y * 0.5), 2.7, "Le programme de la ville", "calendrier", {}, 2))
+	_read.stand = EN_VILLE + front * 1.5
+
+
+func _screen() -> void:
+	## Un écran posé dans le cadre. Il brille de lui-même : on le lit aussi bien la nuit.
+	_vp = SubViewport.new()
+	_vp.name = "Image"
+	_vp.size = EcranVille.SIZE
+	_vp.disable_3d = true
+	_vp.gui_disable_input = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_ecran = EcranVille.new()
+	_vp.add_child(_ecran)
+	_stand.add_child(_vp)
+	var q := MeshInstance3D.new()
+	q.name = "Ecran"
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(ECRAN.x, ECRAN.y)
+	q.mesh = mesh
+	q.position = Vector3(0, ECRAN.z, 0.162)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/ecran.gdshader")
+	mat.set_shader_parameter("image", _vp.get_texture())
+	q.material_override = mat
+	_stand.add_child(q)
+	_said = ""
+	_look_t = 0.0
+
+
+func _refresh_screen(delta: float) -> void:
+	## L'heure, qui est là, et une annonce à la fois. On ne redessine que si un mot a changé, et si l'on est assez près pour lire.
+	_look_t -= delta
+	_turn_t -= delta
+	if _turn_t <= 0.0:
+		_turn_t = TOUR
+		_k += 1
+	if _look_t > 0.0:
+		return
+	_look_t = 0.5
+	if main.inside or main.player.pos2().distance_to(EN_VILLE) > PRES:
+		return
+	var l := agenda(14.0).filter(func(e: Dictionary) -> bool: return e.ok)
+	var on := l.filter(func(e: Dictionary) -> bool: return e.dans <= 0.0)
+	var next := l.filter(func(e: Dictionary) -> bool: return e.dans > 0.0).slice(0, 4)
+	for o: Dictionary in waiting():
+		on.push_front({"nom": o.nom, "icone": o.icone, "note": "%s attend des joueurs" % o.qui})
+	var d := Clock.date()
+	_ecran.time = Clock.label()
+	_ecran.day = [Langue.t(Saison.cap(Saison.JOURS[Clock.weekday() - 1])), Langue.t("%s %s" % ["1er" if int(d.day) == 1 else str(d.day), Langue.MOIS[int(d.month) - 1]])]
+	_ecran.people = 1 + main.share.friends.size()
+	_ecran.sky = Saison.icon()
+	_ecran.sky_tint = Saison.color()
+	_ecran.now = _ad(on)
+	_ecran.soon = _ad(next)
+	if _ecran.key() != _said:
+		_said = _ecran.key()
+		_ecran.queue_redraw()
+		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _ad(l: Array) -> Dictionary:
+	if l.is_empty():
+		return {}
+	var e: Dictionary = l[_k % l.size()]
+	return {"nom": e.nom, "icone": e.icone, "note": e.note}
+
+
+func _hang_feast() -> void:
+	## Deux gerbes de ballons devant la porte de la maison de l'heure, et « ×2 » au-dessus : on la repère du bout de la rue.
+	var h := Maisons.of_hour()
+	if h == _feast_at:
+		return
+	_feast_at = h
+	if is_instance_valid(_feast):
+		_feast.queue_free()
+	_feast = null
+	var at := main.batiments.threshold(h)
+	if at == Vector2.INF:
+		return
+	_feast = Node3D.new()
+	_feast.name = "MaisonDeLHeure"
+	main.world.add_child(_feast)
+	_feast.position = main.world.ground_pos(at.x, at.y)
+	for s: float in [-1.0, 1.0]:
+		var b := MeshInstance3D.new()
+		b.mesh = Modeles.mesh("ville_jeux", "ballons_heure")
+		b.material_override = Modeles.objet({"lueur_jour": 0.25})
+		b.position = Vector3(s * 1.28, 0.0, -0.62)
+		b.rotation.y = s * 0.5
+		b.layers = 1 | 4
+		b.visibility_range_end = 70.0
+		_feast.add_child(b)
 
 
 func clear() -> void:
+	if is_instance_valid(_feast):
+		_feast.queue_free()
+	_feast = null
+	_feast_at = ""
 	if _read:
 		main.inter.remove(_read)
 	_read = null
@@ -52,6 +167,9 @@ func clear() -> void:
 
 
 func tick(delta: float) -> void:
+	if is_instance_valid(_stand):
+		_refresh_screen(delta)
+		_hang_feast()
 	_post -= delta
 	if _post <= 0.0:
 		_post = 6.0
@@ -114,8 +232,19 @@ func world_ready() -> void:
 func act(i: Interactable) -> bool:
 	if i.kind != "evenements":
 		return false
-	open()
+	if Jeu.in_town():
+		open_town()
+	else:
+		open()
 	return true
+
+
+func open_town(page := "") -> void:
+	## Le programme de Belle-Étoile : ce qui se passe, à quoi jouer, les boutiques et le passeport. Du grand panneau, ou du téléphone.
+	Jeu.stat("panneau")
+	var p := VillePanel.new(main, page)
+	p.show_place.connect(func(at: Vector2, name_: String, icon: String) -> void: main._open_map([name_, at, icon]))
+	main._open_panel(p)
 
 
 func open(which := "") -> void:
@@ -222,6 +351,141 @@ static func _say(h: Array, now: float) -> Array:
 	return ["En ce moment, encore %s" % wait_text(m[1]) if m[0] else "Dans %s" % wait_text(m[1]), m[0], 0.0 if m[0] else m[1]]
 
 
+func agenda(wide := 24.0) -> Array:
+	## Ce qui a une heure, en ville : ce qui est en cours d'abord, puis ce qui vient. [{id, nom, icone, couleur, note, dans, reste, lieu, desc, ok}],
+	## « dans » et « reste » en heures.
+	var out := []
+	var R := main.batiments
+	var now := Clock.hour
+	var put := func(id: String, nom: String, icon: String, col: Color, from: float, to: float, what: String, at: Vector2, desc: String, key: String) -> void:
+		if to <= 0.0 or from > wide:
+			return
+		var ok: bool = key == "" or Jeu.open(key) or Jeu.loose()
+		var note: String
+		if from <= 0.0:
+			note = "%s, encore %s" % [what, wait_text(to)]
+		elif from < 1.0:
+			note = "%s, dans %s" % [what, wait_text(from)]
+		else:
+			var h := fposmod(now + from, 24.0)
+			note = "%s, %s à %s" % [what, "demain" if now + from >= 24.0 else "aujourd'hui", hour_text(h)]
+		out.append({"id": id, "nom": nom, "icone": icon, "couleur": col, "note": note if ok else "Au niveau %d" % int(Db.cles[key]), "dans": maxf(from, 0.0), "reste": to, "lieu": at, "desc": desc, "ok": ok, "quoi": what})
+	# la maison de l'heure
+	for k in int(wide) + 1:
+		var hour := int(floorf(now)) + k
+		var b := Maisons.of_hour(float(hour % 24), Clock.civil() + hour / 24)
+		put.call("heure:%d" % hour, Db.batiments[b].nom, Db.batiments[b].icone, tone_of(b), hour - now, hour + 1.0 - now, "Points doublés", R.threshold(b), "La maison de l'heure : pendant une heure, tous les points y comptent double. C'est la même pour tous les joueurs, alors on s'y retrouve.", "defis" if b in Defis.PRIX else "")
+	# les jeux du kiosque, à leur heure
+	for d in int(wide / 24.0) + 2:
+		for g: String in Recre.HEURES:
+			if g == "parade" and posmod(Clock.weekday() - 1 + d, 7) != 5:
+				continue
+			var h: Array = Recre.HEURES[g]
+			put.call("recre:%s:%d" % [g, d], Recre.JEUX[g].nom, Recre.JEUX[g].icone, Color("#f2b134") if g != "parade" else Color("#f0705e"), d * 24.0 + float(h[0]) - now, d * 24.0 + float(h[1]) - now, "Tout compte double", Recre.KIOSQUE, WORDS[g], "recre")
+		put.call("fete:%d" % d, "La fête du soir", "joie", Color("#e0679a"), d * 24.0 + Citadins.PARTY[0] - now, (d + 1) * 24.0 + Citadins.PARTY[1] - now, "On danse devant la tour", Plaisirs.FLOOR_, "Tous les soirs, les habitants dansent devant la grande tour. Entre dans la danse : touche le bouton des gestes.", "")
+		if posmod(Clock.weekday() - 1 + d, 7) == 6:
+			put.call("colosse:%d" % d, "Le Colosse du dimanche", "couronne", Color("#d9453f"), d * 24.0 - now, (d + 1) * 24.0 - now, "Il t'attend au stade", R.threshold("stade"), "Un géant de quatre mètres prend le terrain. À cinq, on lui tire des ballons géants dessus jusqu'à ce qu'il s'écroule.", "colosse")
+	# et la fête d'hier soir, qui dure jusqu'à une heure du matin
+	if now < Citadins.PARTY[1]:
+		put.call("fete:-1", "La fête du soir", "joie", Color("#e0679a"), -1.0, Citadins.PARTY[1] - now, "On danse devant la tour", Plaisirs.FLOOR_, "Tous les soirs, les habitants dansent devant la grande tour. Entre dans la danse : touche le bouton des gestes.", "")
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.dans < b.dans if absf(a.dans - b.dans) > 0.001 else (a.reste < b.reste if absf(a.reste - b.reste) > 0.001 else String(a.id) < String(b.id)))
+	return out
+
+
+const WORDS := {
+	"soleil": "Un soleil géant surveille l'avenue. Avance quand il dort. Quand il ouvre les yeux, ne bouge plus.",
+	"quiz": "Une question, quatre dalles : cours sur la bonne réponse. Trois erreurs, et l'on regarde la fin.",
+	"peche": "Cinq minutes au bout du quai, et la balance ne garde que ta plus grosse prise.",
+	"parade": "Décore ton char, fais le tour de la ville, et réponds au public : klaxon, confettis ou grand salut.",
+}
+
+
+static func hour_text(h: float) -> String:
+	## « 9 h », « 16 h 30 ».
+	var m := roundi(h * 60.0)
+	return "%d h" % (m / 60 % 24) if m % 60 == 0 else "%d h %02d" % [m / 60 % 24, m % 60]
+
+
+static func tone_of(b: String) -> Color:
+	## La couleur d'une maison : la sienne si elle en a une, toujours assez franche pour que le dessin blanc s'y voie.
+	if Maisons.has(b):
+		for c: Color in Maisons.tints(b).values():
+			if c.get_luminance() < 0.66 and c.s > 0.28:
+				return c
+	return {"arene": Color("#f0705e"), "stade": Color("#63b98d"), "manoir": Color("#8f7be0"), "parcours": Color("#6cc9ad")}.get(b, Color("#8f7be0"))
+
+
+static func street(at: Vector2) -> String:
+	## Où c'est, en arrivant du bateau : « Sur le quai, à gauche ».
+	if at == Vector2.INF:
+		return "À Belle-Étoile"
+	return "%s, %s" % ["Sur le quai" if at.y > 28.0 else ("Rue du milieu" if at.y > 2.0 else "Rue du nord"), "à droite" if at.x > 0.0 else "à gauche"]
+
+
+func waiting() -> Array:
+	## Les parties que d'autres joueurs ont ouvertes, et que l'on peut rejoindre : [{id, nom, icone, couleur, qui, n, max, lieu, go}]
+	var out := []
+	if not Jeu.in_town():
+		return out
+	var o := main.recess.offer()
+	if not o.is_empty() and Recre.open_to_me():
+		var g := "cherche" if o.g == "cache" else String(o.g)
+		out.append({"id": "attend:r", "nom": Recre.JEUX[o.g].nom, "icone": Recre.JEUX[o.g].icone, "couleur": Color("#ff8d78"), "qui": main.recess._name(o.id), "n": (o.eq as Array).size(), "max": int(Recre.EQUIPIERS[o.g]), "lieu": Recre.KIOSQUE, "jeu": g, "go": main.recess.join_soon})
+	for d: Dictionary in main.defis.all_offers():
+		var j: Dictionary = Defis.JEUX[d.g]
+		var who: int = d.id
+		out.append({"id": "attend:%d" % who, "nom": j.nom, "icone": j.icone, "couleur": tone_of(j.lieu), "qui": main.defis._name(who), "n": (d.eq as Array).size(), "max": int(j.max), "lieu": main.batiments.threshold(j.lieu), "jeu": j.lieu, "go": main.defis.join_soon.bind(who)})
+	return out
+
+
+func inside(b: String) -> int:
+	## Combien d'autres joueurs sont en ce moment dans cette maison.
+	var n := 0
+	for f: Dictionary in main.share.friends.values():
+		var a: Ami = f.get("noeud")
+		n += 1 if a and a.lieu == b else 0
+	return n
+
+
+func shops() -> Array:
+	## Les boutiques de la ville, et leurs heures. Mêmes lignes que « here ».
+	var out := []
+	for b: String in ["mille_tiroirs", "paillette", "octave", "verriere", "casserole", "coiffeur", "palais_jeux"]:
+		var x: Dictionary = Db.batiments[b]
+		var h := [float(x.heures[0]), fposmod(float(x.heures[1]), 24.0)]
+		var m := moment(h, Clock.hour)
+		var at := main.batiments.threshold(b)
+		var say := "Ouvert jusqu'à %s" % hour_text(h[1]) if m[0] else "Fermé. Ouvre à %s" % hour_text(h[0])
+		if m[0] and float(m[1]) < 1.0:
+			say = "Ouvert, ferme dans %s" % wait_text(m[1])
+		out.append({"id": "b:" + b, "nom": x.nom, "tex": Style.icon(x.icone), "couleur": Color("#5b9be0"), "heures": "%s, %s" % [Enseigne.word(b), Style.low(street(at))], "s": [say, m[0], 0.0], "desc": x.desc, "lignes": [[Style.icon("chrono"), Fiche.hours(x.heures)]], "lieu": at, "repere": x.icone})
+	return out
+
+
+func _house_rows() -> Array:
+	## Les quatorze maisons : à combien on y joue, ce que l'on y a gagné, et s'il y a du monde.
+	var out := []
+	for h: String in Maisons.TOUTES:
+		var x: Dictionary = Db.batiments[h]
+		var I: Dictionary = Maisons.INFO[h]
+		var at := main.batiments.threshold(h)
+		var l := []
+		if I.has("cartes"):
+			l.append([Style.icon("amis"), String(I.cartes[0][4])])
+		if I.has("prix"):
+			var p := int(Defis.mine()[h].pts)
+			l.append([Style.icon("etoile"), "%d %s à échanger sur place" % [p, I.rayon[1]]])
+		l.append([Style.icon("tampon"), "Tampon dans ton passeport" if Passeport.has(h) else "Un tampon pour ton passeport", Passeport.has(h)] if Passeport.has(h) else [Style.icon("tampon"), "Un tampon pour ton passeport, à la première visite" if h == "hauts_forme" else "Un tampon pour ton passeport, la première fois"])
+		var s := ["Quand tu veux", true, 0.0]
+		if Maisons.feast(h):
+			s = ["Points doublés, encore %s" % wait_text(1.0 - fposmod(Clock.hour, 1.0)), true, 0.0]
+		var n := inside(h)
+		if n > 0:
+			s = ["%d joueur%s y %s%s" % [n, "s" if n > 1 else "", "sont" if n > 1 else "est", " : points doublés" if Maisons.feast(h) else ""], true, 0.0]
+		out.append({"id": h, "nom": x.nom, "tex": Style.icon(x.icone), "couleur": tone_of(h), "heures": street(at), "s": s, "desc": x.desc, "lignes": l, "lieu": at, "repere": x.icone})
+	return out
+
+
 func here() -> Array:
 	## À Belle-Étoile : à quoi l'on joue, et où c'est. Mêmes lignes que « list ».
 	var out := []
@@ -273,8 +537,9 @@ func here() -> Array:
 	add.call("roue", "La Grande Roue", "etoile", Color("#ffb648"), "Dans les jardins, au nord", "", Vector2(41.0, -26.0), "Une cabine, un tour, et toute la ville à tes pieds.", [])
 	var got: int = (Plaisirs.hunt().l as Array).size()
 	add.call("chasse", "Les étoiles d'or", "eclat", Style.SOLEIL.darkened(0.06), "Cachées dans toute la ville", "", Vector2.INF, "Huit étoiles d'or se cachent en ville chaque jour. Ouvre l'œil : elles brillent un peu.", [[Style.icon("etoile"), "%d sur %d aujourd'hui" % [got, Plaisirs.STARS]]])
+	out.append_array(_house_rows())
 	# ce qui se passe en ce moment, ce que l'on peut déjà faire, puis le reste
-	var hot := out.filter(func(e: Dictionary) -> bool: return Recre.HEURES.has(e.id) and e.s[1] and Recre.rush(e.id))
+	var hot := out.filter(func(e: Dictionary) -> bool: return e.s[1] and (Recre.HEURES.has(e.id) and Recre.rush(e.id) or Maisons.feast(e.id)))
 	return hot + out.filter(func(e: Dictionary) -> bool: return e.s[1] and e not in hot) + out.filter(func(e: Dictionary) -> bool: return not e.s[1])
 
 
@@ -327,6 +592,7 @@ func list() -> Array:
 	out.append(_maze())
 	out.append(_bazaar())
 	out.append(_houses())
+	out.append(_city_houses())
 	out.append(_giant())
 	out.append(_islands())
 	out.append(_beasts())
@@ -429,6 +695,16 @@ func _houses() -> Dictionary:
 	return {"id": "defis", "nom": "Arène, manoir et parcours", "tex": Style.icon("gant"), "couleur": Color("#f0705e"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.defis), ok, 32.0],
 		"desc": "Trois maisons de Belle-Étoile. L'arène et ses gants en mousse, à un contre un ou deux contre deux. Le manoir, ses ombres et son baron, seul ou à trois au plus. Et le Grand Parcours, plein d'obstacles.",
 		"lignes": [[Style.icon("etoile"), "Des points à échanger sur place"], [Style.icon("songe"), "Des piécettes au bout du parcours", true, Besoins.OR]],
+		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _city_houses() -> Dictionary:
+	## Les quatorze maisons de jeux, et celle où les points comptent double en ce moment.
+	var ok := Ville.reachable()
+	var b := Maisons.of_hour()
+	return {"id": "maisons", "nom": "Les maisons de jeux", "tex": Style.icon("passeport"), "couleur": Color("#8f7be0"), "heures": "À toute heure, à Belle-Étoile", "s": ["En ce moment, points doublés : %s" % Enseigne.word(b) if ok else "Au niveau %d" % Ville.open_level(), ok, 31.8 if ok else 53.0],
+		"desc": "Bowling, patinoire, piste de danse, mini-golf, cuisine en folie… Quatorze maisons, chacune avec ses prix à elle. Tout seul, des habitants jouent avec toi.",
+		"lignes": [[Style.icon("tampon"), "%d tampon%s sur %d dans ton passeport" % [Passeport.count(), "s" if Passeport.count() > 1 else "", Maisons.TOUTES.size()]], [Style.icon("chrono"), "Chaque heure, une autre maison compte double"]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
 
 

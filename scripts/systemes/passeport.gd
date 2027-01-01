@@ -23,11 +23,32 @@ static func full() -> bool:
 	return count() >= Maisons.TOUTES.size()
 
 
+static func date_of(h: String) -> String:
+	## « 3 janvier », le jour du tampon.
+	var d := String(store().get(h, "")).split("-")
+	if d.size() != 3:
+		return ""
+	return "%s %s" % ["1er" if int(d[2]) == 1 else str(int(d[2])), Langue.MOIS[clampi(int(d[1]) - 1, 0, 11)]]
+
+
+static func how(h: String) -> String:
+	## Comment on le gagne.
+	match h:
+		"hauts_forme":
+			return "Visite un appartement : le tien, le témoin ou celui d'un joueur"
+		"grand_chantier":
+			return "Apporte du bois ou des pierres au monument"
+		"studio_photo":
+			return "Prends une photo"
+	return "Fais une partie, gagnée ou perdue"
+
+
 static func stamp(h: String) -> bool:
 	## Le tampon de cette maison. Faux si on l'avait déjà.
 	if not Maisons.has(h) or has(h):
 		return false
-	store()[h] = Plaisirs.today()
+	var d := Clock.date()
+	store()[h] = "%04d-%02d-%02d" % [d.year, d.month, d.day]
 	Jeu.stat("tampons")
 	return true
 

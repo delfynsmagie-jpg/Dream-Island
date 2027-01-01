@@ -14,6 +14,8 @@ const BOUTONS := {"poser": "construire", "parcelle": "construire", "meubler": "c
 var target := Vector2.INF            ## où l'on va ; INF : rien à montrer
 var far := 0.0                       ## distance qu'il reste, en suivant le chemin
 
+var _led := {}                       ## un endroit choisi à la main (grand panneau, passeport) : {at, nom, icone, carte}. Il passe avant la quête
+
 var _mm: MultiMeshInstance3D
 var _star: Node3D
 var _path := PackedVector2Array()
@@ -104,7 +106,46 @@ static func _star_mesh() -> ArrayMesh:
 
 func clear() -> void:
 	_hide()
+	_led = {}
 	target = Vector2.INF
+
+
+func lit() -> bool:
+	## Les pas de lumière sont-ils allumés ? Ils le sont toujours quand on a demandé à aller quelque part.
+	return on() or not _led.is_empty()
+
+
+func lead(at: Vector2, name_: String, icon := "guide") -> void:
+	## « Y aller » : le chemin mène à cet endroit, et non plus à la quête, jusqu'à ce que l'on y soit ou que l'on touche le bouton.
+	_led = {"at": at, "nom": name_, "icone": icon, "carte": main.data.id()}
+	_t = 1.0
+	look()
+	if main.inside:
+		main.hud.toast("En sortant, suis les lumières : %s" % name_, Style.icon(icon), Style.MENTHE)
+		return
+	_walk()
+	main.hud.toast("Suis les lumières : %s" % name_, Style.icon(icon), Style.MENTHE)
+
+
+func led() -> String:
+	return _led.get("nom", "")
+
+
+func _follow() -> void:
+	## L'endroit choisi : on y est, ou on a changé d'île.
+	if _led.carte != main.data.id():
+		_led = {}
+		return
+	var near := main.player.pos2().distance_to(_led.at) < 2.3
+	if main.inside:
+		if _led.get("pres", false):
+			_led = {}                    # on est entré là où l'on voulait
+		return
+	_led["pres"] = main.player.pos2().distance_to(_led.at) < 5.0
+	if near:
+		main.hud.toast("Te voilà : %s" % _led.nom, Style.icon(_led.icone), Style.MENTHE)
+		Son.play("borne_ok", -9.0)
+		_led = {}
 
 
 func _hide() -> void:
@@ -114,6 +155,13 @@ func _hide() -> void:
 
 
 func toggle() -> void:
+	if not _led.is_empty():
+		_led = {}
+		_hide()
+		look()
+		main.hud.toast("Le chemin est effacé", Style.icon("guide"), Style.NUIT)
+		Son.play("tic", -8.0, 0.9)
+		return
 	var lost := target == Vector2.INF    # le chemin n'était pas à l'écran : le bouton le montre, il ne l'éteint pas
 	_t = 0.0
 	look()
@@ -164,6 +212,8 @@ func why() -> String:
 
 func find() -> Vector2:
 	## L'endroit à montrer pour la quête suivie ; INF s'il n'y en a pas.
+	if not _led.is_empty() and not main.inside:
+		return _led.at
 	if main.inside or not Jeu.state.started or Jeu.guest() and not Jeu.partner():
 		return Vector2.INF
 	var id := quest()
@@ -192,8 +242,10 @@ func _missing(id: String) -> Vector2:
 
 
 func look() -> void:
+	if not _led.is_empty():
+		_follow()
 	target = find()
-	main.hud.show_guide(target != Vector2.INF, on(), far, not main.inside and quest() != "" and (not Jeu.guest() or Jeu.partner()))
+	main.hud.show_guide(target != Vector2.INF, lit(), far, not main.inside and quest() != "" and (not Jeu.guest() or Jeu.partner()), led())
 
 
 func tick(delta: float) -> void:
@@ -204,11 +256,11 @@ func tick(delta: float) -> void:
 		main.hud.show_guide(false, on(), 0.0)
 		return
 	if _t <= 0.0:
-		_t = 1.0
+		_t = 1.0 if _led.is_empty() else 0.25
 		look()
-		if on() and target != Vector2.INF:
+		if lit() and target != Vector2.INF:
 			_walk()
-	if not on() or target == Vector2.INF:
+	if not lit() or target == Vector2.INF:
 		if _star.visible or _mm.multimesh.visible_instance_count > 0:
 			_hide()
 		return
@@ -226,7 +278,7 @@ func _walk() -> void:
 		far += last.distance_to(p)
 		last = p
 	far += last.distance_to(target)
-	main.hud.show_guide(true, true, far)
+	main.hud.show_guide(true, true, far, false, led())
 
 
 func _draw(_delta: float) -> void:

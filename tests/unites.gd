@@ -7125,6 +7125,39 @@ func t_maisons() -> void:
 	await get_tree().process_frame
 
 
+func t_programme() -> void:
+	## La maison de l'heure : la même partout, chacune son tour, jamais deux fois de suite. Et le programme de la ville, à toute heure.
+	check("chaque maison de la ronde donne des points", Maisons.RONDE.size() == 14 and Maisons.RONDE.all(func(h: String) -> bool: return Db.batiments.has(h) and (Defis.PRIX.has(h) or Maisons.has(h) and Maisons.INFO[h].has("prix"))))
+	var day := 20913
+	for d in 20:
+		var l := []
+		for h in 24:
+			l.append(Maisons.of_hour(h + 0.5, day + d))
+		check("jour %d : les quatorze y passent" % d, Maisons.RONDE.all(func(h: String) -> bool: return h in l))
+		check("jour %d : jamais deux heures de suite" % d, range(1, 24).all(func(k: int) -> bool: return l[k] != l[k - 1]) and l[23] != Maisons.of_hour(0.5, day + d + 1))
+	for h in 24:
+		var l := {}
+		for d in 14:
+			l[Maisons.of_hour(float(h), day + d)] = true
+		check("a %d heures : en deux semaines, toutes" % h, l.size() == 14)
+	check("l'heure pile change de maison", Maisons.of_hour(14.999, day) != Maisons.of_hour(15.0, day))
+	check("les heures s'ecrivent simplement", Affiche.hour_text(9.0) == "9 h" and Affiche.hour_text(16.5) == "16 h 30" and Affiche.hour_text(0.0) == "0 h" and Affiche.hour_text(23.999) == "0 h")
+	check("et les rues aussi", Affiche.street(Vector2(19, 37)) == "Sur le quai, à droite" and Affiche.street(Vector2(-25, 12)) == "Rue du milieu, à gauche" and Affiche.street(Vector2(-25, -13)) == "Rue du nord, à gauche")
+	for h: String in Maisons.TOUTES + ["arene", "stade", "manoir", "parcours"]:
+		var c := Affiche.tone_of(h)
+		check("%s : sa couleur laisse voir un dessin blanc" % h, c.get_luminance() < 0.72)
+		check("%s : on dit comment avoir son tampon" % h, Passeport.how(h) != "")
+	# le passeport
+	var keep: Dictionary = Jeu.state.duplicate(true)
+	Jeu.state.ville = {"n": 1}
+	check("un tampon, puis plus rien", Passeport.stamp("bowling") and not Passeport.stamp("bowling") and Passeport.count() == 1)
+	check("il porte la date", Passeport.date_of("bowling") != "" and Passeport.date_of("chaises") == "")
+	check("une maison inconnue n'en donne pas", not Passeport.stamp("nulle_part") and Passeport.count() == 1)
+	Passeport.store()["bowling"] = "n'importe quoi"
+	check("une date abimee ne casse rien", Passeport.date_of("bowling") == "")
+	Jeu.state = keep
+
+
 func t_golf() -> void:
 	## Les douze trous : on part du gazon, la balle ne sort jamais, et chacun se joue jusqu'au bout.
 	check("douze trous", GolfTrou.count() == 12)

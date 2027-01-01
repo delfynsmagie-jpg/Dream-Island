@@ -154,6 +154,11 @@ func _dates() -> void:
 			say("C'est l'heure : %s" % Style.low(Recre.JEUX[g].nom), "Au kiosque, pendant une heure, tout y compte double.", Recre.JEUX[g].icone, "evenements", Style.LAVANDE)
 			Son.play("carillon", -8.0)
 		_was["kiosque:" + g] = now
+	# et quelle maison compte double, quand l'heure tourne
+	var house := Maisons.of_hour() if Jeu.in_town() else ""
+	if house != "" and _was.get("maison", house) != house:
+		main.hud.toast("Points doublés pendant une heure : %s" % Enseigne.word(house), Style.icon(Db.batiments[house].icone), Style.LAVANDE)
+	_was["maison"] = house if house != "" else _was.get("maison", "")
 	if not on.is_empty() and int(store().get("accueil", -1)) != Clock.today():
 		store()["accueil"] = Clock.today()
 		main.news.push("En ce moment", Style.icon("calendrier"), on.slice(0, 3).map(func(e: Dictionary) -> Array: return [e.tex, "%s : %s" % [e.nom, String(e.s[0]) if e.id == "visiteur" else Style.low(String(e.s[0]).replace("En ce moment, encore", "encore"))]]), Style.CIEL, 7.0)

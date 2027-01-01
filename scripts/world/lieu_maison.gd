@@ -96,7 +96,7 @@ func _lift(p: Vector2, tints_: Dictionary) -> void:
 	for s: float in [1.0, -1.0]:
 		var leaf := show_mesh("maison_" + lieu, "porte_or", Vector3(p.x, 0, p.y), 0.0, tints_)
 		leaf.scale.x = s
-	var i := Interactable.make("ascenseur", ORIGIN + Vector3(p.x, 1.1, p.y + 0.5), 2.0, "L'ascenseur", "haut", {}, 2)
+	var i := Interactable.make("ascenseur", ORIGIN + Vector3(p.x, 1.1, p.y + 0.5), 2.0, "L'ascenseur", "fleche_h", {}, 2)
 	i.stand = to_world(p + Vector2(0, 1.15))
 	inter.add(i)
 	lights.put("ascenseur", ORIGIN + Vector3(p.x, 2.9, p.y + 1.1), Color("#ffe3a8"), 1.1, 4.5)

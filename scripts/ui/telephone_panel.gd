@@ -22,6 +22,8 @@ static func apps() -> Array:
 		["evenements", "Événements", "calendrier", "#ffb648", 0], ["amis", "Amis", "amis", "#6b9be6", 0], ["photo", "Photo", "camera", "#a57ad8", 0], ["album", "Album", "cadre", "#e0679a", 0],
 		["meteo", "Météo", "soleil", "#6cb6e8", 0], ["codes", "Codes", "code", "#5b9be0", Telephone.papers_found()],
 	]
+	if Ville.reachable():
+		out.append(["ville", "La ville", "passeport", "#8f7be0", 0])
 	if (Jeu.open("concours_iles") or Jeu.loose()) and (not Jeu.guest() or Jeu.partner()):
 		out.append(["concours", "Concours", "vote", "#f0955a", 0])      # celui-là se passe sur sa propre île
 	return out

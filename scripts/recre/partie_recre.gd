@@ -17,6 +17,7 @@ var t := 0.0
 var limit := 90.0
 var running := false
 var boss := true
+var feast := false                   ## commencée dans la maison de l'heure : les points comptent double
 var crew: Array = []                 ## numéros des vrais joueurs, moi compris ; seul : [mon numéro]
 var pals: Array[Copain] = []
 var marks: Array[Node3D] = []        ## objets posés le temps du jeu

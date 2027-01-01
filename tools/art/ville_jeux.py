@@ -165,7 +165,66 @@ def portique():
     return ms
 
 
-PIECES = dict(etal=etal, portique=portique, soleil_tete=soleil_tete, soleil_rayons=soleil_rayons, soleil_socle=soleil_socle, dalle_soleil=dalle_soleil, dalle_lune=dalle_lune, dalle_etoile=dalle_etoile, dalle_coeur=dalle_coeur, de_question=de_question, balance=balance)
+# --------------------------------------------------------------------------- le grand panneau de la ville
+ECRAN = (3.52, 2.00, 2.06)              # largeur, hauteur, milieu de l'ecran (l'image est posee par le jeu, voir EcranVille)
+
+
+def arrondi(w, h, r, n=7):
+    """Un rectangle aux coins ronds, centre en 0."""
+    p = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for k in range(n + 1): a = np.radians(a0 + 90 * k / n); p.append((cx + r * cos(a), cy + r * sin(a)))
+    return p
+
+
+def panneau_ville():
+    """A l'entree de la ville : un grand ecran entre deux mats, des ampoules tout autour, une etoile au sommet, des fleurs au pied. Large de 4,2 m. Devant : +Z."""
+    L, Ht, Y = ECRAN; ms = []
+    # le socle de pierre et ses deux jardinieres
+    ms += [B(4.20, 0.16, 0.86, 0, 0, 0, 0, np.array(CREME) * 0.93, 0.05, 2), B(3.90, 0.12, 0.62, 0, 0.15, 0, 0, CREME, 0.04, 2)]
+    for s_ in (-1, 1):
+        ms += [Cy(0.15, 0.13, 0.20, s_ * 1.98, 0.14, 0, 0, GOLD, 22), Cy(0.088, 0.078, 3.06, s_ * 1.98, 0.30, 0, 0, INDIGO, 18), Cy(0.112, 0.112, 0.07, s_ * 1.98, 0.86, 0, 0, GOLD, 18), Cy(0.112, 0.112, 0.07, s_ * 1.98, 3.16, 0, 0, GOLD, 18), Sp(0.155, 0.155, 0.155, s_ * 1.98, 3.49, 0, 0, GOLD, 20, 13)]
+        ms += [B(0.96, 0.26, 0.34, s_ * 1.10, 0.26, 0.10, 0, BOIS_C, 0.04, 2), B(1.00, 0.05, 0.38, s_ * 1.10, 0.49, 0.10, 0, BOIS, 0.02)]
+        for k in range(9):                                                    # des fleurs bien rondes, serrees
+            x = s_ * 1.10 + (k - 4) * 0.105; z = 0.10 + (0.075 if k % 2 else -0.075); y = 0.60 + 0.045 * ((k * 7) % 3); c = [CORAIL_, SOLEIL, WHITE, ROSE_][k % 4]
+            ms += [Sp(0.085, 0.075, 0.085, x, 0.545, z, 0, H("#63B06A") if k % 3 else H("#7CC46C"), 8, 5), Sp(0.066, 0.052, 0.066, x, y, z + 0.02, 0, c, 8, 5), Sp(0.026, 0.022, 0.026, x, y + 0.045, z + 0.035, 0, SOLEIL_C if c is not SOLEIL else CORAIL_, 6, 4)]
+    # le cadre : indigo derriere, creme devant, l'ecran en creux
+    ms += [Ex(arrondi(L + 0.50, Ht + 0.50, 0.26), 0.20, 0, Y, -0.10, 0, INDIGO, 0.035), Ex(arrondi(L + 0.34, Ht + 0.34, 0.19), 0.05, 0, Y, 0.095, 0, CREME, 0.015), B(L + 0.03, Ht + 0.03, 0.012, 0, Y - Ht / 2 - 0.015, 0.146, 0, NOIR, 0.004)]
+    P = arrondi(L + 0.19, Ht + 0.19, 0.10, 3); tour = []                      # les ampoules, a egale distance
+    for a_, b_ in zip(P, P[1:] + P[:1]): tour.append((np.array(a_), np.array(b_), float(np.hypot(b_[0] - a_[0], b_[1] - a_[1]))))
+    total = sum(t[2] for t in tour); n = 42
+    for k in range(n):
+        d = total * k / n
+        for a_, b_, l_ in tour:
+            if d <= l_ or l_ == 0: break
+            d -= l_
+        q = a_ + (b_ - a_) * (d / max(l_, 1e-6)); ms.append(Sp(0.036, 0.036, 0.028, q[0], Y + q[1], 0.150, 0, [H("#FFE9A8"), H("#FFC9D6"), H("#C4ECFF")][k % 3], 7, 4, glow=1.0))
+    # le fronton : une vague creme, l'etoile de la ville, deux petites
+    w = [(x, 0.30 * (cos(PI * x / 1.75) * 0.5 + 0.5) ** 1.3 + 0.07) for x in np.linspace(-1.75, 1.75, 29)]
+    ms += [Ex([(-1.75, 0), (1.75, 0)] + w[::-1], 0.15, 0, Y + Ht / 2 + 0.235, -0.075, 0, CREME, 0.025), Tu([(x, Y + Ht / 2 + 0.235 + y, 0) for x, y in w], 0.040, 0, GOLD, 9)]
+    for z_, ry in ((0.10, 0), (-0.10, 180)):
+        ms += [St(0.40, 0, 0, 0, 0, GOLD, 0.10, glow=0.55, M=T(0, Y + Ht / 2 + 0.58, z_) @ Ry(ry)), St(0.15, 0, 0, 0, 0, GOLD, 0.05, glow=0.45, M=T(-0.78, Y + Ht / 2 + 0.34, z_ * 0.95) @ Ry(ry) @ Rz(14)), St(0.15, 0, 0, 0, 0, GOLD, 0.05, glow=0.45, M=T(0.78, Y + Ht / 2 + 0.34, z_ * 0.95) @ Ry(ry) @ Rz(-14))]
+    # de dos : des lattes, et la grande etoile peinte ; on passe souvent derriere
+    for k in range(8): ms.append(B(0.455, Ht + 0.20, 0.022, -1.645 + 0.47 * k, Y - Ht / 2 - 0.10, -0.112, 0, mixc(INDIGO_C, INDIGO, np.array([(k % 3) * 0.28]))[0], 0.008))
+    ms += [St(0.72, 0, 0, 0, 0, SOLEIL_C, 0.03, M=T(0, Y - 0.04, -0.128) @ Ry(180))]
+    for x, y, r_ in ((-1.15, 0.55, 0.16), (1.20, 0.42, 0.20), (-1.25, -0.52, 0.19), (1.10, -0.60, 0.14), (-0.62, 0.74, 0.09), (0.66, -0.78, 0.10)): ms.append(St(r_, 0, 0, 0, 0, WHITE, 0.02, M=T(x, Y + y, -0.126) @ Ry(180) @ Rz(x * 30)))
+    return ms
+
+
+def ballons_heure():
+    """Une gerbe de ballons devant la maison de l'heure ; le plus gros porte « x2 » : tout y compte double. Haut de 2,5 m. Devant : +Z."""
+    ms = [St(0.24, 0, 0.05, 0, 0, GOLD, 0.09, M=Rx(-90)), Sp(0.10, 0.10, 0.10, 0, 0.13, 0, 0, CREME, 14, 9)]
+    for x, y, z, r, c in ((0.0, 1.62, 0.20, 0.34, CORAIL_), (-0.36, 1.90, -0.02, 0.25, SOLEIL), (0.37, 1.94, -0.04, 0.26, CIEL_), (-0.14, 2.28, -0.10, 0.25, MENTHE_), (0.22, 2.36, 0.06, 0.21, WHITE)):
+        ms += [Sp(r * 0.94, r * 1.10, r * 0.94, x, y, z, 0, c, 22, 15), Sp(r * 0.13, r * 0.17, r * 0.05, x - r * 0.36, y + r * 0.50, z + r * 0.74, 0, mixc(c, WHITE, np.array([0.75]))[0], 9, 6), La([(0, 0), (r * 0.17, 0), (r * 0.05, r * 0.15), (0, r * 0.16)], x, y - r * 1.21, z, 0, np.array(c) * 0.9, 10)]
+        ms.append(Tu([(0, 0.18, 0), (x * 0.45, y * 0.52, z * 0.4 + 0.02), (x, y - r * 1.20, z)], 0.007, 0, np.array(CREME) * 0.92, 4, n=9))
+    # « x2 », en relief sur le ballon de devant
+    X, Y_, Zf = 0.0, 1.64, 0.20; f = lambda x, y: Zf + 0.34 * 0.94 * np.sqrt(max(0.0, 1 - (x / 0.32) ** 2 - ((y - 1.62) / 0.374) ** 2)) + 0.004
+    for s_ in (-1, 1): ms.append(Tu([(-0.115 + t * 0.055, Y_ - 0.02 + s_ * t * 0.055, f(-0.115 + t * 0.055, Y_ - 0.02 + s_ * t * 0.055)) for t in np.linspace(-1, 1, 5)], 0.021, 0, WHITE, 7))
+    d = [(0.075 + 0.066 * cos(a), Y_ + 0.045 + 0.066 * sin(a)) for a in np.linspace(PI * 0.94, -PI * 0.20, 11)] + [(0.09, Y_ - 0.055), (0.015, Y_ - 0.115)]; e = [(0.015, Y_ - 0.115), (0.08, Y_ - 0.117), (0.147, Y_ - 0.115)]
+    return ms + [Tu([(x, y, f(x, y)) for x, y in q], 0.022, 0, WHITE, 7) for q in (d, e)]
+
+
+PIECES = dict(panneau_ville=panneau_ville, ballons_heure=ballons_heure, etal=etal, portique=portique, soleil_tete=soleil_tete, soleil_rayons=soleil_rayons, soleil_socle=soleil_socle, dalle_soleil=dalle_soleil, dalle_lune=dalle_lune, dalle_etoile=dalle_etoile, dalle_coeur=dalle_coeur, de_question=de_question, balance=balance)
 
 if __name__ == "__main__":
     F_ = {k: finish(f()) for k, f in PIECES.items()}

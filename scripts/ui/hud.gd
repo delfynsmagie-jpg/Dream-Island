@@ -247,18 +247,20 @@ func point_at(which: String) -> bool:
 	return true
 
 
-func show_guide(can: bool, on: bool, far: float, how := false) -> void:
+func show_guide(can: bool, on: bool, far: float, how := false, to := "") -> void:
 	## « Me guider », à côté de la quête suivie ; allumé, il dit combien de pas il reste. Une quête qui se fait n'importe où demande plutôt
-	## « Comment ? » : le bouton explique, et montre où toucher.
-	var seen := (can or how) and goal.visible and goal.enabled
+	## « Comment ? » : le bouton explique, et montre où toucher. « to » : l'endroit que l'on a choisi au grand panneau.
+	var seen := (can or how) and (goal.visible and goal.enabled or to != "" and can)
 	_lead.visible = seen
 	_lead_text.visible = seen
 	if not seen:
 		return
 	var t := "Comment ?" if not can else ("%d m" % maxi(1, roundi(far)) if on and far > 0.0 else ("Me guider" if not on else ""))
+	if to != "" and can:
+		t = "%s, %d m" % [Langue.t(to), maxi(1, roundi(far))]
 	if _lead_text.text != t:
 		_lead_text.text = t
-	var col: Color = Style.LAVANDE if not can else (Style.SOLEIL.darkened(0.05) if on else Style.MENTHE)
+	var col: Color = Style.CIEL if to != "" and can else Style.LAVANDE if not can else (Style.SOLEIL.darkened(0.05) if on else Style.MENTHE)
 	if _lead.color != col:
 		_lead.color = col
 		_lead.queue_redraw()
