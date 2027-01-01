@@ -6,9 +6,6 @@ const C := Vector3(0, 0, -1.6)       ## le milieu du rond
 const R := 5.35                      ## jusqu'où l'on combat
 const TEINTES := {"teinte_a": Color("#e0574e"), "teinte_b": Color("#f8ead2"), "teinte_c": Color("#4f8fe0")}
 
-var joy := 0.15                      ## le public : 0 assis, 1 en folie
-var fans := []
-
 var _t := 0.0
 var _gong: MeshInstance3D
 var _ding := 0.0
@@ -50,32 +47,19 @@ func _place() -> void:
 
 
 func _crowd() -> void:
-	const COLS := [["#f6c99a", "#ff8fb1"], ["#fff3e4", "#6fc7f0"], ["#b9a6e8", "#ffd166"], ["#f2a7b8", "#7fd9b4"], ["#c9d6ee", "#ff9e7a"], ["#d9b38c", "#8f7ee6"]]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 23
-	var all := {}
+	var seats := []
 	for row in 2:
 		var n: int = [19, 23][row]
 		for k in n:
 			if rng.randf() > 0.90:
 				continue
-			var a := deg_to_rad(102.0 + 156.0 * (k + 0.5) / n + rng.randf_range(-0.8, 0.8))
+			var a := 102.0 + 156.0 * (k + 0.5) / n + rng.randf_range(-0.8, 0.8)
 			var r: float = [7.95, 9.25][row]
-			all.get_or_add([rng.randi() % 3, rng.randi() % 6], []).append([Vector3(sin(a) * r, [0.50, 1.00][row], cos(a) * r), a + PI, rng.randf()])
-	for key: Array in all:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Modeles.mesh("piste", "fan_" + ["ours", "lapin", "chat"][key[0]])
-		mm.instance_count = all[key].size()
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.material_override = neon({"teinte_a": Color(COLS[key[1]][0]), "teinte_b": Color(COLS[key[1]][1]), "lueur_jour": 0.0})
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.custom_aabb = AABB(Vector3(-11, 0, -11), Vector3(22, 4, 22))
-		mi.position = C
-		add_child(mi)
-		for k in all[key].size():
-			fans.append([mm, k] + all[key][k])
+			seats.append([sin(deg_to_rad(a)) * r, [0.50, 1.00][row], cos(deg_to_rad(a)) * r, a + 180.0])
+	calm = 0.15
+	crowd(seats, C, 23)
 
 
 func ding() -> void:
@@ -87,8 +71,4 @@ func _process(delta: float) -> void:
 	_t += delta
 	_ding = maxf(0.0, _ding - delta)
 	_gong.rotation.x = sin(_t * 21.0) * 0.05 * _ding
-	for f: Array in fans:
-		var ph: float = f[4]
-		var hop := absf(sin(_t * (3.2 + ph * 2.2) + ph * 20.0)) * joy * 0.40
-		(f[0] as MultiMesh).set_instance_transform(f[1], Transform3D(Basis.from_euler(Vector3(0, f[3] + sin(_t * 1.3 + ph * 9.0) * 0.16, sin(_t * 2.4 + ph * 12.0) * 0.10 * joy)), (f[2] as Vector3) + Vector3(0, hop, 0)))
-	joy = move_toward(joy, 0.15, delta * 0.22)
+	cheer(delta)

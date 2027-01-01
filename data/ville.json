@@ -272,6 +272,230 @@
    "ville": true,
    "icone": "sauter"
   },
+  "bowling": {
+   "nom": "Le Bowling",
+   "article": "le",
+   "chapeau": "quille géante",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Six pistes bien cirées. Ici, on a le droit de tout renverser.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "quille"
+  },
+  "hauts_forme": {
+   "nom": "Les Hauts-de-Forme",
+   "article": "",
+   "chapeau": "haut-de-forme et clé",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des appartements avec vue sur toute la ville. L'un d'eux attend son nom sur la sonnette.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "cle"
+  },
+  "boule_neige": {
+   "nom": "La Boule à Neige",
+   "article": "la",
+   "chapeau": "globe de neige",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Il y neige toute l'année, mais seulement dedans. Deux équipes, beaucoup de boules.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "globe_neige"
+  },
+  "piste_danse": {
+   "nom": "La Piste de danse",
+   "article": "la",
+   "chapeau": "boule à facettes",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Plus on est nombreux, plus le sol s'allume.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "danse"
+  },
+  "cuisine_folle": {
+   "nom": "La Cuisine en Folie",
+   "article": "la",
+   "chapeau": "toque",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Deux équipes, deux marmites, et un chef qui crie gentiment.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "toque"
+  },
+  "patinoire": {
+   "nom": "La Patinoire",
+   "article": "la",
+   "chapeau": "bonnet à pompon",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "De la glace, des patins, et un palet à pousser dans le but d'en face.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "patin_glace"
+  },
+  "cafe_jeux": {
+   "nom": "Le Café des Jeux",
+   "article": "le",
+   "chapeau": "tasse fumante",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Un chocolat, une table, et quelqu'un en face qui réfléchit trop longtemps.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "tasse"
+  },
+  "studio_photo": {
+   "nom": "Le Studio Photo",
+   "article": "le",
+   "chapeau": "appareil à l'ancienne",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "On choisit son décor, on prend la pose, et l'on garde la photo.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "camera"
+  },
+  "minigolf": {
+   "nom": "Le Mini-Golf Fou",
+   "article": "le",
+   "chapeau": "colline et moulin",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Neuf trous. Aucun n'est droit.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "golf"
+  },
+  "podium_mode": {
+   "nom": "Le Podium",
+   "article": "le",
+   "chapeau": "capeline à nœud",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Un thème, deux minutes pour s'habiller, et toute la salle qui regarde.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "podium"
+  },
+  "chaises": {
+   "nom": "Les Chaises Musicales",
+   "article": "",
+   "chapeau": "chaise dorée",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Il y a toujours une chaise de moins. C'est fait exprès.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "chaise"
+  },
+  "mystere": {
+   "nom": "La Salle Mystère",
+   "article": "la",
+   "chapeau": "chapeau cadenassé",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "La porte se referme toute seule. Pour l'ouvrir, il faut réfléchir à plusieurs.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "cadenas"
+  },
+  "chapeau_vole": {
+   "nom": "Qui a volé le chapeau ?",
+   "article": "",
+   "chapeau": "melon et loupe",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "L'un de vous est le voleur. Il fait semblant de rien. Comme tout le monde.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "melon"
+  },
+  "grand_chantier": {
+   "nom": "Le Grand Chantier",
+   "article": "le",
+   "chapeau": "casque jaune",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Toute la ville apporte son bois et ses pierres, et un monument pousse.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "casque"
+  },
   "grande_tour": {
    "nom": "La Tour du Chapeau",
    "article": "la",

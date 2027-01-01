@@ -1,0 +1,87 @@
+class_name LieuMaison
+extends LieuDefi
+## L'intérieur d'une maison de jeux de Belle-Étoile. Tout vient des données (data/maisons.json, écrit avec les modèles par tools/art/maisons.py) :
+## les murs, le décor, les obstacles, l'accueil, les prix, les lumières et le public. Le jeu, lui, apporte ses propres objets.
+
+static var _book := {}
+
+var info := {}                       ## la fiche de la salle
+var parts := {}                      ## nom -> MeshInstance3D du décor fixe
+var _turning := []                   ## [nœud, tours par seconde]
+var _t := 0.0
+
+
+static func book() -> Dictionary:
+	if _book.is_empty():
+		_book = Db.read_json("res://data/maisons.json")
+	return _book
+
+
+static func open(where: String) -> LieuMaison:
+	return LieuMaison.new()
+
+
+func mood() -> Dictionary:
+	var m: Dictionary = info.humeur
+	var d: Array = m.get("dir", [-0.34, 0.84, 0.42])
+	return {"ciel": Color(m.ciel), "sol": Color(m.sol), "bord": Color(m.bord), "soleil": Color(m.soleil), "force": float(m.force), "fond": Color(m.fond), "dir": Vector3(d[0], d[1], d[2])}
+
+
+func _place() -> void:
+	info = book()[lieu]
+	var d: Array = info.dim
+	view = info.vue
+	rx = d[0]
+	rz = d[1]
+	haut = d[2]
+	front = d[3]
+	var P := Vector2(ORIGIN.x, ORIGIN.z)
+	walk.origin = P
+	walk.rx = rx
+	walk.rz = rz
+	walk.front = front
+	door = P + Vector2(info.porte[0], info.porte[1])
+	var file := "maison_" + lieu
+	var tints_ := Maisons.tints(lieu)
+	for f: Array in info.fixes:
+		parts[f[0]] = show_mesh(file, f[0], Vector3.ZERO, 0.0, tints_, f[1])
+	for b: Array in info.get("boites", []):
+		walk.add_box(P.x + b[0], P.y + b[1], b[2], b[3], deg_to_rad(b[4]) if b.size() > 4 else 0.0)
+	for c: Array in info.get("ronds", []):
+		walk.add_circle(P.x + c[0], P.y + c[1], c[2])
+	for t: Array in info.get("tourne", []):
+		var n := show_mesh(file, t[0], Vector3(t[1], t[2], t[3]), 0.0, tints_, false)
+		parts[t[0]] = n
+		_turning.append([n, float(t[4])])
+	if info.has("comptoir"):
+		var c: Array = info.comptoir
+		counter(Vector3(c[0], 0, c[1]), deg_to_rad(c[2]), tints_, Maisons.host(lieu))
+	if info.has("etagere") and Maisons.INFO[lieu].has("prix"):
+		var c: Array = info.etagere
+		prizes(Vector3(c[0], 0, c[1]), deg_to_rad(c[2]), {"teinte_a": tints_.teinte_c, "teinte_b": tints_.teinte_b, "teinte_c": tints_.teinte_a})
+	way_out(Vector3(info.sortie[0], 0, info.sortie[1]))
+	if info.has("public"):
+		crowd(info.public, Vector3.ZERO, lieu.hash())
+	for k in info.get("lumieres", []).size():
+		var l: Array = info.lumieres[k]
+		lights.put("lampe%d" % k, ORIGIN + Vector3(l[0], l[1], l[2]), Color(l[3]), l[4], l[5])
+
+
+func prop(n: String, at := Vector3.ZERO, yaw := 0.0, tints_ := {}, shade := true) -> MeshInstance3D:
+	## Une pièce du modèle de cette maison, pour le jeu qui s'y joue.
+	return show_mesh("maison_" + lieu, n, at, yaw, Maisons.tints(lieu).merged(tints_, true), shade)
+
+
+func to_world(p: Vector2) -> Vector2:
+	return p + Vector2(ORIGIN.x, ORIGIN.z)
+
+
+func to_room(p: Vector2) -> Vector2:
+	return p - Vector2(ORIGIN.x, ORIGIN.z)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	cheer(delta)
+	for t: Array in _turning:
+		(t[0] as Node3D).rotate_y(t[1] * TAU * delta)

@@ -90,6 +90,40 @@ func result() -> Dictionary:
 	return {"etoiles": 0, "part": 0.0, "mot": "", "lignes": [], "gagne": false}
 
 
+# --- derrière la porte d'une maison (voir PartieDefi et JeuMaison) : la place de départ, le manche, le regard, la fin ---------------------
+
+func start_at() -> Array:
+	return [main.player.pos2(), Vector2(0, -1)]
+
+
+func drive() -> Vector2:
+	return Vector2.ZERO
+
+
+func camera(_delta: float) -> Array:
+	return []
+
+
+func hold(_on: bool) -> void:
+	pass
+
+
+func quit_text() -> String:
+	return ""
+
+
+func keeps() -> bool:
+	return false
+
+
+func tune() -> String:
+	return ""
+
+
+func finish_scene(_res: Dictionary) -> void:
+	pass
+
+
 func cheers(_c: Copain, _res: Dictionary) -> bool:
 	## Cet habitant saute-t-il de joie à la fin ?
 	return true

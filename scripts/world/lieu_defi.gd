@@ -3,7 +3,49 @@ extends LieuSpecial
 ## Une maison de défis de Belle-Étoile : un accueil et son hôte, une étagère de récompenses, une porte, et derrière, le jeu.
 
 const TOUS := ["arene", "manoir", "parcours", "stade"]
+const MODES := [["#f6c99a", "#ff8fb1"], ["#fff3e4", "#6fc7f0"], ["#b9a6e8", "#ffd166"], ["#f2a7b8", "#7fd9b4"], ["#c9d6ee", "#ff9e7a"], ["#d9b38c", "#8f7ee6"]]      ## pelage et habit des spectateurs
 const MARCHE := 0.34                 ## derrière son comptoir, chacun monte sur une marche : on voit son visage, même celui d'un petit pingouin
+
+
+var joy := 0.12                      ## le public : 0 assis, 1 en folie
+var calm := 0.12                     ## ce qu'il redevient tout seul
+var fans := []                       ## [groupe, rang, place, où il regarde, sa façon à lui]
+var _cheer_t := 0.0
+
+
+func crowd(seats: Array, at: Vector3, seed_: int) -> void:
+	## Des spectateurs : [x, y, z, angle en degrés]. Ils sautillent quand il se passe quelque chose (voir joy).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var all := {}
+	var box := AABB()
+	for s: Array in seats:
+		var p := Vector3(s[0], s[1], s[2])
+		box = AABB(p, Vector3.ZERO) if box.size == Vector3.ZERO and box.position == Vector3.ZERO else box.expand(p)
+		all.get_or_add([rng.randi() % 3, rng.randi() % MODES.size()], []).append([p, deg_to_rad(float(s[3])), rng.randf()])
+	for key: Array in all:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Modeles.mesh("piste", "fan_" + ["ours", "lapin", "chat"][key[0]])
+		mm.instance_count = all[key].size()
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = neon({"teinte_a": Color(MODES[key[1]][0]), "teinte_b": Color(MODES[key[1]][1]), "lueur_jour": 0.0})
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.custom_aabb = box.grow(1.6)
+		mi.position = at
+		add_child(mi)
+		for k in all[key].size():
+			fans.append([mm, k] + all[key][k])
+
+
+func cheer(delta: float) -> void:
+	_cheer_t += delta
+	for f: Array in fans:
+		var ph: float = f[4]
+		var hop := absf(sin(_cheer_t * (3.2 + ph * 2.2) + ph * 20.0)) * joy * 0.38
+		(f[0] as MultiMesh).set_instance_transform(f[1], Transform3D(Basis.from_euler(Vector3(0, f[3] + sin(_cheer_t * 1.3 + ph * 9.0) * 0.16, sin(_cheer_t * 2.4 + ph * 12.0) * 0.10 * joy)), (f[2] as Vector3) + Vector3(0, hop, 0)))
+	joy = move_toward(joy, calm, delta * 0.21)
 
 
 func counter(at: Vector3, yaw: float, tints: Dictionary, who: String) -> void:

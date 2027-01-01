@@ -199,6 +199,12 @@ func put(id: String) -> void:
 			i.icon = way[2]
 		i.stand = local2(c, yaw, s.x, s.y)
 		r.acts.append(inter.add(i))
+		if Maisons.has(b):
+			# des habitants logent au-dessus : leur sonnette est à côté de la porte
+			var q := local2(c, yaw, pd[0] + 1.25, pd[1] + 0.1)
+			var bell := Interactable.make("sonnette", Vector3(q.x, y + 1.0, q.y), 1.0, "Sonner chez les habitants", "note", {"lieu": b, "id": id}, 1)
+			bell.stand = local2(c, yaw, s.x + 1.25, s.y)
+			r.acts.append(inter.add(bell))
 	for k: Array in pts.get("ronds", []):
 		var q := local2(c, yaw, k[0], k[1])
 		r.shapes.append(walk.add_circle(q.x, q.y, k[2]))

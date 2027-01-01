@@ -10,8 +10,6 @@ const BUT := 1.9                     ## demi-largeur d'un but
 const HAUT := 1.95
 const TEINTES := {"teinte_a": Color("#f0705e"), "teinte_b": Color("#4f8fe0"), "teinte_c": Color("#ffd166")}
 
-var joy := 0.12                      ## le public : 0 assis, 1 en folie
-var fans := []
 var screen: Label3D
 var small: Label3D
 var goals: Array[Node3D] = []
@@ -81,29 +79,14 @@ func _welcome() -> void:
 
 
 func _crowd() -> void:
-	const COLS := [["#f6c99a", "#ff8fb1"], ["#fff3e4", "#6fc7f0"], ["#b9a6e8", "#ffd166"], ["#f2a7b8", "#7fd9b4"], ["#c9d6ee", "#ff9e7a"], ["#d9b38c", "#8f7ee6"]]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var all := {}
+	var seats := []
 	for row in 3:
 		for k in 24:
-			if rng.randf() > 0.80:
-				continue
-			all.get_or_add([rng.randi() % 3, rng.randi() % 6], []).append([Vector3(-FX - 1.45 + k * 1.02, 0.76 + 0.50 * row, -FZ - 1.67 - 1.05 * row), 0.0, rng.randf()])
-	for key: Array in all:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Modeles.mesh("piste", "fan_" + ["ours", "lapin", "chat"][key[0]])
-		mm.instance_count = all[key].size()
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.material_override = neon({"teinte_a": Color(COLS[key[1]][0]), "teinte_b": Color(COLS[key[1]][1]), "lueur_jour": 0.0})
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.custom_aabb = AABB(Vector3(-13, 0, -11), Vector3(26, 4, 6))
-		mi.position = C
-		add_child(mi)
-		for k in all[key].size():
-			fans.append([mm, k] + all[key][k])
+			if rng.randf() <= 0.80:
+				seats.append([-FX - 1.45 + k * 1.02, 0.76 + 0.50 * row, -FZ - 1.67 - 1.05 * row, 0.0])
+	crowd(seats, C, 11)
 
 
 func at_field(p: Vector2) -> Vector2:
@@ -117,8 +100,4 @@ func of_field(p: Vector2) -> Vector2:
 
 func _process(delta: float) -> void:
 	_t += delta
-	for f: Array in fans:
-		var ph: float = f[4]
-		var up := absf(sin(_t * (3.2 + ph * 2.2) + ph * 20.0)) * joy * 0.36
-		(f[0] as MultiMesh).set_instance_transform(f[1], Transform3D(Basis.from_euler(Vector3(0, f[3] + sin(_t * 1.3 + ph * 9.0) * 0.16, sin(_t * 2.4 + ph * 12.0) * 0.10 * joy)), (f[2] as Vector3) + Vector3(0, up, 0)))
-	joy = move_toward(joy, 0.12, delta * 0.20)
+	cheer(delta)

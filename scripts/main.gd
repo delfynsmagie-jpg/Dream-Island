@@ -1405,8 +1405,9 @@ func _on_jump() -> void:
 
 func _music_for(h: float) -> String:
 	## L'air du moment : le jeu en cours, le lieu, la fête, puis l'heure, le temps et la saison.
-	if defis.playing() and defis.game and defis.game.tune() != "":
-		return "musique_" + defis.game.tune()
+	var air := defis.game.tune() if defis.playing() and defis.game else ""
+	if air != "":
+		return "musique_" + air if air != "-" else ""      # « - » : le jeu veut le silence (les chaises musicales)
 	if race.running or games.playing() and games.kind == "etoiles":
 		return "musique_course"
 	if games.playing():
@@ -2500,7 +2501,7 @@ func _open_map(mark := []) -> void:
 		p.show_town()
 		for id: String in Jeu.monde.batiments:
 			var o: Dictionary = Jeu.monde.batiments[id]
-			if not String(o.b).begins_with("imm_"):
+			if Db.batiments.has(o.b):
 				p.places.append([Db.batiments[o.b].nom, Vector2(o.x, o.z), Db.batiments[o.b].get("icone", "maison")])
 		p.places.push_front(["La récré : cache-cache et jeux", Recre.KIOSQUE, "jeu"])
 		p.places.append(["La tournée du courrier", Metiers.CHARIOT, "lettre"])

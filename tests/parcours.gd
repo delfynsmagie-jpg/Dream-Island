@@ -11942,6 +11942,106 @@ func e_stade() -> void:
 	await wait(playing, 5.0)
 
 
+# --- les maisons de jeux de la ville (0.27) ----------------------------------------------------------------------------------------------
+
+func _house_in(h: String) -> bool:
+	## La façade, l'entrée, l'accueil et le choix du jeu : la même chose pour les quatorze.
+	if not Jeu.in_town():
+		await _to_town()
+	elif main.inside:
+		await main._go_out("")
+		await wait(playing, 10.0)
+	var th := main.batiments.threshold(h)
+	if not await check("%s : elle est en ville, et l'on y va a pied" % h, th != Vector2.INF and not main.walk.find_path(main.player.pos2(), th).is_empty()):
+		return false
+	main.news.clear()
+	main.player.teleport(th + Vector2(0, 0.6), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.pitch = 0.10
+	main.cam.dist = 13.5
+	main.cam.snap()
+	await pause(0.8)
+	await shot(h + "_facade")
+	main._go_in(h)
+	if not await check("%s : on entre" % h, await wait(func(): return main.inside and main.room is LieuMaison and main.room.lieu == h and playing(), 20.0)):
+		return false
+	await pause(1.0)
+	await shot(h + "_accueil")
+	var r := main.room as LieuMaison
+	await check("%s : quelqu'un accueille, et l'on peut ressortir" % h, r.hosts.size() == 1 and r.walk.connected(main.player.pos2(), r.to_world(Vector2(r.info.sortie[0], r.info.sortie[1] - 0.8))))
+	return true
+
+
+func _house_play(h: String, g: String, rank := 0) -> JeuMaison:
+	## Ouvre le choix, puis lance une partie, seul avec des habitants.
+	main.defis.choose(h)
+	await wait(func(): return main.panel is DefiPanel, 5.0)
+	await pause(0.7)
+	await shot(h + "_choix")
+	if main.panel:
+		main.panel.close()
+	await wait(playing, 5.0)
+	main.defis.begin(g, rank)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 16.0)
+	var n := main.defis.game as JeuMaison
+	await check("%s : la partie commence" % h, n != null)
+	return n
+
+
+func _house_end(h: String, had: int) -> void:
+	## La page de la fin, les points, le tampon, et la boutique.
+	await check("%s : la page de la fin" % h, await wait(func(): return main.panel is ConcertPanel, 12.0))
+	await pause(1.4)
+	await shot(h + "_fin")
+	var m: Dictionary = Defis.mine()[h]
+	await check("%s : des points (%d), et un tampon" % [h, int(m.pts) - had], int(m.pts) > had and Passeport.has(h))
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	if Defis.prizes(h).is_empty():
+		return
+	m.pts = 900
+	main.defis.open_shop(h)
+	await pause(0.8)
+	await shot(h + "_boutique")
+	await check("%s : ses prix" % h, main.panel is PointsPanel and main.panel.goods.size() >= 3)
+	main.close_windows()
+	await wait(playing, 5.0)
+
+
+func e_chaises() -> void:
+	## Les chaises musicales, de la façade à la page de la fin.
+	if not await _house_in("chaises"):
+		return
+	var had := int(Defis.mine().chaises.pts)
+	var g := await _house_play("chaises", "chaises", 0) as ChaisesMusicales
+	if g == null:
+		return
+	await check("huit dans la ronde, sept chaises", g.in_.size() == 8 and g.chairs.size() == 7)
+	await pause(1.2)
+	await shot("chaises_ronde")
+	g.robot = func() -> Vector2:
+		var p := g.me_at() - ChaisesMusicales.C
+		if g.step_ == "stop":
+			var k := g._free_chair(g.me_at(), 99.0)
+			return (g.chairs[k][1] - g.me_at()).normalized() if k >= 0 else Vector2.ZERO
+		return (Vector2(p.y, -p.x).normalized() + p.normalized() * clampf(g._near(g.chairs.size()) + 0.35 - p.length(), -1.0, 1.0)).limit_length(1.0)
+	var rounds := 0
+	var bad := 0.0
+	while is_instance_valid(g) and g.running and g.t < 260.0:
+		await pause(0.2)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if g.step_ == "musique" and g.my_key() in g.in_:
+			bad = maxf(bad, g._near(g.chairs.size()) - (g.me_at() - ChaisesMusicales.C).length())
+		if g.step_ == "assis" and rounds < 2:
+			rounds += 1
+			await shot("chaises_assis_%d" % rounds)
+			await wait(func(): return not is_instance_valid(g) or g.step_ != "assis", 4.0)
+	await check("personne ne triche pendant la musique (%.2f)" % bad, bad < 0.12)
+	await check("il ne reste qu'un gagnant", is_instance_valid(g) and g.step_ == "fini")
+	await _house_end("chaises", had)
+
+
 func e_ballon_or() -> void:
 	## Le ballon d'or : il arrive à la cinquantième victoire ; on le sort de son sac, on court dedans, on tire, on marque, on le ramasse. Il ne
 	## se perd ni dans l'eau, ni au loin.

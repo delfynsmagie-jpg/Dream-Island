@@ -5,7 +5,10 @@ extends Interieur
 const NOMS := {"piste": "La piste des rollers", "circuit_auto": "Le circuit des voitures", "circuit_moto": "Le circuit des motos", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
 	"arene": "L'Arène Boum", "stade": "Le Stade", "pre": "Le Pré des champions", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
 	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport", "galerie": "La Galerie des Merveilles",
-	"abysses": "Les abysses", "temple": "Le temple englouti", "forge": "La Forge du volcan", "glacier": "Le Palais de glace", "fosse": "La grande fosse", "labyrinthe": "Le labyrinthe du jour"}
+	"abysses": "Les abysses", "temple": "Le temple englouti", "forge": "La Forge du volcan", "glacier": "Le Palais de glace", "fosse": "La grande fosse", "labyrinthe": "Le labyrinthe du jour",
+	# les maisons de jeux de Belle-Étoile (voir Maisons)
+	"bowling": "Le Bowling", "boule_neige": "La Boule à Neige", "piste_danse": "La Piste de danse", "cuisine_folle": "La Cuisine en Folie", "patinoire": "La Patinoire", "chaises": "Les Chaises Musicales", "minigolf": "Le Mini-Golf Fou",
+	"podium_mode": "Le Podium", "chapeau_vole": "Qui a volé le chapeau ?", "mystere": "La Salle Mystère", "cafe_jeux": "Le Café des Jeux", "studio_photo": "Le Studio Photo", "hauts_forme": "Les Hauts-de-Forme", "grand_chantier": "Le Grand Chantier"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
 var outdoors := false                ## en plein air, avec un décor tout autour : on tourne librement. Un bâtiment se regarde comme une maison
@@ -54,7 +57,7 @@ static func create(where: String) -> LieuSpecial:
 			return LieuFosse.new()
 		"labyrinthe":
 			return LieuLabyrinthe.new()
-	return PisteEtincelle.new()
+	return LieuMaison.open(where) if Maisons.has(where) else PisteEtincelle.new() as LieuSpecial
 
 
 func build(where: String, who: Node3D) -> void:

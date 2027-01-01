@@ -16,6 +16,20 @@ const JEUX := {
 	"forge": {"lieu": "forge", "nom": "La Forge du volcan", "icone": "braise", "max": 3},      # au bout du monde, chez Nérée
 	"glacier": {"lieu": "glacier", "nom": "Le Palais de glace", "icone": "neige", "max": 3},
 	"labyrinthe": {"lieu": "labyrinthe", "nom": "Le labyrinthe du jour", "icone": "labyrinthe", "max": 4},      # sous l'arche de verdure, au nord de la ville
+	# les maisons de jeux de la ville (voir Maisons) ; « monde » : combien l'on est au moins, habitants compris
+	"bowling": {"lieu": "bowling", "nom": "Le bowling", "icone": "quille", "max": 6, "monde": 4},
+	"neige": {"lieu": "boule_neige", "nom": "La bataille de boules de neige", "icone": "globe_neige", "max": 12, "monde": 8},
+	"danse": {"lieu": "piste_danse", "nom": "La piste de danse", "icone": "danse", "max": 12, "monde": 6},
+	"cuisine": {"lieu": "cuisine_folle", "nom": "La cuisine en folie", "icone": "toque", "max": 8, "monde": 4},
+	"palet": {"lieu": "patinoire", "nom": "Le palet", "icone": "patin_glace", "max": 6, "monde": 6},
+	"chaises": {"lieu": "chaises", "nom": "Les chaises musicales", "icone": "chaise", "max": 12, "monde": 8},
+	"golf": {"lieu": "minigolf", "nom": "Le mini-golf", "icone": "golf", "max": 6, "monde": 4},
+	"mode": {"lieu": "podium_mode", "nom": "Le défilé", "icone": "podium", "max": 12, "monde": 6},
+	"voleur": {"lieu": "chapeau_vole", "nom": "Qui a volé le chapeau ?", "icone": "melon", "max": 12, "monde": 7},
+	"mystere": {"lieu": "mystere", "nom": "La Chambre Close", "icone": "cadenas", "max": 4, "monde": 2},
+	"dames": {"lieu": "cafe_jeux", "nom": "Les dames", "icone": "dames", "max": 2, "monde": 2},
+	"quatre": {"lieu": "cafe_jeux", "nom": "Quatre à la suite", "icone": "jeu", "max": 2, "monde": 2},
+	"memory": {"lieu": "cafe_jeux", "nom": "Le memory", "icone": "carte", "max": 4, "monde": 2},
 }
 const HAIES := [[3, "cloche_labyrinthe"], [12, "arche_haie"]]      ## labyrinthes terminés -> ce qu'offre Romarin
 const ARCHE := Vector2(16.4, -33.6)  ## l'entrée du jardin, au bord de l'allée qui mène à la Grande Roue
@@ -43,7 +57,7 @@ const PRIX := {
 const RAYONS := {"arene": ["Les prix de l'arène", "points d'arène"], "stade": ["Les prix du stade", "points du stade"], "manoir": ["Les trésors du manoir", "points du manoir"]}
 
 var step := ""                       ## « », attente, entree, jeu, fin, sortie
-var game: PartieDefi
+var game: PartieRecre                ## une PartieDefi, ou un JeuMaison : tous deux répondent aux mêmes questions
 var room := {}                       ## partie ouverte où j'attends : {g, r, chef, eq, titre, attend}
 
 var _offers := {}                    ## parties ouvertes par d'autres : numéro -> {id, g, r, eq, vue}. L'heure est celle de la montre : une maison
@@ -74,7 +88,27 @@ static func mine() -> Dictionary:
 	m.get_or_add("labyrinthe", {"temps": {}, "du_jour": {}, "finis": 0, "joues": 0, "jour": "", "n": 0, "record": {}})
 	for h: String in SEULS:
 		m.get_or_add(h, {"vaincus": 0, "visites": 0, "jour": "", "n": 0})
+	for h: String in Maisons.TOUTES:
+		m.get_or_add(h, {"pts": 0, "gagnes": 0, "joues": 0, "jour": "", "n": 0})
 	return m
+
+
+static func hosts(h: String) -> String:
+	return Maisons.host(h) if Maisons.has(h) else HOTES[h]
+
+
+static func prizes(h: String) -> Array:
+	return Maisons.INFO[h].get("prix", []) if Maisons.has(h) else PRIX.get(h, [])
+
+
+static func shelf(h: String) -> Array:
+	## [le nom du rayon, ce que l'on y dépense]
+	return Maisons.INFO[h].get("rayon", ["", ""]) if Maisons.has(h) else RAYONS[h]
+
+
+static func paid(h: String) -> int:
+	## Combien de parties sont payées en entier chaque jour, dans cette maison.
+	return int(Maisons.INFO[h].pleins) if Maisons.has(h) else int(PLEINS[h])
 
 
 static func colosse_day() -> bool:
@@ -136,7 +170,7 @@ func room_ready(r: Interieur) -> void:
 			main.news.push("Le temple englouti", Style.icon("descendre"), [[Style.icon("bulles"), "Ici, on respire. Prends ton temps."], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CIEL)
 	elif r is LieuDefi and not r is LieuPre and not _met.has(r.lieu):
 		_met[r.lieu] = true
-		main.news.push(title(r.lieu), Style.icon(Db.batiments[r.lieu].icone if Db.batiments.has(r.lieu) else "labyrinthe"), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[HOTES[r.lieu]].nom]], Style.CORAIL)
+		main.news.push(title(r.lieu), Style.icon(Db.batiments[r.lieu].icone if Db.batiments.has(r.lieu) else "labyrinthe"), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[hosts(r.lieu)].nom]], Style.CORAIL)
 
 
 func room_left() -> void:
@@ -229,9 +263,12 @@ func _talk(h: String) -> void:
 	if step == "attente":
 		main.hud.toast("Ta partie est ouverte : on attend les autres joueurs", Style.icon("amis"))
 		return
-	var who: String = HOTES[h]
+	var who := hosts(h)
 	var first: bool = int(mine()[h].get("vus", 0)) == 0
 	mine()[h]["vus"] = 1
+	if Maisons.has(h):
+		await _talk_house(h, who, first)
+		return
 	var hello: Array = {
 		"parcours": ["Boing ! Ressort, professeur de sauts. Tout est en mousse ici, même les murs, même mon petit déjeuner." if first else "Boing ! Te revoilà. La mousse a gardé la forme de tes fesses.", "On part ?"],
 		"stade": ["Tuuut ! Crampon, arbitre. Règle numéro un : le ballon est plus gros que toi, alors c'est lui qui a raison." if first else "Tuuut ! Te revoilà. Tu as %d points du stade." % int(mine().stade.pts), "C'est dimanche. Le Colosse s'échauffe derrière les vestiaires. Tu l'entends ?" if colosse_day() else "On joue ?"],
@@ -258,6 +295,28 @@ func _talk(h: String) -> void:
 			}[h], ["Compris !"])
 
 
+func _talk_house(h: String, who: String, first: bool) -> void:
+	## L'hôte d'une maison de jeux : il dit bonjour, puis on joue, on échange ses points, ou il explique.
+	var i: Dictionary = Maisons.INFO[h]
+	var hello: Array = [i.bonjour[0] if first else i.bonjour[1], i.question]
+	var l := ["Jouer"] if i.has("cartes") else []
+	if i.has("prix"):
+		l.append("Les récompenses")
+		if not first and int(mine()[h].pts) > 0:
+			hello.insert(1, "Tu as %d %s." % [int(mine()[h].pts), i.rayon[1]])
+	l.append_array(["Comment ça marche ?", "Pas maintenant"])
+	var pick := await ask(who, hello, l)
+	if pick < 0 or place() == null:
+		return
+	match l[pick]:
+		"Jouer":
+			choose(h)
+		"Les récompenses":
+			open_shop(h)
+		"Comment ça marche ?":
+			await ask(who, i.regles, ["Compris !"])
+
+
 func _mosaic() -> void:
 	## La vieille mosaïque du vestibule raconte comment l'on joue.
 	main._narrate((place() as LieuTemple).tale())
@@ -281,7 +340,7 @@ func choose(h: String) -> void:
 		return
 	await get_tree().process_frame
 	var g: String = games[got.k]
-	var r: int = got.k if h not in ["arene", "stade"] else got.r
+	var r: int = Maisons.rank_of(h, got.k, got.r) if Maisons.has(h) else (got.k if h not in ["arene", "stade"] else got.r)
 	match got.h:
 		"seul":
 			await begin(g, r)
@@ -294,6 +353,8 @@ func choose(h: String) -> void:
 func panel_of(h: String, games: Array) -> DefiPanel:
 	## Les défis de cette maison, prêts à choisir ; « games » reçoit le jeu de chaque ligne.
 	var p: DefiPanel
+	if Maisons.has(h):
+		return Maisons.panel(h, games)
 	match h:
 		"parcours":
 			var l := []
@@ -360,11 +421,11 @@ func _together(h: String) -> Array:
 
 
 func open_shop(h: String) -> void:
-	if not PRIX.has(h) or main.panel != null or main._busy:
+	if prizes(h).is_empty() or main.panel != null or main._busy:
 		return
 	var m: Dictionary = mine()[h]
-	var p := PointsPanel.new(RAYONS[h][0], PRIX[h], RAYONS[h][1], "etoile")
-	p.word = "Payé en %s" % RAYONS[h][1]
+	var p := PointsPanel.new(shelf(h)[0], prizes(h), shelf(h)[1], "etoile")
+	p.word = "Payé en %s" % shelf(h)[1]
 	p.purse = func() -> int: return int(m.pts)
 	p.pay = func(n: int) -> bool:
 		if int(m.pts) < n:
@@ -624,7 +685,7 @@ func _accept(c: Dictionary) -> void:
 		if step == "":
 			await _join(c.id)
 		return
-	if not Jeu.in_town() and not await main.city.rush(c.ville, "%s t'attend %s…" % [c.nom, "à l'arène" if c.g != "manoir" else "au manoir"]):
+	if not Jeu.in_town() and not await main.city.rush(c.ville, "%s t'attend %s…" % [c.nom, "à Belle-Étoile" if Maisons.has(JEUX[c.g].lieu) else ("à l'arène" if c.g != "manoir" else "au manoir")]):
 		_way = {}
 		main.hud.toast("Pas moyen de partir en ville maintenant", Style.icon("ancre"))
 		return
@@ -776,6 +837,8 @@ func begin(g: String, r: int, eq: Array = []) -> void:
 		d["qui"] = players(6)
 	elif g == "labyrinthe":
 		d["jour"] = Plaisirs.today()
+	elif Maisons.has(JEUX[g].lieu):
+		d["qui"] = players(maxi(0, int(JEUX[g].monde) - eq.size()))
 	if eq.size() > 1:
 		tell({"e": "pars", "d": d})
 	await _run(d)
@@ -804,7 +867,7 @@ func _run(d: Dictionary) -> void:
 	if main.player.sitting:
 		main.player.stand_up()
 	d["mene"] = d.eq[0] == me()
-	var n: PartieDefi = Labyrinthe.new() if d.k == "labyrinthe" else CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else Foot.new() if d.k == "foot" else Colosse.new() if d.k == "colosse" else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
+	var n: PartieRecre = Maisons.make(d.k) if Maisons.has(JEUX[d.k].lieu) else Labyrinthe.new() if d.k == "labyrinthe" else CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else Foot.new() if d.k == "foot" else Colosse.new() if d.k == "colosse" else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
@@ -877,7 +940,7 @@ func ask_quit() -> void:
 
 # --- la fin ------------------------------------------------------------------------------------------------------------------------------------------
 
-func _over(n: PartieDefi) -> void:
+func _over(n: PartieRecre) -> void:
 	step = "fin"
 	if n is DonjonMarin and (n as DonjonMarin).failed:
 		await _shut_out(n)
@@ -904,6 +967,8 @@ func _over(n: PartieDefi) -> void:
 	if step != "fin":
 		return
 	await _home()
+	if Maisons.has(JEUX[g].lieu) and Passeport.reward(main):
+		return
 	if g == "temple" and main.abyss.waiting():
 		main.abyss.meet_octopus()        # le petit poulpe attend devant le coffre : on fait connaissance avant de rejouer
 		return
@@ -946,13 +1011,13 @@ func _shut_out(n: DonjonMarin) -> void:
 		await begin(g, r)
 
 
-func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
+func _score(n: PartieRecre, res: Dictionary) -> Dictionary:
 	var h: String = JEUX[n.kind].lieu
 	var m: Dictionary = mine()[h]
 	var nth := today(h)
 	var l: Array = res.lignes
 	var out := {"nom": title(h), "etoiles": int(res.etoiles), "record": false, "part": 1.0, "piecettes": 0, "lignes": l, "non": "Terminer", "mot": "", "gros": res.mot}
-	var tired := nth > int(PLEINS[h])
+	var tired := nth > paid(h)
 	if h == "parcours":
 		if not res.gagne:
 			return out
@@ -994,8 +1059,10 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 	m.pts = int(m.pts) + roundi(pts)
 	out["points"] = true
 	out.piecettes = roundi(pts)
-	l.append(["sac_dos", "Tu as maintenant %d %s" % [int(m.pts), RAYONS[h][1]]])
-	if h == "stade":
+	l.append(["sac_dos", "Tu as maintenant %d %s" % [int(m.pts), shelf(h)[1]]])
+	if Maisons.has(h):
+		Maisons.scored(n, res, m, l)
+	elif h == "stade":
 		m.joues = int(m.joues) + 1
 		if n is Colosse:
 			Jeu.stat("combats_colosse")
@@ -1146,7 +1213,7 @@ func hears(from: int, d: Dictionary) -> void:
 			var g := Protocole.text(d.get("g"), 12)
 			if g not in SEULS and not Jeu.in_town():
 				return
-			var eq := Protocole.list(d.get("eq"), 6).filter(func(x: Variant) -> bool: return x is int)
+			var eq := Protocole.list(d.get("eq"), 12).filter(func(x: Variant) -> bool: return x is int)
 			if not JEUX.has(g) or int(JEUX[g].max) < 2 or from not in eq:
 				return
 			var o := {"id": from, "g": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "vue": Time.get_ticks_msec()}
@@ -1192,7 +1259,7 @@ func hears(from: int, d: Dictionary) -> void:
 static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 	## La partie qu'annonce celui qui mène, remise au propre. Vide si quelque chose ne va pas.
 	var g := Protocole.text(d.get("k"), 12)
-	var eq := Protocole.list(d.get("eq"), 6).filter(func(x: Variant) -> bool: return x is int)
+	var eq := Protocole.list(d.get("eq"), 12).filter(func(x: Variant) -> bool: return x is int)
 	if not JEUX.has(g) or eq.size() < 2 or eq.size() > int(JEUX[g].max) or eq[0] != from or mine_ not in eq:
 		return {}
 	var o := {"k": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "gr": Protocole.num(d.get("gr"), 0, 100000)}
@@ -1205,6 +1272,8 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 		if who.size() < 4:
 			return {}
 		o.merge({"camps": camps, "qui": who})
+	elif Maisons.has(JEUX[g].lieu):
+		o["qui"] = Protocole.list(d.get("qui"), 12).filter(func(w: Variant) -> bool: return w is String and Citadins.townie(w))
 	elif g == "labyrinthe":
 		# le jour de celui qui mène : d'un pays à l'autre, il peut être déjà demain
 		var day := Protocole.text(d.get("jour"), 10)

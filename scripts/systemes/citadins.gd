@@ -83,7 +83,7 @@ static func home_of(who: String) -> String:
 	if _homes.is_empty():
 		var flats: Array = Db.read_json("res://data/iles/ville.json").batiments.keys()
 		var plan: Dictionary = Db.read_json("res://data/iles/ville.json").batiments
-		flats = flats.filter(func(id: String) -> bool: return String(plan[id].b).begins_with("imm_"))
+		flats = flats.filter(func(id: String) -> bool: return Maisons.has(plan[id].b))
 		var k := 0
 		for w: String in Db.habitants:
 			if townie(w) and not keeper(w):

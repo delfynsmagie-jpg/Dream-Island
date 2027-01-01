@@ -1130,4 +1130,86 @@ def _(c):
     c.ell(50, 58, 44, 28); c.erase(); c.ell(50, 54, 35, 20); c.erase(False); c.star(50, 54, 17, 8.5, lw=3)
 
 
+# --- les quatorze maisons de jeux de la ville (0.27)
+@I("quille")
+def _(c):
+    def q(x, k):
+        y = lambda v: 92 - v * k
+        c.cur((x - 10 * k, y(0)), (x - 17 * k, y(28)), (x - 15 * k, y(38)), (x - 7 * k, y(54)), (x - 4 * k, y(62)), (x - 10 * k, y(68)), (x - 8 * k, y(78)), (x - 6 * k, y(85)), (x + 6 * k, y(85)), (x + 8 * k, y(78)), (x + 10 * k, y(68)), (x + 4 * k, y(62)), (x + 7 * k, y(54)), (x + 15 * k, y(38)), (x + 17 * k, y(28)), (x + 10 * k, y(0)), fill=True, close=True)
+        c.erase(); c.rect(x - 9 * k, y(61), 18 * k, 4.4 * k, 1).rect(x - 9 * k, y(69), 18 * k, 4.4 * k, 1); c.erase(False)
+    q(33, 0.98); c.erase(); c.dot(66, 68, 29); c.erase(False); c.dot(66, 68, 24); c.erase(); c.dot(60, 57, 3.6).dot(71, 55, 3.6).dot(68, 66, 3.6); c.erase(False)
+
+
+@I("globe_neige")
+def _(c):
+    c.ring(50, 42, 34, w=7); c.poly((24, 80), (76, 80), (84, 92), (16, 92), r=5); c.dot(44, 57, 11.5).dot(44, 40, 8); c.poly((66, 32), (76, 50), (56, 50), r=4); c.line((66, 50), (66, 62), w=5)
+    for x, y in ((34, 26), (52, 20), (60, 24), (28, 44)): c.dot(x, y, 3.2)
+
+
+@I("toque")
+def _(c):
+    for x, y, r in ((30, 38, 19), (50, 29, 20), (70, 38, 19)): c.dot(x, y, r)
+    c.rect(28, 42, 44, 34, 4); c.rect(26, 80, 48, 12, 5); c.erase(); c.line((40, 56), (40, 72), w=4).line((50, 56), (50, 72), w=4).line((60, 56), (60, 72), w=4); c.erase(False)
+
+
+@I("patin_glace")
+def _(c):
+    c.poly((24, 12), (50, 12), (50, 38), (62, 48), (82, 52), (86, 66), (24, 66), r=7); c.erase(); c.line((38, 24), (50, 24), w=4).line((40, 35), (52, 35), w=4); c.erase(False); c.line((34, 70), (34, 84), w=6).line((72, 70), (72, 84), w=6); c.cur((14, 86), (40, 86), (70, 86), (80, 86), (88, 86), (93, 82), (93, 76), w=7)
+
+
+@I("tasse")
+def _(c):
+    c.cur((16, 40), (17, 74), (30, 84), (45, 84), (60, 84), (73, 74), (74, 40), fill=True, close=True); c.ring(75, 55, 13, w=7); c.rect(12, 88, 66, 7, 3.5)
+    for x in (32, 46, 60): c.cur((x, 32), (x - 7, 25), (x + 7, 18), (x, 9), w=5.5)
+
+
+@I("golf")
+def _(c):
+    c.line((40, 12), (40, 78), w=7); c.poly((45, 14), (80, 27), (45, 40), r=5); c.ell(48, 82, 38, 11); c.erase(); c.ell(41, 80, 11, 4); c.erase(False); c.erase(); c.dot(74, 70, 15); c.erase(False); c.dot(74, 70, 11.5)
+
+
+@I("podium")
+def _(c):
+    c.poly((50, 12), (56, 20), (70, 24), (66, 40), (60, 42), (78, 74), (22, 74), (40, 42), (34, 40), (30, 24), (44, 20), r=5); c.rect(8, 82, 84, 11, 5); c.erase(); c.line((41, 44), (59, 44), w=4); c.erase(False)
+
+
+@I("chaise")
+def _(c):
+    c.line((28, 12), (28, 92), w=9).line((28, 54), (70, 54), w=14).line((70, 58), (70, 92), w=9); c.rect(24, 10, 12, 40, 6); c.dot(64, 30, 7.5).dot(86, 24, 7.5); c.line((71, 30), (71, 10), (93, 5), (93, 24), w=5)
+
+
+@I("cadenas")
+def _(c):
+    c.rect(18, 44, 64, 48, 12); c.cur((32, 46), (32, 30), (34, 12), (50, 12), (66, 12), (68, 30), (68, 46), w=9); c.erase(); c.dot(50, 62, 7.5).poly((50, 62), (54, 78), (46, 78), r=3); c.erase(False)
+
+
+@I("melon")
+def _(c):
+    c.cur((22, 66), (20, 30), (34, 16), (50, 16), (66, 16), (80, 30), (78, 66), fill=True, close=True); c.ell(50, 72, 45, 12); c.erase(); c.line((22, 58), (78, 58), w=5); c.erase(False)
+
+
+@I("casque")
+def _(c):
+    c.cur((16, 68), (14, 34), (30, 18), (50, 18), (70, 18), (86, 34), (84, 68), fill=True, close=True); c.rect(6, 72, 88, 13, 6.5); c.erase(); c.line((38, 26), (36, 62), w=4.5).line((62, 26), (64, 62), w=4.5); c.erase(False); c.rect(42, 10, 16, 20, 6)
+
+
+@I("dames")
+def _(c):
+    c.rect(8, 8, 84, 84, 10); c.erase()
+    for i in range(4):
+        for j in range(4):
+            if (i + j) % 2: c.rect(14 + 18 * i, 14 + 18 * j, 18, 18, 1)
+    c.erase(False); c.dot(59, 41, 7.5).dot(41, 23, 7.5); c.erase(); c.dot(50, 68, 15); c.erase(False); c.dot(50, 68, 11)
+
+
+@I("tampon")
+def _(c):
+    c.dot(50, 24, 15); c.poly((44, 32), (56, 32), (60, 56), (40, 56), r=5); c.rect(18, 56, 64, 17, 8); c.rect(14, 82, 72, 10, 5)
+
+
+@I("passeport")
+def _(c):
+    c.rect(18, 8, 64, 84, 11); c.erase(); c.ring(50, 42, 19, w=5); c.star(50, 42, 11, 5.5, lw=2); c.line((34, 76), (66, 76), w=5.5); c.erase(False)
+
+
 print(len(os.listdir(OUT)), "icones")
