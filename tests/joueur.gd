@@ -1934,7 +1934,7 @@ func p_plonger() -> void:
 			await pause(1.5)
 			continue
 		var at := main.swim.where(l[0])
-		main.player.teleport(at + Vector2(0.4, 0.4), Vector2(-1, -1))
+		main.player.teleport(at, Vector2(-1, -1))      # pile dessus : à côté, on pouvait sortir de la zone où l'on nage
 		if await wait(func(): return main.current != null and main.current.kind == "plonge", 4.0):
 			await act()
 			await pause(1.0)
