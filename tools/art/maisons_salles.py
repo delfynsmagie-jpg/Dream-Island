@@ -146,7 +146,7 @@ def r_salon():
     ronds = [[x, z, 0.30] for x, z in SALON["chapeaux"]] + [[-3.9, 0.9, 0.52], [3.9, 0.9, 0.55], [7.95, -3.3, 0.45]]
     return dict(salle=("nu", fixe), decor=deco, socle=socle_chapeau(), lustre=lustre_or(8, 0.9), **chapeaux_salon()), dict(
         dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[7.8, 0.47], porte=[0, 5.6], sortie=[0, 6.7], comptoir=[-6.3, 4.9, 38], etagere=[6.4, 4.9, -40], fixes=[["salle", False], ["decor", True]], tourne=[["lustre", 0, 4.9, -1.7, 0.015]],
-        humeur=dict(ciel="#FFE6C8", sol="#9A7258", bord="#FFCF9A", soleil="#FFE6C0", force=0.84, fond="#231A1E"), missions=SALON["missions"], chapeaux=SALON["chapeaux"], cercle=SALON["cercle"], ronds=ronds,
+        humeur=dict(ciel="#FFE6C8", sol="#9A7258", bord="#FFCF9A", soleil="#FFE6C0", force=0.84, fond="#231A1E"), expo=[["socle", x, 0, z, 20 * k] for k, (x, z) in enumerate(SALON["chapeaux"])] + [["chapeau_%d" % k, x, 1.06, z, 20 * k] for k, (x, z) in enumerate(SALON["chapeaux"])], missions=SALON["missions"], chapeaux=SALON["chapeaux"], cercle=SALON["cercle"], ronds=ronds,
         boites=[[0, -rz + 0.4, 1.55, 0.62], [-4.6, -rz + 0.3, 1.38, 0.40], [-7.4, -rz + 0.3, 0.78, 0.40], [4.7, -rz + 0.5, 0.85, 0.62], [-rx + 0.34, -3.0, 0.30, 0.36], [rx - 0.55, 1.4, 0.40, 0.45]] + [[s * x, 0.9, 0.48, 0.48] for s in (-1, 1) for x in (5.15, 2.65)],
         lumieres=[[0, 1.2, -6.5, "#FF9A4A", 1.6, 6.5], [0, 3.6, -1.7, "#FFDCA0", 1.0, 8.0], [-6.2, 2.7, 2.6, "#FFD9A0", 0.9, 6.0], [6.2, 2.7, 2.6, "#FFD9A0", 0.9, 6.0], [-5.6, 2.6, -5.2, "#FFD9A0", 0.7, 5.0], [5.6, 2.6, -5.2, "#FFD9A0", 0.7, 5.0]])
 
@@ -288,7 +288,7 @@ def r_studio():
     deco += pose(banquette(2.4, 1), T(rx - 0.5, 0, 3.6) @ Ry(-90)) + pose([Cy(0.20, 0.20, 0.07, 0, 0.62, 0, 1, None, 20), Cy(0.025, 0.025, 0.6, 0, 0.03, 0, 0, METAL, 9), Cy(0.20, 0.18, 0.04, 0, 0, 0, 0, METAL, 18)], T(-2.9, 0, 1.5))
     deco += [Cy(0.05, 0.05, 2 * rx - 0.5, 0, 0, 0, 0, NOIR_, 10, M=T(rx - 0.25, 4.55, -3.2) @ Rz(90))] + [m for x in (-4.2, -1.4, 1.4, 4.2) for m in (B(0.15, 0.15, 0.32, x, 4.34, -3.2, 0, NOIR_, 0.03), La([(0.09, 0), (0.15, 0.16), (0.13, 0.17), (0, 0.10)], 0, 0, 0, 0, H("#FFF3C8"), 16, M=T(x, 4.34, -3.32) @ Rx(-140), glow=1.0))]
     return dict(salle=("nu", fixe), decor=deco, **fonds()), dict(
-        dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[7.2, 0.42], porte=[0, 5.2], sortie=[0, 6.3], comptoir=[-5.5, 4.6, 38], fixes=[["salle", False], ["decor", True]], fond=[0, 0, zf + 0.06], scene=[0, zf + 1.75, 2.6, 1.05],
+        dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[7.2, 0.42], porte=[0, 5.2], sortie=[0, 6.3], comptoir=[-5.5, 4.6, 38], fixes=[["salle", False], ["decor", True]], expo=[["fond_plage", 0, 0, round(zf + 0.06, 3)]], fond=[0, 0, zf + 0.06], scene=[0, zf + 1.75, 2.6, 1.05],
         humeur=dict(ciel="#FFF4F0", sol="#C9AFA8", bord="#FFE3E8", soleil="#FFF8F0", force=1.02, fond="#2A2438"), boites=[[0, zf - 0.1, 3.9, 0.30], [-7.0, -5.1, 0.45, 1.3], [rx - 0.5, 3.6, 0.5, 1.3]], ronds=[[s * 4.7, -3.5, 0.34] for s in (-1, 1)] + [[s * 5.9, -1.2, 0.34] for s in (-1, 1)] + [[2.7, 1.5, 0.36], [-2.9, 1.5, 0.26]] + [[s * 6.9, 2.3, 0.35] for s in (-1, 1)],
         lumieres=[[-3.6, 3.0, -3.0, "#FFF3D8", 1.1, 7.0], [3.6, 3.0, -3.0, "#FFF3D8", 1.1, 7.0], [0, 3.4, 2.8, "#FFEFE0", 0.8, 7.0]])
 
@@ -333,4 +333,323 @@ def r_hall():
         lumieres=[[0, 3.9, -0.8, "#FFE3B0", 1.2, 9.0], [-4.4, 2.7, -5.2, "#FFD9A0", 0.9, 5.0], [4.6, 3.2, -4.6, "#FFD9A0", 0.9, 5.0], [0, 2.6, 3.6, "#FFE8C8", 0.7, 6.0]])
 
 
-SALLES = dict(chapeau_vole=r_salon, cafe_jeux=r_cafe, studio_photo=r_studio, hauts_forme=r_hall)
+# ------------------------------------------------------------------------------------------------ 5. la cuisine en folie
+TOM, CAR, CHA, FRO, POI = H("#E8503F"), H("#FF9A3D"), H("#E9D3B8"), H("#FFD35C"), H("#6FB6DE")
+
+
+def tomate(k=1.0): return pose([Sp(0.15, 0.13, 0.15, 0, 0.13, 0, 0, TOM, 16, 11)] + [Ex([(0, 0.02), (0.05, 0.10), (0, 0.13), (-0.05, 0.10)], 0.008, 0, 0, 0, 0, H("#4E9A5A"), 0.0, M=T(0, 0.255, 0) @ Ry(72 * i) @ Rx(78)) for i in range(5)] + [Cy(0.012, 0.010, 0.05, 0, 0.25, 0, 0, H("#4E9A5A"), 6)], S(k))
+def carotte(k=1.0): return pose([La([(0, 0), (0.030, 0.03), (0.075, 0.26), (0.082, 0.34), (0.05, 0.38), (0, 0.385)], 0, 0, 0, 0, CAR, 14, M=T(-0.19, 0.08, 0) @ Rz(-90))] + [Tu([(0.19, 0.08, 0), (0.28, 0.11, z), (0.36, 0.09, z * 2.2)], [0.016, 0.026, 0.006], 0, H("#5FAE5E"), 6, n=7) for z in (-0.03, 0.0, 0.03)], S(k))
+def champignon(k=1.0): return pose([La([(0, 0), (0.060, 0), (0.050, 0.10), (0.052, 0.16), (0, 0.16)], 0, 0, 0, 0, H("#FFF6E8"), 14), La([(0.05, 0.0), (0.155, 0.0), (0.165, 0.03), (0.12, 0.10), (0.05, 0.14), (0, 0.145)], 0, 0.13, 0, 0, H("#C98F6A"), 20)], S(k))
+def fromage(k=1.0): return pose([Ex([(0, 0), (0.40, 0.15), (0.40, -0.15)], 0.17, 0, 0, 0, 0, FRO, 0.012, M=T(-0.22, 0.09, 0) @ Rx(90)), *[Sp(0.030, 0.030, 0.012, x, y, 0.0, 0, FRO * 0.78, 9, 6) for x, y in ()], *[Cy(rr, rr, 0.006, x, 0.172, z, 0, FRO * 0.80, 12) for x, z, rr in ((0.02, 0.0, 0.035), (0.11, 0.06, 0.028), (0.12, -0.06, 0.022))]], S(k))
+def poisson(k=1.0): return pose([Sp(0.21, 0.065, 0.10, 0, 0.07, 0, 0, POI, 18, 10), Ex([(0, 0), (-0.14, 0.10), (-0.10, 0.0), (-0.14, -0.10)], 0.025, 0, 0, 0, 0, POI * 0.88, 0.004, M=T(-0.18, 0.07, 0) @ Rx(90)), Sp(0.10, 0.045, 0.085, 0.10, 0.072, 0, 0, POI * 1.08, 12, 8)] + [Sp(0.022, 0.016, 0.022, 0.125, 0.115, z, 0, WHITE, 8, 6) for z in (-0.045, 0.045)] + [Sp(0.012, 0.010, 0.012, 0.135, 0.126, z, 0, ENCRE, 7, 5) for z in (-0.045, 0.045)], S(k))
+INGR = dict(tomate=tomate, carotte=carotte, champignon=champignon, fromage=fromage, poisson=poisson)
+
+
+def tranches(c, forme="rond"):
+    """Le meme ingredient, coupe : un petit tas de tranches."""
+    ms = []; r = np.random.default_rng(3)
+    for i in range(7): x, z, y = (i % 4) * 0.085 - 0.13, (i // 4) * 0.10 - 0.05 + r.uniform(-0.01, 0.01), 0.012 * (i % 3); ms += [Cy(0.062, 0.062, 0.022, x, y, z, 0, c, 16), Cy(0.042, 0.042, 0.026, x, y, z, 0, np.clip(c * 1.16, 0, 1), 14)] if forme == "rond" else [B(0.075, 0.05, 0.055, x, y * 1.6, z, 0, c * r.uniform(0.92, 1.05), 0.010, M=Ry(r.uniform(-30, 30)))]
+    return ms
+
+
+def caisse(ing):
+    """Une caisse de marche, pleine."""
+    ms = [B(1.06, 0.07, 0.76, 0, 0, 0, 0, WOOD_D, 0.01)] + [B(1.10, 0.13, 0.045, 0, y, s * 0.37, 0, WOOD_L if k % 2 else WOOD, 0.008) for s in (-1, 1) for k, y in enumerate((0.03, 0.19, 0.35))] + [B(0.045, 0.13, 0.74, s * 0.535, y, 0, 0, WOOD_L if k % 2 else WOOD, 0.008) for s in (-1, 1) for k, y in enumerate((0.03, 0.19, 0.35))] + [B(0.07, 0.50, 0.07, sx * 0.50, 0, sz * 0.335, 0, WOOD_D, 0.01) for sx in (-1, 1) for sz in (-1, 1)] + [B(1.0, 0.30, 0.68, 0, 0.06, 0, 0, WOOD_D * 0.7, 0.0)]
+    r = np.random.default_rng(len(ing))
+    for j in range(3):
+        for i in range(3): ms += pose(INGR[ing](1.28), T(-0.32 + 0.32 * i + r.uniform(-0.03, 0.03), 0.35 + 0.05 * (1 - abs(j - 1)) + r.uniform(0, 0.03), -0.22 + 0.22 * j) @ Ry(r.uniform(0, 360)))
+    return ms
+
+
+def marmite():
+    N_ = H("#5A5468"); return [La([(0, 0), (0.30, 0), (0.40, 0.06), (0.445, 0.22), (0.43, 0.40), (0.46, 0.44), (0.455, 0.47), (0.41, 0.47), (0.39, 0.40), (0.40, 0.24), (0.34, 0.08), (0, 0.06)], 0, 0, 0, 0, N_, 34)] + [Tu([(s * 0.43, 0.34, -0.10), (s * 0.54, 0.35, 0), (s * 0.43, 0.34, 0.10)], 0.024, 0, METAL, 8, n=10) for s in (-1, 1)]
+
+
+def assiette():
+    return [La([(0, 0), (0.16, 0), (0.25, 0.035), (0.27, 0.05), (0.245, 0.055), (0.15, 0.022), (0, 0.022)], 0, 0, 0, 0, WHITE, 32), La([(0.245, 0.050), (0.262, 0.058), (0.245, 0.060)], 0, 0, 0, 0, OR, 32)]
+
+
+def r_cuisine():
+    rx, rz, h, dv = 9.6, 7.2, 4.5, 7.0; r = np.random.default_rng(14)
+    fixe = []; C0, C1 = ("#F3D8C6", "#EDBBA9"), ("#CBDCF0", "#A9C6E8")
+    fixe += sol(-rx, 0, -rz, 2.6, "damier", C0, 0.64, 4, ombre=0.26) + sol(0, rx, -rz, 2.6, "damier", C1, 0.64, 5, ombre=0.26) + sol(-rx, rx, 2.6, dv, "parquet", ("#C98F5E", "#BC8252", "#D69C6B"), 0.5, 3) + salle(rx, rz, h, dv, papier="#FFF3E4", raie="#FFF3E4", bas="#FFFFFF", corniche="#F2B84B", hbas=1.5, panneaux=False)
+    deco = []
+    for k in range(30): x = -rx + 0.32 + 0.64 * k; deco += [B(0.60, 0.015, 0.012, x, y, -rz + 0.022, 0, H("#D9CFC6"), 0.0) for y in (0.5, 1.0)]
+    rang = list(INGR); caisses = []; planches = []; feux = []
+    for s in (-1, 1):
+        Z = dict(zone=1, c=None) if s < 0 else dict(zone=0, c=BLEU_); F = lambda w, hh, d, x, y, z, rr=0.02, **k: B(w, hh, d, x, y, z, Z["zone"], Z["c"], rr, **k)
+        deco += [B(7.7, 0.42, 1.0, s * 5.5, 0, -rz + 0.62, 0, WOOD, 0.02), F(7.8, 0.06, 1.08, s * 5.5, 0.42, -rz + 0.62)]
+        for k, ing in enumerate(rang): x = s * (2.55 + 1.5 * k); deco += pose(caisse(ing), T(x, 0.48, -rz + 0.66)); caisses.append([round(x, 2), round(-rz + 1.72, 2), ing, 0 if s < 0 else 1])
+        # le plan de decoupe
+        deco += [B(3.6, 0.84, 1.00, s * 5.3, 0, -2.5, 0, H("#FFF8F0"), 0.04), F(3.66, 0.14, 1.06, s * 5.3, 0.0, -2.5), B(3.8, 0.08, 1.16, s * 5.3, 0.84, -2.5, 0, WOOD_L, 0.03)] + [F(0.80, 0.44, 0.03, s * 5.3 + dx, 0.26, -1.99, 0.02) for dx in (-1.2, -0.4, 0.4, 1.2)] + [Sp(0.03, 0.03, 0.025, s * 5.3 + dx, 0.62, -1.96, 0, OR, 8, 6) for dx in (-1.2, -0.4, 0.4, 1.2)]
+        for dx in (-0.95, 0.95): x = s * 5.3 + dx; deco += [B(0.84, 0.045, 0.56, x, 0.92, -2.5, 0, WOOD, 0.02), Cy(0.02, 0.02, 0.05, x + 0.33, 0.925, -2.5, 0, WOOD_D, 8)] + pose([Ex([(0, -0.035), (0.30, -0.045), (0.34, 0.0), (0.30, 0.035), (0, 0.035)], 0.012, 0, 0, 0, 0, METAL, 0.002), B(0.16, 0.045, 0.030, -0.09, -0.022, 0, 0, NOIR_, 0.008)], T(x + 0.18, 0.975, -2.22) @ Rx(90) @ Rz(14)); planches.append([round(x, 2), -1.42, round(x, 2), -2.5, 0 if s < 0 else 1])
+        # les fourneaux, contre le mur du cote
+        xf = s * (rx - 0.62); deco += [B(1.14, 0.84, 4.2, xf, 0, -2.5, 0, H("#4A4660"), 0.04), F(1.20, 0.07, 4.26, xf, 0.84, -2.5), F(1.18, 0.10, 4.24, xf, 0.0, -2.5)] + [B(0.03, 0.46, 0.92, xf - s * 0.58, 0.22, -2.5 + dz, 0, H("#FFB04A"), 0.02, glow=0.85) for dz in (-1.0, 1.0)] + [B(0.05, 0.05, 0.92, xf - s * 0.62, 0.72, -2.5 + dz, 0, OR, 0.015) for dz in (-1.0, 1.0)]
+        for dz in (-1.0, 1.0): deco += [La([(0.0, 0), (0.40, 0), (0.42, 0.02), (0.0, 0.03)], xf, 0.91, -2.5 + dz, 0, H("#FF8A4A"), 24, glow=0.9)]; feux.append([round(xf - s * 1.15, 2), round(-2.5 + dz, 2), round(xf, 2), round(-2.5 + dz, 2), 0 if s < 0 else 1])
+        deco += [Ex([(-2.1, 0), (2.1, 0), (1.5, 0.75), (-1.5, 0.75)], 1.0, 0, 0, 0, Z["zone"], Z["c"], 0.02, M=T(xf, 3.0, -2.5) @ Ry(90)), B(0.60, 0.9, 1.0, xf, 3.7, -2.5, 0, H("#DCD6E4"), 0.04), B(1.06, 0.08, 4.3, xf, 2.95, -2.5, 0, OR, 0.02)]
+        # la poubelle, les casseroles pendues, le blason
+        deco += [La([(0, 0), (0.28, 0), (0.33, 0.62), (0.36, 0.64), (0.36, 0.70), (0.30, 0.70), (0.27, 0.10), (0, 0.10)], s * (rx - 0.75), 0, 0.95, 0, H("#8C96B4"), 24), La([(0.335, 0.50), (0.35, 0.53), (0.345, 0.57)], s * (rx - 0.75), 0, 0.95, Z["zone"], Z["c"], 24)]
+        deco += [Cy(0.02, 0.02, 3.2, 0, 0, 0, 0, OR, 7, M=T(s * 5.3 + 1.6, 3.15, -rz + 0.20) @ Rz(90))]
+        for k in range(6): x = s * 5.3 - 1.35 + 0.54 * k; rr = 0.16 + 0.03 * (k % 3); deco += [Cy(0.012, 0.012, 0.30, x, 2.86, -rz + 0.20, 0, METAL, 5), La([(0, 0), (rr, 0), (rr + 0.01, 0.03), (rr, 0.12), (rr - 0.02, 0.12), (rr - 0.03, 0.02), (0, 0.02)], 0, 0, 0, 0, [H("#D98A5A"), METAL, H("#E3A46E")][k % 3], 22, M=T(x, 2.72 - rr, -rz + 0.12) @ Rx(90))]
+        deco += pose(toque(1.5), T(s * 5.3, 3.35, -rz + 0.16) @ S(1, 1, 0.35)) + applique(s * 2.1, 2.6, -rz + 0.03, 0) + applique(s * 8.6, 2.6, -rz + 0.03, 0)
+    # le passe : au milieu, une fenetre ou l'on a faim
+    deco += [B(2.4, 1.02, 0.95, 0, 0, -3.55, 0, H("#A8603F"), 0.03), B(2.6, 0.08, 1.12, 0, 1.02, -3.55, 0, WOOD_L, 0.03), B(0.10, 2.7, 0.10, -1.2, 0, -3.95, 0, WOOD_D, 0.02), B(0.10, 2.7, 0.10, 1.2, 0, -3.95, 0, WOOD_D, 0.02)] + [B(0.36, 0.05, 1.5, -1.26 + 0.36 * (k + 0.5) , 0, 0, 1 if k % 2 else 0, None if k % 2 else WHITE, 0.01, M=T(0, 2.72, -3.55) @ Rx(18)) for k in range(7)]
+    deco += pose([La([(0, 0), (0.13, 0), (0.135, 0.02), (0.11, 0.05), (0.08, 0.10), (0.02, 0.125), (0, 0.125)], 0, 0, 0, 0, OR, 22), Sp(0.02, 0.02, 0.02, 0, 0.14, 0, 0, OR, 8, 6)], T(0, 1.10, -3.30)) + [St(0.24, 0, 2.38, -3.92, 0, OR, 0.04, glow=0.6)]
+    deco += [B(0.34, 0.50, 4.6, 0, 0, -0.55, 0, WOOD, 0.03), B(0.22, 0.04, 4.4, 0, 0.49, -0.55, 0, H("#6B4A34"), 0.0)] + [Sp(0.15, 0.13, 0.15, 0, 0.58, -2.6 + 0.37 * k, 0, mixc(H("#5FAE5E"), H("#9BD87C"), np.array([r.uniform()]))[0], 10, 7) for k in range(12)] + [Sp(0.07, 0.06, 0.07, r.uniform(-0.05, 0.05), 0.68, -2.45 + 0.74 * k, 0, TOM, 9, 7) for k in range(6)]
+    for s in (-1, 1): deco += fenetre(s * (rx - 0.03), 1.75, 4.2, -90 * s, 1.4, 1.6) + plante(s * 8.9, 2.5, 1.2, "#F2B84B")
+    deco += guirlande((-rx + 0.1, 4.25, -rz + 0.5), (rx - 0.1, 4.25, -rz + 0.5), 0.45, 26)
+    faim = [[x, 0.52, z, 0] for x, z in ((-0.72, -4.75), (0.0, -4.95), (0.72, -4.75))]
+    deco += [B(2.4, 0.50, 0.9, 0, 0, -4.85, 0, WOOD_D, 0.02)]
+    return dict(salle=("nu", fixe), decor=deco, marmite=marmite(), assiette=assiette(), soupe=[La([(0, 0), (0.395, 0), (0.395, 0.02), (0.30, 0.03), (0, 0.035)], 0, 0, 0, 1, None, 30)], charbon=[Sp(0.16, 0.10, 0.15, 0, 0.09, 0, 0, H("#2E2A32"), 10, 7), Sp(0.09, 0.07, 0.09, 0.10, 0.12, 0.05, 0, H("#3E3842"), 9, 6)],
+                **{k: f(1.0) for k, f in INGR.items()}, **{"coupe_" + k: tranches(c, f) for k, c, f in (("tomate", TOM, "rond"), ("carotte", CAR, "rond"), ("champignon", H("#F0DFC8"), "rond"), ("fromage", FRO, "de"), ("poisson", H("#F5A58E"), "de"))}), dict(
+        dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[7.8, 0.47], porte=[0, 5.3], sortie=[0, 6.3], comptoir=[-6.0, 4.9, 38], etagere=[6.1, 4.9, -40], fixes=[["salle", False], ["decor", True]], public=faim,
+        expo=[["marmite", f[2], 0.93, f[3], 0] for f in feux], caisses=caisses, planches=planches, feux=feux, passe=[[-1.85, -3.35, 0], [1.85, -3.35, 1]], poubelles=[[-(rx - 1.60), 0.95, 0], [rx - 1.60, 0.95, 1]],
+        humeur=dict(ciel="#FFF6EA", sol="#D2B8A8", bord="#FFE6C8", soleil="#FFF8EC", force=1.00, fond="#33283A"), boites=[[s * 5.5, -rz + 0.62, 3.95, 0.58] for s in (-1, 1)] + [[s * 5.3, -2.5, 1.9, 0.58] for s in (-1, 1)] + [[s * (rx - 0.62), -2.5, 0.64, 2.15] for s in (-1, 1)] + [[0, -3.9, 1.32, 1.0], [0, -0.55, 0.22, 2.35], [0, -6.2, 1.6, 1.3]], ronds=[[s * (rx - 0.75), 0.95, 0.36] for s in (-1, 1)] + [[s * 8.9, 2.5, 0.33] for s in (-1, 1)],
+        lumieres=[[-5.3, 3.3, -3.4, "#FFF0DC", 1.0, 8.0], [5.3, 3.3, -3.4, "#FFF0DC", 1.0, 8.0], [-8.4, 1.2, -2.5, "#FF9A4A", 1.0, 3.6], [8.4, 1.2, -2.5, "#FF9A4A", 1.0, 3.6], [0, 2.3, -3.4, "#FFE08A", 1.0, 4.5], [0, 3.0, 4.2, "#FFE8C8", 0.7, 7.0]])
+
+
+# ------------------------------------------------------------------------------------------------ 11. la chambre close
+DALLE = 1.02; DN = 5; DZ = -1.55                                             # les dalles : cinq par cinq, autour de (0, DZ)
+
+
+def hibou(c="#A8744A"):
+    return [Sp(0.15, 0.19, 0.13, 0, 0.19, 0, 0, H(c), 16, 11), Sp(0.10, 0.12, 0.05, 0, 0.16, 0.095, 0, H("#F2DDB8"), 12, 8)] + [Sp(0.055, 0.055, 0.03, s * 0.06, 0.28, 0.105, 0, WHITE, 12, 8) for s in (-1, 1)] + [Sp(0.026, 0.026, 0.02, s * 0.06, 0.28, 0.130, 0, ENCRE, 9, 6) for s in (-1, 1)] + [Cy(0.018, 0.002, 0.05, 0, 0, 0, 0, OR, 7, M=T(0, 0.245, 0.125) @ Rx(100))] + [Cy(0.045, 0.004, 0.09, s * 0.095, 0.345, 0, 0, H(c), 7) for s in (-1, 1)] + [Sp(0.05, 0.13, 0.09, s * 0.145, 0.17, -0.01, 0, H(c) * 0.86, 10, 8) for s in (-1, 1)] + [Sp(0.03, 0.02, 0.04, s * 0.05, 0.01, 0.07, 0, OR, 7, 5) for s in (-1, 1)]
+
+
+def crane_(): return [Sp(0.13, 0.12, 0.13, 0, 0.17, 0, 0, CREME_, 16, 11), B(0.13, 0.08, 0.10, 0, 0.03, 0.045, 0, CREME_, 0.02)] + [Sp(0.035, 0.040, 0.02, s * 0.05, 0.16, 0.115, 0, ENCRE, 10, 7) for s in (-1, 1)] + [B(0.006, 0.05, 0.01, x, 0.035, 0.097, 0, ENCRE, 0.0) for x in (-0.03, 0.0, 0.03)]
+def potion(c="#7FE0B0"): return [La([(0, 0), (0.10, 0), (0.125, 0.04), (0.125, 0.10), (0.06, 0.19), (0.04, 0.22), (0.04, 0.30), (0.05, 0.32), (0, 0.32)], 0, 0, 0, 0, H(c), 18, glow=0.45), Cy(0.036, 0.036, 0.06, 0, 0.31, 0, 0, WOOD_L, 10)]
+def globe_(): return [La([(0, 0), (0.12, 0), (0.12, 0.02), (0.03, 0.05), (0.02, 0.10), (0, 0.10)], 0, 0, 0, 0, WOOD_D, 18), Sp(0.15, 0.15, 0.15, 0, 0.26, 0, 0, H("#5FA9E0"), 20, 13), Sp(0.10, 0.07, 0.03, -0.03, 0.30, 0.125, 0, H("#7CC76C"), 12, 7), Sp(0.06, 0.08, 0.03, 0.08, 0.20, 0.118, 0, H("#7CC76C"), 12, 7), Tu([(0, 0.08, 0), (0.17, 0.20, 0), (0.15, 0.36, 0), (0.0, 0.43, 0)], 0.012, 0, OR, 6, n=14)]
+
+
+def porte_close():
+    """La grande porte : quatre pierres s'y allument, une par mecanisme (voir « gemme »)."""
+    ms = [B(0.42, 3.0, 0.50, s * 1.30, 0, 0, 0, H("#7A6FA8"), 0.05, 2) for s in (-1, 1)] + [Ex([(-1.52, 0), (1.52, 0), (1.52, 0.30), (0.9, 0.62), (0, 0.80), (-0.9, 0.62), (-1.52, 0.30)], 0.50, 0, 3.0, 0, 0, H("#8C80BC"), 0.03)] + [B(0.60, 0.26, 0.64, s * 1.30, 0, 0, 0, H("#6A5F98"), 0.04) for s in (-1, 1)]
+    return ms + [Tu([(cos(a) * 0.19 + x, y + sin(a) * 0.19, 0.27) for a in np.linspace(0, 2 * PI, 21)], 0.032, 0, OR, 7, n=21) for x, y in GEMMES]
+
+
+GEMMES = [(-0.62, 3.36), (-0.22, 3.46), (0.22, 3.46), (0.62, 3.36)]
+
+
+def battant():
+    """Un battant de la porte, charniere a gauche."""
+    ms = [B(1.08, 2.98, 0.12, 0.54, 0, 0, 0, H("#6B4630"), 0.02)] + [B(0.20, 2.9, 0.03, 0.14 + 0.265 * k, 0.04, 0.065, 0, H("#7F563C") * (0.94 + 0.05 * (k % 2)), 0.01) for k in range(4)] + [B(1.08, 0.12, 0.06, 0.54, y, 0.07, 0, H("#4A4660"), 0.015) for y in (0.42, 2.30)] + [Sp(0.03, 0.03, 0.02, x, y + 0.06, 0.105, 0, OR, 8, 6) for x in (0.12, 0.40, 0.68, 0.96) for y in (0.42, 2.30)]
+    return ms + [Tu([(0.90 + cos(a) * 0.10, 1.40 + sin(a) * 0.10, 0.12) for a in np.linspace(0, 2 * PI, 17)], 0.022, 0, OR, 7, n=17)]
+
+
+def r_mystere():
+    rx, rz, h, dv = 8.0, 7.0, 4.9, 6.8; r = np.random.default_rng(23)
+    fixe = sol(-rx, rx, -rz, dv, "dalles", ("#5E5684", "#665E8E", "#575080"), 0.80, 7, ombre=0.42) + salle(rx, rz, h, dv, papier="#3E3670", raie="#443C79", bas="#5A4632", corniche="#E9A23C", hbas=1.1)
+    cote = DN * DALLE / 2; fixe += [_vers_haut(quads([(((-cote - 0.20, 0.008, DZ + cote + 0.20), (cote + 0.20, 0.008, DZ + cote + 0.20), (cote + 0.20, 0.008, DZ - cote - 0.20), (-cote - 0.20, 0.008, DZ - cote - 0.20)), H("#E9A23C"), 1.0), (((-cote - 0.10, 0.011, DZ + cote + 0.10), (cote + 0.10, 0.011, DZ + cote + 0.10), (cote + 0.10, 0.011, DZ - cote - 0.10), (-cote - 0.10, 0.011, DZ - cote - 0.10)), H("#2A2450"), 1.0)]))]
+    deco = pose(porte_close(), T(0, 0, -rz + 0.30)) + [B(2.3, 3.0, 0.05, 0, 0, -rz + 0.06, 0, H("#FFE9B0"), 0.0, glow=1.0)]
+    # a gauche : le coffre au code, sous l'etagere des choses a compter
+    deco += [B(2.6, 0.80, 0.62, -4.9, 0, -rz + 0.40, 0, WOOD_D, 0.03), B(2.7, 0.07, 0.70, -4.9, 0.80, -rz + 0.40, 0, WOOD, 0.02)] + [B(0.76, 0.52, 0.03, -4.9 + dx, 0.16, -rz + 0.72, 0, WOOD, 0.015) for dx in (-0.84, 0, 0.84)]
+    for y in (1.95, 2.60, 3.25): deco += [B(3.2, 0.06, 0.40, -4.9, y, -rz + 0.24, 0, WOOD, 0.015)] + [Ex([(0, 0), (0.28, 0), (0, -0.26)], 0.05, 0, 0, 0, 0, OR, 0.004, M=T(-4.9 + dx, y, -rz + 0.06) @ Ry(-90)) for dx in (-1.3, 1.3)]
+    # a droite : les leviers
+    deco += [B(3.2, 1.9, 0.16, 4.9, 0.95, -rz + 0.12, 0, H("#4A4660"), 0.04), B(3.34, 0.10, 0.22, 4.9, 0.90, -rz + 0.12, 0, OR, 0.02), B(3.34, 0.10, 0.22, 4.9, 2.82, -rz + 0.12, 0, OR, 0.02)] + [B(0.16, 0.86, 0.05, 4.9 + dx, 1.36, -rz + 0.21, 0, NOIR_, 0.02) for dx in (-1.14, -0.38, 0.38, 1.14)] + [Cy(0.16, 0.16, 0.05, 0, 0, 0, 0, H("#6B6390"), 18, M=T(x, y, -rz + 0.16) @ Rx(90)) for x, y in ((3.55, 2.55), (6.25, 2.55), (6.25, 1.2), (3.55, 1.2))]
+    # le mur de gauche : cinq bougies sous un vitrail
+    deco += [B(0.62, 0.86, 3.9, -rx + 0.42, 0, -2.0, 0, H("#6A5F98"), 0.04, 2), B(0.74, 0.08, 4.04, -rx + 0.42, 0.86, -2.0, 0, H("#8C80BC"), 0.02)] + [Ex(arch_poly(0.66, 1.55), 0.08, 0, 0, 0, 0, H("#8C80BC"), 0.0, M=T(-rx + 0.04, 1.65, -3.56 + 0.78 * k) @ Ry(90)) for k in range(5)]
+    # le bric-a-brac du professeur
+    deco += pose(biblio(2.2, 2.9, 6, 5, H("#4E3A34")), T(rx - 0.30, 0, -3.2) @ Ry(-90)) + pose(biblio(1.6, 2.9, 6, 8, H("#4E3A34")), T(rx - 0.30, 0, -0.9) @ Ry(-90)) + pose(horloge(), T(rx - 0.34, 0, 1.0) @ Ry(-90))
+    deco += pose([B(1.5, 0.07, 0.76, 0, 0.74, 0, 0, WOOD, 0.02)] + [B(0.08, 0.74, 0.08, sx * 0.66, 0, sz * 0.30, 0, WOOD_D, 0.01) for sx in (-1, 1) for sz in (-1, 1)] + pose(potion("#FF9EC8"), T(-0.5, 0.81, 0.0)) + pose(potion("#9EEAFF"), T(-0.25, 0.81, -0.12) @ S(0.8)) + pose(crane_(), T(0.48, 0.81, -0.05) @ Ry(-20)) + [B(0.42, 0.02, 0.30, 0.10, 0.81, 0.10, 0, CREME_, 0.0, M=Ry(12)), B(0.34, 0.06, 0.24, 0.14, 0.81, -0.20, 0, ROUGE_, 0.01)], T(-rx + 1.3, 0, 2.4) @ Ry(62)) + pose(chaise(3, H("#4E3A34")), T(-rx + 2.2, 0, 2.7) @ Ry(-120))
+    for s in (-1, 1): deco += applique(s * 2.35, 2.6, -rz + 0.03, 0, "#FFC96A") + applique(s * (rx - 0.02), 2.8, 3.4, -90 * s, "#FFC96A") + [point for point in pose(point_question(0.9, OR, 0.5), T(s * 2.6, 3.35, -rz + 0.10))]
+    deco += [Sp(0.05, 0.05, 0.02, x, y, -rz + 0.06, 0, H("#FFE08A"), 7, 5, glow=1.0) for x, y in zip(r.uniform(-7.6, 7.6, 26), r.uniform(3.9, 4.6, 26))]
+    engren = lambda R, n, c: [Cy(R * 0.80, R * 0.80, 0.07, 0, 0, 0, 0, c, 26, M=Rx(90)), Cy(R * 0.22, R * 0.22, 0.11, 0, 0, 0, 0, NOIR_, 14, M=T(0, 0, -0.02) @ Rx(90))] + [B(R * 0.24, R * 0.26, 0.07, 0, R * 0.74, 0.035, 0, c, 0.01, M=None).transform(Rz(np.degrees(a))) for a in ROND(n)]
+    for x, y, R, c in ((-7.0, 3.3, 0.55, OR), (-6.25, 2.75, 0.34, H("#C98F5E")), (7.1, 3.6, 0.50, H("#C98F5E")), (6.45, 4.15, 0.34, OR)): deco += pose(engren(R, 10, c), T(x, y, -rz + 0.04))
+    # les pieces du jeu
+    dalle = [B(DALLE - 0.06, 0.05, DALLE - 0.06, 0, 0, 0, 1, None, 0.02)]; rune = [St(0.26, 0, 0, 0, 2, None, 0.012, M=T(0, 0.052, 0) @ Rx(-90), glow=0.9)]
+    levier = [Sp(0.10, 0.10, 0.07, 0, 0, 0, 0, H("#8C96B4"), 14, 9), Tu([(0, 0, 0.02), (0, 0.16, 0.26), (0, 0.36, 0.34)], 0.030, 0, METAL, 8, n=9), Sp(0.085, 0.085, 0.085, 0, 0.42, 0.36, 1, None, 14, 10)]
+    coffre = [B(1.10, 0.52, 0.62, 0, 0, 0, 0, H("#5A4FA0"), 0.04, 2), B(1.14, 0.06, 0.66, 0, 0.50, 0, 0, OR, 0.02)] + [B(0.10, 0.54, 0.66, x, 0, 0, 0, OR, 0.02) for x in (-0.50, 0.50)] + [B(0.20, 0.26, 0.04, -0.24 + 0.24 * k, 0.15, 0.32, 0, CREME_, 0.02) for k in range(3)]
+    couv = [Ex([(cos(t) * 0.33, sin(t) * 0.30) for t in np.linspace(0, PI, 15)], 1.10, 0, 0, 0, 0, H("#6A5FB4"), 0.02, M=T(0, 0, 0.33) @ Ry(90))] + [Ex([(cos(t) * 0.35, sin(t) * 0.32) for t in np.linspace(0, PI, 15)], 0.10, x, 0, 0.33, 0, OR, 0.01, M=Ry(90)) for x in (-0.50, 0.50)]
+    bougie = [La([(0, 0), (0.13, 0), (0.14, 0.02), (0.05, 0.05), (0.04, 0.09), (0.09, 0.12), (0, 0.12)], 0, 0, 0, 0, OR, 18), Cy(0.062, 0.056, 0.34, 0, 0.11, 0, 0, CREME_, 14)]; flamme = [La([(0, 0), (0.05, 0.04), (0.055, 0.09), (0.025, 0.17), (0, 0.24)], 0, 0.46, 0, 1, None, 12, glow=1.0), Sp(0.022, 0.05, 0.022, 0, 0.53, 0, 0, WHITE, 8, 6, glow=1.0)]
+    vitrail = [Ex(arch_poly(0.56, 1.45), 0.03, 0, 0.05, 0, 1, None, 0.0, glow=0.75)] + [B(0.025, 1.40, 0.02, 0, 0.06, 0.025, 0, NOIR_, 0.0), B(0.54, 0.025, 0.02, 0, 0.55, 0.025, 0, NOIR_, 0.0), B(0.54, 0.025, 0.02, 0, 1.0, 0.025, 0, NOIR_, 0.0)]
+    gemme = [Sp(0.155, 0.155, 0.10, 0, 0, 0, 1, None, 8, 5, glow=1.0)]
+    return dict(salle=("nu", fixe), decor=deco, battant=battant(), dalle=("nu", dalle), rune=("nu", rune), levier=levier, coffre=coffre, couvercle=couv, bougie=bougie, flamme=("nu", flamme), vitrail=("nu", vitrail), gemme=("nu", gemme), hibou=hibou(), crane=crane_(), potion=potion(), globe=globe_(), tresor=[Sp(0.40, 0.14, 0.20, 0, 0.10, 0, 0, OR, 18, 9, glow=0.5)] + [St(0.10, x, 0.26, z, 0, [OR, H("#FF9EC8"), H("#9EEAFF")][k % 3], 0.03, glow=0.8) for k, (x, z) in enumerate(((-0.24, 0.02), (0.02, 0.05), (0.26, 0.0)))]), dict(
+        dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[7.6, 0.47], porte=[0, 5.1], sortie=[0, 6.1], comptoir=[-5.4, 4.7, 38], etagere=[5.6, 4.7, -40], fixes=[["salle", False], ["decor", True]], close=[0, -rz + 0.30], gemmes=[[x, y, -rz + 0.60] for x, y in GEMMES],
+        dalles=[DALLE, DN, DZ], coffre=[-4.9, 0.87, -rz + 0.42, -4.9, -rz + 1.45], etageres=[[-4.9, y + 0.06, -rz + 0.26] for y in (1.95, 2.60, 3.25)], leviers=[[round(4.9 + dx, 2), 1.50, -rz + 0.22] for dx in (-1.14, -0.38, 0.38, 1.14)], levier_la=[4.9, -rz + 1.15], bougies=[[-rx + 0.42, 0.94, round(-3.56 + 0.78 * k, 2)] for k in range(5)], bougie_la=[-rx + 1.35, -2.0], vitraux=[[-rx + 0.13, 1.68, round(-3.56 + 0.78 * k, 2)] for k in range(5)],
+        expo=[["battant", -1.08, 0, -rz + 0.38, 0], ["coffre", -4.9, 0.87, -rz + 0.42, 0], ["couvercle", -4.9, 1.43, -rz + 0.09, 0], ["hibou", -6.0, 2.01, -rz + 0.26, 10], ["hibou", -5.3, 2.66, -rz + 0.26, -8], ["hibou", -4.0, 2.01, -rz + 0.26, 0], ["globe", -4.6, 2.66, -rz + 0.26, 0], ["potion", -5.0, 2.01, -rz + 0.26, 0], ["potion", -3.8, 3.31, -rz + 0.26, 0], ["crane", -5.8, 3.31, -rz + 0.26, 12], ["crane", -4.4, 3.31, -rz + 0.26, -10]]
+            + [["levier", round(4.9 + dx, 2), 1.50, -rz + 0.22, 0, c] for dx, c in ((-1.14, "#F0705E"), (-0.38, "#FFD35C"), (0.38, "#7CD69A"), (1.14, "#6FC7F0"))] + [["bougie", -rx + 0.42, 0.94, round(-3.56 + 0.78 * k, 2), 90] for k in range(5)] + [["vitrail", -rx + 0.13, 1.68, round(-3.56 + 0.78 * k, 2), 90, c] for k, c in enumerate(("#F0705E", "#6FC7F0", "#FFD35C", "#B69CF5", "#7CD69A"))] + [["dalle", round((i - 2) * DALLE, 2), 0, round(DZ + (j - 2) * DALLE, 2), 0, "#6E62A8" if (i + j) % 2 else "#857AC2"] for i in range(DN) for j in range(DN)],
+        humeur=dict(ciel="#B8A8F0", sol="#6A5480", bord="#FFC88A", soleil="#F0D8FF", force=0.72, fond="#15112E"), boites=[[0, -rz + 0.28, 1.65, 0.36], [-4.9, -rz + 0.40, 1.42, 0.42], [-rx + 0.42, -2.0, 0.42, 2.08], [rx - 0.35, -2.2, 0.34, 2.2], [rx - 0.34, 1.0, 0.30, 0.36]], ronds=[[-rx + 1.3, 2.4, 0.72], [-rx + 2.2, 2.7, 0.28]],
+        lumieres=[[0, 2.9, -5.9, "#FFC96A", 1.3, 6.0], [-4.9, 2.4, -5.4, "#FFD9A0", 1.1, 5.0], [4.9, 2.4, -5.4, "#FFD9A0", 1.1, 5.0], [-6.9, 2.0, -2.0, "#D9B8FF", 1.1, 5.0], [0, 3.6, -1.4, "#C9B8FF", 1.0, 8.0], [0, 2.8, 4.2, "#FFD9A0", 0.9, 6.5]])
+
+
+# ------------------------------------------------------------------------------------------------ 3. le podium de mode
+def miroir_loge():
+    """Un miroir de loge, entoure d'ampoules, et sa coiffeuse."""
+    ms = [B(1.3, 0.78, 0.50, 0, 0, 0, 0, WHITE, 0.04, 2), B(1.38, 0.06, 0.58, 0, 0.78, 0, 1, None, 0.02), B(1.16, 1.20, 0.08, 0, 0.92, -0.18, 0, OR, 0.04, 2), B(0.94, 0.98, 0.02, 0, 1.03, -0.13, 0, H("#CFE9FA"), 0.01, glow=0.45)] + [B(0.52, 0.26, 0.02, s * 0.30, 0.42, 0.255, 0, H("#FFE6EF"), 0.01) for s in (-1, 1)] + [Sp(0.022, 0.022, 0.02, s * 0.30, 0.55, 0.275, 0, OR, 8, 6) for s in (-1, 1)]
+    P = [(x, 0.985) for x in np.linspace(-0.52, 0.52, 5)] + [(x, 2.05) for x in np.linspace(-0.52, 0.52, 5)] + [(s * 0.52, y) for s in (-1, 1) for y in (1.25, 1.52, 1.79)]
+    return ms + [Sp(0.045, 0.045, 0.04, x, y, -0.12, 0, H("#FFF3C8"), 10, 7, glow=1.0) for x, y in P] + [Cy(0.035, 0.030, 0.12, -0.44, 0.84, 0.05, 1, None, 10), Cy(0.045, 0.045, 0.06, -0.30, 0.84, 0.10, 3, None, 12), Sp(0.06, 0.05, 0.06, 0.42, 0.90, 0.06, 0, H("#FFC9DC"), 12, 8)]
+
+
+def portant(graine=1):
+    """Un portant a roulettes, plein de vetements."""
+    r = np.random.default_rng(graine); ms = [Cy(0.022, 0.022, 1.62, s * 0.92, 0.06, 0, 0, OR, 8) for s in (-1, 1)] + [Cy(0.022, 0.022, 1.88, 0, 0, 0, 0, OR, 8, M=T(0.94, 1.66, 0) @ Rz(90)), Cy(0.018, 0.018, 1.84, 0, 0, 0, 0, OR, 7, M=T(0.92, 0.16, 0) @ Rz(90))] + [B(0.07, 0.04, 0.56, s * 0.92, 0.07, 0, 0, OR, 0.01) for s in (-1, 1)] + [Sp(0.045, 0.045, 0.045, s * 0.92, 0.045, sz * 0.24, 0, NOIR_, 9, 7) for s in (-1, 1) for sz in (-1, 1)]
+    for k in range(11):
+        x = -0.78 + 0.155 * k; c = [H("#F0705E"), H("#FFD35C"), H("#5FA9E0"), H("#8F7EE6"), H("#7CC7A0"), H("#FF9EC8"), WHITE][int(r.integers(7))]; L = r.uniform(0.55, 1.15); ms += [Tu([(x, 1.70, 0), (x, 1.62, 0)], 0.008, 0, METAL, 5, n=2), Ex([(-0.07, 0), (0.07, 0), (0.24, -0.10), (0.20 + 0.10 * (L > 0.9), -L), (-0.20 - 0.10 * (L > 0.9), -L), (-0.24, -0.10)], 0.075, 0, 0, 0, 0, c, 0.016, M=T(x, 1.62, 0) @ Ry(90 + r.uniform(-6, 6)))]
+    return ms
+
+
+def r_podium():
+    rx, rz, h, dv = 8.6, 8.2, 5.2, 7.2
+    fixe = sol(-rx, rx, -rz, dv, "parquet", ("#8C6E9A", "#84668F", "#9678A6"), 0.5, 3) + salle(rx, rz, h, dv, papier="#F7D3E0", raie="#F3C7D7", bas="#8C4F7A", corniche="#F2B84B", hbas=0.9)
+    zb = -rz + 1.5                                                           # le rideau du fond, la ou l'on apparait
+    podium = [B(6.4, 0.40, 2.6, 0, 0, -rz + 1.7, 0, WHITE, 0.05, 2), B(2.3, 0.40, 7.2, 0, 0, -rz + 6.2, 0, WHITE, 0.05, 2), La([(0, 0), (1.72, 0), (1.76, 0.05), (1.76, 0.36), (1.70, 0.40), (0, 0.40)], 0, 0, -rz + 10.0, 0, WHITE, 48)]
+    podium += [_vers_haut(quads([(((-0.92, 0.408, -rz + 9.8), (0.92, 0.408, -rz + 9.8), (0.92, 0.408, -rz + 1.2), (-0.92, 0.408, -rz + 1.2)), H("#E85A96"), 1.0)])), disque(1.45, 0.412, "#E85A96", 0, -rz + 10.0), disque(1.15, 0.415, "#FFF4F6", 0, -rz + 10.0)] + [St(0.72, 0, 0, 0, 0, OR, 0.010, M=T(0, 0.416, -rz + 10.0) @ Rx(-90))]
+    podium += [Sp(0.055, 0.055, 0.055, s * 1.06, 0.43, -rz + 3.2 + 0.44 * k, 0, H("#FFF3C8"), 9, 7, glow=1.0) for s in (-1, 1) for k in range(13)] + [Sp(0.055, 0.055, 0.055, sin(a) * 1.62, 0.43, -rz + 10.0 + cos(a) * 1.62, 0, H("#FFF3C8"), 9, 7, glow=1.0) for a in np.linspace(-2.3, 2.3, 15)]
+    deco = [B(6.9, 0.20, 0.34, 0, 4.20, zb - 0.95, 0, OR, 0.05, 2)] + [m for k in range(9) for m in [Tu([(-3.0 + 0.75 * k - 0.38, 4.22, zb - 0.86), (-3.0 + 0.75 * k, 3.66, zb - 0.76), (-3.0 + 0.75 * k + 0.38, 4.22, zb - 0.86)], [0.10, 0.22, 0.10], 1, None, 8, n=10)]]
+    deco += rideau(-2.25, 0.40, 4.1, zb - 1.0, 2.0, 0, 1, None, -1, 12) + rideau(2.25, 0.40, 4.1, zb - 1.0, 2.0, 0, 1, None, 1, 12) + [B(6.6, 4.0, 0.06, 0, 0.3, -rz + 0.10, 0, H("#8C2F5E"), 0.0)] + [B(0.10, 3.9, 0.05, -3.1 + 0.39 * k, 0.3, -rz + 0.15, 0, H("#A33C6E"), 0.02) for k in range(17)]
+    deco += [St(0.55, 0, 3.0, -rz + 0.24, 0, OR, 0.06, glow=0.6)] + [St(0.24, s * 0.95, 2.7, -rz + 0.24, 0, OR, 0.05, glow=0.6) for s in (-1, 1)]
+    places = []
+    for s in (-1, 1):
+        g, pl = gradin(-3.4, 2.9, 0, 3, 3); M = T(s * 3.55, 0, -1.4) @ Ry(-90 * s); deco += pose(g, M)
+        for p in pl: q = M @ np.array([*p, 1.0]); places.append([round(float(q[0]), 2), round(float(q[1]), 2), round(float(q[2]), 2), -90 * s])
+        deco += pose(miroir_loge(), T(s * 5.0, 0, -rz + 0.50)) + pose(miroir_loge(), T(s * 6.8, 0, -rz + 0.50)) + pose(portant(4 + s), T(s * (rx - 0.75), 0, -4.9) @ Ry(90))
+        deco += [Cy(0.045, 0.045, 7.6, 0, 0, 0, 0, NOIR_, 10, M=T(s * 2.9, 4.72, -4.4) @ Rx(90))] + [m for k in range(4) for m in (B(0.16, 0.16, 0.34, s * 2.9, 4.50, -3.8 + 2.0 * k, 0, NOIR_, 0.03), La([(0.09, 0), (0.16, 0.17), (0.14, 0.18), (0, 0.10)], 0, 0, 0, 0, [H("#FFF3C8"), H("#FFC9DC")][k % 2], 16, M=T(s * 2.84, 4.48, -3.8 + 2.0 * k) @ Rz(-50 * s * -1) @ Rx(180), glow=1.0))]
+        deco += fenetre(s * (rx - 0.03), 1.5, 3.3, -90 * s, 1.4, 2.0) + plante(s * 7.7, 1.7, 1.4, "#F2B84B")
+    return dict(salle=("nu", fixe), podium=podium, decor=deco), dict(
+        dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[7.8, 0.46], porte=[0, 5.5], sortie=[0, 6.5], comptoir=[-5.9, 4.9, 38], etagere=[6.0, 4.9, -40], fixes=[["salle", False], ["podium", True], ["decor", True]], public=places, haut=0.42, defile=[-rz + 1.1, -rz + 10.0],
+        humeur=dict(ciel="#FFE9F2", sol="#A07A98", bord="#FFD0E0", soleil="#FFF0F2", force=0.90, fond="#2C1830"), boites=[[0, -rz + 1.7, 3.3, 1.4], [0, -rz + 6.2, 1.22, 3.7]] + [[s * 4.55, -1.15, 1.45, 3.25] for s in (-1, 1)] + [[s * 5.9, -rz + 0.5, 1.7, 0.36] for s in (-1, 1)] + [[s * (rx - 0.75), -4.9, 0.36, 1.05] for s in (-1, 1)], ronds=[[0, -rz + 10.0, 1.86]] + [[s * 7.7, 1.7, 0.38] for s in (-1, 1)],
+        lumieres=[[0, 3.9, -rz + 2.2, "#FFD0E4", 1.4, 7.0], [0, 3.9, -1.0, "#FFF0E0", 1.3, 7.5], [0, 3.4, 2.4, "#FFF3D8", 1.1, 6.0], [-6.2, 2.6, -6.6, "#FFE8C0", 1.0, 5.0], [6.2, 2.6, -6.6, "#FFE8C0", 1.0, 5.0]])
+
+
+# ------------------------------------------------------------------------------------------------ 9. le mini-golf fou (les trous sont dans golf.py)
+GOLF_Z = -2.2                                                                # le milieu du trou que l'on joue
+
+
+def haie(w, h=0.62, d=0.46, graine=1, fleurs=True):
+    """Une haie taillee, avec quelques fleurs."""
+    r = np.random.default_rng(graine); n = max(2, int(w / 0.34)); ms = [B(w, h * 0.86, d * 0.8, 0, 0, 0, 0, H("#4E9A5A"), 0.10, 2)]
+    for i in range(n):
+        for j in range(2): ms.append(Sp(0.25, 0.20, d * 0.52, -w / 2 + (i + 0.5) * w / n + r.uniform(-0.03, 0.03), h * (0.42 + 0.42 * j) + r.uniform(-0.03, 0.03), 0, 0, mixc(H("#4E9A5A"), H("#7FC76E"), np.array([r.uniform()]))[0], 9, 6))
+    return ms + ([Sp(0.045, 0.045, 0.045, r.uniform(-w / 2 + 0.1, w / 2 - 0.1), r.uniform(h * 0.4, h * 0.95), d * 0.50, 0, H(["#FF9EC8", "#FFFFFF", "#FFE08A"][int(r.integers(3))]), 7, 5) for _ in range(int(w * 3))] if fleurs else [])
+
+
+def r_golf():
+    rx, rz, h, dv = 9.4, 8.0, 5.0, 7.4; r = np.random.default_rng(31); Q = []
+    for i, x in enumerate(np.arange(-rx, rx - 0.01, 0.94)):
+        for z in np.arange(-rz, dv, 1.1): a, b, c, d = x, min(x + 0.94, rx), z, min(z + 1.1, dv); o = lambda u, v: 1.0 - 0.30 * max(0.0, 1.0 - min(u + rx, rx - u, v + rz) / 1.4) ** 1.5; Q.append((((a, 0, d), (b, 0, d), (b, 0, c), (a, 0, c)), H("#9BD886") if i % 2 else H("#8CCD78"), (o(a, d), o(b, d), o(b, c), o(a, c))))
+    fixe = [quads(Q)] + mur((-rx, dv), (-rx, -rz), h, papier="#BFE6F7", raie="#B6E0F4", bas="#F6EAD6", corniche="#63B060", hbas=0.8) + mur((-rx, -rz), (rx, -rz), h, papier="#BFE6F7", raie="#B6E0F4", bas="#F6EAD6", corniche="#63B060", hbas=0.8) + mur((rx, -rz), (rx, dv), h, papier="#BFE6F7", raie="#B6E0F4", bas="#F6EAD6", corniche="#63B060", hbas=0.8)
+    # le mur du fond est peint : des collines, des nuages, un soleil, un vrai moulin en relief
+    peint = lambda x, y, a, b, c, z: Ex([(max(-rx + 0.05, x - a), 0.82), (min(rx - 0.05, x + a), 0.82)] + [(u, 0.82 + max(0.004, (y - 0.82) + b * np.sqrt(max(0.0, 1 - ((u - x) / a) ** 2)))) for u in np.linspace(max(-rx + 0.05, x - a), min(rx - 0.05, x + a), 31)[::-1]], 0.02, 0, 0, z, 0, H(c), 0.0)
+    deco = [peint(-5.5, 0.9, 5.0, 1.5, "#8CCD8A", -rz + 0.02), peint(4.6, 0.9, 6.0, 1.9, "#7CC27E", -rz + 0.035), peint(0.0, 0.8, 7.5, 0.95, "#A4DC8E", -rz + 0.05), Sp(0.55, 0.55, 0.04, -3.0, 3.75, -rz + 0.03, 0, H("#FFE88A"), 26, 10, glow=0.8)]
+    for x, y, k in ((-6.9, 3.9, 1.1), (-0.3, 4.1, 0.9), (2.4, 3.7, 1.2), (7.2, 4.0, 1.0)): deco += [Sp(0.42 * k * s, 0.28 * k * s, 0.05, x + dx * k, y + dy * k, -rz + 0.05, 0, WHITE, 16, 7) for dx, dy, s in ((-0.44, 0, 0.8), (0, 0.13, 1.15), (0.46, 0.01, 0.85))]
+    deco += [Ex([(-0.55, 0), (0.55, 0), (0.38, 1.7), (-0.38, 1.7)], 0.16, 5.6, 2.3, -rz + 0.12, 0, H("#F6EAD6"), 0.02), Ex([(-0.50, 0), (0.50, 0), (0, 0.55)], 0.18, 5.6, 3.98, -rz + 0.12, 3, None, 0.02), Ex(arch_poly(0.34, 0.55), 0.03, 5.6, 2.32, -rz + 0.215, 0, H("#C98F6A"), 0.0)]
+    for s in (-1, 1):
+        deco += pose(haie(7.6, 0.66, 0.5, 3 + s), T(s * (rx - 0.42), 0, -2.9) @ Ry(-90 * s)) + pose(haie(3.6, 0.60, 0.46, 7 + s), T(s * 7.0, 0, -rz + 0.42)) + [Ex([(-0.05, 0), (0.05, 0), (0.05, 0.50), (0, 0.58), (-0.05, 0.50)], 0.03, s * (1.05 + 0.24 * k), 0, -rz + 0.30, 0, WHITE, 0.0) for k in range(17)] + [B(4.1, 0.05, 0.03, s * 3.0, y, -rz + 0.27, 0, WHITE, 0.0) for y in (0.14, 0.38)]
+        deco += pose([La([(0, 0), (0.30, 0), (0.30, 0.05), (0.12, 0.10), (0.10, 0.50), (0.24, 0.58), (0.20, 0.64), (0, 0.60)], 0, 0, 0, 1, None, 22), Sp(0.62, 0.62, 0.62, 0, 1.20, 0, 0, WHITE, 26, 17)] + [Sp(0.055, 0.055, 0.055, sin(t) * cos(a) * 0.605, 1.20 + cos(t) * 0.605, sin(t) * sin(a) * 0.605, 0, H("#DDE4EC"), 7, 5) for t, m in ((0.5, 6), (0.95, 10), (1.4, 13), (1.85, 12), (2.3, 9)) for a in np.linspace(0, 2 * PI, m + 1)[:-1]], T(s * 8.0, 0, 1.9))
+        deco += applique(s * (rx - 0.02), 2.9, 4.6, -90 * s) + fenetre(s * (rx - 0.03), 1.5, 2.4, -90 * s, 1.3, 1.7)
+    # le ratelier aux clubs, le panneau du jour
+    deco += pose([B(1.7, 0.10, 0.40, 0, 0, 0, 0, WOOD_D, 0.02), B(1.7, 0.08, 0.16, 0, 0.72, -0.06, 0, WOOD, 0.02)] + [B(0.08, 0.80, 0.10, s * 0.80, 0, -0.06, 0, WOOD_D, 0.02) for s in (-1, 1)] + [m for k in range(6) for m in [Tu([(-0.62 + 0.25 * k, 0.12, 0.10), (-0.62 + 0.25 * k, 1.06, -0.10)], 0.013, 0, METAL, 6, n=2), Tu([(-0.62 + 0.25 * k, 0.84, -0.055), (-0.62 + 0.25 * k, 1.12, -0.112)], 0.022, 0, [ROUGE_, BLEU_, H("#FFD35C")][k % 3], 7, n=2), B(0.15, 0.06, 0.05, -0.58 + 0.25 * k, 0.10, 0.10, 0, METAL, 0.012)]] + [Sp(0.05, 0.05, 0.05, -0.6 + 0.3 * k, 0.15, 0.17, 0, H(c), 11, 8) for k, c in enumerate(("#FFFFFF", "#F0705E", "#5FA9E0", "#FFD35C", "#7CC7A0"))], T(-7.6, 0, 3.9) @ Ry(55))
+    deco += fanions((-rx + 0.1, 4.6, -7.3), (rx - 0.1, 4.6, -7.3), 0.45, 26)
+    return dict(salle=("nu", fixe), decor=deco), dict(
+        dim=[rx - 0.35, rz - 0.35, h, dv - 0.5], vue=[8.2, 0.47], porte=[0, 5.6], sortie=[0, 6.7], comptoir=[-5.9, 5.1, 38], etagere=[6.1, 5.0, -40], fixes=[["salle", False], ["decor", True]], golf=[0, GOLF_Z],
+        humeur=dict(ciel="#FFFCEE", sol="#9CC48A", bord="#FFF0C8", soleil="#FFF8E4", force=1.02, fond="#24402F"), expo=[["golf_trous/plat_2", 0, 0, GOLF_Z], ["golf_trous/trou_2", 0, 0, GOLF_Z], ["golf_trous/pales", 0.02, 1.74, GOLF_Z, 0], ["golf_trous/coupe", 4.3, 0.125, GOLF_Z + 0.9], ["golf_trous/drapeau", 4.3, 0.12, GOLF_Z + 0.9], ["golf_trous/balle", -4.4, 0.20, GOLF_Z, 0, "#FFFFFF"]], boites=[[0, GOLF_Z, 5.5, 3.25]] + [[s * (rx - 0.42), -2.9, 0.30, 3.9] for s in (-1, 1)] + [[0, -rz + 0.35, rx, 0.35]], ronds=[[s * 8.0, 1.9, 0.66] for s in (-1, 1)] + [[-7.6, 3.9, 0.72]],
+        lumieres=[[-5.0, 3.6, -2.2, "#FFF6DC", 0.8, 8.0], [5.0, 3.6, -2.2, "#FFF6DC", 0.8, 8.0], [0, 3.4, 4.4, "#FFF0D0", 0.7, 7.0]])
+
+
+# ------------------------------------------------------------------------------------------------ 14. le grand chantier
+PI_ = lambda c="#D8CFC4": H(c)
+
+
+def pierres(n, r0, graine, c=("#B9B2BE", "#CFC8D2", "#A59EAC"), y=0.0, e=0.5, haut_=0.34):
+    """Un anneau de grosses pierres taillees."""
+    g = np.random.default_rng(graine); return [B(2 * PI * r0 / n - 0.03, haut_, e, 0, 0, 0, 0, H(c[int(g.integers(len(c)))]) * g.uniform(0.96, 1.04), 0.04, 1, M=Ry(np.degrees(a)) @ T(0, y, r0)) for a in ROND(n, graine * 0.1)]
+
+
+def m_tour():
+    """La Tour des Etoiles, en cinq etapes."""
+    e0 = [disque(2.1, 0.02, "#7A5A44")] + pierres(16, 1.85, 1, haut_=0.20) + [Cy(0.05, 0.05, 0.9, cos(a) * 2.25, 0, sin(a) * 2.25, 0, WOOD_L, 8) for a in ROND(8)] + [Tu([(cos(a) * 2.25, 0.75, sin(a) * 2.25), (cos(a + PI / 4) * 2.25, 0.75, sin(a + PI / 4) * 2.25)], 0.012, 0, H("#F0705E"), 4, n=2) for a in ROND(8)]
+    e1 = [La([(0, 0), (1.95, 0), (1.95, 0.22), (1.70, 0.22), (1.70, 0.44), (1.45, 0.44), (1.45, 0.66), (0, 0.66)], 0, 0, 0, 0, PI_("#E3DAD0"), 8), La([(1.951, 0.08), (1.975, 0.11), (1.951, 0.14)], 0, 0, 0, 1, None, 8)]
+    e2 = [La([(1.22, 0), (1.12, 2.0), (1.10, 2.2), (0, 2.2)], 0, 0.66, 0, 0, PI_("#F0E8DC"), 8)] + [La([(1.13, 0), (1.27, 0.05), (1.27, 0.16), (1.13, 0.22)], 0, 0.66 + y, 0, 3, None, 8) for y in (0.0, 2.02)] + [Ex(arch_poly(0.46, 0.95), 0.06, 0, 0, 0, 0, H("#6B5DB0"), 0.0, M=Ry(np.degrees(a)) @ T(0, 1.15, 1.08), glow=0.15) for a in ROND(4)] + [Ex(arch_poly(0.58, 1.08), 0.03, 0, 0, 0, 0, OR, 0.0, M=Ry(np.degrees(a)) @ T(0, 1.10, 1.07)) for a in ROND(4)]
+    e3 = [La([(1.30, 0), (1.30, 0.10), (1.05, 0.14), (1.02, 1.25), (1.24, 1.32), (1.24, 1.44), (0, 1.44)], 0, 2.88, 0, 0, PI_("#F0E8DC"), 8)] + [m for a in ROND(4) for m in [Cy(0.46, 0.46, 0.06, 0, 0, 0, 0, CREME_, 30, M=Ry(np.degrees(a)) @ T(0, 3.60, 0.96) @ Rx(90), glow=0.45), La([(0.44, 0), (0.52, 0.02), (0.52, 0.06), (0.44, 0.08)], 0, 0, 0, 0, OR, 30, M=Ry(np.degrees(a)) @ T(0, 3.60, 0.97) @ Rx(90)), B(0.03, 0.30, 0.02, 0, 0, 0, 0, NOIR_, 0.0, M=Ry(np.degrees(a)) @ T(0, 3.60, 1.05) @ Rz(-35)), B(0.03, 0.22, 0.02, 0, 0, 0, 0, NOIR_, 0.0, M=Ry(np.degrees(a)) @ T(0, 3.60, 1.05) @ Rz(70))]]
+    e4 = [La([(0, 0), (1.42, 0), (1.30, 0.20), (0.72, 0.95), (0.20, 1.75), (0.06, 1.95), (0, 1.95)], 0, 4.32, 0, 0, H("#6B5DB0"), 8), La([(1.40, 0), (1.48, 0.03), (1.40, 0.09)], 0, 4.32, 0, 0, OR, 8), Cy(0.04, 0.03, 0.4, 0, 6.2, 0, 0, OR, 8), St(0.52, 0, 6.85, 0, 0, OR, 0.12, glow=1.0)] + [St(0.11, 0, 0, 0, 0, H("#FFE9A8"), 0.03, M=Ry(np.degrees(a)) @ T(0, 4.32 + y, r_) @ Rx(-38), glow=1.0) for a, y, r_ in zip(ROND(8, 0.3) + ROND(8, 0.7), [0.42] * 8 + [0.95] * 8, [1.20] * 8 + [0.80] * 8)] + [m for a in ROND(8, PI / 8) for m in [Cy(0.02, 0.02, 0.55, cos(a) * 1.72, 0.44, sin(a) * 1.72, 0, OR, 6), Sp(0.10, 0.12, 0.10, cos(a) * 1.72, 1.08, sin(a) * 1.72, 0, H("#FFE9B8"), 10, 7, glow=1.0)]]
+    return [e0, e1, e2, e3, e4]
+
+
+def m_fontaine():
+    """La Fontaine des Nuages."""
+    e0 = [disque(2.5, 0.02, "#7A5A44")] + pierres(20, 2.2, 2, haut_=0.18) + [Cy(0.05, 0.05, 0.9, cos(a) * 2.62, 0, sin(a) * 2.62, 0, WOOD_L, 8) for a in ROND(8)] + [Tu([(cos(a) * 2.62, 0.75, sin(a) * 2.62), (cos(a + PI / 4) * 2.62, 0.75, sin(a + PI / 4) * 2.62)], 0.012, 0, H("#F0705E"), 4, n=2) for a in ROND(8)]
+    e1 = [La([(1.95, 0), (2.45, 0), (2.45, 0.12), (2.30, 0.16), (2.28, 0.58), (2.42, 0.64), (2.42, 0.76), (2.02, 0.76), (2.00, 0.20), (0, 0.20)], 0, 0, 0, 0, PI_("#E3DAD0"), 44)] + [m for a in ROND(12) for m in [B(0.30, 0.26, 0.05, 0, 0, 0, 1, None, 0.02, M=Ry(np.degrees(a)) @ T(0, 0.24, 2.29))]]
+    e2 = [La([(0, 0), (0.62, 0), (0.62, 0.10), (0.42, 0.22), (0.30, 0.60), (0.27, 1.35), (0.36, 1.60), (0.50, 1.70), (0, 1.70)], 0, 0.20, 0, 0, PI_("#F0E8DC"), 24), La([(0.285, 0), (0.33, 0.04), (0.285, 0.08)], 0, 0.95, 0, 0, OR, 24), La([(0.285, 0), (0.33, 0.04), (0.285, 0.08)], 0, 1.35, 0, 0, OR, 24)]
+    nu = lambda k, y: [Sp(0.30 * k * s, 0.22 * k * s, 0.30 * k * s, cos(a) * 0.74 * k * d, y + dy, sin(a) * 0.74 * k * d, 0, WHITE, 12, 8) for i, a in enumerate(ROND(9)) for s, d, dy in ((1.0 + 0.15 * (i % 2), 1.0, 0.0),)] + [Sp(0.80 * k, 0.20 * k, 0.80 * k, 0, y - 0.05, 0, 0, WHITE, 22, 9)]
+    e3 = nu(1.45, 1.95) + [Cy(0.20, 0.17, 0.75, 0, 2.05, 0, 0, PI_("#F0E8DC"), 18)] + nu(0.80, 2.95)
+    e4 = [Cy(1.99, 1.99, 0.02, 0, 0.58, 0, 0, H("#7CCBF2"), 44, glow=0.35)] + [Tu([(cos(a) * 1.20, 1.90, sin(a) * 1.20), (cos(a) * 1.55, 1.75, sin(a) * 1.55), (cos(a) * 1.72, 0.60, sin(a) * 1.72)], [0.05, 0.045, 0.03], 0, H("#BFE9FF"), 6, n=12, glow=0.5) for a in ROND(9, 0.35)] + [Tu([(cos(a) * 0.62, 2.92, sin(a) * 0.62), (cos(a) * 0.86, 2.80, sin(a) * 0.86), (cos(a) * 0.98, 2.02, sin(a) * 0.98)], [0.04, 0.035, 0.02], 0, H("#BFE9FF"), 6, n=12, glow=0.5) for a in ROND(6, 0.1)] + [Cy(0.035, 0.03, 0.45, 0, 3.1, 0, 0, OR, 8), St(0.44, 0, 3.90, 0, 0, OR, 0.11, glow=1.0)] + [Sp(0.09, 0.10, 0.09, cos(a) * 2.22, 0.86, sin(a) * 2.22, 0, H(["#FFE9B8", "#FFC9DC", "#BFE9FF"][k % 3]), 10, 7, glow=1.0) for k, a in enumerate(ROND(12, PI / 12))]
+    return [e0, e1, e2, e3, e4]
+
+
+def m_arche():
+    """L'Arche des Amis."""
+    e0 = [m for s in (-1, 1) for m in [disque(1.05, 0.02, "#7A5A44", s * 1.9)] + pose(pierres(10, 0.85, 3, haut_=0.20, e=0.36), T(s * 1.9, 0, 0))] + [Cy(0.05, 0.05, 0.9, x, 0, z, 0, WOOD_L, 8) for x in (-3.1, 0, 3.1) for z in (-1.2, 1.2)] + [Tu([(a, 0.75, z), (b, 0.75, z)], 0.012, 0, H("#F0705E"), 4, n=2) for a, b in ((-3.1, 0), (0, 3.1)) for z in (-1.2, 1.2)]
+    e1 = [m for s in (-1, 1) for m in (B(1.45, 0.26, 1.25, s * 1.9, 0, 0, 0, PI_("#DDD3C8"), 0.04), B(1.22, 0.18, 1.02, s * 1.9, 0.26, 0, 0, PI_("#E9E0D5"), 0.03), B(0.96, 2.1, 0.78, s * 1.9, 0.44, 0, 0, PI_("#F0E8DC"), 0.04, 2), B(1.10, 0.16, 0.92, s * 1.9, 2.50, 0, 1, None, 0.03))]
+    arc_ = lambda r0, r1, d, c, z=0.0, zo=0, gl=0.0, n=25: [quads([((((cos(a) * r0, 2.66 + sin(a) * r0, z + d / 2), (cos(a) * r1, 2.66 + sin(a) * r1, z + d / 2), (cos(b) * r1, 2.66 + sin(b) * r1, z + d / 2), (cos(b) * r0, 2.66 + sin(b) * r0, z + d / 2))), c, 1.0) for a, b in zip(np.linspace(0, PI, n)[:-1], np.linspace(0, PI, n)[1:])])]
+    def voute(r0, r1, d, c):
+        A = np.linspace(0, PI, 27); V, F_ = [], []
+        for a in A: V += [(cos(a) * r0, 2.66 + sin(a) * r0, d / 2), (cos(a) * r1, 2.66 + sin(a) * r1, d / 2), (cos(a) * r1, 2.66 + sin(a) * r1, -d / 2), (cos(a) * r0, 2.66 + sin(a) * r0, -d / 2)]
+        for i in range(len(A) - 1):
+            for k in range(4): p, q = i * 4 + k, i * 4 + (k + 1) % 4; F_ += [(p, q, q + 4), (p, q + 4, p + 4)]
+        m = Mesh(np.array(V), np.array(F_)); m = m.flat(); m.recompute_normals(); ctr = m.v[m.f].mean(1); mid = np.stack([ctr[:, 0] / np.maximum(1e-6, np.hypot(ctr[:, 0], ctr[:, 1] - 2.66)) * (r0 + r1) / 2, 2.66 + (ctr[:, 1] - 2.66) / np.maximum(1e-6, np.hypot(ctr[:, 0], ctr[:, 1] - 2.66)) * (r0 + r1) / 2, np.zeros(len(ctr))], 1)
+        mal = ((ctr - mid) * m.n[m.f[:, 0]]).sum(1) < 0; m.f[mal] = m.f[mal][:, ::-1]; m.recompute_normals(); m.color(c); m.mat = "objet"; return [z2(m)]
+    e2 = voute(1.42, 2.38, 0.74, PI_("#F0E8DC")) + voute(1.34, 1.44, 0.84, OR) + voute(2.36, 2.48, 0.84, H("#B69CF5"))
+    coeur = lambda k: [(0.16 * k * 16 * sin(t) ** 3 / 16, k * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) / 100) for t in np.linspace(0, 2 * PI, 33)[:-1]]
+    e3 = [Ex(coeur(3.3), 0.16, 0, 4.58, 0.36, 1, None, 0.02), Ex(coeur(3.3), 0.16, 0, 4.58, -0.36, 1, None, 0.02)] + [St(0.17, cos(a) * 1.90, 2.66 + sin(a) * 1.90, s * 0.38, 0, OR, 0.05, glow=0.6) for a in np.linspace(0.35, PI - 0.35, 7) if abs(a - PI / 2) > 0.3 for s in (-1, 1)] + [Ex(arch_poly(0.42, 1.25), 0.04, s * 1.9, 0.85, z * 0.40, 0, H("#C9BFE8"), 0.0) for s in (-1, 1) for z in (-1, 1)]
+    e4 = [m for s in (-1, 1) for m in [Cy(0.03, 0.03, 0.5, s * 1.9, 2.66, 0, 0, OR, 8)] if False] + [Sp(0.11, 0.14, 0.11, cos(a) * 2.62, 2.66 + sin(a) * 2.62, 0, 0, H(["#FFE08A", "#FF9EC8", "#9EEAFF", "#B8F0C0"][k % 4]), 10, 7, glow=1.0) for k, a in enumerate(np.linspace(0.12, PI - 0.12, 15))] + [m for s in (-1, 1) for z in (-1, 1) for m in [La([(0, 0), (0.24, 0), (0.28, 0.26), (0.30, 0.30), (0, 0.28)], s * 2.95, 0, z * 0.75, 3, None, 18)] + [Sp(0.17, 0.14, 0.17, s * 2.95 + dx, 0.38 + dy, z * 0.75 + dz, 0, c, 10, 7) for dx, dy, dz, c in ((-0.10, 0, 0.06, H("#FF9EC8")), (0.11, 0.02, 0.05, H("#FFE08A")), (0.0, 0.08, -0.08, WHITE), (0.02, 0.12, 0.05, H("#FF9EC8")))]] + [disque(1.30, 0.022, "#F2D58E"), disque(1.16, 0.026, "#E8D9F6")] + [St(0.70, 0, 0, 0, 0, OR, 0.010, M=T(0, 0.030, 0) @ Rx(-90), glow=0.3)]
+    return [e0, e1, e2, e3, e4]
+
+
+def echafaudage(w=3.2, h=3.0, d=0.9):
+    """Un pan d'echafaudage."""
+    ms = []; n = int(h / 1.5)
+    for x in np.linspace(-w / 2, w / 2, 3):
+        for z in (-d / 2, d / 2): ms.append(Cy(0.035, 0.035, h + 0.4, x, 0, z, 0, OR * 0.92, 7))
+    for k in range(1, n + 1): y = 1.5 * k - 0.1; ms += [B(w + 0.2, 0.05, 0.27, 0, y, -0.30 + 0.30 * j, 0, WOOD_L if j % 2 else WOOD, 0.008) for j in range(3)] + [Tu([(-w / 2, y + 0.5, d / 2), (w / 2, y + 0.5, d / 2)], 0.022, 0, H("#F08A3C"), 6, n=2)]
+    for k in range(n): ms.append(Tu([(-w / 2 if k % 2 else w / 2, 1.5 * k + 0.05, d / 2 + 0.03), (0, 1.5 * k + 1.4, d / 2 + 0.03)], 0.020, 0, OR * 0.92, 6, n=2))
+    return ms + [Cy(0.018, 0.018, 1.6, -w / 2 - 0.20 + dx, 0, 0, 0, WOOD_L, 6) for dx in (-0.17, 0.17)] + [Cy(0.013, 0.013, 0.34, 0, 0, 0, 0, WOOD_L, 5, M=T(-w / 2 - 0.03, 0.2 + 0.24 * k, 0) @ Rz(90)) for k in range(6)]
+
+
+def grue_():
+    """La grande grue du fond."""
+    J = H("#FFC23D"); ms = [B(1.3, 0.5, 1.3, 0, 0, 0, 0, H("#8C8698"), 0.04)]; w = 0.36
+    for sx in (-1, 1):
+        for sz in (-1, 1): ms.append(Cy(0.055, 0.055, 7.0, sx * w, 0.4, sz * w, 0, J, 7))
+    for k in range(8):
+        y = 0.55 + 0.84 * k; ms += [Tu([(s0 * w, y, s1 * w), (s2 * w, y + 0.84, s3 * w)], 0.028, 0, J, 5, n=2) for s0, s1, s2, s3 in ((-1, 1, 1, 1), (1, 1, 1, -1), (1, -1, -1, -1), (-1, -1, -1, 1))] + [B(2 * w, 0.045, 0.045, 0, y, s * w, 0, J, 0.0) for s in (-1, 1)]
+    ms += [B(1.0, 0.95, 0.95, 0, 7.3, 0, 1, None, 0.06, 2), B(0.90, 0.50, 0.04, 0, 7.55, 0.47, 0, H("#9ADBF5"), 0.01, glow=0.3), B(0.04, 0.50, 0.80, 0.50, 7.55, 0, 0, H("#9ADBF5"), 0.01, glow=0.3)]
+    for s in (-1, 1): ms += [Tu([(-3.0, 8.45, s * 0.26), (7.2, 8.45, s * 0.26)], 0.05, 0, J, 6, n=2)]
+    ms += [Tu([(-3.0, 9.0, 0), (7.2, 8.75, 0)], 0.045, 0, J, 6, n=2)] + [Tu([(-3.0 + 0.85 * k, 8.45, 0.26 if k % 2 else -0.26), (-3.0 + 0.85 * (k + 0.5), 8.98 - 0.02 * k, 0)], 0.026, 0, J, 5, n=2) for k in range(12)] + [Tu([(-3.0 + 0.85 * (k + 1), 8.45, 0.26 if k % 2 else -0.26), (-3.0 + 0.85 * (k + 0.5), 8.98 - 0.02 * k, 0)], 0.026, 0, J, 5, n=2) for k in range(12)]
+    ms += [B(1.1, 0.8, 0.8, -2.7, 7.6, 0, 0, H("#8C8698"), 0.04), Tu([(0, 8.3, 0), (0, 10.0, 0)], 0.06, 0, J, 6, n=2), Tu([(0, 9.95, 0), (6.4, 8.85, 0)], 0.018, 0, NOIR_, 4, n=2), Tu([(0, 9.95, 0), (-2.9, 9.0, 0)], 0.018, 0, NOIR_, 4, n=2), Sp(0.12, 0.12, 0.12, 0, 10.05, 0, 0, ROUGE_, 10, 7, glow=0.9)]
+    return ms
+
+
+def r_chantier():
+    rx, rz, h, dv = 11.6, 10.4, 6.0, 9.2; r = np.random.default_rng(41); Q = []
+    for x in np.arange(-rx - 2, rx + 2, 1.0):
+        for z in np.arange(-rz - 2, dv + 0.4, 1.0):
+            t = 0.5 + 0.5 * sin(x * 0.8 + z * 0.5) * cos(z * 0.9 - x * 0.3); c = mixc(H("#D9B184"), H("#C99C6E"), np.array([t]))[0]; o = 1.0 - 0.16 * max(0.0, 1.0 - min(x + rx, rx - x, z + rz) / 1.6); Q.append((((x, 0, z + 1), (x + 1, 0, z + 1), (x + 1, 0, z), (x, 0, z)), c * r.uniform(0.985, 1.015), o))
+    fixe = [quads(Q)] + [Sp(r.uniform(0.04, 0.10), 0.03, r.uniform(0.04, 0.10), r.uniform(-10.5, 10.5), 0.0, r.uniform(-9.5, 8), 0, H("#A98660"), 7, 4) for _ in range(60)]
+    deco = []
+    for a, b, n in (((-rx, dv - 0.6), (-rx, -rz), 30), ((-rx, -rz), (rx, -rz), 36), ((rx, -rz), (rx, dv - 0.6), 30)):      # la palissade
+        a, b = np.array(a), np.array(b); d = (b - a) / np.linalg.norm(b - a); ang = np.degrees(np.arctan2(-d[1], d[0]))
+        for k in range(n): q = a + (b - a) * (k + 0.5) / n; hh = 1.9 + 0.10 * (k % 2) + r.uniform(-0.04, 0.04); deco.append(B(np.linalg.norm(b - a) / n - 0.03, hh, 0.07, 0, 0, 0, 0, [WOOD, WOOD_L, WOOD * 0.94][int(r.integers(3))], 0.0, M=T(q[0], 0, q[1]) @ Ry(ang) @ Rz(r.uniform(-1, 1))))
+        L = np.linalg.norm(b - a); m = (a + b) / 2; nrm = np.array([-d[1], d[0]])
+        for y in (0.55, 1.45): deco.append(B(L, 0.12, 0.06, 0, 0, 0, 0, WOOD_D, 0.0, M=T(m[0] + nrm[0] * 0.06, y, m[1] + nrm[1] * 0.06) @ Ry(ang)))
+        for k in range(int(L / 2.6)): q = a + d * (1.3 + 2.6 * k) + nrm * 0.10; deco += [Sp(0.11, 0.13, 0.11, q[0], 2.10, q[1], 0, H("#FFB04A") if k % 2 else H("#FFE08A"), 10, 7, glow=1.0), Cy(0.07, 0.07, 0.06, q[0], 1.96, q[1], 0, NOIR_, 10)]
+    deco += pose(grue_(), T(-8.6, 0, -8.0) @ Ry(-24))
+    # le cabanon du chef, les tas, la betonniere
+    deco += pose([B(3.0, 2.1, 2.2, 0, 0.16, 0, 1, None, 0.05, 2), B(3.3, 0.14, 2.5, 0, 2.26, 0, 0, WHITE, 0.03), B(3.0, 0.16, 2.3, 0, 0, 0, 0, NOIR_, 0.02), B(0.86, 1.66, 0.06, -0.85, 0.18, 1.10, 0, WHITE, 0.02), B(0.50, 0.44, 0.03, -0.85, 1.20, 1.14, 0, H("#9ADBF5"), 0.01, glow=0.3), B(1.16, 0.86, 0.06, 0.60, 0.96, 1.10, 0, WHITE, 0.02), B(1.0, 0.70, 0.03, 0.60, 1.04, 1.14, 0, H("#9ADBF5"), 0.01, glow=0.3), B(0.03, 0.70, 0.03, 0.60, 1.04, 1.16, 0, WHITE, 0.0), Sp(0.03, 0.03, 0.03, -0.52, 0.98, 1.16, 0, OR, 8, 6), B(0.9, 0.16, 0.5, -0.85, 0, 1.36, 0, WOOD, 0.02)] + pose(casque_chantier(1.9, 0, OR), T(0, 2.40, 0.2)), T(8.0, 0, -8.0) @ Ry(-18))
+    for j, n in ((0, 6), (1, 5), (2, 4), (3, 3)): deco += [m for i in range(n) for m in [Cy(0.17, 0.17, 2.3, 0, 0, 0, 0, WOOD_D * (0.96 + 0.05 * (i % 2)), 11, M=T(-8.7 + (i - (n - 1) / 2) * 0.35, 0.17 + 0.30 * j, -1.25) @ Rx(90)), Cy(0.145, 0.145, 0.012, 0, 0, 0, 0, H("#E8C49A"), 11, M=T(-8.7 + (i - (n - 1) / 2) * 0.35, 0.17 + 0.30 * j, 1.055) @ Rx(90))]]
+    for j, n in ((0, 5), (1, 4), (2, 2)): deco += [B(0.46, 0.32, 0.40, 8.8 + (i - (n - 1) / 2) * 0.50 + r.uniform(-0.03, 0.03), 0.33 * j, zz + r.uniform(-0.03, 0.03), 0, H(["#B9B2BE", "#CFC8D2", "#A59EAC"][int(r.integers(3))]), 0.05, 1, M=Ry(r.uniform(-5, 5))) for i in range(n) for zz in (-0.46, 0.0, 0.46)]
+    deco += pose([B(0.9, 0.16, 0.7, 0, 0.30, 0, 0, NOIR_, 0.03), Cy(0.20, 0.20, 0.10, 0, 0, 0, 0, NOIR_, 16, M=T(-0.40, 0.20, 0.34) @ Rx(90)), Cy(0.20, 0.20, 0.10, 0, 0, 0, 0, NOIR_, 16, M=T(-0.40, 0.20, -0.44) @ Rx(90))] + pose([La([(0, 0), (0.26, 0), (0.50, 0.28), (0.52, 0.52), (0.28, 0.92), (0.24, 0.92), (0.47, 0.52), (0, 0.48)], 0, 0, 0, 3, None, 24), La([(0.515, 0.36), (0.535, 0.41), (0.52, 0.46)], 0, 0, 0, 0, WHITE, 24)], T(0.05, 0.56, 0) @ Rz(-38)), T(6.6, 0, -5.0) @ Ry(30))
+    cone = [B(0.44, 0.04, 0.44, 0, 0, 0, 0, H("#F08A3C"), 0.02), Cy(0.16, 0.03, 0.56, 0, 0.03, 0, 0, H("#F08A3C"), 16), La([(0.122, 0.0), (0.126, 0.02), (0.094, 0.12), (0.088, 0.12)], 0, 0.18, 0, 0, WHITE, 16)]
+    for x, z in ((-3.6, 2.6), (3.6, 2.6), (-3.9, -5.0), (4.1, -4.6), (-6.3, 3.6), (6.4, 3.4)): deco += pose(_copie(cone), T(x, 0, z))
+    # le chemin de planches, la table au plan, la plaque de ceux qui ont aide
+    deco += [B(0.92, 0.035, 0.27, -0.48 + 0.96 * i, 0, 7.6 - 0.31 * k, 0, [WOOD, WOOD_L][(k + i) % 2], 0.0) for k in range(15) for i in range(2)]
+    deco += pose([B(1.7, 0.07, 1.0, 0, 0.84, 0, 0, WOOD_L, 0.02)] + [Tu([(s * 0.65, 0.84, zz * 0.1), (s * 0.72, 0, zz * 0.42)], 0.035, 0, WOOD_D, 7, n=2) for s in (-1, 1) for zz in (-1, 1)] + [B(1.30, 0.012, 0.78, 0, 0.91, 0, 0, H("#4F7FD0"), 0.0)] + [B(0.9, 0.006, 0.012, 0, 0.922, -0.25 + 0.10 * k, 0, WHITE, 0.0) for k in range(6)] + [St(0.16, 0.0, 0.930, 0.0, 0, WHITE, 0.006, M=Rx(-90)) if False else Cy(0.03, 0.03, 1.2, 0, 0, 0, 0, WHITE, 10, M=T(0.6, 0.945, -0.36) @ Rz(90))] + pose(casque_chantier(0.62, 1), T(0.62, 0.90, 0.22)), T(-3.6, 0, 4.6) @ Ry(14))
+    deco += pose([B(1.9, 0.22, 0.7, 0, 0, 0, 0, H("#A59EAC"), 0.04), B(1.7, 1.45, 0.24, 0, 0.20, 0, 0, H("#CFC8D2"), 0.05, 2), B(1.50, 1.18, 0.04, 0, 0.33, 0.13, 0, OR, 0.03), B(1.40, 1.08, 0.03, 0, 0.38, 0.145, 0, H("#8A6A3A"), 0.02), St(0.15, 0, 1.72, 0.02, 0, OR, 0.05, glow=0.6)], T(3.9, 0, 3.9) @ Ry(-16))
+    monuments = dict(tour=m_tour(), fontaine=m_fontaine(), arche=m_arche()); pieces = {"%s_%d" % (n, k): ms for n, l in monuments.items() for k, ms in enumerate(l)}
+    return dict(salle=("nu", fixe), decor=deco, echafaudage=echafaudage(), **pieces), dict(
+        dim=[rx - 0.35, rz - 0.35, h, dv - 0.6], vue=[10.0, 0.40, 0.8], porte=[0, 7.0], sortie=[0, 8.2], comptoir=[-6.6, 6.3, 38], etagere=[6.9, 6.2, -40], fixes=[["salle", False], ["decor", True]], monument=[0, -1.8], plaque=[3.9, 5.0], tas=[[-8.7, 2.1, "bois"], [8.6, 1.6, "pierre"]],
+        humeur=dict(ciel="#FFF6E4", sol="#CFA984", bord="#FFE8C4", soleil="#FFF6E0", force=1.05, fond="#BFE0F4"), ciel=dict(zenith="#5FAEEA", horizon="#DDF1FC", lueur="#FFF0D4", nuage_clair="#FFFFFF", nuage_ombre="#CFE0F0", couverture=0.45),
+        boites=[[-8.7, -0.1, 1.15, 1.25], [8.8, 0.0, 1.35, 0.75], [8.0, -8.0, 1.75, 1.45, -18], [-3.6, 4.6, 0.85, 0.50, 14], [3.9, 3.9, 0.98, 0.36, -16]], ronds=[[0, -1.8, 2.75], [-8.6, -8.0, 0.95], [6.6, -5.0, 0.62]] + [[x, z, 0.20] for x, z in ((-3.6, 2.6), (3.6, 2.6), (-3.9, -5.0), (4.1, -4.6), (-6.3, 3.6), (6.4, 3.4))],
+        lumieres=[[-5.5, 3.0, 5.4, "#FFE3B0", 0.6, 6.0], [5.5, 3.0, 5.4, "#FFE3B0", 0.6, 6.0]])
+
+
+SALLES = dict(chapeau_vole=r_salon, cafe_jeux=r_cafe, studio_photo=r_studio, hauts_forme=r_hall, cuisine_folle=r_cuisine, mystere=r_mystere, podium_mode=r_podium, minigolf=r_golf, grand_chantier=r_chantier)

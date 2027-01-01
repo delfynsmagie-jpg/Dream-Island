@@ -7,6 +7,7 @@ static var _book := {}
 
 var info := {}                       ## la fiche de la salle
 var parts := {}                      ## nom -> MeshInstance3D du décor fixe
+var shown: Array[MeshInstance3D] = []      ## les pièces d'exposition, rangées pendant une partie
 var _turning := []                   ## [nœud, tours par seconde]
 var _t := 0.0
 
@@ -74,14 +75,24 @@ func _place() -> void:
 	way_out(Vector3(info.sortie[0], 0, info.sortie[1]))
 	if info.has("public"):
 		crowd(info.public, Vector3.ZERO, lieu.hash())
+	for e: Array in info.get("expo", []):
+		# ce que l'on voit quand personne ne joue : [pièce, x, y, z, degrés, teinte] (voir stock)
+		shown.append(prop(e[0], Vector3(e[1], e[2], e[3]), deg_to_rad(e[4]) if e.size() > 4 else 0.0, {"teinte_a": Color(e[5])} if e.size() > 5 else {}))
 	for k in info.get("lumieres", []).size():
 		var l: Array = info.lumieres[k]
 		lights.put("lampe%d" % k, ORIGIN + Vector3(l[0], l[1], l[2]), Color(l[3]), l[4], l[5])
 
 
 func prop(n: String, at := Vector3.ZERO, yaw := 0.0, tints_ := {}, shade := true) -> MeshInstance3D:
-	## Une pièce du modèle de cette maison, pour le jeu qui s'y joue.
-	return show_mesh("maison_" + lieu, n, at, yaw, Maisons.tints(lieu).merged(tints_, true), shade)
+	## Une pièce du modèle de cette maison, pour le jeu qui s'y joue ; « fichier/pièce » la prend ailleurs.
+	var own := not n.contains("/")
+	return show_mesh("maison_" + lieu if own else n.get_slice("/", 0), n if own else n.get_slice("/", 1), at, yaw, Maisons.tints(lieu).merged(tints_, true), shade)
+
+
+func stock(on: bool) -> void:
+	## Range les pièces d'exposition pendant une partie, puis les remet.
+	for m in shown:
+		m.visible = on
 
 
 func to_world(p: Vector2) -> Vector2:
