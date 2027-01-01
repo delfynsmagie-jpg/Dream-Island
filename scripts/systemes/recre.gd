@@ -898,6 +898,7 @@ func drop(id: int) -> void:
 		_stop_watching()
 	_gone(id)
 	main.defis.drop(id)
+	main.flats.drop(id)
 
 
 func leave() -> void:

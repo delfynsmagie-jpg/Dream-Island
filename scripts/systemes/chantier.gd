@@ -95,6 +95,8 @@ func allowed() -> String:
 		return "Le concours se passe dehors" if main.inside else ""
 	if not Jeu.open("construire"):
 		return "Le mode construction s'ouvre au niveau %d" % int(Db.cles.construire)
+	if main.inside and main.room.lieu == Appart.LIEU:
+		return "" if Appart.mine() else ("Ici, c'est %s qui décore" % Appart.name_ if Appart.host != Appart.TEMOIN else "L'appartement témoin se regarde. Le tien, tu le décoreras comme tu veux")
 	if Jeu.dream():
 		return "Une île rêvée reste comme on l'a rêvée"
 	if Jeu.right() < Protocole.Droit.CONSTRUIRE:
@@ -1166,7 +1168,7 @@ func confirm() -> bool:
 	var id: String = ghost.get("id", "")
 	var area := _grow(Rect2(), Vector2(ghost.x, ghost.z))
 	if fresh:
-		id = Monde.numero(Jeu.monde) if ghost.genre != "batiment" else String(ghost.item)
+		id = Monde.numero(main.room.numbers() if main.inside else Jeu.monde) if ghost.genre != "batiment" else String(ghost.item)
 	var steps := _away.filter(_needed)   # l'établi se décalera, une fois la place prise
 	var back := put_away(_away.filter(func(q: Array) -> bool: return q not in steps))      # le reste nous revient
 	_aside = []

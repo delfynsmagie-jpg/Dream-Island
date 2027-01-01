@@ -12451,6 +12451,94 @@ func e_mode() -> void:
 	await _house_end("podium_mode", had)
 
 
+func e_hauts_forme() -> void:
+	## Les Hauts-de-Forme : l'ascenseur, l'appartement témoin, l'achat, la décoration, et l'on retrouve tout en revenant.
+	if not await _house_in("hauts_forme"):
+		return
+	Jeu.state.erase("appart")
+	Jeu.state.songes = 9000
+	var r := main.room as LieuMaison
+	var stand := r.to_world(Vector2(r.info.ascenseur[0], r.info.ascenseur[1]) + Vector2(0, 1.2))
+	await check("l'ascenseur : on y va a pied", r.walk.connected(main.player.pos2(), stand) and not r.walk.blocked(stand, 0.2))
+	main.player.teleport(stand, Vector2(0, -1))
+	await pause(0.6)
+	await shot("appart_ascenseur")
+	await act()
+	await check("ses boutons", await wait(func(): return main.panel is AscenseurPanel, 5.0))
+	await pause(0.6)
+	await shot("appart_boutons")
+	await press_text("Visiter")
+	await check("l'appartement temoin", await wait(func(): return main.inside and main.room.lieu == Appart.LIEU and playing(), 15.0) and not main.room.editable and main.room.poses.store.size() > 8)
+	await check("le tampon des Hauts-de-Forme", Passeport.has("hauts_forme"))
+	await pause(1.0)
+	await shot("appart_temoin")
+	await check("la, on ne decore pas", main.chantier.allowed() != "" and not main.hud._build.visible)
+	main._go_out("hauts_forme")
+	await check("on redescend devant l'ascenseur", await wait(func(): return main.inside and main.room.lieu == "hauts_forme" and playing(), 15.0) and main.player.pos2().distance_to(stand) < 1.2)
+	# on l'achète, du bout du doigt
+	main.flats.open_lift()
+	await wait(func(): return main.panel is AscenseurPanel, 5.0)
+	await pause(0.5)
+	await press_text("Acheter")
+	await wait(func(): return Appart.owned(), 3.0)
+	await check("achete, et paye une seule fois (%d piecettes)" % int(Jeu.state.songes), Appart.owned() and int(Jeu.state.songes) in range(9000 - Appart.PRIX, 9000 - Appart.PRIX + 900))      # un succès peut tomber au même moment
+	await pause(0.3)
+	await shot("appart_achete")
+	await press_text("On sonne")
+	await check("la porte se regle", int(Appart.store().porte) == 1)
+	await press_text("Monter")
+	await check("chez moi", await wait(func(): return main.inside and main.room.lieu == Appart.LIEU and playing(), 15.0) and Appart.mine() and main.room.editable)
+	await pause(1.2)
+	await shot("appart_vide")
+	await check("le concierge offre son paillasson", Jeu.in_stock("paillasson_dore") == 1)
+	# on décore avec les vrais outils du chantier
+	for id: String in ["canape_luxe", "tapis_luxe", "lampadaire_arc", "lit_luxe", "table_basse", "cadre_photo", "monstera"]:
+		Jeu.state.reserve[id] = 3
+	await check("le marteau est la", await wait(func(): return main.hud._build.visible, 3.0))
+	await check("la decoration s'ouvre", main.chantier.open())
+	await pause(0.8)
+	for x: Array in [["tapis_luxe", 0.0, 0.4, 0.0], ["canape_luxe", 0.0, -1.5, 0.0], ["lampadaire_arc", 1.9, -1.5, 180.0], ["lit_luxe", -2.9, -0.8, 60.0], ["paillasson_dore", 0.0, 2.0, 0.0], ["monstera", 3.2, 0.2, 0.0]]:
+		main.chantier.start(x[0])
+		main.chantier.ghost.r = x[3]
+		main.chantier._move_to(Vector2(x[1], x[2]), 0.0)
+		await get_tree().process_frame
+		await check("je pose : %s (%s)" % [x[0], main.chantier.ghost.get("why", "")], main.chantier.confirm())
+	main.chantier.start("cadre_photo")
+	main.chantier._move_to(Vector2(1.2, -3.6), 1.5)
+	await get_tree().process_frame
+	await check("et un cadre au mur", main.chantier.confirm())
+	await pause(0.4)
+	await shot("appart_decor")
+	main.chantier.close()
+	await wait(playing, 6.0)
+	await check("sept meubles, numerotes a part de ceux de l'ile", Appart.count() == 7 and Appart.store().poses.keys().all(func(k: String) -> bool: return k.begins_with("a")))
+	await pause(0.6)
+	await shot("appart_meuble")
+	main._go_out("hauts_forme")
+	await wait(func(): return main.inside and main.room.lieu == "hauts_forme" and playing(), 15.0)
+	main.flats.go_up("moi")
+	await wait(func(): return main.inside and main.room.lieu == Appart.LIEU and playing(), 15.0)
+	await check("en revenant, tout est a sa place", main.room.poses.store.size() == 7 and main.room.poses._e.size() >= 7)
+	# la fiche qui voyage
+	var b := Appart.pack(Appart.store())
+	var u := Appart.unpack(b)
+	await check("la fiche envoyee aux autres : %d octets, rien ne manque" % b.size(), b.size() == 3 + 7 * 15 and u.poses.size() == 7 and int(u.papier) == int(Appart.store().papier) and u.poses.values().map(func(o: Dictionary) -> String: return o.i).count("lit_luxe") == 1)
+	await check("une fiche abimee est refusee", Appart.unpack(b.slice(0, 20)).is_empty() and Appart.unpack("x").is_empty() and Appart.unpack(PackedByteArray([1, 2, 200])).is_empty())
+	# un objet à prêter : il revient à la réserve
+	main.chantier.open()
+	await pause(0.5)
+	for k in 4:
+		Appart.store().poses["ax%d" % k] = {"i": "monstera", "x": -1.0 + k, "z": 1.2, "r": 0.0, "v": 0, "h": 0.0}
+	main.chantier.close()
+	await wait(playing, 6.0)
+	main.flats._settle_gifts()
+	await check("dix meubles : un palmier de palace", Jeu.in_stock("palmier_palace") == 1)
+	main._go_out("hauts_forme")
+	await wait(func(): return main.inside and main.room.lieu == "hauts_forme" and playing(), 15.0)
+	main._go_out("")
+	await check("et l'on ressort en ville", await wait(func(): return not main.inside and playing(), 15.0) and not main.hud._build.visible)
+
+
 func e_studio_photo() -> void:
 	## Le studio de Zoom : on change le décor, on prend une pose, le compte à rebours, la photo dans l'album, puis le cadre au mur de sa maison.
 	if not await _house_in("studio_photo"):

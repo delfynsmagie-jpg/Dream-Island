@@ -24685,6 +24685,129 @@
     ],
     "inc": -8
    }
+  },
+  "paillasson_dore": {
+   "nom": "Paillasson doré",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.1,
+    0.66
+   ],
+   "h": 0.05,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Offert par Monsieur Paillasson. Il refuse de dire si c'est un portrait.",
+   "var": [
+    [
+     "#8E2F4A",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#3F4C8C",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#2F7F6E",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#4A3A5E",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "plat": true
+  },
+  "palmier_palace": {
+   "nom": "Palmier de palace",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.2,
+    1.11
+   ],
+   "h": 1.73,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il a grandi dans un hall d'hôtel. Il s'attend à ce qu'on porte ses valises.",
+   "var": [
+    [
+     "#8E2F4A",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#3F4C8C",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#FFF6E2",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.32
+  },
+  "lustre_pied": {
+   "nom": "Lustre sur pied",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.77,
+    0.68
+   ],
+   "h": 1.73,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Un lustre qui a eu le vertige. Il éclaire bien mieux depuis qu'il est descendu.",
+   "var": [
+    [
+     "#8E2F4A",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#3F4C8C",
+     "#FFF6E2",
+     "#9EEAFF"
+    ],
+    [
+     "#2F7F6E",
+     "#FFF6E2",
+     "#FFE08A"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.3,
+   "lum": [
+    0,
+    1.6,
+    0,
+    1.25,
+    4.6,
+    "#ffe0a8"
+   ]
   }
  },
  "rythme": 2

@@ -77,6 +77,8 @@ func _place() -> void:
 		var c: Array = info.etagere
 		prizes(Vector3(c[0], 0, c[1]), deg_to_rad(c[2]), {"teinte_a": tints_.teinte_c, "teinte_b": tints_.teinte_b, "teinte_c": tints_.teinte_a})
 	way_out(Vector3(info.sortie[0], 0, info.sortie[1]))
+	if info.has("ascenseur"):
+		_lift(Vector2(info.ascenseur[0], info.ascenseur[1]), tints_)
 	if info.has("public"):
 		crowd(info.public, Vector3.ZERO, lieu.hash())
 	for e: Array in info.get("expo", []):
@@ -85,6 +87,24 @@ func _place() -> void:
 	for k in info.get("lumieres", []).size():
 		var l: Array = info.lumieres[k]
 		lights.put("lampe%d" % k, ORIGIN + Vector3(l[0], l[1], l[2]), Color(l[3]), l[4], l[5])
+
+
+func _lift(p: Vector2, tints_: Dictionary) -> void:
+	## La porte dorée de l'ascenseur, au fond du hall.
+	for s: float in [1.0, -1.0]:
+		var leaf := show_mesh("maison_" + lieu, "porte_or", Vector3(p.x, 0, p.y), 0.0, tints_)
+		leaf.scale.x = s
+	var i := Interactable.make("ascenseur", ORIGIN + Vector3(p.x, 1.1, p.y + 0.5), 2.0, "L'ascenseur", "haut", {}, 2)
+	i.stand = to_world(p + Vector2(0, 1.15))
+	inter.add(i)
+	lights.put("ascenseur", ORIGIN + Vector3(p.x, 2.9, p.y + 1.1), Color("#ffe3a8"), 1.1, 4.5)
+
+
+func arrival(from: String) -> Array:
+	## De retour d'un appartement, on sort de l'ascenseur.
+	if from == Appart.LIEU and info.has("ascenseur"):
+		return [to_world(Vector2(info.ascenseur[0], info.ascenseur[1]) + Vector2(0, 1.3)), Vector2(0, 1)]
+	return super(from)
 
 
 func prop(n: String, at := Vector3.ZERO, yaw := 0.0, tints_ := {}, shade := true) -> MeshInstance3D:

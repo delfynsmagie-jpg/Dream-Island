@@ -633,6 +633,8 @@ func live_hears(from: int, d: Dictionary) -> void:
 			main.tales.hears(d)
 		"ballon":
 			main.golden.hears(from, d)
+		"voisin":
+			main.flats.hears(from, d)
 
 
 func recess_say(d: Dictionary) -> void:
@@ -852,7 +854,7 @@ func _place_friends() -> void:
 		var a: Ami = f.get("noeud")
 		if a == null:
 			continue
-		var show: bool = a.lieu == h and h != Minuit.LIEU and main.defis.same_visit(a.id) and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage ; au donjon, on ne voit que son équipe
+		var show: bool = a.lieu == h and h != Minuit.LIEU and main.defis.same_visit(a.id) and (h != Appart.LIEU or main.flats.with_me(a.id)) and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage ; au donjon, on ne voit que son équipe
 		var where := main.room.get_instance_id() if main.inside else 0
 		if show != a.visible or show and int(a.get_meta("salle", -1)) != where:
 			a.visible = show

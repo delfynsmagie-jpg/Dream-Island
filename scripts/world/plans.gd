@@ -54,6 +54,8 @@ static func cost(b: String) -> Dictionary:
 
 
 static func of(lieu: String) -> Dictionary:
+	if lieu == Appart.LIEU:
+		return Appart.plan()
 	if Grotte.is_cave(lieu):
 		return {"taille": "S", "retour": ""}
 	if not lieu.begins_with("maison"):

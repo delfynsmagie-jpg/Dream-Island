@@ -1,6 +1,6 @@
 {
 "lieux": {
- "boutique": "marche", "jardinerie": "potager", "port": "port", "atelier": "bois", "musee": "terrasse", "cafe": "terrasse_cafe", "couture": "rubans", "mairie": "place",
+ "appart": "toits", "boutique": "marche", "jardinerie": "potager", "port": "port", "atelier": "bois", "musee": "terrasse", "cafe": "terrasse_cafe", "couture": "rubans", "mairie": "place",
  "salle_fetes": "fete", "loisirs": "jeux", "bibliotheque": "lecture", "gare": "nuages", "pension": "pension", "enigmes": "mystere", "remise": "garage", "garage": "garage", "restaurant": "gourmand",
  "mille_tiroirs": "ville_caisses", "paillette": "ville_rose", "coiffeur": "ville_rose", "casserole": "gourmand", "octave": "ville_musique", "verriere": "serre", "palais_jeux": "fete", "voisins": "ville",
  "maison": "jardin", "chez_caramel": "verger", "chez_praline": "fleuri", "chez_nimbus": "pluie", "chez_sorbier": "bois", "chez_colvert": "mare", "chez_eucalypte": "foret", "chez_truffe": "sousbois", "chez_sirius": "etoiles", "chez_biscotte": "verger",
@@ -101,6 +101,13 @@
  "glacier": {"sol": ["neige", "#dcebfb", "#aecaec", "#ffffff"], "ciel": ["#243f78", "#14244c"], "loin": 78, "pres": 0.82,
   "semis": [["froid/stalagmites_1", 20, 1.2, 8.0, 0.7, 1.2], ["froid/stalagmites_2", 14, 2.4, 9.0, 0.7, 1.1], ["froid/stalagmites_3", 30, 0.8, 7.5, 0.7, 1.3], ["froid/bloc", 12, 1.6, 9.0, 0.5, 1.0], ["arbres/sapin_loin", 18, 2.8, 10.0, 0.8, 1.2], ["plantes/rocher2", 24, 0.8, 8.0, 0.6, 1.1]]},
  "forge": {"ciel": ["#4a1a1c", "#2a1018"],
-  "semis": [["volcan/colonnes_1", 24, 1.0, 9.0, 0.7, 1.2], ["volcan/colonnes_2", 16, 2.0, 10.0, 0.7, 1.1], ["volcan/colonnes_3", 26, 0.7, 8.0, 0.8, 1.3], ["volcan/roc_1", 34, 0.6, 9.0, 0.7, 1.5], ["volcan/roc_2", 24, 0.6, 9.0, 0.7, 1.4]]}
+  "semis": [["volcan/colonnes_1", 24, 1.0, 9.0, 0.7, 1.2], ["volcan/colonnes_2", 16, 2.0, 10.0, 0.7, 1.1], ["volcan/colonnes_3", 26, 0.7, 8.0, 0.8, 1.3], ["volcan/roc_1", 34, 0.6, 9.0, 0.7, 1.5], ["volcan/roc_2", 24, 0.6, 9.0, 0.7, 1.4]]},
+ "toits": {"sol": ["planches", "#ead2b2", "#d3b48d", "#fff6e2"],
+  "ciel": ["#dcefff", "#a6c8f4", "#2c2858", "#14112e"],
+  "loin": 9.0,
+  "pres": 0.62,
+  "devant": [["jardiniere*", 48, 0.5, 46, 1.0, 1], ["buis_spirale*", 62, 0.85, 0, 1.0], ["chaise_jardin", 78, 1.2, -96, 1.0], ["table_jardin", 86, 1.5, 0, 1.0], ["parasol", 90, 1.75, 0, 1.0, 0], ["lanterne_sol*", 42, 0.45, 0, 1.2], ["telescope", -76, 1.35, -60, 1.0], ["hamac", -98, 1.6, 84, 1.0], ["lampadaire*", 128, 1.3, 0, 1.0]],
+  "semis": [["pot_fleurs", 8, 1.0, 3.6, 0.9, 1.15, -1], ["buis_boules", 6, 1.6, 4.0, 0.9, 1.1]],
+  "poses": [["bat_imm_haut/imm_haut_loin", -10.5, -12.5, 14, 1.0, 0, -8.6], ["bat_imm_canotier/imm_canotier_loin", -2.4, -15.5, -6, 1.0, 0, -6.4], ["bat_imm_pointu/imm_pointu_loin", 6.2, -14.0, -18, 1.0, 0, -7.0], ["bat_imm_melon/imm_melon_loin", 13.5, -10.5, -40, 1.05, 0, -5.6], ["bat_imm_beret/imm_beret_loin", -16.0, -6.0, 62, 1.1, 0, -3.8], ["bat_imm_haut/imm_haut_loin", 17.0, -3.0, -74, 1.0, 0, -9.0], ["bat_imm_canotier/imm_canotier_loin", -15.5, 2.5, 84, 0.95, 0, -6.6]]}
 }
 }

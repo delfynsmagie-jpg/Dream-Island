@@ -176,6 +176,32 @@ def cadre_pied():
     return ms + pose(moulure(1.14, 0.74), T(0, 0.975, 0.055) @ Rx(-8))
 
 
+def paillasson_dore():
+    """Le paillasson du concierge : une etoile, une bordure d'or."""
+    return [B(1.10, 0.030, 0.66, 0, 0, 0, 1, None, 0.010), B(1.00, 0.010, 0.56, 0, 0.028, 0, 0, OR, 0.003), B(0.95, 0.010, 0.51, 0, 0.032, 0, 1, None, 0.003), St(0.15, 0, 0, 0, 0, OR, 0.008, M=T(0, 0.043, 0) @ Rx(-90))] + [St(0.055, 0, 0, 0, 0, OR, 0.006, M=T(s * 0.32, 0.043, 0) @ Rx(-90)) for s in (-1, 1)]
+
+
+def palmier_palace():
+    """Un palmier d'hotel, dans son grand pot dore."""
+    ms = [La([(0, 0), (0.17, 0), (0.19, 0.03), (0.27, 0.40), (0.30, 0.43), (0.30, 0.47), (0.25, 0.47), (0.24, 0.42), (0, 0.42)], 0, 0, 0, 0, OR, 30), La([(0.215, 0.12), (0.232, 0.15), (0.226, 0.20)], 0, 0, 0, 1, None, 30), Sp(0.23, 0.05, 0.23, 0, 0.42, 0, 0, H("#6B4A34"), 18, 7)]
+    for k, (dx, dz, h, t) in enumerate(((0.0, 0.0, 1.55, 0), (-0.10, 0.06, 1.15, 40), (0.11, 0.03, 1.28, 80))):
+        ms += [Tu([(dx * 0.5, 0.42, dz * 0.5), (dx, 0.42 + (h - 0.42) * 0.6, dz), (dx * 1.4, h, dz * 1.4)], [0.030, 0.020], 0, H("#8FB36A"), 7, n=8)]
+        for j in range(7):
+            a = np.radians(t + 360 * j / 7); c, s = np.cos(a), np.sin(a); L = 0.52 - 0.05 * k; x0, z0 = dx * 1.4, dz * 1.4
+            P = [(x0 + c * L * u, h + 0.20 * np.sin(u * 2.3) - 0.24 * u * u, z0 + s * L * u) for u in np.linspace(0, 1, 7)]
+            ms += [Tu(P, [0.016, 0.062, 0.075, 0.060, 0.035, 0.004], 0, H("#4FA85A") * (0.92 + 0.08 * (j % 2)), 6, n=12)]
+    return ms
+
+
+def lustre_pied():
+    """Le lustre du hall, sur pied : six bougies qui ne fondent jamais."""
+    ms = [La([(0, 0), (0.24, 0), (0.24, 0.025), (0.10, 0.05), (0.035, 0.10), (0.028, 0.16), (0, 0.16)], 0, 0, 0, 0, OR, 28), Cy(0.022, 0.022, 1.30, 0, 0.14, 0, 0, OR, 12)] + [Sp(0.045, 0.045, 0.045, 0, y, 0, 0, OR, 12, 9) for y in (0.55, 1.00)] + [La([(0, 0), (0.06, 0.02), (0.10, 0.09), (0.05, 0.14), (0, 0.15)], 0, 1.40, 0, 1, None, 18), Sp(0.04, 0.05, 0.04, 0, 1.60, 0, 0, OR, 12, 9)]
+    for k in range(6):
+        a = 2 * PI * k / 6; c, s = np.cos(a), np.sin(a)
+        ms += [Tu([(c * 0.05, 1.46, s * 0.05), (c * 0.20, 1.36, s * 0.20), (c * 0.33, 1.44, s * 0.33), (c * 0.33, 1.52, s * 0.33)], 0.013, 0, OR, 7, n=12), La([(0, 0), (0.05, 0), (0.055, 0.02), (0.02, 0.02)], c * 0.33, 1.52, s * 0.33, 0, OR, 14), Cy(0.022, 0.022, 0.11, c * 0.33, 1.54, s * 0.33, 0, CREME_, 9), Sp(0.020, 0.042, 0.020, c * 0.33, 1.69, s * 0.33, 0, H("#FFE08A"), 9, 7, glow=1.0), Sp(0.018, 0.034, 0.018, c * 0.33, 1.335, s * 0.33, 2, None, 8, 6, glow=0.5)]
+    return ms
+
+
 def cle_ville():
     """La cle d'or de Belle-Etoile, sur son coussin. Elle est plus grande que la serrure."""
     ms = [La([(0, 0), (0.34, 0), (0.34, 0.05), (0.24, 0.10), (0.20, 0.44), (0.28, 0.52), (0.32, 0.56), (0, 0.56)], 0, 0, 0, 0, H("#4B3B8C"), 32), La([(0.325, 0.535), (0.345, 0.555), (0.325, 0.575)], 0, 0, 0, 0, OR, 32), Sp(0.33, 0.085, 0.33, 0, 0.60, 0, 1, None, 30, 11)] + [Sp(0.045, 0.045, 0.045, np.cos(a) * 0.30, 0.59, np.sin(a) * 0.30, 0, OR, 10, 7) for a in np.radians((45, 135, 225, 315))]
@@ -223,6 +249,9 @@ MEUBLES = {
     "brouette_fleurie": (brouette_fleurie, "Brouette fleurie", "f", "deco", "partout", V, "Elle a porté des pierres toute sa vie. Elle a bien mérité des fleurs.", dict()),
     "panneau_chantier": (panneau_chantier, "Panneau de chantier", "m", "deco", "partout", [["#FFC23D", "#FFF6E2", "#F08A3C"], ["#FFC23D", "#FFF6E2", "#4F6FA8"]], "« Attention, travaux. » Personne n'a dit lesquels.", dict()),
     "grue_jouet": (grue_jouet, "Petite grue", "f", "deco", "partout", [["#FFC23D", "#FFF6E2", "#F08A3C"], ["#F0705E", "#FFF6E2", "#4F6FA8"], ["#4FA38B", "#FFF6E2", "#FFC23D"]], "Elle soulève une seule caisse, mais avec beaucoup de sérieux.", dict()),
+    "paillasson_dore": (paillasson_dore, "Paillasson doré", "m", "tapis", "partout", [["#8E2F4A", "#FFF6E2", "#FFD45E"], ["#3F4C8C", "#FFF6E2", "#FFD45E"], ["#2F7F6E", "#FFF6E2", "#FFD45E"], ["#4A3A5E", "#FFF6E2", "#FFD45E"]], "Offert par Monsieur Paillasson. Il refuse de dire si c'est un portrait.", dict(plat=True)),
+    "palmier_palace": (palmier_palace, "Palmier de palace", "m", "nature", "partout", [["#8E2F4A", "#FFF6E2", "#FFD45E"], ["#3F4C8C", "#FFF6E2", "#FFD45E"], ["#FFF6E2", "#FFF6E2", "#FFD45E"]], "Il a grandi dans un hall d'hôtel. Il s'attend à ce qu'on porte ses valises.", dict(rond=True, rayon=0.32)),
+    "lustre_pied": (lustre_pied, "Lustre sur pied", "m", "lumiere", "partout", [["#8E2F4A", "#FFF6E2", "#FF9DBB"], ["#3F4C8C", "#FFF6E2", "#9EEAFF"], ["#2F7F6E", "#FFF6E2", "#FFE08A"]], "Un lustre qui a eu le vertige. Il éclaire bien mieux depuis qu'il est descendu.", dict(rond=True, rayon=0.30, lum=[0, 1.60, 0, 1.25, 4.6, "#ffe0a8"])),
     "cadre_photo": (cadre_photo, "Cadre à photo", "m", "mur", "mur", C_, "Il garde la photo que tu choisis. Touche-le pour en changer.", dict(action="photo", photo=dict(o=[0, 0, 0.026], t=[0.90, 0.506]))),
     "cadre_pied": (cadre_pied, "Photo sur chevalet", "f", "deco", "partout", C_, "Ta plus belle photo, en grand. Touche-la pour en changer.", dict(action="photo", photo=dict(o=[0, 0.979, 0.0805], t=[0.94, 0.529], inc=-8))),
     "cle_ville": (cle_ville, "Clé d'or de Belle-Étoile", "f", "deco", "partout", [["#8F7EE6", "#FFF6E2", "#FFD45E"]], "Quatorze tampons, une clé. Elle n'ouvre aucune porte : elles sont déjà toutes ouvertes pour toi.", dict(rond=True, rayon=0.36)),

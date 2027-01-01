@@ -515,7 +515,7 @@ func _drawing_card() -> void:
 
 func _put_drawing(code: String) -> void:
 	var r := chantier.main.room
-	Jeu.monde.maison.pieces[r.piece()]["dessin"] = code
+	r.sheet()["dessin"] = code
 	r.show_drawing(code)
 	chantier._dirty = true
 	Jeu.stat("dessins_murs")
@@ -539,7 +539,7 @@ func _try_look(k: int) -> void:
 
 
 func _adopt() -> void:
-	var p: Dictionary = Jeu.monde.maison.pieces[chantier.main.room.piece()]
+	var p := chantier.main.room.sheet()
 	p[tab] = _look[0 if tab == "papier" else 1]
 	if tab == "papier" and String(p.get("dessin", "")) != "":
 		p["dessin"] = ""                 # vide plutôt qu'effacé : les amis l'apprennent aussi

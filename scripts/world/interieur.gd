@@ -62,9 +62,10 @@ func build(where: String, who: Node3D) -> void:
 	poses.position = -ORIGIN             # les objets posés sont placés en coordonnées du monde
 	poses.setup(walk, inter, lights, self)
 	poses.viewer = who
+	poses.decor = lieu == Appart.LIEU and not editable      # chez un autre, on s'assoit et l'on regarde
 	_exit()
 	poses.load_store(_store())
-	if editable and Jeu.visite.is_empty():
+	if editable and (Jeu.visite.is_empty() or lieu == Appart.LIEU):
 		_tidy()
 	walk.build_grid()
 
@@ -119,9 +120,19 @@ func _free_place(o: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
+func sheet() -> Dictionary:
+	## La fiche de la pièce : papier, sol, dessin, meubles. La maison appartient à l'île ; l'appartement, à celui qui l'habite.
+	return Appart.sheet() if lieu == Appart.LIEU else Jeu.monde.maison.pieces[piece()]
+
+
+func numbers() -> Dictionary:
+	## Ce qui donne leur numéro aux meubles que l'on pose ici.
+	return Appart.store() if lieu == Appart.LIEU else Jeu.monde
+
+
 func _store() -> Dictionary:
-	if editable:
-		return Jeu.monde.maison.pieces[piece()].poses
+	if editable or lieu == Appart.LIEU:
+		return sheet().poses
 	var d := {}
 	for k in plan.get("meubles", []).size():
 		var m: Array = plan.meubles[k]
@@ -178,19 +189,19 @@ func _shell() -> void:
 
 func look_of() -> Array:
 	## [papier peint, revêtement de sol]
-	if editable:
-		var p: Dictionary = Jeu.monde.maison.pieces[piece()]
+	if editable or lieu == Appart.LIEU:
+		var p := sheet()
 		return [int(p.papier), int(p.sol)]
 	return [int(plan.get("papier", 0)), int(plan.get("sol", 0))]
 
 
 func drawing() -> String:
 	## Dessin du joueur répété sur les murs de cette pièce, « » s'il n'y en a pas.
-	return Motifs.clean(Jeu.monde.maison.pieces[piece()].get("dessin", "")) if editable else ""
+	return Motifs.clean(sheet().get("dessin", "")) if editable else ""
 
 
 func show_drawing(code: String) -> void:
-	var on := code != "" and (not Jeu.guest() or Motifs.shown())
+	var on := code != "" and (not Jeu.guest() or Motifs.shown() or lieu == Appart.LIEU)
 	_wall_mat.set_shader_parameter("dessin_on", 1.0 if on else 0.0)
 	if on:
 		_wall_mat.set_shader_parameter("dessin", Motifs.texture(code))
@@ -413,7 +424,7 @@ func _exit() -> void:
 	var z := front - 0.42
 	door = _w(Vector2(0.0, z - 0.12))
 	var back: String = plan.get("retour", "")
-	inter.add(Interactable.make("sortie", ORIGIN + Vector3(0, 0, z + 0.14), 0.95, "Sortir" if back == "" else Plans.label(back), "porte" if back == "" else "fleche_g", {"vers": back}, 1)).stand = door
+	inter.add(Interactable.make("sortie", ORIGIN + Vector3(0, 0, z + 0.14), 0.95, "Sortir" if back == "" else String(plan.get("mot", Plans.label(back))), "porte" if back == "" else ("descendre" if plan.has("mot") else "fleche_g"), {"vers": back}, 1)).stand = door
 	var mat := MeshInstance3D.new()
 	mat.mesh = Modeles.mesh("interieur", "tapis")
 	mat.material_override = Modeles.objet({"teinte_a": Color("#e58a72")})

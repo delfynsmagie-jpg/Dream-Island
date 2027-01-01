@@ -92,6 +92,7 @@ var marvels: Merveilles              ## la Galerie des Merveilles : Opaline, la 
 var hall: Palmares                   ## le classement mondial
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
+var flats: Immeuble                  ## les appartements des Hauts-de-Forme, en ville
 var golden: BallonOr                 ## le ballon des cinquante victoires, sorti sur l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
 var skates: Rollers                  ## le Circuit Étincelle : rollers, voitures et motos
@@ -379,8 +380,9 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	golden = BallonOr.new()
+	flats = Immeuble.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, duel, both, tales, alive, expo, bazaar, avent, treehouse, gears, eatery, golden]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, duel, both, tales, alive, expo, bazaar, avent, treehouse, gears, eatery, golden, flats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

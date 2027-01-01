@@ -67,12 +67,12 @@ func _build(t: Dictionary, room: Vector4, back: ShaderMaterial, seed_: int) -> v
 			lots.get_or_add(what, []).append([p, float(c[3]) * side, k, int(c[5]) if c.size() > 5 else 0])
 			taken.append([p, reach_of(what) * k])
 	for c: Array in t.get("poses", []):
-		# [quoi, x, z, orientation, taille, teinte] : une place exacte ; « * » : la même en face, comme dans un miroir
+		# [quoi, x, z, orientation, taille, teinte, hauteur] : une place exacte ; « * » : la même en face, comme dans un miroir
 		for side: float in ([1.0, -1.0] if String(c[0]).ends_with("*") else [1.0]):
 			var what := String(c[0]).trim_suffix("*")
 			var p := Vector2(float(c[1]) * side, float(c[2]))
 			var k := float(c[4]) if c.size() > 4 else 1.0
-			lots.get_or_add(what, []).append([p, float(c[3]) * side, k, int(c[5]) if c.size() > 5 else 0])
+			lots.get_or_add(what, []).append([p, float(c[3]) * side, k, int(c[5]) if c.size() > 5 else 0, float(c[6]) if c.size() > 6 else 0.0])
 			taken.append([p, reach_of(what) * k])
 	for c: Array in t.get("semis", []):
 		# [quoi, combien, du mur, jusqu'où, taille mini, taille maxi, teinte ou -1 pour varier]
@@ -217,7 +217,7 @@ func _lot(what: String, list: Array) -> void:
 	for i in list.size():
 		var o: Array = list[i]
 		placed.append([what, o[0], o[2]])
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(float(o[1]))).scaled_local(Vector3.ONE * float(o[2])), Vector3((o[0] as Vector2).x, _low, (o[0] as Vector2).y)))
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(float(o[1]))).scaled_local(Vector3.ONE * float(o[2])), Vector3((o[0] as Vector2).x, _low + (float(o[4]) if o.size() > 4 else 0.0), (o[0] as Vector2).y)))
 		var c := Color(1, 1, 1, 1)
 		if it.has("fleur"):
 			c = Color(it.couleur)

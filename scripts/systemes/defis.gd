@@ -308,6 +308,8 @@ func _talk_house(h: String, who: String, first: bool) -> void:
 			hello.insert(1, "Tu as %d %s." % [int(mine()[h].pts), i.rayon[1]])
 	if h == "studio_photo":
 		l = ["Faire une photo", "Encadrer une photo"]
+	elif h == "hauts_forme":
+		l = ["Prendre l'ascenseur"]
 	l.append_array(["Comment ça marche ?", "Pas maintenant"])
 	var pick := await ask(who, hello, l)
 	if pick < 0 or place() == null:
@@ -317,6 +319,8 @@ func _talk_house(h: String, who: String, first: bool) -> void:
 			choose(h)
 		"Encadrer une photo":
 			await _frame_photo(who)
+		"Prendre l'ascenseur":
+			main.flats.open_lift()
 		"Les récompenses":
 			open_shop(h)
 		"Comment ça marche ?":
