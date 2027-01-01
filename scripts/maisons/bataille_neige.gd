@@ -250,7 +250,7 @@ func _wall(id: String, key: String, p: Vector2, a: float) -> void:
 	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK)
 	var w := place.to_world(p)
 	walls[id] = {"n": n, "p": p, "a": a, "pv": SOLIDE, "de": key, "forme": place.walk.add_box(w.x, w.y, 0.75, 0.20, a)}
-	Son.play("neige_pose" if ResourceLoader.exists("res://assets/audio/neige_pose.ogg") else "pas_herbe_1", -6.0, 0.7)
+	Son.play("neige_choc", -4.0, 0.7)
 	burst("neige", Vector3(p.x, 0.4, p.y), 10)
 
 
@@ -338,7 +338,7 @@ func _fly(delta: float) -> void:
 		else:
 			burst("neige", b.p, 7)
 			if b.p.distance_to(Vector3(me_at().x, 0.6, me_at().y)) < 6.0:
-				Son.play("pas_herbe_2", -14.0, 1.5)
+				Son.play("neige_choc", -12.0, 1.3)
 			marks.erase(b.n)
 			(b.n as Node3D).queue_free()
 	balls = left_

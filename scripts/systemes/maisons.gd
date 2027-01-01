@@ -171,6 +171,10 @@ static func make(g: String) -> PartieRecre:
 			return BatailleNeige.new()
 		"palet":
 			return Palet.new()
+		"golf":
+			return MiniGolf.new()
+		"voleur":
+			return VoleurDeChapeau.new()
 	return null
 
 

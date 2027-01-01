@@ -4,12 +4,14 @@ extends Control
 ## touche. Plusieurs doigts à la fois.
 
 signal hit(id: String)
+signal let_go(pull: Vector2)         ## en mode lance-pierre : le doigt vient de se lever
 
 const R := 96.0
 
 var stick := Vector2.ZERO
 var tip := ""                        ## ce qui s'écrit à côté du manche tant que l'on n'y a pas touché
 var stick_off := false               ## pas de manche dans cette épreuve : que des boutons
+var sling := false                   ## pas de manche non plus : on tire en arrière, n'importe où, et on lâche (voir pull)
 var keys := {}                       ## nom -> {tex, col, r, at, on, gauge, finger, pop, cap}
 var frozen := false:
 	set(v):
@@ -32,6 +34,11 @@ func _ready() -> void:
 func add_key(id: String, icon: String, col: Color, r: float, at: Vector2, cap := "") -> void:
 	## at : centre du bouton, compté depuis le coin du bas (à droite, ou à gauche pour un gaucher).
 	keys[id] = {"tex": Style.icon(icon), "col": col, "r": r, "at": at, "on": true, "gauge": 1.0, "finger": -1, "pop": 0.0, "cap": cap}
+
+
+func pull() -> Vector2:
+	## De combien on a tiré, en pixels, à l'opposé du doigt ; zéro si l'on ne touche pas l'écran.
+	return _from - _now if sling and _finger >= 0 else Vector2.ZERO
 
 
 func held(id: String) -> bool:
@@ -97,6 +104,13 @@ func _down(i: int, p: Vector2) -> void:
 			hit.emit(best)
 		return
 	var side := p.x / size.x
+	if sling:
+		if _finger < 0:
+			_finger = i
+			_from = p
+			_now = p
+			_used = true
+		return
 	if not stick_off and _finger < 0 and (side > 0.45 if Settings.get_v("left_handed") else side < 0.55):
 		_finger = i
 		_from = p
@@ -108,6 +122,8 @@ func _move(i: int, p: Vector2) -> void:
 	if i != _finger:
 		return
 	_now = p
+	if sling:
+		return
 	var d := p - _from
 	if d.length() > R * 1.3:
 		_from = p - d.normalized() * R * 1.3
@@ -119,8 +135,11 @@ func _move(i: int, p: Vector2) -> void:
 
 func _up(i: int) -> void:
 	if i == _finger:
+		var p := pull()
 		_finger = -1
 		stick = Vector2.ZERO
+		if sling and p.length() > 8.0:
+			let_go.emit(p)
 	for k: Dictionary in keys.values():
 		if int(k.finger) == i:
 			k.finger = -1
@@ -130,6 +149,12 @@ func _draw() -> void:
 	var m := Style.safe_margins(self)
 	if stick_off:
 		pass
+	elif sling:
+		if _finger >= 0:
+			draw_circle(_from, 15, Color(1, 1, 1, 0.5), true, -1, true)
+			draw_line(_from, _now, Color(1, 1, 1, 0.35), 5.0, true)
+			draw_circle(_now, 34, Color(1, 1, 1, 0.30), true, -1, true)
+			draw_arc(_now, 34, 0, TAU, 48, Color(1, 1, 1, 0.7), 4.0, true)
 	elif _finger < 0:
 		var c := Vector2(m.x + 150.0 if not Settings.get_v("left_handed") else size.x - m.z - 150.0, size.y - m.w - 140.0)
 		draw_circle(c, R * 0.95, Color(1, 1, 1, 0.13), true, -1, true)

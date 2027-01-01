@@ -604,6 +604,37 @@ def sfx_v025():
     return o
 
 
+def choc(fr, d, v=1.0, dur=0.3, bruit=0.25, b=(900, 5200)):
+    """Un petit choc de matiere : quelques resonances qui s'eteignent vite, et un clic."""
+    n = int(dur * SR); t = np.arange(n) / SR; x = sum(k * np.sin(2 * np.pi * q * t + i) * np.exp(-t / (d / (1 + 0.5 * i))) for i, (q, k) in enumerate(fr)); return fade((x + bp(rng.normal(size=n), *b) * np.exp(-t / 0.006) * bruit * 3) * v, 0.0008, 0.02)
+
+
+def sfx_maisons():
+    """0.27, les maisons de jeux : le club et la balle, les quilles, la neige, le flash, le couteau, le tampon, les mecanismes de la Chambre Close."""
+    bois = lambda q, v=1.0, d=0.045: choc([(q, 1.0), (q * 2.32, 0.4), (q * 4.1, 0.15)], d, v, 0.25)
+    def pose_(dur, l):
+        x = np.zeros(int(dur * SR))
+        for t0, y, v in l: i = int(t0 * SR); m = min(len(y), len(x) - i); x[i:i + m] += y[:m] * v
+        return x
+    o = {}
+    o["golf_coup"] = norm(choc([(1750, 1.0), (3300, 0.5), (620, 0.7)], 0.022, 1.0, 0.16, 0.5, (1800, 8000)), 0.75)
+    o["golf_mur"] = norm(bois(760), 0.6)
+    o["golf_coupe"] = norm(pose_(0.75, [(0.0, bois(1250, 0.6, 0.02), 0.7), (0.10, bois(1120, 0.6, 0.02), 0.6), (0.18, bois(1180, 0.6, 0.02), 0.5), (0.24, bois(1060, 0.6, 0.02), 0.45), (0.30, choc([(410, 1.0), (880, 0.4)], 0.09, 1.0, 0.4, 0.1), 1.0), (0.33, kalimba(84, 0.4), 0.5)]), 0.75)
+    l = [(0.0, choc([(180, 1.0), (420, 0.6)], 0.08, 1.0, 0.3, 0.4), 0.9)]
+    for k in range(15): t0 = abs(rng.normal(0.02, 0.16)) + 0.004 * k; l.append((t0, bois(rng.uniform(640, 1500), 1.0, rng.uniform(0.03, 0.06)), 0.85 * np.exp(-t0 * 2.6)))
+    o["quilles"] = norm(pose_(1.1, l), 0.85)
+    n = int(0.26 * SR); t = np.arange(n) / SR; o["neige_choc"] = norm(fade((lp(rng.normal(size=n), 1900) * np.exp(-t / 0.045) * 2.2 + lp(rng.normal(size=n), 420) * np.exp(-t / 0.07) * 2.0), 0.002, 0.04), 0.7)
+    n = int(0.9 * SR); t = np.arange(n) / SR; o["flash"] = norm(pose_(1.0, [(0.0, choc([(2400, 1.0), (900, 0.5)], 0.015, 1.0, 0.1, 0.6, (2000, 9000)), 0.9), (0.02, fade(bp(rng.normal(size=n), 1200, 9000) * np.exp(-t / 0.10), 0.001, 0.05), 0.8), (0.16, fade(np.sin(2 * np.pi * np.cumsum(2200 + 5200 * (t / t[-1]) ** 0.6) / SR) * np.exp(-((t - 0.35) / 0.28) ** 2), 0.05, 0.1)[:int(0.8 * SR)], 0.07)]), 0.7)
+    coup = lambda v: fade(choc([(210, 1.0), (430, 0.5)], 0.05, v, 0.16, 0.2) + bp(rng.normal(size=int(0.16 * SR)), 1500, 5200) * np.exp(-np.arange(int(0.16 * SR)) / SR / 0.018) * 0.9 * v, 0.001, 0.02)
+    o["hachoir"] = norm(pose_(0.62, [(0.0, coup(1.0), 1.0), (0.13, coup(0.9), 0.9), (0.26, coup(1.0), 1.0), (0.39, coup(0.95), 0.95)]), 0.75)
+    o["tampon"] = norm(pose_(0.5, [(0.0, choc([(118, 1.2), (240, 0.6)], 0.09, 1.0, 0.35, 0.15), 1.0), (0.0, fade(lp(rng.normal(size=int(0.12 * SR)), 2600) * np.exp(-np.arange(int(0.12 * SR)) / SR / 0.03), 0.001, 0.02), 0.8), (0.19, choc([(520, 0.5), (1400, 0.3)], 0.03, 1.0, 0.1, 0.3), 0.35)]), 0.85)
+    o["levier"] = norm(pose_(0.7, [(0.03 * k, choc([(1900, 0.6), (3100, 0.3)], 0.012, 1.0, 0.06, 0.4), 0.35) for k in range(5)] + [(0.17, choc([(290, 1.0), (1130, 0.5), (2210, 0.3)], 0.13, 1.0, 0.5, 0.3), 1.0)]), 0.75)
+    o["serrure"] = norm(pose_(1.0, [(0.0, choc([(1500, 0.8), (2900, 0.4)], 0.02, 1.0, 0.1, 0.5), 0.6), (0.14, choc([(680, 1.0), (1720, 0.6)], 0.05, 1.0, 0.2, 0.4), 1.0), (0.24, kalimba(79, 0.7), 0.5), (0.34, kalimba(86, 0.7), 0.5)]), 0.75)
+    n = int(1.9 * SR); t = np.arange(n) / SR; g = np.cumsum(62 + 26 * np.sin(2 * np.pi * 0.7 * t) + np.repeat(rng.uniform(-9, 9, 60), n // 60 + 1)[:n]) / SR; gr = bp(signal.sawtooth(2 * np.pi * g), 300, 2400) * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 1.3 * t))) * np.sin(np.pi * np.clip(t / 1.7, 0, 1)) ** 0.7
+    o["grande_porte"] = norm(fade(gr * 0.8 + lp(rng.normal(size=n), 140) * 3.0 * np.sin(np.pi * np.clip(t / 1.8, 0, 1)), 0.05, 0.1) + pose_(1.9, [(1.62, choc([(95, 1.0), (210, 0.5)], 0.14, 1.0, 0.28, 0.1), 1.1)])[:n], 0.7)
+    return o
+
+
 def sous_leau(dur=16):
     """Ce que l'on entend la tete sous l'eau : un grondement tres doux qui va et vient, et des bulles."""
     n = int((dur + 1.5) * SR); t = np.arange(n) / SR; x = lp(rng.normal(size=(n, 2)), 190, 3) * (0.72 + 0.28 * np.sin(2 * np.pi * t / dur * 2))[:, None] * 5.0; x += bp(rng.normal(size=(n, 2)), 260, 620) * 0.22 * (0.5 + 0.5 * np.sin(2 * np.pi * t / dur * 3 + 1))[:, None]; r = np.random.default_rng(12)
@@ -617,7 +648,7 @@ def sous_leau(dur=16):
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer", "abysses", "lave"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer", "abysses", "lave", "maisons"]
     if "abysses" in what:
         for k, v in sfx_abysses().items(): write(k, v, 3, True)
         write("sous_leau", sous_leau(), 2)
@@ -626,6 +657,8 @@ if __name__ == "__main__":
     if "lave" in what: write("lave", lava(), 2)
     if "mer" in what or "sifflet" in what:
         for k, v in sfx_sifflet().items(): write(k, v, 3, True)
+    if "maisons" in what:
+        for k, v in sfx_maisons().items(): write(k, v, 3, True)
     if "v025" in what:
         for k, v in sfx_v025().items(): write(k, v, 3, True)
     if "nuages" in what:

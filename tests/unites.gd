@@ -7123,3 +7123,60 @@ func t_maisons() -> void:
 		check("%s : pas un chemin de plus de quarante metres" % h, lieu.walk.path_length(lieu.door, ways.get("sortie", lieu.door)) < 40.0)
 		r.queue_free()
 	await get_tree().process_frame
+
+
+func t_golf() -> void:
+	## Les douze trous : on part du gazon, la balle ne sort jamais, et chacun se joue jusqu'au bout.
+	check("douze trous", GolfTrou.count() == 12)
+	for n in GolfTrou.count():
+		var g := GolfTrou.new(n, 0)
+		var nom := String(g.d.nom)
+		check("%s : on part du gazon" % nom, g.inside(g.start()) and not g.wet(g.start()) and g.way(g.start()) < 60.0)
+		for c in g.d.coupes.size():
+			var h := GolfTrou.new(n, c)
+			check("%s : la coupe %d est sur le gazon" % [nom, c], h.inside(h.cup) and not h.wet(h.cup) and h.way(h.start()) < 60.0)
+		# deux cents coups au hasard : jamais hors du gazon, jamais coincée
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 40 + n
+		var b := g.ball()
+		var lost := 0
+		var endless := 0
+		for k in 200:
+			g.hit(b, Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.0, GolfTrou.FORT))
+			var t := rng.randf() * 20.0
+			var i := 0
+			while b.etat in ["roule", "tuyau"] and i < 900:
+				g.roll(b, 1.0 / 30.0, t + i / 30.0)
+				i += 1
+				if b.etat == "roule" and not g.inside(b.p):
+					lost += 1
+					break
+			if b.etat == "roule":
+				endless += 1
+			if b.etat != "arret":
+				b = g.ball(b.der if g.inside(b.der) and not g.wet(b.der) else Vector2.INF)
+		check("%s : la balle reste sur le gazon (%d perdues)" % [nom, lost], lost == 0)
+		check("%s : elle finit toujours par s'arreter (%d)" % [nom, endless], endless == 0)
+		# un habitant appliqué finit le trou
+		b = g.ball()
+		var hits := 0
+		var clock_ := 0.0
+		while b.etat != "dedans" and hits < 14:
+			var best := Vector2.ZERO
+			var bv := 1e9
+			for k in 70:
+				var v := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.8, GolfTrou.FORT)
+				if k % 3 == 0:
+					v = (g.cup - b.p).normalized().rotated(rng.randf_range(-0.12, 0.12)) * rng.randf_range(1.0, GolfTrou.FORT)
+				var e := g.value(g.dry_run(b.p, v, clock_))
+				if e < bv:
+					bv = e
+					best = v
+			b = g.dry_run(b.p, best, clock_)
+			if b.etat == "eau":
+				b = g.ball(b.der)
+				hits += 1
+			hits += 1
+			clock_ += 7.0
+		print("   %s : %d coups (par %d)" % [nom, hits, int(g.d.par)])
+		check("%s : on peut le finir (%d coups)" % [nom, hits], hits <= 9)

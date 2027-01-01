@@ -12037,7 +12037,7 @@ func e_chaises() -> void:
 		await pause(0.2)
 		if not is_instance_valid(g) or not g.running:
 			break
-		if g.step_ == "musique" and g.my_key() in g.in_:
+		if g.step_ == "musique" and g.step_t > 0.3 and g.my_key() in g.in_:
 			bad = maxf(bad, g._near(g.chairs.size()) - (g.me_at() - ChaisesMusicales.C).length())
 		if g.step_ == "assis" and rounds < 2:
 			rounds += 1
@@ -12103,10 +12103,11 @@ func e_bowling() -> void:
 			st.t = 0.0
 			return false
 		st.t += 1.0 / 20.0
-		if st.t > 0.6 and absf(g.aim - clampf(-g.at * 0.10 + 0.006, -0.08, 0.08)) < 0.012 and not g.loading:
+		if st.t > 0.6 and not g.loading:
 			st.n += 1
 			return true
-		return g.loading and g.power < 0.72
+		# la flèche balance encore pendant que l'on prend des forces : on lâche quand elle vise la quille de tête
+		return g.loading and (g.power < 0.6 or absf(g.aim - clampf(-g.at / 10.6, -0.08, 0.08)) > 0.010)
 	var shots := 0
 	while is_instance_valid(g) and g.running and g.t < 260.0:
 		await pause(0.15)
@@ -12169,6 +12170,126 @@ func e_neige_ville() -> void:
 	await check("des touches des deux cotes (%s)" % [g.score if is_instance_valid(g) else "-"], is_instance_valid(g) and g.score[0] > 0 and g.score[1] > 0)
 	await check("tout le monde est redevenu visible", g._frozen.is_empty() and main.player.visible)
 	await _house_end("boule_neige", had)
+
+
+func e_minigolf() -> void:
+	## Le mini-golf : trois trous d'affilée, un vrai coup au doigt, et le compte juste.
+	if not await _house_in("minigolf"):
+		return
+	var had := int(Defis.mine().minigolf.pts)
+	var g := await _house_play("minigolf", "golf", 0) as MiniGolf
+	if g == null:
+		return
+	await check("trois trous, quatre balles", g.course.size() == 3 and g.balls.size() == 4)
+	await wait(func(): return g.my_turn(), 8.0)
+	await shot("golf_trou_1")
+	# au doigt : on tire en arrière, et on lâche
+	var s: Dictionary = g.balls[g.my_key()]
+	var p0: Vector2 = s.b.p
+	var d := (g.hole.cup - p0).normalized()
+	var c := main.cam.cam.unproject_position(Interieur.ORIGIN + Vector3(g._centre.x + p0.x, 0.12, g._centre.y + p0.y))
+	touch(c, true)
+	for i in 8:
+		move(c - d * 14.0 * (i + 1), -d * 14.0)
+		await pause(0.05)
+	await check("la fleche suit le doigt", g._dots[0].visible)
+	await shot("golf_vise")
+	touch(c - d * 112.0, false)
+	await pause(0.3)
+	await check("la balle part, un coup compte", int(s.coups) == 1 and s.b.p.distance_to(p0) > 0.05)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var seen := 0
+	while is_instance_valid(g) and g.running and g.t < 320.0:
+		await pause(0.15)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if g.k != seen and g.my_turn():
+			seen = g.k
+			await shot("golf_trou_%d" % (seen + 1))
+		if g.my_turn():
+			var best := Vector2.ZERO
+			var bv := 1e9
+			for i in 40:
+				var v := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.8, GolfTrou.FORT) if i % 3 else (g.hole.cup - g.balls[g.my_key()].b.p as Vector2).normalized().rotated(rng.randf_range(-0.1, 0.1)) * rng.randf_range(1.0, GolfTrou.FORT)
+				var e := g.hole.value(g.hole.dry_run(g.balls[g.my_key()].b.p, v, g.step_t))
+				if e < bv:
+					bv = e
+					best = v
+			g.strike(best)
+	var notes: Dictionary = {}
+	if is_instance_valid(g):
+		for key: String in g.balls:
+			notes[g.name_key(key)] = g.balls[key].notes
+	log_line("les coups : %s" % [notes])
+	await check("trois trous notes pour chacun", not notes.is_empty() and notes.values().all(func(l: Array) -> bool: return l.size() == 3 and l.all(func(n: int) -> bool: return n >= 1 and n <= MiniGolf.PLUS)))
+	await check("le moins de coups passe devant", is_instance_valid(g) and g.points[g.ranking()[0]] <= g.points[g.ranking()[-1]])
+	await _house_end("minigolf", had)
+
+
+func e_voleur() -> void:
+	## Qui a volé le chapeau ? Trois manches : des missions, un vol, les phrases, le vote et la vérité.
+	if not await _house_in("chapeau_vole"):
+		return
+	var had := int(Defis.mine().chapeau_vole.pts)
+	var g := await _house_play("chapeau_vole", "voleur", 0) as VoleurDeChapeau
+	if g == null:
+		return
+	await check("sept a la soiree, trois voleurs differents, et moi une fois", g.keys().size() == 7 and g.thieves.size() == 3 and g.thieves[0] != g.thieves[1] and g.thieves[1] != g.thieves[2] and g.my_key() in g.thieves and g.thieves[0] != g.my_key())
+	g.robot = func(what: String) -> Variant:
+		var me := g.my_key()
+		var to := Vector2.INF
+		if g.i_steal():
+			if g.gone_hat < 0 and g.step_t > 6.0:
+				for i in g.stands.size():
+					if g.hat_at(i).distance_to(g.me_at()) < g.hat_at(0).distance_to(g.me_at()) or i == 0:
+						to = g.hat_at(i)
+		elif not g.todo.get(me, []).is_empty():
+			to = g.station(g.todo[me][0])
+		if what == "main":
+			return to != Vector2.INF and g.me_at().distance_to(to) < 1.2
+		if to == Vector2.INF or g.me_at().distance_to(to) < 1.1:
+			return Vector2.ZERO
+		var path := g.place.walk.find_path(main.player.pos2(), g.place.to_world(to))
+		var n: Vector2 = path[0] if not path.is_empty() else g.place.to_world(to)
+		if n.distance_to(main.player.pos2()) < 0.25 and path.size() > 1:
+			n = path[1]
+		return (n - main.player.pos2()).normalized()
+	var seen := {}
+	var talked := 0
+	var voted := 0
+	while is_instance_valid(g) and g.running and g.t < 460.0:
+		await pause(0.2)
+		if not is_instance_valid(g) or not g.running:
+			break
+		var tag := "%s_%d" % [g.step_, g.round_]
+		if not seen.has(tag):
+			seen[tag] = true
+			await pause(0.5)
+			if g.round_ == 0 or g.step_ == "carte" and g.i_steal():
+				await shot("voleur_%s" % tag)
+		if g.step_ == "parole" and talked <= g.round_ and g.step_t > 3.0 and is_instance_valid(g._ui):
+			talked = g.round_ + 1
+			var b: Bouton = g._ui.find_child("Phrases", true, false).get_child(0)
+			await tap(b.get_global_rect().get_center())
+			await pause(0.3)
+			await check("manche %d : ma phrase est dite (%s)" % [g.round_ + 1, g.said], g.said.any(func(x: Array) -> bool: return x[0] == g.my_key()))
+			await wait(func(): return not is_instance_valid(g) or g.step_t > 12.0 or g.step_ != "parole", 14.0)
+			if g.round_ == 0:
+				await shot("voleur_paroles")
+		if g.step_ == "vote" and voted <= g.round_ and g.step_t > 0.6 and is_instance_valid(g._ui):
+			voted = g.round_ + 1
+			var cards := g._ui.find_child("Cartes", true, false)
+			var k := 0
+			for c: CarteJoueur in cards.get_children():
+				if c.nom == g.name_key(g.thief):
+					k = c.get_index()
+			await tap((cards.get_child(k) as Control).get_global_rect().get_center())
+			await pause(0.2)
+			await check("manche %d : mon vote compte" % (g.round_ + 1), g.votes.has(g.my_key()))
+	log_line("la soiree : %s ; les points %s" % [seen.keys(), g.points if is_instance_valid(g) else {}])
+	await check("trois manches, et au moins deux vols", ["verdict_0", "verdict_1", "verdict_2"].all(func(x: String) -> bool: return seen.has(x)) and seen.keys().filter(func(x: String) -> bool: return x.begins_with("vote")).size() >= 2)
+	await _house_end("chapeau_vole", had)
 
 
 func e_patinoire() -> void:

@@ -128,7 +128,7 @@ def chapeaux_salon():
     return dict(chapeau_0=chapeau_melon(1.0, 3), chapeau_1=haut, chapeau_2=canotier, chapeau_3=fee, chapeau_4=plume)
 
 
-SALON = dict(missions=[["cheminee", 0, -6.05, "Remettre une bûche", "buche"], ["biblio", -4.6, -6.35, "Ranger un livre", "carnet"], ["piano", 4.7, -5.75, "Jouer trois notes", "note"], ["horloge", -7.35, -3.0, "Remonter l'horloge", "horloge"], ["plante", 7.0, -3.3, "Arroser la plante", "goutte"], ["the", -3.9, 1.95, "Servir le thé", "tasse"], ["echecs", 3.9, 1.95, "Avancer un pion", "dames"], ["gramophone", 7.15, 1.4, "Changer le disque", "note"]],
+SALON = dict(missions=[["cheminee", 0, -6.05, "Remettre une bûche", "braise"], ["biblio", -4.6, -6.35, "Ranger un livre", "carnet"], ["piano", 4.7, -5.75, "Jouer trois notes", "note"], ["horloge", -7.35, -3.0, "Remonter l'horloge", "chrono"], ["plante", 7.0, -3.3, "Arroser la plante", "goutte"], ["the", -3.9, 1.95, "Servir le thé", "tasse"], ["echecs", 3.9, 1.95, "Avancer un pion", "dames"], ["gramophone", 7.15, 1.4, "Changer le disque", "note"]],
              chapeaux=[[-2.35, -5.1], [2.35, -5.1], [-6.5, -0.2], [6.3, -0.9], [0.0, 2.7]], cercle=[0.0, -1.7, 1.95])
 
 

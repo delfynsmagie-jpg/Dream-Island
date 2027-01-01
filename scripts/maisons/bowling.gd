@@ -271,7 +271,11 @@ func _physics(l: Dictionary, dt: float, key: String) -> void:
 			q.tilt = minf(PI * 0.5, float(q.tilt) + dt * (3.0 + float(q.tilt) * 9.0))
 	if hit and _clock - float(l.get("son", -1.0)) > 0.09:
 		l["son"] = _clock
-		Son.play("bois" if ResourceLoader.exists("res://assets/audio/bois.ogg") else "hache", -6.0 if key == my_key() else -16.0, randf_range(1.5, 2.0))
+		if l.v.length() > 2.5 and _clock - float(l.get("fracas", -9.0)) > 1.5:
+			l["fracas"] = _clock
+			Son.play("quilles", -2.0 if key == my_key() else -14.0, randf_range(0.95, 1.06))
+		else:
+			Son.play("golf_mur", -7.0 if key == my_key() else -18.0, randf_range(1.1, 1.6))
 
 
 func _fall(q: Dictionary) -> void:

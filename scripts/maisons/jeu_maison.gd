@@ -21,6 +21,7 @@ var _told := {}
 
 func setup(r: Parties, d: Dictionary) -> void:
 	place = r.place() as LieuMaison
+	place.stock(false)
 	super(r, d)
 	if not is_instance_valid(pad):
 		add_pad("Glisse pour te déplacer")
@@ -321,6 +322,8 @@ func _extra(pts: float, _lines: Array) -> float:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(place):
+		place.stock(true)
 	if is_instance_valid(main) and is_instance_valid(main.player):
 		main.player.avatar.stop_action()
 		main.player.floored = false
