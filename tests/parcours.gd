@@ -11724,11 +11724,11 @@ func _raise(b: String, near_ := Vector2(38, 8)) -> bool:
 	return true
 
 
-func _push(from: Vector2, way: Vector2, sec := 1.1) -> void:
-	## Le joueur est posé là, et l'on pousse la manette droit devant lui.
+func _push(from: Vector2, way: Vector2, sec := 1.1, yaw := 0.0) -> void:
+	## Le joueur est posé là, et l'on pousse la manette droit devant lui. Un bâtiment peut être de biais : « yaw » est alors son angle.
 	main.hud.stick = Vector2.ZERO
-	main.player.teleport(from, way)
-	main.cam.yaw = 0.0
+	main.player.teleport(from, way.rotated(-yaw))
+	main.cam.yaw = yaw
 	main.cam.snap()
 	await pause(0.15)
 	main.hud.stick = way
@@ -11863,14 +11863,15 @@ func e_skatepark() -> void:
 	Jeu.state.ventre.faim = 90.0         # le ventre vide, on marche moins vite : l'essai compte en secondes
 	Jeu.state.ventre.soif = 90.0
 	await pause(0.1)
-	await _push(c + Vector2(2.6, 0.0), Vector2(1, 0), 1.6)
+	var tilt := float(r.yaw)             # Aubin le pose souvent un peu de biais
+	await _push(c + Vector2(2.6, 0.0).rotated(-tilt), Vector2(1, 0), 1.6, tilt)
 	await check("a pied, on monte sur la rampe (%.2f)" % up.call(), up.call() > 0.45)
 	await shot("parc_pied_rampe")
-	await _push(c + Vector2(1.9, 0.0), Vector2(-1, 0), 0.55)
+	await _push(c + Vector2(1.9, 0.0).rotated(-tilt), Vector2(-1, 0), 0.55, tilt)
 	await check("… et sur la bosse (%.2f, x %.2f)" % [up.call(), main.player.pos2().x - c.x], up.call() > 0.3)
-	await _push(c + Vector2(0.0, 0.5), Vector2(0, 1), 1.0)
+	await _push(c + Vector2(0.0, 0.5).rotated(-tilt), Vector2(0, 1), 1.0, tilt)
 	await check("… d'ou l'on redescend par le cote (%.2f)" % up.call(), up.call() < 0.15)
-	main.player.teleport(c + Vector2(0.0, 1.55), Vector2(0, -1))
+	main.player.teleport(c + Vector2(0.0, 1.55).rotated(-tilt), Vector2(0, -1).rotated(-tilt))
 	await pause(0.15)
 	main.player.jump()
 	await wait(func(): return main.player.over.is_empty() and main.player.jump_t < 0.0, 3.0)
