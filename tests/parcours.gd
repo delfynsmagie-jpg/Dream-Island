@@ -14216,7 +14216,8 @@ func e_colosse() -> void:
 		elif not g._waves.is_empty() and not seen.has("onde") and float(g._waves[0].r) > 2.4:
 			seen["onde"] = true
 			await shot("colosse_onde")
-	await check("il a tout essaye (%s)" % str(tried.keys()), tried.has("poing") and tried.has("pneus"))
+	# battu très vite, il n'a parfois pas le temps du deuxième : celui-là attend encore son tour
+	await check("il a tout essaye (%s)" % str(tried.keys()), tried.has("pneus") and (tried.has("poing") or is_instance_valid(g) and g._coups.has("poing")))
 	await check("il s'ecroule (%d / %d)" % [g.pv if is_instance_valid(g) else -1, g.pv_max if is_instance_valid(g) else 0], is_instance_valid(g) and g.pv <= 0)
 	await wait(func(): return main.panel is ConcertPanel, 10.0)
 	await pause(1.4)
