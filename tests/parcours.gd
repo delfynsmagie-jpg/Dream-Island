@@ -11614,6 +11614,10 @@ func e_bulles() -> void:
 		Clock.rest()
 		await pause(0.2)
 	log_line("%d bouillons essayes" % n)
+	main.player.teleport(Main.START)
+	await pause(0.3)
+	var to := Quetes.place("pas:plonger", main)
+	await check("depuis la terre ferme, « Me guider » montre les bulles les plus proches (%s)" % to.round(), to != Vector2.INF and main.walk.swimmable(to.x, to.y) and main.swim._spots.values().all(func(s: Array) -> bool: return Main.START.distance_to(Vector2(s[1].x, s[1].z)) >= Main.START.distance_to(to) - 0.1))
 	await check("au-dessus des bulles, on peut toujours plonger %s" % [bad], n > 20 and bad.is_empty())
 	if not had:
 		Jeu.state.outfits.erase(Plongee.SUIT)

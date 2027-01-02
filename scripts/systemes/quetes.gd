@@ -575,6 +575,8 @@ static func _here(where: String, step: String, main: Main) -> Vector2:
 				b = main.fishing.bank(where == "pres:boire")
 			if b != Vector2.INF and (i == null or me.distance_to(b) < me.distance_to(Vector2(i.pos.x, i.pos.z))):
 				return b
+		if where == "pres:plonge":
+			return main.swim.closest(main.player.pos2())      # les bulles se voient de loin, mais ne se touchent qu'à la nage
 		if i == null and where == "pres:insecte":
 			i = main.inter.nearest(main.player.global_position, "arbre")      # aucun en vue : ils viennent sur les fleurs et sur les troncs
 		return Vector2(i.pos.x, i.pos.z) if i != null else Vector2.INF

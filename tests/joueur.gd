@@ -363,7 +363,7 @@ func _climb(level: int, chapter: String) -> void:
 			if not _seen_trials.has(g.k):
 				_seen_trials[g.k] = true
 				var p := Quetes.place("defi:" + String(g.k), main)
-				await check("niveau %d, « %s » : on sait ou aller" % [l, Progres.text_of(g)], p != Vector2.INF or Sentier.BOUTONS.get(g.k, "") != "" or g.k in ["achats_marche", "plongees", "transformes"])
+				await check("niveau %d, « %s » : on sait ou aller" % [l, Progres.text_of(g)], p != Vector2.INF or Sentier.BOUTONS.get(g.k, "") != "" or g.k in ["achats_marche", "transformes"])
 				if p != Vector2.INF and not main.walk.find_path(main.player.pos2(), p).is_empty() == false:
 					await check("niveau %d, « %s » : un chemin y mene (%s)" % [l, Progres.text_of(g), p.round()], main.walk.find_path(main.player.pos2(), main.walk.nearest_free(p)).size() > 0 or main.player.pos2().distance_to(p) < 3.0)
 			Jeu.stat(g.k, int(g.n) - Progres.progress(g))

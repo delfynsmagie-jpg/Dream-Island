@@ -100,6 +100,16 @@ static func taken() -> Array:
 	return Jeu.monde.pris.get_or_add("plongee", [])
 
 
+func closest(p: Vector2) -> Vector2:
+	## Les bulles les plus proches, même quand on est encore sur la rive ; INF s'il n'y en a plus avant le prochain tour.
+	var best := Vector2.INF
+	for s: Array in _spots.values():
+		var q := Vector2(s[1].x, s[1].z)
+		if p.distance_to(q) < p.distance_to(best):
+			best = q
+	return best
+
+
 func where(n: int) -> Vector2:
 	## Place d'une bulle encore à prendre ; INF sinon.
 	if not _spots.has(n):
