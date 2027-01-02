@@ -49,10 +49,12 @@ static func color_of(id: String) -> int:
 
 
 static func current() -> String:
+	## Celui du bouton : le dernier choisi, ou le premier que l'on possède. Le bateau et les avions ont leur port : jamais eux.
+	var mine := owned()
 	var c: String = store().choix
-	if store().a.has(c):
+	if c in mine:
 		return c
-	return "" if owned().is_empty() else String(owned()[0])
+	return "" if mine.is_empty() else String(mine[0])
 
 
 static func locked(id: String) -> int:
