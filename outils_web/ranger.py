@@ -31,16 +31,14 @@ with open(pck, "rb") as f:
 		morceaux.append([m, len(b)])
 os.remove(pck)
 
-moteur = "moteur-" + empreinte(os.path.join(d, "index.wasm"))
-for s in [".js", ".wasm", ".audio.worklet.js", ".audio.position.worklet.js"]:
-	os.rename(os.path.join(d, "index" + s), os.path.join(d, moteur + s))
-
 # Les sons déjà joués restent dépliés dans la mémoire du navigateur, et le moteur n'en rend jamais un seul : après quelques heures, un iPhone
 # fermait la page. Ici, chaque son n'existe plus qu'une fois au lieu d'être recopié à chaque lecture, et au-delà de 140 Mo les musiques
 # les plus anciennes s'en vont. Le moteur les redemande tout seul quand on les rejoue. Si une version de Godot change ce code, on s'arrête
 # ici plutôt que de publier autre chose.
+# Et le moteur recopiait tout le jeu (350 Mo) avant de démarrer : la page gardait les deux copies pendant près d'une minute, au moment même où
+# l'île se construit. Il prend maintenant celle que la page a téléchargée.
 MEMOIRE = 140 * 1000 * 1000
-pj = os.path.join(d, moteur + ".js")
+pj = os.path.join(d, "index.js")
 js = open(pj, encoding="utf-8").read()
 for avant, apres in [
 	("getAudioBuffer(){return this._duplicateAudioBuffer()}", "getAudioBuffer(){this._vu=performance.now();return this._audioBuffer}"),
@@ -51,10 +49,16 @@ for avant, apres in [
 		"if(total>%d){const pris=new Set;for(const n of GodotAudio.sampleNodes.values())pris.add(n.streamObjectId);"
 		"const vieux=[...GodotAudio.samples.values()].filter(s=>s!==neuf&&!pris.has(s.id)&&s._audioBuffer&&s._audioBuffer.duration>6).sort((a,b)=>(a._vu??0)-(b._vu??0));"
 		"for(const s of vieux){if(total<=%d)break;total-=GodotAudio.Sample.poids(s);s.clear()}}globalThis.memoire_sons=total}" % (MEMOIRE, MEMOIRE)),
+	("FS.writeFile(path,new Uint8Array(buffer))", "FS.writeFile(path,new Uint8Array(buffer),{canOwn:true})"),
 ]:
-	assert js.count(avant) == 1, "le moteur a changé : revoir la mémoire des sons (%s…)" % avant[:60]
+	assert js.count(avant) == 1, "le moteur a changé : revoir la mémoire (%s…)" % avant[:60]
 	js = js.replace(avant, apres)
 open(pj, "w", encoding="utf-8").write(js)
+
+# son nom change dès que l'un des deux fichiers change : un téléphone ne garde jamais l'ancien
+moteur = "moteur-" + hashlib.sha256((empreinte(os.path.join(d, "index.wasm")) + empreinte(pj)).encode()).hexdigest()[:12]
+for s in [".js", ".wasm", ".audio.worklet.js", ".audio.position.worklet.js"]:
+	os.rename(os.path.join(d, "index" + s), os.path.join(d, moteur + s))
 
 p = os.path.join(d, "index.html")
 t = open(p, encoding="utf-8").read()
