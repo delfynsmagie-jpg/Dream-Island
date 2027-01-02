@@ -63,6 +63,7 @@ Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à p
 - Chaque bâtiment a son propre décor autour de lui, à l'intérieur.
 - La scène de concert et cinquante autres modèles sont pleins de tous les côtés.
 - Le grand labyrinthe du jour s'ouvre sans attendre. Certains matins, il bloquait l'image.
+- **Sur iPhone**, le jeu prend bien moins de mémoire en s'ouvrant.
 - Le bouton Discord mène au nouveau serveur.
 - Le jeu entier est traduit en anglais et en espagnol, maisons comprises.
 

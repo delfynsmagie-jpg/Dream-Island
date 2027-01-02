@@ -137,13 +137,15 @@ Rien à réparer.
 - Android 7 et plus, 32 et 64 bits. iPhone : par le lien, dans Safari.
 - Essayé sur un Android 14 virtuel, en entier. Écrans de 4:3 à 21:9.
 - Français, anglais, espagnol : 15 731 phrases, aucune ne manque.
+- Sur iPhone, *réparé* : en démarrant, la page gardait le jeu deux fois en mémoire, et c'est le moment où un téléphone la ferme le plus facilement. Elle ne le garde plus qu'une fois : 320 Mo de moins au pire moment (`outils_web/ranger.py`).
+- La 0.27 a été jouée dans le Safari d'un Mac, le même moteur que celui d'un iPhone (44 contrôles, aucun échec), et toutes les maisons de la ville l'ont été dans un navigateur : @WEB@
 
 ## Ce que je ne peux pas vérifier d'ici
 
 Ce qui demande un vrai appareil ou une décision, et que je ne peux donc pas corriger tout seul :
 
 - **Un vrai téléphone Android.** Les images par seconde, la chaleur et la batterie n'ont jamais été mesurées sur un vrai téléphone.
-- **Un vrai iPhone.** Le lien n'est essayé que dans des navigateurs de bureau. Un ami du propriétaire n'entendait pas le son dans une version précédente : il faut lui redemander. Le fichier IPA n'a jamais été installé.
+- **Un vrai iPhone.** Le lien n'est essayé que dans des navigateurs d'ordinateur. Un ami du propriétaire n'entendait pas le son dans une version précédente : il faut lui redemander. Le fichier IPA n'a jamais été installé.
 - **Deux vrais téléphones par internet**, chacun chez soi. Tous mes essais à plusieurs se font entre des programmes, avec une copie du serveur.
 - **Un vrai paiement.** Il faut un compte Google Play, ouvert par un adulte (25 dollars, une seule fois).
 - **Tricher sur sa propre partie.** Un joueur qui modifie son téléphone peut s'ajouter des objets chez lui. Il ne peut rien voler aux autres, et le classement borne ce qu'il envoie.

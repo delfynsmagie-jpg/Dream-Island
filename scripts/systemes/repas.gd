@@ -124,7 +124,8 @@ func _fresh() -> Vector2:
 	if _spring != Vector2.INF and _spring.distance_to(main.player.pos2()) < 5.2:
 		return _spring
 	var p := main.player.pos2()
-	for d: Array in [[0.0, 1.9], [PI, 1.5], [PI * 0.5, 1.5], [-PI * 0.5, 1.5]]:      # devant soi d'abord ; sinon tout près, et l'on se tournera vers elle
+	# devant soi ; et si l'on s'est arrêté, tout près aussi, à côté ou derrière : on se tournera vers elle
+	for d: Array in [[0.0, 1.9]] if main.player.speed > 0.6 else [[0.0, 1.9], [PI, 1.5], [PI * 0.5, 1.5], [-PI * 0.5, 1.5]]:
 		var q := main.fishing.water.shore(p, main.player.dir.rotated(d[0]), d[1])
 		if q != Vector2.INF and main.fishing.water.kind(q) in Eaux.DOUCE:
 			return q

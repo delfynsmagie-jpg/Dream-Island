@@ -279,7 +279,7 @@ func frame(delta: float) -> void:
 
 func _host() -> void:
 	## Personne d'autre : c'est ce téléphone qui anime la ville, pour ceux qui viendront.
-	if share.link.host(Protocole.PORT, Protocole.EN_VILLE + 3) != OK:
+	if Navigateur.on() or share.link.host(Protocole.PORT, Protocole.EN_VILLE + 3) != OK:      # une page web n'a pas le droit d'ouvrir une porte sur le Wi-Fi
 		_t = 15.0
 		return
 	_lead()
