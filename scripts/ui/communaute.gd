@@ -2,7 +2,7 @@ class_name Communaute
 extends RefCounted
 ## Le serveur Discord du jeu. Il s'ouvre à part, après une question claire ; les parents peuvent retirer le bouton (Réglages, Famille).
 
-const DISCORD := "https://discord.gg/53JqapT6mh"
+const DISCORD := "https://discord.gg/GR2xmjbvZ5"
 
 
 static func shown() -> bool:

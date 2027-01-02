@@ -1063,7 +1063,7 @@ func e_sommeil() -> void:
 	await press_text("Dormir un peu")
 	await pause(1.6)
 	await shot("dodo")
-	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 20.0)
+	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 70.0)      # la phrase du réveil dure deux vraies secondes : bien plus d'images quand l'essai va plus vite que la montre
 	await check("dormir : l'ile se renouvelle, et l'heure reste la vraie (tour %d, %s)" % [Clock.tour, Clock.label()], Clock.tour == d + 1 and absf(Clock.hour - 21.0) < 0.2)
 	await check("l'ile se regarnit", Jeu.state.world.pris.rivage.is_empty() and Jeu.state.world.pris.fleurs.is_empty())
 	Clock.hour = 8.0
