@@ -755,9 +755,7 @@ func p_boire() -> void:
 	var to := Quetes.place("pas:boire", main)
 	if await check("le jeu sait ou est l'eau la plus proche (%s)" % to.round(), to != Vector2.INF):
 		await _walk(to, 0.5)
-		await wait(func(): return main.meals._place.enabled, 4.0)
-	var i := await _touch_near("boire")
-	if await check("de l'eau fraiche", i != null):
+	if await check("de l'eau fraiche", await wait(func(): return main.meals._place.enabled or main.fishing._place.enabled and main.meals._fresh() != Vector2.INF, 6.0)):
 		await _more("Boire")
 		await pause(2.0)
 

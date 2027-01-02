@@ -11569,7 +11569,7 @@ func _to_water() -> void:
 			bad.append("%s depuis %s : l'endroit a change en y allant" % [step, p.round()])
 		var want: String = {"pas:boire": "boire", "pas:poisson": "eau_peche"}[step]
 		var ok := false
-		for a in 8:                      # on se tourne vers l'eau
+		for a in (1 if want == "boire" else 8):      # pour pêcher, on se tourne vers l'eau ; pour boire, peu importe où l'on regarde
 			main.player.dir = Vector2.from_angle(a * TAU / 8.0)
 			main.player.rotation.y = atan2(main.player.dir.x, main.player.dir.y)
 			if await wait(func(): return main.meals._place.enabled if want == "boire" else main.fishing._place.enabled, 0.5):

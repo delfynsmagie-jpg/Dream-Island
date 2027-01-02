@@ -120,11 +120,15 @@ func spring() -> Vector2:
 
 
 func _fresh() -> Vector2:
-	## Bord d'eau douce juste devant soi ; la mer, elle, ne se boit pas.
+	## Bord d'eau douce devant soi, ou juste à côté ; la mer, elle, ne se boit pas.
 	if _spring != Vector2.INF and _spring.distance_to(main.player.pos2()) < 5.2:
 		return _spring
-	var q := main.fishing.water.shore(main.player.pos2(), main.player.dir, 1.9)
-	return q if q != Vector2.INF and main.fishing.water.kind(q) in Eaux.DOUCE else Vector2.INF
+	var p := main.player.pos2()
+	for d: Array in [[0.0, 1.9], [PI, 1.5], [PI * 0.5, 1.5], [-PI * 0.5, 1.5]]:      # devant soi d'abord ; sinon tout près, et l'on se tournera vers elle
+		var q := main.fishing.water.shore(p, main.player.dir.rotated(d[0]), d[1])
+		if q != Vector2.INF and main.fishing.water.kind(q) in Eaux.DOUCE:
+			return q
+	return Vector2.INF
 
 
 func extras(i: Interactable) -> Array:
