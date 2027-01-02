@@ -375,10 +375,13 @@ func _praise(k: int, n: int) -> String:
 	return "Le dernier assis !" if k == 1 else super(k, n)
 
 
+func _tags() -> void:
+	_names()
+
+
 func _paint() -> void:
 	var left_ := in_.size()
 	_say_plate({"musique": "Tourne avec la musique…", "stop": "Une chaise, vite !", "assis": "Assis ?", "dehors": "Une chaise de moins"}.get(step_, "Chaises musicales") + "  ·  %d en piste" % left_, 620.0)
-	_names()
 	if step_ == "stop" and _mine < 0 and my_key() in in_:
 		var k := _free_chair(me_at(), 99.0)
 		if k >= 0:

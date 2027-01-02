@@ -134,9 +134,19 @@ static func _board(w: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_slab(st, _outline(w, HIGH, 0.20), -0.05, 0.035, Color("#a8744c"))
+	_back(st, _outline(w, HIGH, 0.20), -0.05, Color("#8f6240"))
 	_slab(st, _outline(w - 0.13, HIGH - 0.13, 0.145), 0.035, 0.055, Color("#fff4dd"))
 	_boards[w] = st.commit()
 	return _boards[w]
+
+
+static func _back(st: SurfaceTool, o: PackedVector2Array, z: float, col: Color) -> void:
+	## Le dos de la planche : d'en haut, derrière la maison, on voit du bois, pas un cadre vide qui flotte.
+	st.set_color(col)
+	st.set_normal(Vector3(0, 0, -1))
+	for i in o.size():
+		for v: Vector2 in [Vector2.ZERO, o[i], o[(i + 1) % o.size()]]:
+			st.add_vertex(Vector3(v.x, v.y, z))
 
 
 static func _slab(st: SurfaceTool, o: PackedVector2Array, back: float, front: float, col: Color) -> void:

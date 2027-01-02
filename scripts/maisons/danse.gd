@@ -336,4 +336,7 @@ func _paint() -> void:
 	if combo >= 4:
 		_text(Style.F_TITRE, "%d de suite" % combo + ("  ×%d" % _times() if _times() > 1 else ""), Vector2(size.x * 0.5, top + tall + 50.0), 26, Color("#ffe08a"))
 	_board("", 6)
+
+
+func _tags() -> void:
 	_names()

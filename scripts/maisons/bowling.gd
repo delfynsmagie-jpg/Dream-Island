@@ -607,6 +607,9 @@ func _paint() -> void:
 			else:
 				_text_in(Style.F_TITRE, b, r.get_center() + Vector2(18.0, 0), 27, Style.NUIT)
 	_board("", 6)
+
+
+func _tags() -> void:
 	_names(1.62)
 
 

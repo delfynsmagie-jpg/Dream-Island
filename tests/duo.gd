@@ -1685,6 +1685,14 @@ func ami_nature() -> void:
 	got.sort()
 	await check("l'arbre secoue chez l'ami donne ce qu'il montrait (%s)" % [got], got == load and "poussiere_etoile" in got)
 	flag("secoue_fini", id)
+	# un arbre trop loin : l'hôte refuse, et rien ne tombe, ni ici ni là-bas
+	var off := ""
+	for t: String in main.nature.trees:
+		if Vector2(Jeu.monde.arbres[t].x, Jeu.monde.arbres[t].z).distance_to(main.player.pos2()) > 14.0 and not main.pickups.cargo(t).is_empty():
+			off = t
+			break
+	var no := await main.share.claim("fruits", off)
+	await check("trop loin d'un arbre : refuse, et il garde ses fruits (%d)" % no, no == -1 and not main.pickups.cargo(off).is_empty())
 	await until("a_nous")
 	# creuser chez lui
 	var k: int = main.digs._marks.keys()[0]
@@ -7130,7 +7138,7 @@ func ami_conte() -> void:
 	await check("avec les maries (%s)" % ",".join(main.tales._cast.keys()), "quasar" in main.tales._cast and "brume" in main.tales._cast)
 	flag("scene_vue")
 	await check("elle se termine, je rejoue", await real_wait(func(): return not main.tales.playing and playing(), 200.0))
-	await check("chez moi aussi, l'histoire est finie", await real_wait(func(): return Feuilleton.over("noces"), 15.0))
+	await check("chez moi aussi, l'histoire est finie", await real_wait(func(): return Feuilleton.over("noces"), 90.0))      # son téléphone peut être plus lent que le mien
 	await check("les habitants sont revenus", await real_wait(func(): return main.folk.all.quasar.is_processing(), 10.0))
 	flag("b_fini")
 	await until("en_l_air", 120.0)

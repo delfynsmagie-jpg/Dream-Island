@@ -916,6 +916,11 @@ func tune() -> String:
 	return "musee"
 
 
+func _tags() -> void:
+	if step_ == "jeu":
+		_names(1.55)
+
+
 func _paint() -> void:
 	if step_ != "jeu":
 		return
@@ -933,7 +938,6 @@ func _paint() -> void:
 		draw_circle(p, 27, PIERRES[m] if on else Color(Style.NUIT, 0.10), true, -1, true)
 		draw_arc(p, 27, 0, TAU, 40, (PIERRES[m] as Color).darkened(0.15), 4.0, true)
 		draw_texture_rect(Style.icon("valider" if on else SIGNES[m]), Rect2(p - Vector2(17, 17), Vector2(34, 34)), false, Color.WHITE if on else Color(Style.NUIT, 0.55))
-	_names(1.55)
 	_cards()
 	_marks()
 	if not is_instance_valid(_ui):

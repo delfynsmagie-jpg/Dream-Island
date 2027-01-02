@@ -3,7 +3,7 @@ extends JeuIle
 ## Le skatepark, à bâtir sur son île : il est libre. On y entre en roulant, et les rampes, la bosse et la barre servent tout de suite, aussi
 ## longtemps que l'on veut, sans bouton ni chrono ; on en ressort en roulant vers l'entrée. À pied, on y monte et l'on y saute aussi, et un
 ## bouton prête une planche. En l'air, « Figure » : la direction du manche choisit laquelle. Enchaîner sans tomber multiplie les points, et ce
-## que l'on a réussi rapporte quelques piécettes en sortant.
+## que l'on a réussi rapporte quelques piécettes en sortant. La caméra reste celle du joueur : même angle, même distance, il la tourne du doigt.
 
 const G := 9.8
 const ROULE := ["roller", "skateboard", "trottinette"]      ## ce avec quoi l'on fait des figures
@@ -33,9 +33,6 @@ var wheels := ["skateboard", 1]      ## ce que l'on a aux pieds, et sa couleur
 var _at := Transform3D.IDENTITY
 var _look := 0.0
 var _out := false                    ## on vient de sortir : il faut s'éloigner un peu avant de rentrer
-var _blend := 1.0                    ## la caméra glisse jusqu'à sa place, 0 à 1
-var _eye := Vector3.ZERO
-var _aim := Vector3.ZERO
 var _dir := Vector2(1, 0)
 var _tilt := Basis.IDENTITY
 var _slide := 0.0
@@ -138,14 +135,11 @@ func _roll_in(q: Vector3, go: Vector3, id: String, borrowed: bool) -> void:
 	ui.pad.add_key("figure", "eclat", Style.CORAIL, 78, Vector2(112, 118), "Figure")
 	ui.pad.add_key("saut", "saut", Style.CIEL, 60, Vector2(272, 96), "Saut")
 	ui.pad.hit.connect(_hit)
+	ui.pad.look.connect(func(rel: Vector2) -> void: main.hud.cam_drag.emit(rel))
 	main.hud.lend(ui.pad)                # le doigt qui dirigeait continue de diriger
 	main.hud.set_visible_hud(false)
 	main.player.set_process(false)
-	_eye = main.cam.cam.global_position
-	_aim = _eye - main.cam.cam.global_transform.basis.z * 7.0
-	_blend = 0.0
 	_start(Vector3(clampf(q.x, -4.0, 4.0), 0, clampf(q.z, -float(d.larg) + 0.1, float(d.larg) + 0.3)), Vector3(clampf(go.x, -5.0, 5.0), 0, clampf(go.z, -3.6, 3.6)))
-	main.cam.pilot = _camera
 	_arch(false)
 	if not Jeu.flag("skate_vu"):
 		Jeu.set_flag("skate_vu")
@@ -182,8 +176,6 @@ func roll_out(crossed := false) -> void:
 	var pay_ := _pay()
 	_put_away()
 	_out = true
-	main.cam.yaw = _at.basis.get_euler().y
-	main.cam.snap()
 	main.player.avatar.stop_action()
 	main.player.avatar.set_expression("neutre")
 	var spot := Vector2(at.x, at.z)
@@ -223,7 +215,6 @@ func _put_away() -> void:
 			ui.queue_free()
 	ui = null
 	_arch(true)
-	main.cam.pilot = Callable()
 	main.player.transform.basis = Basis.IDENTITY
 	main.player.ride.stunt = []
 	main.player.set_process(true)
@@ -280,15 +271,13 @@ func _slope(q: Vector3) -> float:
 	return clampf(atan((height(q.x + 0.02, q.z) - height(q.x - 0.02, q.z)) / 0.04), -1.35, 1.35)
 
 
-func _camera(delta: float) -> Array:
-	# de face, un peu au-dessus : on voit les deux rampes, et l'on suit le joueur de loin
-	var o := Vector3(clampf(p.x, -4.0, 4.0) * 0.34, 5.6 + maxf(0.0, p.y - 1.6) * 0.30, 9.0)
-	var a := Vector3(clampf(p.x, -4.5, 4.5) * 0.50, 0.75 + maxf(0.0, p.y - 1.2) * 0.45, -0.25)
-	if _blend < 1.0:
-		_blend = minf(1.0, _blend + delta * 1.7)
-		var k := smoothstep(0.0, 1.0, _blend)
-		return [_eye.lerp(_at * o, k), _aim.lerp(_at * a, k), lerpf(42.0, 47.0, k)]
-	return [_at * o, _at * a, 47.0]
+func _wish() -> Vector2:
+	## Où l'on veut aller, dans le repère du parc : le manche suit le regard, comme partout ailleurs (voir Main._control).
+	var s := ui.stick()
+	var f := main.cam.forward2()
+	var w := Vector2(-f.y, f.x) * s.x - f * s.y
+	var q := _at.basis.inverse() * Vector3(w.x, 0, w.y)
+	return Vector2(q.x, q.z)
 
 
 func _hit(id: String) -> void:
@@ -335,8 +324,7 @@ func _frame(delta: float) -> void:
 			main.player.mount(wheels[0], int(wheels[1]))
 		_place()
 		return
-	var s := ui.stick()
-	var want := Vector2(s.x, s.y)
+	var want := _wish()
 	if rail:
 		_grind(delta)
 	elif ground:

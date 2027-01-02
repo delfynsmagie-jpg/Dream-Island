@@ -12,6 +12,10 @@ uniform float retouche = 0.0;
 uniform float taille_ile = 160.0;            // cote du terrain, en metres ; deux points par metre
 uniform sampler2D taches : filter_linear, repeat_disable, hint_default_white;     // ombres douces au pied des choses, sans ombres portees
 uniform float taches_force = 0.0;
+uniform vec4 parti_a = vec4(0.0);            // deux batiments qui s'effacent devant la camera (voir Degage) : centre et demi-cotes…
+uniform vec3 parti_a_k = vec3(1.0, 0.0, 0.0);      // … cosinus, sinus, et combien il est parti
+uniform vec4 parti_b = vec4(0.0);
+uniform vec3 parti_b_k = vec3(1.0, 0.0, 0.0);
 uniform sampler2D roche : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;    // R = clair, G = creux, B = mousse, A = relief
 uniform vec4 herbe_a : source_color = vec4(0.30, 0.56, 0.31, 1.0);
 uniform vec4 herbe_b : source_color = vec4(0.50, 0.72, 0.36, 1.0);
@@ -31,6 +35,13 @@ varying vec3 wn;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
+}
+
+float sans_lui(vec2 p, vec4 ou, vec3 k) {
+	// la tache au pied d'un batiment s'en va avec lui : sans lui, elle ferait un cadre noir dans l'herbe
+	vec2 q = p - ou.xy;
+	q = abs(vec2(q.x * k.x - q.y * k.y, q.x * k.y + q.y * k.x)) - ou.zw;
+	return k.z * (1.0 - smoothstep(0.15, 0.85, max(q.x, q.y)));
 }
 
 void fragment() {
@@ -144,6 +155,9 @@ void fragment() {
 
 	if (taches_force > 0.0) {
 		float t = texture(taches, wp.xz / taille_ile + 0.5).r;
+		if (parti_a_k.z > 0.0) {
+			t = mix(t, 1.0, max(sans_lui(wp.xz, parti_a, parti_a_k), sans_lui(wp.xz, parti_b, parti_b_k)));
+		}
 		col *= mix(vec3(1.0), mix(vec3(0.24, 0.30, 0.50), vec3(1.0), t), taches_force * (1.0 - night * 0.35));
 	}
 

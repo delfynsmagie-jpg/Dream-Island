@@ -9,12 +9,18 @@ signal changed
 const APPEL := "ILE?"
 const ICI := "ILE!"
 const SILENCE := 6.0                 ## secondes sans nouvelles avant d'oublier une île
+## Une adresse où personne n'habite garde notre petit mot trois secondes, et une prise n'en tient qu'environ 250 : au-delà, le moteur attend
+## sans rien faire d'autre, et l'image se fige. Le porte à porte se partage donc entre plusieurs prises, loin de cette limite.
+const PAR_PRISE := 90
+const PRISES := 12
+const LIBRE := 4000                  ## millisecondes après son dernier appel, une prise ne tient plus rien
 ## réseaux à laisser tranquilles : données mobiles, réseaux privés virtuels, faux réseaux du système
 const AILLEURS := ["lo", "rmnet", "rev_rmnet", "ccmni", "ccemni", "pdp", "ppp", "wwan", "qmi", "seth", "vsim", "tun", "tap", "ipsec", "v4-", "clat", "dummy", "sit", "ip6", "nan", "aware"]
 
 var found := {}                      ## adresse:porte -> {nom, hote, joueurs, version, adresse, port, vu, ville, signe}
 
 var _s: PacketPeerUDP
+var _doors: Array = []               ## les prises du porte à porte : [prise, ce qu'elle tient, son dernier appel]
 var _sign := Callable()              ## côté hôte : ce que l'île annonce
 var _t := 0.0
 var _clock := 0.0
@@ -82,6 +88,9 @@ func stop() -> void:
 	if _s:
 		_s.close()
 		_s = null
+	for d: Array in _doors:
+		d[0].close()
+	_doors.clear()
 	_queue.clear()
 	_multicast(false)
 
@@ -144,20 +153,46 @@ func _friend_side() -> void:
 		_call("127.0.0.1")
 	# 24 adresses par image : tout le voisinage en moins d'une seconde, sans engorger le Wi-Fi
 	for k in mini(24, _queue.size()):
-		_call(_queue[_queue.size() - 1])
+		var by := _door()
+		if by == null:
+			break                        # toutes les prises sont pleines : on reprendra dans un instant
+		_call(_queue[_queue.size() - 1], by)
 		_queue.remove_at(_queue.size() - 1)
-	while _s.get_available_packet_count() > 0:
-		var b := _s.get_packet()
-		_hear(b, _s.get_packet_ip())
+	_ears(_s)
+	for d: Array in _doors:
+		_ears(d[0])
 	for k in found.keys():
 		if _clock - float(found[k].vu) > SILENCE:
 			found.erase(k)
 			changed.emit()
 
 
-func _call(ip: String) -> void:
-	if _s.set_dest_address(ip, Protocole.PORT_RECHERCHE) == OK:
-		_s.put_packet(APPEL.to_utf8_buffer())
+func _ears(s: PacketPeerUDP) -> void:
+	while s.get_available_packet_count() > 0:
+		var b := s.get_packet()
+		_hear(b, s.get_packet_ip())
+
+
+func _door() -> PacketPeerUDP:
+	## Une prise qui a encore de la place ; rien si toutes sont pleines.
+	var now := Time.get_ticks_msec()
+	for d: Array in _doors:
+		if now - int(d[2]) > LIBRE:
+			d[1] = 0
+		if int(d[1]) < PAR_PRISE:
+			d[1] = int(d[1]) + 1
+			d[2] = now
+			return d[0]
+	var s := PacketPeerUDP.new()
+	if _doors.size() >= PRISES or s.bind(0, "0.0.0.0") != OK:
+		return null
+	_doors.append([s, 1, now])
+	return s
+
+
+func _call(ip: String, by := _s) -> void:
+	if by.set_dest_address(ip, Protocole.PORT_RECHERCHE) == OK:
+		by.put_packet(APPEL.to_utf8_buffer())
 
 
 func _hear(b: PackedByteArray, ip: String) -> void:

@@ -598,7 +598,10 @@ func _paint() -> void:
 		var bar := Rect2(x + 8.0, c.y + 8.0, 116.0, 12.0)
 		draw_style_box(Style.box(Color(Style.NUIT, 0.13), 6, 0, 0), bar)
 		draw_style_box(Style.box(COULS[k], 6, 0, 0), Rect2(bar.position, Vector2(maxf(12.0, bar.size.x * clampf(score[k] / float(BUT), 0.0, 1.0)), 12.0)))
-	# mes trois vies, au-dessus de ma tête ; et le nom des autres
+
+
+func _tags() -> void:
+	## Mes trois vies, au-dessus de ma tête ; et le nom des autres.
 	for key: String in folk:
 		var b := body(key)
 		if b == null or not b.visible:

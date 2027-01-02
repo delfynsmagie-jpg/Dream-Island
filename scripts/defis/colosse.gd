@@ -809,6 +809,22 @@ func camera(delta: float) -> Array:
 
 # --- affichage ----------------------------------------------------------------------------------------------------------------------
 
+func _tags() -> void:
+	if down_t > 0.0:
+		_text(Style.F_FORT, "Debout dans %d s" % ceili(down_t), over_head(main.player.global_position + Vector3(0, 1.3, 0)), 22, Color("#ffe08a"))
+	for key: String in folk:
+		if key == str(recess.me()):
+			continue
+		var q := at_of(key)
+		if q.x > 9000.0:
+			continue
+		var p := stade.at_field(q)
+		var o := over_head(Vector3(p.x, 1.50, p.y)) + Vector2(0, -6)
+		_text(Style.F_FORT, folk[key].nom, o, 18, Color("#cfe3ff") if float(folk[key].assis) <= 0.0 else Color("#ffb0a0"))
+		if float(folk[key].assis) > 0.0:
+			_text(Style.F_FORT, "Relève-moi !", o + Vector2(0, -22), 17, Color("#ffe08a"))
+
+
 func _paint() -> void:
 	var m := Style.safe_margins(self)
 	var w := minf(size.x * 0.46, 620.0)
@@ -827,19 +843,6 @@ func _paint() -> void:
 		var full := clampf((lives - k * 2) * 0.5, 0.0, 1.0)
 		if full > 0.0:
 			draw_texture_rect_region(Style.icon("coeur"), Rect2(q, Vector2(40.0 * full, 40)), Rect2(0, 0, 128.0 * full, 128), Color("#ff7f97"))
-	if down_t > 0.0:
-		_text(Style.F_FORT, "Debout dans %d s" % ceili(down_t), over_head(main.player.global_position + Vector3(0, 1.3, 0)), 22, Color("#ffe08a"))
-	for key: String in folk:
-		if key == str(recess.me()):
-			continue
-		var q := at_of(key)
-		if q.x > 9000.0:
-			continue
-		var p := stade.at_field(q)
-		var o := over_head(Vector3(p.x, 1.50, p.y)) + Vector2(0, -6)
-		_text(Style.F_FORT, folk[key].nom, o, 18, Color("#cfe3ff") if float(folk[key].assis) <= 0.0 else Color("#ffb0a0"))
-		if float(folk[key].assis) > 0.0:
-			_text(Style.F_FORT, "Relève-moi !", o + Vector2(0, -22), 17, Color("#ffe08a"))
 
 
 func quit_text() -> String:

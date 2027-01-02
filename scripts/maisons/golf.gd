@@ -528,6 +528,11 @@ func _extra(pts: float, l: Array) -> float:
 	return pts + ones * 4.0 + good
 
 
+func _tags() -> void:
+	if hole != null and step_ != "":
+		_names(1.62)
+
+
 func _paint() -> void:
 	if hole == null or step_ == "":
 		return
@@ -550,4 +555,3 @@ func _paint() -> void:
 			var q := main.cam.cam.unproject_position(Interieur.ORIGIN + Vector3(_centre.x + s.b.p.x, SOL, _centre.y + s.b.p.y))
 			var w := fposmod(_clock, 1.6) / 1.6
 			draw_circle(q + Vector2(-90.0 * smoothstep(0.1, 0.8, w), 0), 24, Color(1, 1, 1, 0.55 * (1.0 - smoothstep(0.8, 1.0, w))), true, -1, true)
-	_names(1.62)

@@ -5482,7 +5482,20 @@ func t_recherche() -> void:
 	for junk in ["", "ILE!", "ILE!{", "ILE![1]", "ILE!{\"hote\":5}", "ILE!" + "x".repeat(700)]:
 		f._hear(junk.to_utf8_buffer(), "192.168.1.9")
 	check("annonces illisibles ignorees", f.found.is_empty())
+	# frapper à des centaines de portes où personne n'habite ne fige pas l'image (trois secondes, avant la 0.27)
+	var near := Recherche.addresses()
+	var stem := near[0].left(near[0].rfind(".", near[0].rfind(".") - 1) + 1) if not near.is_empty() else "192.168."
+	var most := 0
+	for turn in 4:
+		for n in 500:
+			f._queue.append("%s%d.%d" % [stem, 200 + n / 250, 1 + n % 250])
+		for k in 60:
+			var t0 := Time.get_ticks_msec()
+			f.poll(0.02)
+			most = maxi(most, Time.get_ticks_msec() - t0)
+	check("le porte a porte ne fige pas l'image (%d ms au plus, reseau %s, %d prises)" % [most, stem, f._doors.size()], most < 120 and f._doors.size() >= 6 and f._doors.size() <= Recherche.PRISES)
 	f.stop()
+	check("toutes les prises sont refermees", f._doors.is_empty())
 
 
 func t_cadence() -> void:

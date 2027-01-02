@@ -5,6 +5,7 @@ extends Control
 
 signal hit(id: String)
 signal let_go(pull: Vector2)         ## en mode lance-pierre : le doigt vient de se lever
+signal look(rel: Vector2)            ## un doigt glisse à côté des commandes : là où la caméra est au joueur (le skatepark), il la tourne
 
 const R := 96.0
 
@@ -24,6 +25,7 @@ signal empty()                       ## le doigt que l'on suivait encore après 
 var heir: Hud                        ## le jeu est fini et le doigt encore posé : ce qu'il fait va à l'écran de jeu, jusqu'à ce qu'il se lève
 
 var _finger := -1
+var _eyes := -1                      ## le doigt qui regarde (voir look)
 var _from := Vector2.ZERO
 var _now := Vector2.ZERO
 var _used := false
@@ -59,6 +61,7 @@ func held(id: String) -> bool:
 
 func release() -> void:
 	_finger = -1
+	_eyes = -1
 	stick = Vector2.ZERO
 	for k: Dictionary in keys.values():
 		k.finger = -1
@@ -97,6 +100,8 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 	elif e is InputEventScreenDrag:
 		_move(e.index, e.position)
+		if e.index == _eyes:
+			look.emit(e.relative)
 		accept_event()
 	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
@@ -105,6 +110,8 @@ func _gui_input(e: InputEvent) -> void:
 			_up(0)
 	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_move(0, e.position)
+		if _eyes == 0:
+			look.emit(e.relative)
 
 
 func _down(i: int, p: Vector2) -> void:
@@ -136,6 +143,8 @@ func _down(i: int, p: Vector2) -> void:
 		_from = p
 		_now = p
 		_used = true
+	elif _eyes < 0:
+		_eyes = i
 
 
 func _move(i: int, p: Vector2) -> void:
@@ -160,6 +169,8 @@ func _up(i: int) -> void:
 		stick = Vector2.ZERO
 		if sling and p.length() > 8.0:
 			let_go.emit(p)
+	if i == _eyes:
+		_eyes = -1
 	for k: Dictionary in keys.values():
 		if int(k.finger) == i:
 			k.finger = -1
@@ -214,5 +225,7 @@ func _draw() -> void:
 func _words(t: String, c: Vector2, s: int) -> void:
 	var f := Style.F_FORT
 	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+	var m := Style.safe_margins(self)
+	c.x = clampf(c.x, m.x + 14.0 + w * 0.5, maxf(m.x + 14.0 + w * 0.5, size.x - m.z - 14.0 - w * 0.5))      # jamais coupé au bord de l'écran
 	draw_string_outline(f, c + Vector2(-w * 0.5, s * 0.35), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, 9, Color(0.16, 0.13, 0.32, 0.72))
 	draw_string(f, c + Vector2(-w * 0.5, s * 0.35), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, Color.WHITE)

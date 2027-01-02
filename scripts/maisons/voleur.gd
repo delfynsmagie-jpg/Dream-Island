@@ -861,21 +861,23 @@ func _extra(pts: float, _l: Array) -> float:
 	return pts
 
 
+func _tags() -> void:
+	if step_ in ["soiree", "parole", "verdict"]:
+		_names(1.62)
+
+
 func _paint() -> void:
 	match step_:
 		"soiree":
 			_clock_plate(SOIREE - step_t, SOIREE, "Manche %d : vole un chapeau" % (round_ + 1) if i_steal() else "Missions : %d / %d" % [MISSIONS - todo.get(my_key(), []).size(), MISSIONS], 470.0)
-			_names(1.62)
 			_hints()
 		"parole":
 			_clock_plate(PAROLE - step_t, PAROLE, "Qui était où ?", 430.0)
 			_log()
-			_names(1.62)
 		"vote":
 			_clock_plate(VOTE - step_t, VOTE, "On vote ! %d / %d" % [votes.size(), keys().size()], 430.0)
 		"verdict":
 			_tally()
-			_names(1.62)
 		"carte":
 			pass
 	if step_ in ["soiree", "verdict"]:

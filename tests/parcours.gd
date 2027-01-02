@@ -4011,7 +4011,7 @@ func e_bavards() -> void:
 	a.travel(stops, "balade")
 	a._timer = 0.0
 	a.mode = Villager.Mode.CHOOSING
-	await check("il prend son vehicule", await wait(func(): return a.rolling(), 12.0))
+	await check("il prend son vehicule", await wait(func(): return a.rolling(), 50.0))      # pas pour trois pas : si la première étape est tout près, c'est à la suivante
 	# quatre habitants, quatre véhicules, sur une ligne droite
 	var road := free_lane(16.0)
 	for k in 4:
@@ -11850,6 +11850,42 @@ func e_skatepark() -> void:
 		main.player.dismount()
 		await pause(0.2)
 	await check("les figures rapportent (%d)" % (int(Jeu.state.songes) - coins), int(Jeu.state.songes) > coins and int(JeuIle.mine("skate").n) >= 1)
+	# la caméra reste celle du joueur : même angle et même distance en entrant comme en sortant, un doigt à droite la tourne, et le manche suit le regard
+	main.cam.yaw = 0.8
+	main.cam.pitch = 0.5
+	main.player.teleport(main.batiments.threshold("skatepark") + Vector2(0, 1.9), Vector2(0, -1))
+	main.cam.snap()
+	main.player.mount("skateboard", 2)
+	await pause(0.4)
+	var away := main.cam.cam.global_position.distance_to(main.player.global_position)
+	main.player.teleport(c + Vector2(0.0, 2.3), Vector2(0, -1))
+	await check("… on y roule encore", await wait(func(): return g.playing == "libre", 5.0))
+	await pause(1.2)
+	var away2 := main.cam.cam.global_position.distance_to(main.player.global_position)
+	await check("aucun message ne vient devant les yeux pendant qu'on roule", main.hud.quiet and main.news.hold)
+	await check("en entrant, la camera garde son angle et sa distance (%.2f, %.1f m puis %.1f m)" % [main.cam.yaw, away, away2], is_equal_approx(main.cam.yaw, 0.8) and absf(away2 - away) < 0.5)
+	await shot("parc_camera_du_joueur")
+	for s: Vector2 in [Vector2(0, -1), Vector2(1, 0)]:
+		g._start(Vector3(0.0, 0, 2.2), Vector3.ZERO)
+		g.ui.pad.stick = s
+		await pause(0.25)
+		var go := Vector2((g._at.basis * g.v).x, (g._at.basis * g.v).z)
+		var eye := main.cam.forward2()
+		var want := Vector2(-eye.y, eye.x) * s.x - eye * s.y
+		await check("le manche suit le regard (%s : %.2f)" % [s, go.normalized().dot(want)], go.length() > 0.3 and go.normalized().dot(want) > 0.9)
+	g.ui.pad.stick = Vector2.ZERO
+	await finger(Vector2(980, 240), true, 5)
+	for k in 6:
+		move(Vector2(1000 + 20 * k, 240), Vector2(20, 0), 5)
+		await get_tree().process_frame
+	await finger(Vector2(1100, 240), false, 5)
+	await check("un doigt a droite tourne la camera (%.2f)" % main.cam.yaw, absf(main.cam.yaw - 0.8) > 0.25)
+	var turned := main.cam.yaw
+	main._go_back()
+	await wait(func(): return g.playing == "" and playing(), 6.0)
+	await pause(0.5)
+	await check("en sortant non plus, elle ne tourne pas toute seule (%.2f)" % main.cam.yaw, is_equal_approx(main.cam.yaw, turned))
+	main.player.dismount()
 	# à pied : un bouton prête une planche, et l'on roule aussitôt ; la croix fait sortir
 	main.player.teleport(main.batiments.threshold("skatepark") + Vector2(0, -1.0), Vector2(0, -1))
 	await check("a pied, on propose une planche", await wait(func(): return main.current != null and main.current.kind == "skate", 6.0))

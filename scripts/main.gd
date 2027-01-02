@@ -1200,7 +1200,7 @@ func _ask_body() -> void:
 
 func at_play() -> bool:
 	## Une course, une partie ou une scène est en cours : aucune annonce, aucun petit mot ne vient se mettre devant les yeux du joueur.
-	return race.running or finale.playing or flight.step != "" or riddles.regatta != null or band.step != "" or defis.step not in ["", "attente"] or cam.pilot.is_valid()
+	return race.running or finale.playing or flight.step != "" or riddles.regatta != null or band.step != "" or defis.step not in ["", "attente"] or cam.pilot.is_valid() or skate != null and skate.playing != ""
 
 
 var _names_t := 0.0

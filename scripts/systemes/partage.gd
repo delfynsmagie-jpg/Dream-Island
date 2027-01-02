@@ -1244,13 +1244,20 @@ func _answer(id: int, d: Dictionary) -> void:
 	var key := Protocole.text(d.get("id"), 24)
 	var there = main.pickups.ground.get("%s:%s" % [list, key]) if not list in ["fouilles", "plongee"] else main.digs.closed(key) if list == "fouilles" else null
 	var r := _grant(id, list, key)
+	for k in 5:
+		if r[0] or not r[2]:
+			break
+		await get_tree().create_timer(0.2).timeout      # trop loin ? Son dernier pas est peut-être encore en route : on lui laisse le temps d'arriver
+		if not friends.has(id) or not hosting():
+			return
+		r = _grant(id, list, key)
 	if r[0]:
 		# de quoi remettre la chose en place si sa réponse arrive trop tard
 		var l: Dictionary = f.get_or_add("pris", {})
 		l[q] = [list, key, there]
 		if l.size() > 6:
 			l.erase(l.keys()[0])
-	link.send(id, Protocole.M.REPONSE, {"q": q, "ok": r[0], "v": r[1]})
+	link.send(id, Protocole.M.REPONSE, {"q": q, "ok": r[0], "v": r[1], "reste": r[2]})
 	if r[0]:
 		hurry()
 
@@ -1289,78 +1296,91 @@ func _take_back(what: Array) -> void:
 
 
 func _grant(id: int, list: String, key: String) -> Array:
-	## [accordé, valeur à jour].
+	## [accordé, valeur à jour, refusé alors qu'il en reste : il est trop loin, ou il n'en a pas le droit].
 	var pris: Dictionary = Jeu.monde.pris
 	var a: Ami = friends[id].get("noeud")
 	if int(friends[id].droit) < Protocole.Droit.RAMASSER or a == null:
-		return [false, 0]
-	var near := func(p: Vector2) -> bool: return a.lieu == "" and a.pos2().distance_to(p) < REACH
+		return [false, 0, true]
+	var near := func(p: Vector2) -> bool: return a.lieu == "" and minf(a.pos2().distance_to(p), a.last2().distance_to(p)) < REACH
 	match list:
 		"rivage", "trouvailles", "champignons":
 			var k := "%s:%s" % [list, key]
 			if not main.pickups.ground.has(k):
-				return [false, 1]
+				return [false, 1, false]
 			var v: Array = main.pickups.ground[k]
 			if not near.call(Vector2(v[1], v[2])):
-				return [false, 0]
+				return [false, 0, true]
 			main.pickups.forget(k)
 			if not pris[list].has(int(key)):
 				pris[list].append(int(key))
-			return [true, 1]
+			return [true, 1, false]
 		"fouilles":
 			var c := main.digs.closed(key)
-			if c.is_empty() or not near.call(Vector2(c[0], c[1])):
-				return [false, 1]
+			if c.is_empty():
+				return [false, 1, false]
+			if not near.call(Vector2(c[0], c[1])):
+				return [false, 0, true]
 			main.digs.dig_out(int(key))
 			pris.get_or_add("fouilles", []).append(int(key))
-			return [true, 1]
+			return [true, 1, false]
 		"plongee":
 			var at := main.swim.where(int(key))
-			if at == Vector2.INF or not near.call(at):
-				return [false, 1]
+			if at == Vector2.INF:
+				return [false, 1, false]
+			if not near.call(at):
+				return [false, 0, true]
 			pris.get_or_add("plongee", []).append(int(key))
 			main.swim.close(int(key))
-			return [true, 1]
+			return [true, 1, false]
 		"fleurs":
 			var o: Dictionary = Jeu.monde.fleurs.get(key, {})
-			if o.is_empty() or pris.fleurs.has(key) or not near.call(Vector2(o.x, o.z)):
-				return [false, 1]
+			if o.is_empty() or pris.fleurs.has(key):
+				return [false, 1, false]
+			if not near.call(Vector2(o.x, o.z)):
+				return [false, 0, true]
 			main.nature.pick_flower(key)
-			return [true, 1]
+			return [true, 1, false]
 		"fruits", "bois":
 			var o: Dictionary = Jeu.monde.arbres.get(key, {})
 			var most := 1 if list == "fruits" else Pickups.WOOD_HITS
 			var n := int(pris[list].get(key, 0))
-			if o.is_empty() or not near.call(Vector2(o.x, o.z)) or Monde.taille_arbre(o, Clock.tour) < 1.0:
-				return [false, 0]
+			if o.is_empty():
+				return [false, most, false]
+			if Monde.taille_arbre(o, Clock.tour) < 1.0:
+				return [false, 0, false]
 			if n >= most:
-				return [false, n]
+				return [false, n, false]
+			if not near.call(Vector2(o.x, o.z)):
+				return [false, n, true]
 			pris[list][key] = n + 1
 			if list == "fruits":
 				main.pickups.unhang(key)
-			return [true, n + 1]
+			return [true, n + 1, false]
 		"grotte":
 			# un cristal, un champilune ou la larme de lune : il faut être dans la bonne salle, et tout près
 			var most := Cavernes.most(key)
 			var n := Cavernes.taken(key)
-			if most == 0 or a.lieu != "grotte:" + key.get_slice(":", 0) or a.pos2().distance_to(Cavernes.where(key) + Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)) > REACH:
-				return [false, n]
-			if n >= most:
-				return [false, n]
+			if most == 0 or n >= most:
+				return [false, n, false]
+			var spot := Cavernes.where(key) + Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+			if a.lieu != "grotte:" + key.get_slice(":", 0) or minf(a.pos2().distance_to(spot), a.last2().distance_to(spot)) > REACH:
+				return [false, n, true]
 			pris.get_or_add("grotte", {})[key] = n + 1
 			main.caves.refresh(key)
-			return [true, n + 1]
+			return [true, n + 1, false]
 		"rochers", "buissons":
 			var o: Dictionary = Jeu.monde[list].get(key, {})
 			var most := Pickups.ROCK_HITS if list == "rochers" else 1
 			var n := int(pris[list].get(key, 0))
-			if o.is_empty() or not near.call(Vector2(o.x, o.z)):
-				return [false, 0]
+			if o.is_empty():
+				return [false, most, false]
 			if n >= most:
-				return [false, n]
+				return [false, n, false]
+			if not near.call(Vector2(o.x, o.z)):
+				return [false, n, true]
 			pris[list][key] = n + 1
-			return [true, n + 1]
-	return [false, 0]
+			return [true, n + 1, false]
+	return [false, 0, false]
 
 
 func _receive_work(id: int, data: Variant) -> void:
@@ -1920,7 +1940,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				if Protocole.yes(d.get("ok")):
 					link.send(1, Protocole.M.DEMANDE, {"rends": q})
 			else:
-				_answers[q] = [Protocole.yes(d.get("ok")), Protocole.num(d.get("v"), 0, 99)]
+				_answers[q] = [Protocole.yes(d.get("ok")), Protocole.num(d.get("v"), 0, 99), Protocole.yes(d.get("reste"))]
 				# la nouvelle « ce n'est plus sur l'île » suit de près, parfois dans la même image : elle ne doit pas
 				# effacer l'objet avant que le geste en cours ne l'ait mis dans le sac
 				if Protocole.yes(d.get("ok")) and _asked.has(q):
@@ -2321,14 +2341,14 @@ func claim(list: String, key: String) -> int:
 	while not _answers.has(q) and waited < PATIENCE and stage == "joue":
 		await get_tree().process_frame
 		waited += minf(get_process_delta_time(), 0.12)
-	var r: Array = _answers.get(q, [false, -1])
+	var r: Array = _answers.get(q, [false, -1, false])
 	if not _answers.has(q):
 		_late[q] = true
 	_answers.erase(q)
 	_asked.erase(q)
 	if stage != "joue":
 		return -1
-	if int(r[1]) < 0:
+	if int(r[1]) < 0 or r[2] and not r[0]:       # pas de réponse, ou refusé alors qu'il en reste : rien ne tombe ici non plus
 		main.hud.toast("%s ne répond pas, réessaie" % host_name, Style.icon("wifi"))
 		return -1
 	var pris: Dictionary = Jeu.visite.pris

@@ -275,9 +275,14 @@ func _draw() -> void:
 	if main == null or veiled():
 		return
 	_bubbles()
+	_tags()
 	_paint()
 	if _word_t > 0.0:
 		_text(Style.F_TITRE, _word, Vector2(size.x * 0.5, Style.safe_margins(self).y + word_y), 36, Color(_word_col, clampf(_word_t * 3.0, 0.0, 1.0)))
+
+
+func _tags() -> void:
+	pass                                 ## les noms au-dessus des têtes : dessinés d'abord, ils passent sous les pastilles et les tableaux
 
 
 func _text(f: Font, s: String, p: Vector2, px: int, col: Color) -> void:

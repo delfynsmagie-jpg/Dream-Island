@@ -1,8 +1,8 @@
 class_name Degage
 extends RefCounted
 ## Rien ne gêne la caméra. Elle ne monte, ne tourne et ne s'approche jamais d'elle-même à cause d'un bâtiment : c'est le bâtiment collé à
-## l'objectif, ou posé tout près, entre elle et le joueur, qui s'en va EN ENTIER le temps que l'on passe. Son ombre reste au sol, et il revient
-## aussitôt. Jamais de trou ni de cercle : vu d'un peu plus loin, un bâtiment reste plein, et derrière lui on est caché.
+## l'objectif, ou posé tout près, entre elle et le joueur, qui s'en va EN ENTIER le temps que l'on passe. L'ombre que lui fait le soleil reste au
+## sol ; la tache à son pied, sur un petit téléphone, s'en va avec lui. Il revient aussitôt. Jamais de trou ni de cercle : vu d'un peu plus loin, un bâtiment reste plein, et derrière lui on est caché.
 ## Les arbres, les buissons et les meubles font de même (feuillage.gdshaderinc, Lots.clear_view).
 
 const FOND := 0.22                   ## secondes pour s'en aller, ou pour revenir
@@ -15,6 +15,7 @@ static var _clear := {}              ## matière pleine -> la même, qui sait s'
 
 var _all := {}                       ## nœud du bâtiment -> {s, k : combien il est parti (0 à 1), part, pieces, mats}
 var _look := 0
+var _told := []                      ## ce que le sol sait déjà (voir tell)
 
 
 func gone(n: Node3D) -> float:
@@ -35,7 +36,7 @@ func look(list: Array, focus: Vector3, cam: Camera3D, delta: float, inside_only 
 			var was: bool = _all.has(n) and _all[n].part
 			if blocks(s, focus, cam, was, inside_only):
 				if not _all.has(n):
-					_all[n] = {"k": 0.0, "pieces": [], "mats": []}
+					_all[n] = {"s": s, "k": 0.0, "pieces": [], "mats": []}
 				_all[n].part = true
 				_all[n].vu = true
 		for n in _all:
@@ -56,12 +57,24 @@ func look(list: Array, focus: Vector3, cam: Camera3D, delta: float, inside_only 
 			_all.erase(n)
 
 
-func whole() -> void:
-	## Tout redevient plein, d'un coup.
-	for n in _all.keys():
-		if is_instance_valid(n):
-			_wear(n, _all[n], 0.0)
-	_all.clear()
+func tell(ground: ShaderMaterial) -> void:
+	## Le sol oublie la tache au pied des deux bâtiments les plus effacés : sans la maison, elle ferait un cadre noir dans l'herbe.
+	var l := []
+	for n in _all:
+		if float(_all[n].k) > 0.0:
+			l.append([float(_all[n].k), _all[n].s])
+	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var say := []
+	for i in 2:
+		var s: Dictionary = l[i][1] if i < l.size() else {}
+		var half: Vector2 = s.get("demi", Vector2.ONE * float(s.get("large", 0.0)))
+		say.append(Vector4(s.at.x, s.at.z, half.x, half.y) if not s.is_empty() else Vector4.ZERO)
+		say.append(Vector3(s.cos, s.sin, l[i][0]) if not s.is_empty() else Vector3(1, 0, 0))
+	if say == _told:
+		return
+	_told = say
+	for i in 4:
+		ground.set_shader_parameter(["parti_a", "parti_a_k", "parti_b", "parti_b_k"][i], say[i])
 
 
 static func blocks(s: Dictionary, focus: Vector3, cam: Camera3D, was := false, inside_only := false) -> bool:

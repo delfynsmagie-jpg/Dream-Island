@@ -66,6 +66,11 @@ func pos2() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
 
 
+func last2() -> Vector2:
+	## Là où il est vraiment : sa dernière place reçue. Celle que l'on voit (pos2) la rejoint un instant plus tard.
+	return pos2() if _buf.is_empty() else Vector2(_buf[-1][1].x, _buf[-1][1].z)
+
+
 static func world_pos(s: Dictionary) -> Vector3:
 	## Les pièces sont toutes construites au même endroit, loin de l'île : la place est donnée par rapport à elles.
 	return s.p + (Interieur.ORIGIN if s.lieu != "" else Vector3.ZERO)

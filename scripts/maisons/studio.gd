@@ -474,12 +474,16 @@ func _layout_ui() -> void:
 		_strip.position = Vector2((size.x - _strip.size.x) * 0.5, _tools.position.y - _strip.size.y - 12.0)
 
 
+func _tags() -> void:
+	if step_ == "pose" and not _bare:
+		_names(1.62)
+
+
 func _paint() -> void:
 	if _bare or step_ == "flash":
 		return
 	if step_ == "pose":
 		_say_plate(("%s veut une photo avec toi !" % name_key("b0") if pals.size() == 1 else "En place, et prenez la pose !") if shots.is_empty() else ("Une photo dans ton album" if shots.size() == 1 else "%d photos dans ton album" % shots.size()), 560.0)
-		_names(1.62)
 
 
 func result() -> Dictionary:

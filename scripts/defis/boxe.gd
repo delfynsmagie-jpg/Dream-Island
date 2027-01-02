@@ -648,6 +648,20 @@ func _bar(r: Rect2, part: float, col: Color, flash: float) -> void:
 		draw_line(Vector2(r.position.x + r.size.x * k / 6.0, r.position.y + 2), Vector2(r.position.x + r.size.x * k / 6.0, r.end.y - 2), Color(1, 1, 1, 0.35), 2.0)
 
 
+func _tags() -> void:
+	for key: String in f:
+		if key == str(recess.me()) or f[key].down:
+			continue
+		var p := at_of(key)
+		if p.x > 9000.0:
+			continue
+		var o := over_head(Vector3(p.x, 1.52, p.y))
+		_text(Style.F_FORT, _short(f[key].nom), o + Vector2(0, -12), 20, COULS[f[key].k].lightened(0.45))
+		_bar(Rect2(o.x - 46, o.y - 4, 92, 9), float(f[key].shown) / VIE, COULS[f[key].k], f[key].flash)
+		if float(f[key].arme) >= 0.0:
+			_text(Style.F_TITRE, "!", o + Vector2(0, -36), 40, Color("#ffd45e"))
+
+
 func _paint() -> void:
 	var c := _plate(760.0)
 	limit = LONG
@@ -667,17 +681,6 @@ func _paint() -> void:
 			_bar(Rect2(x, y, 208, 8 if two else 12), float(l[j].shown) / VIE, COULS[t], l[j].flash)
 		for j in MANCHES:
 			draw_texture_rect(Style.icon("etoile"), Rect2(x + 222.0 + 32.0 * j, c.y - 16.0, 32, 32), false, Color("#ffc53d") if j < int(score[t]) else Color(Style.NUIT, 0.16))
-	for key: String in f:
-		if key == str(recess.me()) or f[key].down:
-			continue
-		var p := at_of(key)
-		if p.x > 9000.0:
-			continue
-		var o := over_head(Vector3(p.x, 1.52, p.y))
-		_text(Style.F_FORT, _short(f[key].nom), o + Vector2(0, -12), 20, COULS[f[key].k].lightened(0.45))
-		_bar(Rect2(o.x - 46, o.y - 4, 92, 9), float(f[key].shown) / VIE, COULS[f[key].k], f[key].flash)
-		if float(f[key].arme) >= 0.0:
-			_text(Style.F_TITRE, "!", o + Vector2(0, -36), 40, Color("#ffd45e"))
 
 
 func _short(n: String) -> String:

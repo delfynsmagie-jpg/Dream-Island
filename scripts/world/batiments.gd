@@ -1046,11 +1046,15 @@ static func solid(b: String, at: Vector3, yaw: float, n: Node3D = null) -> Dicti
 	if vol.is_empty():
 		return {}
 	var wide := 0.0
-	for row: Array in vol:
-		for r in row:
-			wide = maxf(wide, float(r) * 0.01)
+	var half := Vector2.ZERO             # ce qu'il couvre au sol, dans son propre sens
+	for k in vol.size():
+		for i in (vol[k] as Array).size():
+			var r := float(vol[k][i]) * 0.01
+			wide = maxf(wide, r)
+			if k < 5:
+				half = half.max((Vector2.from_angle(TAU * i / 16.0) * r).abs())
 	var off: Vector2 = HORS_MILIEU.get(b, Vector2.ZERO)
-	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide, "noeud": n}
+	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide, "demi": half, "noeud": n}
 
 
 static func holds(s: Dictionary, p: Vector3, wide := 0.0, up := 0.0) -> bool:
@@ -1094,6 +1098,7 @@ func along(from: Vector3, to: Vector3, wide: float) -> Array:
 func clear_view(focus: Vector3, cam: Camera3D, delta: float, inside_only := false) -> void:
 	## La caméra est ici, et regarde là : ce qui la bouche s'en va (voir Degage).
 	degage.look(along(focus, cam.global_position, 2.6), focus, cam, delta, inside_only)
+	degage.tell(world.sol_mat)
 
 
 static func _near_way(s: Dictionary, o: Vector2, d: Vector2, l2: float, wide: float) -> bool:

@@ -349,6 +349,17 @@ func _short(n: String) -> String:
 	return n if n.length() <= 12 else n.substr(0, 11) + "…"
 
 
+func _tags() -> void:
+	for key: String in folk:
+		if key == str(recess.me()):
+			continue
+		var q := at_of(key)
+		if q.x > 9000.0:
+			continue
+		var w := stade.at_field(q)
+		_text(Style.F_FORT, _short(folk[key].nom), over_head(Vector3(w.x, 1.50, w.y)) + Vector2(0, -6), 18, COULS[folk[key].k].lightened(0.45))
+
+
 func _paint() -> void:
 	var c := _plate(560.0)
 	var hurry := clock < 15.0 and phase == "jeu"
@@ -363,14 +374,6 @@ func _paint() -> void:
 		draw_string(Style.F_TITRE, Vector2(x + 138.0, c.y + 15), n, HORIZONTAL_ALIGNMENT_CENTER, 54, 42, COULS[k])
 		for j in BUTS:
 			draw_circle(Vector2(x + 25.0 + j * 20.0, c.y + 14.0), 6.0, COULS[k] if j < int(score[k]) else Color(Style.NUIT, 0.14))
-	for key: String in folk:
-		if key == str(recess.me()):
-			continue
-		var q := at_of(key)
-		if q.x > 9000.0:
-			continue
-		var w := stade.at_field(q)
-		_text(Style.F_FORT, _short(folk[key].nom), over_head(Vector3(w.x, 1.50, w.y)) + Vector2(0, -6), 18, COULS[folk[key].k].lightened(0.45))
 	# où est le ballon, quand il est haut : son ombre portée sur l'herbe suffit ; hors de l'écran, une flèche
 	var b := stade.at_field(ball.at2())
 	var at := over_head(Vector3(b.x, 0.6, b.y))
