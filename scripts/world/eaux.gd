@@ -43,25 +43,30 @@ func _init(d: IslandData) -> void:
 
 
 func _banks(l: Array) -> PackedVector2Array:
-	## La terre ferme, à un ou deux pas de ces points d'eau.
-	var wet_ := {}
+	## Où poser les pieds au bord de ces eaux : au sec, et de l'eau assez profonde à moins d'un grand pas.
+	var near_ := {}
 	for p: Vector2 in l:
-		wet_[p] = true
+		near_[p] = true
 	var out := PackedVector2Array()
 	var seen := {}
 	for p: Vector2 in l:
 		for a: Vector2 in TOUT_AUTOUR:
-			var q := p + a
-			if wet_.has(q):
+			if near_.has(p + a):
 				continue
-			if kind(q) != "":                # un peu d'eau trop basse, puis la berge
-				q += a
-				if wet_.has(q) or kind(q) != "":
-					continue
-			var cell := Vector2i((q * 0.5).floor())
-			if not seen.has(cell):
+			var d := a.normalized()
+			var cell := Vector2i(((p + d * 1.5) * 0.5).floor())
+			if seen.has(cell):
+				continue
+			var deep := 0.0                  # jusqu'où il y a de quoi puiser
+			var s := 0.25
+			while s < 2.3 and kind(p + d * s) != "":
+				if depth(p + d * s) > 0.18:
+					deep = s
+				s += 0.25
+			s += 0.25                        # un petit pas en retrait
+			if s < 2.5 and s - deep < 1.15 and kind(p + d * s) == "":
 				seen[cell] = true
-				out.append(q)
+				out.append(p + d * s)
 	return out
 
 

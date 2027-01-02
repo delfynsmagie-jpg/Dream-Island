@@ -159,7 +159,8 @@ func _closest_bank(p: Vector2, fresh: bool, no: Array[Vector3]) -> Vector2:
 
 
 func _dry(b: Vector2) -> bool:
-	return water.kind(b) == "" and not main.walk.blocked(b, 0.3) and main.walk.ground_ok(b.x, b.y)
+	## Un vrai bout de rive, libre : ni un pont, ni un ponton, ni un mur.
+	return water.kind(b) == "" and main.walk.floor_at(b.x, b.y) < -100.0 and not main.walk.blocked(b, 0.3) and main.walk.ground_ok(b.x, b.y)
 
 
 func _finish() -> void:

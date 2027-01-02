@@ -8023,7 +8023,7 @@ func e_ventre() -> void:
 	main.bugs._spawn = 1e6
 	main.bugs.add("i_bousier", {"p": at + Vector2(0.0, -0.45), "y": main.data.height(at.x, at.y - 0.45) + 0.02})
 	await check("un insecte se pose devant la fontaine", await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0))
-	await check("et l'on peut quand meme boire", button(func(b: Bouton) -> bool: return b.text == "Boire") != null)
+	await check("et l'on peut quand meme boire", await wait(func(): return button(func(b: Bouton) -> bool: return b.text == "Boire") != null, 2.0))
 	await shot("insecte_a_la_fontaine")
 	main.bugs.clear()
 	await check("a la fontaine, on peut boire", await wait(func(): return main.current != null and main.current.kind == "boire", 3.0))
@@ -11581,6 +11581,21 @@ func _to_water() -> void:
 		if not ok:
 			bad.append("%s depuis %s : arrive en %s, rien n'est propose" % [step, p.round(), to.snapped(Vector2.ONE * 0.1)])
 	await check("« Me guider » mene a l'eau depuis %d endroits, en %d ms au plus %s" % [n, slow, bad], n >= 24 and bad.is_empty())
+	# toutes les berges que le guide peut montrer : d'eau douce, on y boit sans chercher ; d'eau salée, on y pêche
+	var W := main.fishing.water
+	var far := []
+	var seen := 0
+	for kind: String in W.rives:
+		for b: Vector2 in W.rives[kind]:
+			if not main.fishing._dry(b):
+				continue
+			seen += 1
+			main.player.teleport(b, Vector2(0, 1))
+			main.player.speed = 0.0
+			var ok := main.meals._fresh() != Vector2.INF if kind in Eaux.DOUCE else range(8).any(func(k: int) -> bool: return W.shore(b, Vector2.from_angle(k * TAU / 8.0), 2.2) != Vector2.INF)
+			if not ok:
+				far.append("%s %s" % [kind, b.snapped(Vector2.ONE * 0.1)])
+	await check("chaque berge est a portee de son eau (%d berges) %s" % [seen, far.slice(0, 12)], seen > 60 and far.is_empty())
 	main.player.teleport(Main.START)
 	main.cam.snap()
 	await pause(0.3)
