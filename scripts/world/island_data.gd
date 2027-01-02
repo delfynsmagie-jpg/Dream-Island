@@ -94,6 +94,9 @@ func street(x: float, z: float) -> int:
 	return streets[node(x, z)] - 1 if not streets.is_empty() else -1
 
 
+const TERRE := Rect2(-96.0, -78.0, 192.0, 126.0)      ## la grande île, d'une côte à l'autre, avec un peu de mer autour (essai t_terre)
+
+
 func reach() -> int:
 	## Demi-côté de la carte des déplacements, en mètres.
 	return 108 if id() == "" else (70 if town() else int(layout.get("portee", 50)))

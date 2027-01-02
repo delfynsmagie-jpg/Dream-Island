@@ -2,7 +2,8 @@ extends "res://tests/textes.gd"
 ## L'audit du jeu, sans rien laisser de côté :
 ##   quoi=boutons  chaque bouton de chaque fenêtre, touché deux fois de suite, puis retour au jeu ;
 ##   quoi=actions  chaque chose que l'on peut toucher, sur l'île, dans chaque pièce, en ville, dans les nuages et aux îles ;
-##   quoi=duree    des heures de jeu en boucle, en surveillant ce qui s'accumule en mémoire.
+##   quoi=duree    des heures de jeu en boucle, en surveillant ce qui s'accumule en mémoire ;
+##   quoi=acoups   combien de temps l'image se fige pour chaque chose courante : enregistrer, ouvrir une fenêtre, entrer, sortir, planter, secouer.
 ## godot --headless --fixed-fps 20 --path . res://tests/audit.tscn -- quoi=boutons
 
 const SANS := ["ami", "insecte", "debout"]      ## bougent sans cesse ou n'existent que dans un état passager : essayés ailleurs
@@ -371,3 +372,82 @@ func a_duree() -> void:
 		var d: Array = range(5).map(func(k: int) -> float: return snappedf((b[k] - a[k]) / n, 0.1))
 		log_line("MEMOIRE %s : par passage %+.1f nœuds, %+.1f orphelins, %+.1f objets, %+.1f ressources, %+.2f Mo (en tout %d nœuds, %.0f Mo)" % [name_, d[0], d[1], d[2], d[3], (b[4] - a[4]) / n, b[0], b[4]])
 		await check("%s : rien ne s'accumule" % name_, absf(d[0]) < 12.0 and absf(d[1]) < 1.0 and d[2] < 120.0 and d[3] < 12.0)
+
+
+# --- les à-coups -----------------------------------------------------------------------------------------------------------------
+
+var _took := {}
+
+
+func _lap(what: String, f: Callable) -> Variant:
+	var t := Time.get_ticks_usec()
+	var r: Variant = f.call()
+	var ms := (Time.get_ticks_usec() - t) * 0.001
+	if ms > float(_took.get(what, 0.0)):
+		_took[what] = ms
+	return r
+
+
+func _worst(what: String, seconds: float) -> void:
+	## L'image la plus longue pendant ces secondes-là.
+	var last := Time.get_ticks_usec()
+	var end := last + int(seconds * 1000000.0)
+	var worst := 0.0
+	while Time.get_ticks_usec() < end:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) * 0.001)
+		last = now
+	_took[what] = maxf(float(_took.get(what, 0.0)), worst)
+
+
+func a_acoups() -> void:
+	## Sur l'île terminée, la plus lourde de toutes.
+	Engine.max_fps = 60                  # la vraie cadence : chaque image a le temps de respirer
+	await pause(2.0)
+	await _worst("se promener", 6.0)
+	# enregistrer : l'île terminée ne s'enregistre pas, on fait donc les mêmes gestes à la main
+	for k in 4:
+		var data: String = _lap("enregistrer : relire la partie", func() -> String: return JSON.stringify(Salon.whole()))
+		var txt: String = _lap("enregistrer : sceller", func() -> String: return JSON.stringify({"data": data, "sum": Jeu._sum(data)}))
+		_lap("enregistrer : ecrire (%d ko)" % (txt.length() / 1024), func() -> bool: return Jeu._write(txt.to_utf8_buffer()))
+		await get_tree().process_frame
+	var windows := _windows()
+	for k: String in windows:
+		if main.inside or Jeu.in_town() or Jeu.away():
+			await _again()
+			windows = _windows()
+		var p: Panneau = _lap("fenetre " + k, windows[k])
+		if p == null:
+			continue
+		if p != main.panel:
+			main._open_panel(p)
+		await _worst("  puis, %s" % k, 0.5)
+		await _calm(k)
+	await _again()
+	for room: String in ["maison", "boutique", "musee", "mairie", "cafe"]:
+		if not Jeu.monde.batiments.has(room):
+			continue
+		_lap("entrer : " + room, func() -> void: main._enter_room_now("maison:salon" if room == "maison" else room))
+		await _worst("  puis, dedans : " + room, 2.5)
+		await real_(func(): return main.inside and playing(), 30.0)
+		main._leave_room_now()
+		await _worst("  sortir : " + room, 1.5)
+		await real_(func(): return not main.inside and playing(), 30.0)
+	for w: String in ["palmes", "ville"]:
+		if w == "ville":
+			await _to_town(14.0)
+		else:
+			await main.travel.go(w)
+		await real_(func(): return playing(), 90.0)
+		await _worst("se promener : " + w, 5.0)
+		if Jeu.in_town():
+			await main.city.leave()
+		else:
+			await main.travel.go("")
+		await real_(func(): return not Jeu.away() and not Jeu.in_town() and playing(), 90.0)
+	var l: Array = _took.keys()
+	l.sort_custom(func(a: String, b: String) -> bool: return _took[a] > _took[b])
+	for k: String in l.slice(0, 45):
+		log_line("   %6.0f ms : %s" % [_took[k], k])
+	await check("rien de courant ne fige l'image plus d'une demi-seconde (%s, %.0f ms)" % [l[0], _took[l[0]]], _took[l[0]] < 500.0)

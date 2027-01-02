@@ -466,5 +466,5 @@ func _camera(delta: float) -> Array:
 	if _eye == Vector3.INF:
 		_eye = want
 	_eye = _eye.lerp(want, 1.0 - exp(-delta * (7.0 if phase == "chute" else 4.5)))
-	_eye.y = maxf(_eye.y, main.data.height(clampf(_eye.x, -79, 79), clampf(_eye.z, -79, 79)) + 1.3)
+	_eye.y = maxf(_eye.y, main.data.height(_eye.x, _eye.z) + 1.3)
 	return [_eye, look, fov]

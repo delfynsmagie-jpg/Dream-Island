@@ -3533,6 +3533,30 @@ func t_planchers() -> void:
 	check("puis plus rien", not w.touches(Vector2(3.2, 4.1), 0.2))
 
 
+func t_terre() -> void:
+	## La grande île tient tout entière dans IslandData.TERRE : c'est jusque-là que va la vue en construction, et ce que l'on refait en entier.
+	var D := IslandData.load_default()
+	var seen := PackedByteArray()
+	seen.resize(D.n * D.n)
+	var line := PackedInt32Array([D.node(0.0, 4.0)])
+	seen[line[0]] = 1
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	while not line.is_empty():
+		var k := line[line.size() - 1]
+		line.remove_at(line.size() - 1)
+		var p := Vector2(k % D.n, k / D.n) * D.step - Vector2(D.size, D.size) * 0.5
+		lo = lo.min(p)
+		hi = hi.max(p)
+		for q: int in [k + 1, k - 1, k + D.n, k - D.n]:
+			if seen[q] == 0 and D.heights[q] > 0.1:
+				seen[q] = 1
+				line.append(q)
+	var T := IslandData.TERRE
+	check("toute la grande ile est a portee (%s a %s)" % [lo, hi], T.grow(-2.0).has_point(lo) and T.grow(-2.0).has_point(hi) and seen.count(1) > 60000)
+	check("et l'on ne se perd pas en mer", lo.x - T.position.x < 12.0 and lo.y - T.position.y < 12.0 and T.end.x - hi.x < 12.0 and T.end.y - hi.y < 12.0)
+
+
 func t_coins() -> void:
 	## Ce qui est posé, rangé par carrés, répond comme si l'on relisait toute l'île ; et ce que l'on vient d'enlever ou de poser compte aussitôt.
 	var W := _world()
@@ -7444,10 +7468,13 @@ func t_dedale() -> void:
 	## Le labyrinthe du jour, sur des mois de tirages : on peut toujours finir, et jamais en contournant une porte.
 	var sizes := [[], [], []]
 	var same := 0
+	var slow := 0.0
 	for day in 150:
 		var name_ := "2027-%03d" % day
 		for r in 3:
+			var t0 := Time.get_ticks_usec()
 			var d := Dedale.of_day(name_, r)
+			slow = maxf(slow, (Time.get_ticks_usec() - t0) * 0.001)
 			var t: Dictionary = Dedale.TAILLES[r]
 			var n: int = d.gates.size()
 			var bad := ""
@@ -7485,6 +7512,7 @@ func t_dedale() -> void:
 				if Dedale.of_day("2028-%03d" % day, r).walls() == d.walls():
 					same += 1
 	check("quatre cent cinquante labyrinthes, tous possibles", true)
+	check("et aucun ne fige l'image (au pire %.0f ms)" % slow, slow < 1500.0)
 	check("et ils changent chaque jour", same == 0)
 	for r in 3:
 		var l: Array = sizes[r]

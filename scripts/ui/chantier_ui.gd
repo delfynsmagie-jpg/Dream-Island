@@ -748,8 +748,8 @@ func _process(delta: float) -> void:
 			_refresh()
 	if _painting and _touches.size() == 1:
 		chantier.stroke(_finger, delta)
-	if not chantier.ghost.is_empty():
-		_place_bar()
+	if not chantier.ghost.is_empty() and not [_no, _keep, _color, _turn, _ok].any(func(b: Bouton) -> bool: return b._down):
+		_place_bar()                     # elle suit ce que l'on tient, mais ne se dérobe jamais sous le doigt
 
 
 # --- gestes ---------------------------------------------------------------------------------------------------
@@ -758,7 +758,7 @@ func _limit() -> Rect2:
 	var m := chantier.main
 	if m.inside:
 		return Rect2(Interieur.ORIGIN.x - m.room.rx * 0.6, -m.room.rz * 0.6, m.room.rx * 1.2, m.room.rz * 1.2)
-	return Rect2(-70, -42, 140, 88)
+	return IslandData.TERRE              # toute l'île, les terres du nord comprises
 
 
 func _gui_input(e: InputEvent) -> void:

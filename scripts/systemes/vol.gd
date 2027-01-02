@@ -620,7 +620,7 @@ func _landing() -> Dictionary:
 	for r: float in [0.0, 1.2, 2.2]:
 		for k in (1 if r == 0.0 else 8):
 			var q := Vector2(pos.x, pos.z) + Vector2.from_angle(k * TAU / 8.0) * r
-			if absf(q.x) > 77.0 or absf(q.y) > 77.0 or w.floor_at(q.x, q.y) > -100.0 or main.batiments.covers(q.x, q.y, 1.6) or w.touches(q, 1.35):
+			if maxf(absf(q.x), absf(q.y)) > main.data.reach() - 3.0 or w.floor_at(q.x, q.y) > -100.0 or main.batiments.covers(q.x, q.y, 1.6) or w.touches(q, 1.35):
 				continue
 			var y := main.data.height(q.x, q.y)
 			var ok := y > 0.12 and main.data.is_ground(q.x, q.y)

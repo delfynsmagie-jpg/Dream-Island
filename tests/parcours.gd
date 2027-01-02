@@ -25,7 +25,7 @@ const GROUPS := {
 	"abysses": ["direct", "abysses", "remonter", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
-	"prairie": ["direct", "prairie"],
+	"prairie": ["direct", "prairie", "vue_partout"],
 	"camera": ["direct", "camera_fixe", "bords"],
 	"jeux3": ["direct", "chaises", "danse", "bowling", "neige_ville", "patinoire"],
 	"jeux4": ["direct", "minigolf", "voleur", "mode", "glisse"],
@@ -2339,12 +2339,14 @@ func _carry(list: String, id: String, aim: Vector3, to: Vector2) -> String:
 	await pause(1.1)
 	await tap(screen_of(Vector3(to.x, maxf(0.0, main.world.data.height(to.x, to.y)), to.y)) + Vector2(0, 26))
 	await pause(0.5)
+	await wait(func(): return ch.ghost.ok, 3.0)      # un port cherche sa place le long de la côte, un bout de plage par image
+	await pause(0.8)
 	if not ch.ghost.ok:
 		return "refus : " + String(ch.ghost.why)
 	await press_node(ch.ui._ok)
 	await pause(0.5)
 	if not ch.ghost.is_empty():
-		return "le bouton vert n'a pas pris"
+		return "le bouton vert n'a pas pris (possible %s, « %s », fenetre %s, place %s)" % [ch.ghost.ok, ch.ghost.why, main.panel, Vector2(ch.ghost.x, ch.ghost.z)]
 	return "" if ch._store(list).has(id) else "il a disparu"
 
 
@@ -2509,6 +2511,9 @@ func e_tout_bouge() -> void:
 				var q := (p0 + Vector2.from_angle(a * TAU / 20.0) * ring).snapped(Vector2(0.25, 0.25))
 				if to == Vector2.INF and main.world.data.unfit(q.x, q.y) == "" and main.world.data.slope(q.x, q.y) < 0.12 and main.walk.hit(q, Vector2(2.4, 2.6), 0.0) == WalkMap.NONE and main.walk.connected(main.batiments.threshold("maison"), q):
 					to = q
+		if to == Vector2.INF:
+			log_line("%s : aucune place libre autour, sur cette ile-la" % id)
+			continue
 		var no := await _carry("reperes", id, main.world.ground_pos(p0.x, p0.y) + Vector3(0, 0.9, 0), to)
 		await check("%s : se deplace %s" % [id, no], no == "" and p0.distance_to(Places.at(id)) > 1.5)
 		await shot("bouge_" + id)
@@ -2712,6 +2717,54 @@ const NORD := [
 	["prairie", Vector2(2.0, -54.0), 0.0, 15.0, 0.40], ["prairie_ouest", Vector2(-50.0, -47.0), 0.7, 15.0, 0.42], ["prairie_est", Vector2(37.0, -50.0), -0.6, 15.0, 0.42],
 	["lac", Vector2(-31.0, -50.6), 0.0, 13.0, 0.46], ["bois", Vector2(46.0, -53.0), 0.3, 13.0, 0.40], ["plage_nord", Vector2(26.0, -68.0), 2.6, 15.0, 0.44], ["falaise", Vector2(8.0, -45.0), 3.1, 16.0, 0.34],
 	["cote_est", Vector2(80.0, -12.0), 1.2, 15.0, 0.44], ["cote_ouest", Vector2(-80.0, -12.0), -1.2, 15.0, 0.44], ["ancien_rivage", Vector2(60.0, -31.0), 0.8, 15.0, 0.44]]
+
+
+func e_vue_partout() -> void:
+	## En construction, un doigt qui glisse amène la vue d'un bout à l'autre de l'île : jusqu'aux terres du nord, et jusqu'aux deux côtes.
+	await wait(playing, 6.0)
+	Saison.force_meteo = "soleil"
+	main.news.clear()
+	var ch := main.chantier
+	await press_icon("construire")
+	if not await check("le mode construction s'ouvre", await wait(func(): return ch.active, 4.0)):
+		return
+	await pause(1.0)
+	main.cam.yaw = 0.0
+	main.cam.zoom_by(4.0)                # de haut, comme on le fait pour traverser l'île
+	main.cam.snap()
+	var s := main.get_viewport().get_visible_rect().size
+	var mid := Vector2(s.x * 0.5, s.y * 0.44)
+	var at := func() -> Vector2: return Vector2(ch.focus.global_position.x, ch.focus.global_position.z)
+	for d: Array in [["au nord", Vector2(0, 120), func() -> bool: return at.call().y < -72.0], ["a l'ouest", Vector2(300, 0), func() -> bool: return at.call().x < -91.0],
+			["a l'est", Vector2(-300, 0), func() -> bool: return at.call().x > 91.0], ["au sud", Vector2(0, -120), func() -> bool: return at.call().y > 42.0]]:
+		for k in 150:
+			if (d[2] as Callable).call():
+				break
+			await drag(mid - (d[1] as Vector2) * 0.5, mid + (d[1] as Vector2) * 0.5, 0.0, 0, 5)
+		await check("un doigt amene la vue tout %s (%s)" % [d[0], at.call()], (d[2] as Callable).call() as bool)
+	# et l'on y pose quelque chose, au doigt, tout au nord
+	Jeu.add_stock("banc", 1)
+	var goal := Vector2.INF
+	for x in range(-50, 50, 4):
+		var q := Vector2(x, -60.0)
+		if goal == Vector2.INF and main.data.zone(q.x, q.y) == IslandData.Zone.HERBE and not main.walk.blocked(q, 1.2) and main.data.slope(q.x, q.y) < 0.15:
+			goal = q
+	ch.focus.global_position = Vector3(goal.x, main.data.height(goal.x, goal.y), goal.y)
+	main.cam.zoom_by(0.5)
+	await pause(1.0)
+	var n0: int = main.outside.store.size()
+	ch.start("banc")
+	await tap(screen_of(main.world.ground_pos(goal.x, goal.y)) + Vector2(0, 26))
+	await pause(0.6)
+	await press_node(ch.ui._ok)
+	await pause(0.5)
+	await check("un banc se pose au nord, au doigt (%s)" % goal, main.outside.store.size() == n0 + 1)
+	await shot("vue_nord")
+	if not ch.ghost.is_empty():
+		ch.drop_ghost()
+	await press_text("Terminer")
+	await wait(playing, 6.0)
+	Saison.force_meteo = ""
 
 
 func e_prairie() -> void:

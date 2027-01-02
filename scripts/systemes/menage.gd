@@ -4,7 +4,7 @@ extends RefCounted
 ## Le jeu demande d'abord (ChantierUI.ask_clear). Après, on garde l'île vide, ou l'on remet tout comme avant : l'ancienne décoration
 ## reste notée dans la partie, Jeu.monde.avant_menage = {poses, fleurs, champs, chemins}, jusqu'à ce que l'on choisisse.
 
-const PARTOUT := Rect2(-72.0, -72.0, 144.0, 144.0)
+const PARTOUT := IslandData.TERRE
 
 var main: Main
 var ch: Chantier

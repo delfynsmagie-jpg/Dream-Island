@@ -165,9 +165,14 @@ func _furnish(rank: int) -> bool:
 		var best := []
 		var bs := -1e9
 		for i in l.size():
+			var steps := {}              # de celle-ci à toutes les autres : une seule recherche. Une par paire figeait l'image plusieurs secondes, certains jours
 			for j in range(i + 1, l.size()):
-				var apart := route(l[i], l[j], shut).size() - 1
 				var far := int(by_gate[l[i]]) + int(by_gate[l[j]])
+				if 14.0 - absf(far - 9.0) * 0.8 <= bs:
+					continue                 # même très loin l'une de l'autre, ces deux-là ne feraient pas mieux
+				if steps.is_empty():
+					steps = reach(l[i], shut)
+				var apart := int(steps.get(l[j], -1))
 				var s := minf(apart, 7.0) * 2.0 - absf(far - 9.0) * 0.8 - (6.0 if apart < 3 else 0.0)
 				if s > bs:
 					bs = s

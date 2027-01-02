@@ -20,8 +20,117 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 
 ## Les dix points
 
-@POINTS@
+### 1. Le moteur de jeu : marcher, sauter, nager, conduire, agir
+
+*Regardé* : les 752 choses que l'on peut toucher, les véhicules, la nage et la plongée, les sauts, les jeux, les quêtes, et un joueur imaginaire qui suit l'aventure du premier matin à la dernière nuit.
+
+*Réparé*
+- Sur une île bien remplie, lâcher une maison sur une autre figeait l'image jusqu'à treize secondes, un meuble ou un rocher, deux secondes. Il faut maintenant une demi-seconde au plus, et l'objet suit le doigt sans saccade (`Chantier._close_to`).
+- On ne redescendait pas de la terrasse de la piscine par les côtés, et l'on restait bloqué devant les modules du skatepark (`walk_map.gd`, `skatepark.gd`).
+- Une plateforme se quitte de tous les côtés, dans tout le jeu.
+- On tire en courant au stade. On sert au restaurant en s'approchant, sans bouton.
+- « Parler » disparaissait quand un trésor était enterré à côté de la personne (`PAR_TERRE`).
+- Se baigner restait « en cours » si l'on était emmené ailleurs, et plus rien ne répondait.
+- Le voleur du jeu « Qui a volé le chapeau ? » pouvait chercher une cachette sans fin : sa recherche a maintenant une limite.
+
+### 2. Le monde : l'île, la ville, les autres îles
+
+*Regardé* : chaque arbre, rocher, maison et objet est au sol, accessible, et rien n'est l'un dans l'autre ; des centaines de gestes au hasard dans « Modeler l'île » ; chaque bâtiment et chaque port déplacé partout.
+
+*Réparé*
+- Modeler : plus de puits au bord de l'eau, de mottes, de piquets de terre, d'éclats de roche, de sable à la verticale, ni d'eau en l'air. Une cascade tombe d'un seul coup dans son bassin.
+- Un arbre tout près d'une falaise que l'on vient de tailler pouvait flotter à soixante centimètres : il suit le sol jusqu'au dernier changement.
+- Ce qui se ramasse par terre suit le sol remodelé, et ne reste plus au fond d'une rivière toute neuve.
+- Une rue qui suivait un port déplacé pouvait passer dans l'eau ou dans la roche : elle les contourne.
+- Chaque endroit de l'île se charge par morceaux ; les dessins du sol sont à la bonne taille pour chaque île.
+
+### 3. À plusieurs
+
+*Regardé* : 17 lots de scènes, à deux, trois, cinq, six, douze et vingt joueurs : visites, parties privées, tous les donjons, toutes les courses, les jeux de la ville, les coupures de réseau, les départs et les retours. 249 600 messages absurdes envoyés pendant les jeux.
+
+*Réparé*
+- Un message abîmé pouvait arrêter le labyrinthe ; trois autres jeux les lisaient sans les vérifier.
+- À la lumière de minuit, un ami dont la lumière n'était pas encore allumée restait derrière : il part toujours avec les autres.
+- La grande ville accueille vingt joueurs au lieu de douze, avec des places gardées pour les amis, et l'on change de ville tous ensemble quand elle est pleine.
+- Un ami qui modèle le sol ou bouge une maison pendant que tu tiens une forme : ta forme en tient compte aussitôt.
+
+### 4. Les sauvegardes et le serveur
+
+*Regardé* : des parties de toutes les versions rouvertes dans celle-ci, des fichiers coupés, mélangés ou abîmés exprès ; le serveur (ville, classement, marché, Concours des Îles, grand chantier, Galerie) essayé avec de bonnes et de mauvaises demandes.
+
+*Réparé*
+- À l'ouverture, le jeu relit toute la partie et répare ce qu'une ancienne version avait abîmé (`core/reparer.gd`).
+- Une partie commencée est recadrée sur la nouvelle grande île, sans qu'aucune case ne bouge (`Monde.recadrer`).
+- Le serveur annonce son numéro d'édition : on sait s'il est à jour.
+
+*Comment c'est protégé* : la partie est écrite en deux exemplaires, avec une somme de contrôle. Le serveur ne croit jamais un prix, un score ou un nom envoyé par un téléphone sans le vérifier.
+
+### 5. Les images
+
+*Regardé* : les photos des 34 téléphones virtuels, une par une ; tous les modèles de dos ; chaque caméra de chaque pièce.
+
+*Réparé*
+- La scène de concert et cinquante autres modèles étaient creux de dos.
+- Un toit pouvait remplir l'écran, et le Grand Soleil des nuages se mettait devant nous : ils s'effacent le temps de passer.
+- La caméra tournait toute seule près des bâtiments : elle ne bouge plus que sous ton doigt.
+- Les arcs de la Boule à Neige coupaient la vue du joueur.
+- La lave, la porte du Palais de glace et le tour de chaque pièce ont été refaits.
+
+### 6. La vitesse
+
+*Mesuré sur la même machine, avec l'île terminée (34 bâtiments, 16 habitants, 500 objets)*
+
+| | 0.26 | 0.27 |
+|---|---|---|
+| Taille de l'île | 9 950 m² | 16 790 m² |
+| Triangles à dessiner sur l'île, en moyenne / au plus | 262 000 / 623 000 | 277 000 / 645 000 |
+| Appels de dessin sur l'île, en moyenne / au plus | 305 / 624 | 340 / 623 |
+| Triangles à dessiner en ville, en moyenne / au plus | 151 000 / 267 000 | 173 000 / 290 000 |
+| Calcul de chaque image | pareil | pareil |
+
+Un geste dans « Modeler l'île » prenait jusqu'à 2,5 secondes avant mes réparations ; il prend maintenant 0,2 à 0,9 seconde.
+
+- @DUREE2@
+- Le jeu baisse tout seul la finesse de l'image quand un téléphone peine, puis la remonte.
+
+### 7. Les écrans et les boutons
+
+*Regardé* : @BOUTONS2@ ; les textes de toutes les fenêtres, en trois langues, aux trois tailles de texte, du téléphone très allongé à la tablette.
+
+*Réparé*
+- Le carnet et le téléphone se répétaient : chaque page est à un seul endroit.
+- La croix de tous les défis répond de nouveau au doigt.
+- « Jours sur l'île » comptait des tours de trente minutes : il compte de vrais jours.
+- Deux phrases trop vagues ont été réécrites.
+
+### 8. Le son
+
+*Regardé* : chaque bruitage et chaque musique cités par le jeu existent. Les 214 fichiers ont été écoutés par le calcul : aucun n'est abîmé, aucun n'est muet, aucun ne sature. Les quatre volumes se règlent à part. Sur iPhone, le son se réveille au premier toucher.
+
+Rien à réparer.
+
+### 9. La sécurité
+
+*Regardé* : ce qu'un téléphone peut envoyer aux autres ou au serveur ; les droits d'un ami en visite ; la chaîne d'achat, avec un faux magasin ; aucun mot de passe ni clé dans le code public.
+
+- Un ami en visite ne prend et ne déplace rien sans ton autorisation, même avec un jeu modifié.
+- Tout ce que l'on reçoit est borné : taille, nombre, position, mots.
+- Aucun achat n'est simulé : la caisse reste fermée (« Bientôt ») tant que le compte Google Play n'existe pas.
+
+### 10. Les appareils
+
+- Android 7 et plus, 32 et 64 bits. iPhone : par le lien, dans Safari.
+- Essayé sur un Android 14 virtuel, en entier. Écrans de 4:3 à 21:9.
+- Français, anglais, espagnol : 15 731 phrases, aucune ne manque.
 
 ## Ce que je ne peux pas vérifier d'ici
 
-@LIMITES@
+Ce qui demande un vrai appareil ou une décision, et que je ne peux donc pas corriger tout seul :
+
+- **Un vrai téléphone Android.** Les images par seconde, la chaleur et la batterie n'ont jamais été mesurées sur un vrai téléphone.
+- **Un vrai iPhone.** Le lien n'est essayé que dans des navigateurs de bureau. Un ami du propriétaire n'entendait pas le son dans une version précédente : il faut lui redemander. Le fichier IPA n'a jamais été installé.
+- **Deux vrais téléphones par internet**, chacun chez soi. Tous mes essais à plusieurs se font entre des programmes, avec une copie du serveur.
+- **Un vrai paiement.** Il faut un compte Google Play, ouvert par un adulte (25 dollars, une seule fois).
+- **Tricher sur sa propre partie.** Un joueur qui modifie son téléphone peut s'ajouter des objets chez lui. Il ne peut rien voler aux autres, et le classement borne ce qu'il envoie.
+- **Android qui recrée l'application pendant qu'elle se charge** : elle se ferme, et il suffit de la rouvrir. Cela vient du moteur.
+- **Le tout premier lancement** est plus long que les suivants : le téléphone prépare les images une fois pour toutes.

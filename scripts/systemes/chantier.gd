@@ -584,6 +584,14 @@ func _glide_to(c: Vector2) -> void:
 		create_tween().tween_property(focus, "global_position", to, 0.55).set_trans(Tween.TRANS_SINE)
 
 
+func _keep_in_sight() -> void:
+	## Ce que l'on tient vient de glisser hors de l'image, ou sous le catalogue : la vue va jusqu'à lui. Sinon, elle ne bouge pas.
+	var s := main.get_viewport().get_visible_rect().size
+	var p := ghost_screen()
+	if p == Vector2.INF or not Rect2(70.0, 70.0, s.x - 140.0, s.y - 340.0).has_point(p):
+		_glide_to(Vector2(ghost.x, ghost.z))
+
+
 func start_bridge(kind: String) -> void:
 	drop_ghost()
 	tool = ""
@@ -1701,6 +1709,7 @@ func let_go() -> void:
 	if not found:
 		_move_to(c, h)
 		return
+	_keep_in_sight()
 	_slide_from(from)
 	if ui and String(ghost.get("note", "")) == "":
 		ui.say(aside_words(was), 3.2)      # ce qui va revenir dans la réserve est plus important : il passe devant
@@ -1737,6 +1746,7 @@ func _seek_berth() -> void:
 		if not got.is_empty() and got[1]:
 			ghost.merge(got[0], true)
 			_place()
+			_keep_in_sight()
 			if ghost.ok:
 				_slide_from(from)
 			return
