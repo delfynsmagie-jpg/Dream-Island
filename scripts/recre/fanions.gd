@@ -141,7 +141,7 @@ func _carry(delta: float) -> void:
 	## Le fanion suit celui qui le porte, à l'épaule.
 	for k in 2:
 		var f := flags[k]
-		var n: Node3D = f.n
+		var n: Node3D = f.n if is_instance_valid(f.n) else null
 		if not is_instance_valid(n):
 			continue
 		if f.by == "":

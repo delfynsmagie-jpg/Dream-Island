@@ -103,7 +103,7 @@ func clear() -> void:
 func refresh() -> void:
 	## (Re)remplit l'île selon le jour et ce qui a déjà été pris. Ce qui vient de tomber d'un arbre reste où il est.
 	for k: String in _laid:
-		var n: Node3D = _laid[k]
+		var n: Node3D = _laid[k] if is_instance_valid(_laid[k]) else null
 		if is_instance_valid(n):
 			inter.remove(n.get_meta("inter"))
 			n.queue_free()
@@ -207,7 +207,7 @@ func lay(key: String, v: Array) -> void:
 func forget(key: String) -> void:
 	## Retire une trouvaille sans la donner à personne ici : un ami vient de la ramasser.
 	ground.erase(key)
-	var n: Node3D = _laid.get(key)
+	var n: Node3D = _laid.get(key) if is_instance_valid(_laid.get(key)) else null
 	_laid.erase(key)
 	if is_instance_valid(n) and not n.is_queued_for_deletion():
 		inter.remove(n.get_meta("inter"))
@@ -468,7 +468,7 @@ func take(it: Interactable) -> bool:
 				Jeu.monde.pris[it.data.key].append(it.data.slot)
 			ground.erase(key)
 			_laid.erase(key)
-		var n: Node3D = it.data.node
+		var n: Node3D = it.data.node if is_instance_valid(it.data.node) else null
 		if is_instance_valid(n):
 			n.queue_free()
 		fx.burst("etoile", it.pos + Vector3(0, 0.15, 0), 7)

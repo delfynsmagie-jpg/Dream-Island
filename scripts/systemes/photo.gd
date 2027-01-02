@@ -108,8 +108,8 @@ func _process(delta: float) -> void:
 
 func _near() -> Array:
 	var out := []
-	for v: Villager in main.folk.all.values() + ([main.folk.inside_who] if main.inside and main.folk.inside_who else []):
-		if is_instance_valid(v) and v.visible and not v.is_sleeping() and v.pos2().distance_to(main.player.pos2()) < FRIENDS and not v in out:
+	for v: Villager in (main.folk.all.values() + ([main.folk.inside_who] if main.inside and main.folk.inside_who else [])).filter(func(x: Variant) -> bool: return is_instance_valid(x)):
+		if v.visible and not v.is_sleeping() and v.pos2().distance_to(main.player.pos2()) < FRIENDS and not v in out:
 			out.append(v)
 	return out
 

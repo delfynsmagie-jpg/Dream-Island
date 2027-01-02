@@ -152,9 +152,8 @@ func _kitchen() -> void:
 
 func _exit_tree() -> void:
 	super()
-	for n: Node in [_board, _load]:
-		if is_instance_valid(n):
-			n.queue_free()
+	for n: Node in [_board, _load].filter(func(x: Variant) -> bool: return is_instance_valid(x)):
+		n.queue_free()
 	for f: Dictionary in fires:
 		if is_instance_valid(f.n):
 			f.n.queue_free()

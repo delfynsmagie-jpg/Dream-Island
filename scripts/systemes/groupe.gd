@@ -139,7 +139,7 @@ func mates() -> Array:
 	if main.share.role == "":
 		return out
 	for id: int in main.share.friends:
-		var a: Ami = main.share.friends[id].get("noeud")
+		var a: Ami = main.share.friends[id].get("noeud") if is_instance_valid(main.share.friends[id].get("noeud")) else null
 		if a == null or not is_instance_valid(a) or a.lieu != "":
 			continue
 		var c := int(a.state.get("etat", 0)) >> 5

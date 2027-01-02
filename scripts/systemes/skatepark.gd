@@ -241,7 +241,7 @@ func _place_park(r: Dictionary) -> void:
 
 func _arch(on: bool) -> void:
 	## L'arche d'entrée se retire tant que l'on roule : rien ne passe devant les yeux.
-	var a: Node3D = main.batiments.ready_node("skatepark").get("mobiles", {}).get("arche")
+	var a: Node3D = main.batiments.ready_node("skatepark").get("mobiles", {}).get("arche") if is_instance_valid(main.batiments.ready_node("skatepark").get("mobiles", {}).get("arche")) else null
 	if is_instance_valid(a):
 		a.visible = on
 
@@ -263,7 +263,7 @@ func _lean_pals(delta: float) -> void:
 		return
 	var r := main.batiments.ready_node("skatepark")
 	for f: Dictionary in l.values():
-		var a: Ami = f.get("noeud")
+		var a: Ami = f.get("noeud") if is_instance_valid(f.get("noeud")) else null
 		if not is_instance_valid(a) or a.ride.id not in ROULE:
 			continue
 		var want := Basis.IDENTITY

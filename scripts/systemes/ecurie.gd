@@ -233,7 +233,8 @@ func tick(delta: float) -> void:
 	_hay = maxf(0.0, _hay - delta)
 	if _whim <= 0.0 and not _shown.is_empty():
 		_whim = randf_range(2.5, 6.0)
-		var b: Bete = _shown.values().pick_random()
+		var any: Variant = _shown.values().pick_random()
+		var b: Bete = any if is_instance_valid(any) else null      # une bête partie entre-temps ne se range plus dans une variable
 		if is_instance_valid(b) and _hay <= 0.0:
 			match randi() % 4:
 				0:
@@ -245,9 +246,7 @@ func tick(delta: float) -> void:
 				_:
 					b.eating = false
 	var near := main.player.pos2().distance_to(Vector2(_r.at.x, _r.at.z)) < 6.5
-	for b: Bete in _shown.values():
-		if not is_instance_valid(b):
-			continue
+	for b: Bete in _shown.values().filter(func(x: Variant) -> bool: return is_instance_valid(x)):
 		if near and not b.eating:
 			b.look_at_point(main.player.global_position + Vector3(0, 1.0, 0))
 		else:
@@ -373,7 +372,7 @@ func _front(p: Vector3) -> Vector3:
 func _begin(k: String) -> Bete:
 	main._busy = true
 	main.player.locked = true
-	var b: Bete = _shown.get(k)
+	var b: Bete = _shown.get(k) if is_instance_valid(_shown.get(k)) else null
 	if is_instance_valid(b):
 		main.player.face_toward(b.global_position)
 	return b
@@ -382,7 +381,7 @@ func _begin(k: String) -> Bete:
 func _finish(k: String, points: int, before: int) -> void:
 	## Les cœurs s'envolent ; au premier, il nous laisse monter.
 	var r := row(k)
-	var b: Bete = _shown.get(k)
+	var b: Bete = _shown.get(k) if is_instance_valid(_shown.get(k)) else null
 	if is_instance_valid(b):
 		main.fx.burst("coeur", b.global_position + Vector3(0, 1.5, 0), 3 + points * 2)
 		b.joy = 1.0

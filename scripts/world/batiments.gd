@@ -638,13 +638,24 @@ func suggest(b: String, around: Vector2, r: float, everywhere := false) -> Vecto
 	if on_water(b):
 		var o := suggest_sea(b, around)
 		return Vector2(o.x, o.z) if not o.is_empty() else around.snapped(grid)
+	var mine := _doors.is_empty()
+	if mine:
+		searching(true)
+	var found := around.snapped(grid)
 	for ring in 40 if everywhere else 16:
 		var n := 1 if ring == 0 else 6 + ring * (4 if everywhere else 2)
+		var hit := false
 		for k in n:
 			var c := (around + Vector2.from_angle(k * TAU / n) * ring * 2.2).snapped(grid)
-			if check(b, c.x, c.y, r) == "":
-				return c
-	return around.snapped(grid)
+			hit = check(b, c.x, c.y, r) == ""
+			if hit:
+				found = c
+				break
+		if hit:
+			break
+	if mine:
+		searching(false)
+	return found
 
 
 # --- sur la mer ---------------------------------------------------------------------------------------

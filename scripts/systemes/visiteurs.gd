@@ -215,7 +215,7 @@ func _sit(v: Voisin) -> void:
 
 
 func _carry() -> void:
-	var v: Voisin = _trip.v
+	var v: Voisin = _trip.v if is_instance_valid(_trip.v) else null
 	if is_instance_valid(v):
 		v.global_transform = Transform3D(boat.global_transform.basis.orthonormalized(), boat.global_transform * BANC)
 

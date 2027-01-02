@@ -266,7 +266,7 @@ func _vanish(c: Copain) -> void:
 
 func _wiggle(n: int, k := 1.0) -> void:
 	## La cachette frémit : quelqu'un vient d'y entrer, ou se retient de rire.
-	var node: Node3D = spots[n].n
+	var node: Node3D = spots[n].n if is_instance_valid(spots[n].n) else null
 	if not is_instance_valid(node):
 		return
 	var tw := node.create_tween()

@@ -1564,7 +1564,10 @@ func apply(patch: Dictionary) -> void:
 	if area.size != Vector2.ZERO:
 		var c := area.get_center()
 		var r := area.size.length() * 0.5 + 5.0
-		main.walk.rebuild_area(c, r)
+		if area.get_area() > 2500.0 and shape.is_empty():
+			main.walk.build_aside(true)      # un ami a tout enlevé, ou tout remis : la moitié de l'île a changé d'un coup
+		else:
+			main.walk.rebuild_area(c, r)
 		main.world.refresh_grass(c, r)
 		main.outside.reserved = main.batiments.reserved()
 		main.deco.touch()

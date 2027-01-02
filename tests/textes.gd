@@ -423,6 +423,7 @@ func scan() -> void:
 			var wide := 0.0
 			for s: String in Langue.t(c.text).split("\n"):
 				wide = maxf(wide, f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+			wide *= c.get_global_transform().get_scale().x      # une ligne trop bavarde s'écrit parfois un peu plus petit
 			if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
 				if wide > r.size.x + 3.0 and (c.clip_text or c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING):
 					_note("coupe, %.0f dans %.0f" % [wide, r.size.x], c.text)

@@ -113,7 +113,7 @@ func _repave(want: Dictionary) -> void:
 
 
 func _settle() -> void:
-	main.walk.build_grid()
+	main.walk.build_aside(true)          # des dizaines de milliers de cases : ici même, l'image se figeait plusieurs secondes
 	main.world.refresh_grass(PARTOUT.get_center(), PARTOUT.size.length() * 0.5)
 	main.outside.reserved = main.batiments.reserved()
 	main.deco.touch()

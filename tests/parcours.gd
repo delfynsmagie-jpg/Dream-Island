@@ -1819,7 +1819,15 @@ func e_ranger() -> void:
 	await check("la fleche « annuler » remet tout aussi", _spots_now() == were and _census() == had)
 	await press_text("Terminer")
 	await wait(playing, 5.0)
+	await wait(func(): return not main.walk.building, 30.0)
 	await check("on sort toujours de chez soi", main.walk.connected(door, Main.START))
+	# la carte des passages refaite à côté dit la même chose que si on la refaisait ici
+	var kinds := main.walk._kind.duplicate()
+	main.walk.build_grid()
+	var apart := 0
+	for k in kinds.size():
+		apart += 1 if (kinds[k] == 0) != (main.walk._kind[k] == 0) else 0
+	await check("la carte des passages est juste (%d cases differentes)" % apart, apart == 0)
 
 
 func _sorted(d: Dictionary) -> Array:
@@ -15053,6 +15061,16 @@ func e_modeler_vitesse() -> void:
 			t = Time.get_ticks_usec()
 			ch.let_go()
 			note.call("lacher une maison sur une autre", t)
+			ch.drop_ghost()
+			await get_tree().process_frame
+	for b: String in ["skatepark", "piscine", "ecurie", "restaurant", "montgolfiere", "cabane", "aeroport", "quai_cargo"]:
+		for from: Vector2 in [Vector2(0, 0), Vector2(-50, -4), Vector2(30, -56)]:
+			ch.drop_ghost()
+			ch.focus.global_position = Vector3(from.x, main.world.data.height(from.x, from.y), from.y)
+			var t := Time.get_ticks_usec()
+			ch.start_building(b)
+			note.call("choisir un batiment", t)
+			note.call("   dont %s" % b, t)
 			ch.drop_ghost()
 			await get_tree().process_frame
 	for list: String in ["poses", "arbres", "rochers", "buissons", "fleurs", "ponts"]:

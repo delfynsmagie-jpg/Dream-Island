@@ -199,7 +199,7 @@ func _park(k: String, at: Vector3, a: float, color: int) -> void:
 func _unpark(k: String) -> void:
 	if not _parked.has(k):
 		return
-	var n: Node3D = _parked[k][0]
+	var n: Node3D = _parked[k][0] if is_instance_valid(_parked[k][0]) else null
 	if is_instance_valid(n):
 		n.queue_free()
 	main.walk.remove_shape(_parked[k][1])

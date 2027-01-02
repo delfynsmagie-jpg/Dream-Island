@@ -42,12 +42,13 @@ func carried() -> bool:
 
 
 func _ami(id: int) -> Ami:
-	return main.share.friends.get(id, {}).get("noeud")
+	var n: Variant = main.share.friends.get(id, {}).get("noeud")
+	return n if is_instance_valid(n) else null
 
 
 func passenger() -> int:
 	## L'ami assis derrière nous, 0 s'il n'y a personne.
-	var g: Node3D = main.player.ride.guest if main.player.ride else null
+	var g: Variant = main.player.ride.guest if main.player.ride else null      # un ami parti entre-temps ne se range plus dans une variable de ce genre
 	return (g as Ami).id if is_instance_valid(g) and g is Ami else 0
 
 

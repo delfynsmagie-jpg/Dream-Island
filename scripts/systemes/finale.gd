@@ -487,9 +487,8 @@ func _says(who: String, text: String, secs: float, expr := "content") -> void:
 	Son.babble(Db.habitants[who].voix, clampi(int(text.length() / 3.4), 3, 26))
 	ui.say(Db.habitants[who].nom, text, Color(Db.habitants[who].couleur))
 	await _hold(secs)
-	for r: Node3D in _cast.values() + [main.player]:
-		if is_instance_valid(r):
-			r.visible = true
+	for r: Node3D in (_cast.values() + [main.player]).filter(func(x: Variant) -> bool: return is_instance_valid(x)):
+		r.visible = true
 	if is_instance_valid(rig):
 		rig.set_talking(false)
 		rig.play_loop("idle", 0.3)

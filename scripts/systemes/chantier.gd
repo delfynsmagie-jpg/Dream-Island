@@ -479,6 +479,12 @@ func _settle_spots(spots: PackedVector2Array, extra := 5.0) -> void:
 	for p in spots:
 		var c := Vector2i((p / 12.0).floor())
 		squares[c] = (squares[c] as Rect2).expand(p) if squares.has(c) else Rect2(p, Vector2.ZERO)
+	if squares.size() > 16:              # toute l'île d'un coup (on annule « Tout enlever ») : la carte se refait à côté, sans figer l'image
+		main.walk.build_aside(true)
+		for c: Vector2i in squares:
+			var a: Rect2 = squares[c]
+			main.world.refresh_grass(a.get_center(), a.size.length() * 0.5 + extra)
+		squares.clear()
 	for c: Vector2i in squares:
 		var a: Rect2 = squares[c]
 		main.walk.rebuild_box(a.grow(extra))
@@ -586,6 +592,8 @@ func _glide_to(c: Vector2) -> void:
 
 func _keep_in_sight() -> void:
 	## Ce que l'on tient vient de glisser hors de l'image, ou sous le catalogue : la vue va jusqu'à lui. Sinon, elle ne bouge pas.
+	if main.inside:
+		return                           # une pièce tient tout entière à l'image
 	var s := main.get_viewport().get_visible_rect().size
 	var p := ghost_screen()
 	if p == Vector2.INF or not Rect2(70.0, 70.0, s.x - 140.0, s.y - 340.0).has_point(p):

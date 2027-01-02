@@ -29,7 +29,7 @@ func look(list: Array, focus: Vector3, cam: Camera3D, delta: float, inside_only 
 	if now or _look <= 0:
 		_look = 3
 		for s: Dictionary in list:
-			var n: Node3D = s.get("noeud")
+			var n: Node3D = s.get("noeud") if is_instance_valid(s.get("noeud")) else null
 			if not is_instance_valid(n) or not n.is_visible_in_tree():
 				continue
 			var was: bool = _all.has(n) and _all[n].part
@@ -101,7 +101,7 @@ func _wear(n: Node3D, e: Dictionary, k: float) -> void:
 	for m: ShaderMaterial in e.mats:
 		m.set_shader_parameter("part", k)
 	for p: Array in e.pieces:
-		var g: GeometryInstance3D = p[0]
+		var g: GeometryInstance3D = p[0] if is_instance_valid(p[0]) else null
 		if not is_instance_valid(g):
 			continue
 		if k <= 0.0:

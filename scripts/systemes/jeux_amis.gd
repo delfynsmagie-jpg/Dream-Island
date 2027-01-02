@@ -525,7 +525,7 @@ func _hunt(_delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var at := main.player.pos2()
 	for k in _stars.size():
-		var n: MeshInstance3D = _stars[k][0]
+		var n: MeshInstance3D = _stars[k][0] if is_instance_valid(_stars[k][0]) else null
 		if not is_instance_valid(n) or not n.visible:
 			continue
 		n.rotation.y = t * 1.8 + k
@@ -542,7 +542,7 @@ func _hunt(_delta: float) -> void:
 func _star_gone(k: int, who: int) -> void:
 	if k < 0 or k >= _stars.size():
 		return
-	var n: MeshInstance3D = _stars[k][0]
+	var n: MeshInstance3D = _stars[k][0] if is_instance_valid(_stars[k][0]) else null
 	if is_instance_valid(n):
 		if n.visible and who != me():
 			main.fx.burst("etoile", n.position, 6)

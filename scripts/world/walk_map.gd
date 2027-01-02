@@ -522,10 +522,11 @@ static func settle() -> void:
 	_jobs.clear()
 
 
-func build_aside() -> void:
+func build_aside(keep_old := false) -> void:
 	## Même calcul que build_grid(), sur un autre cœur, sans figer l'image. Il travaille sur des copies : pendant ce temps,
 	## les habitants, les amis et les objets posés peuvent interroger ou changer la carte sans que deux cœurs se partagent
 	## la même mémoire (c'était la cause d'arrêts brutaux, très rares, au chargement d'une île).
+	## keep_old : l'île est la même, seuls ses objets ont changé. L'ancienne carte sert encore, le temps que la nouvelle soit prête.
 	_turn += 1
 	var mine := _turn
 	var twin := WalkMap.new()
@@ -536,7 +537,8 @@ func build_aside() -> void:
 	twin.floors = floors.duplicate()
 	twin._decks = _decks.duplicate(true)
 	twin.ways = ways.duplicate()
-	_blank()
+	if not keep_old or _width <= 1:
+		_blank()
 	_late.clear()
 	building = true
 	var task := WorkerThreadPool.add_task(twin.build_grid, true, "Chemins de l'île")

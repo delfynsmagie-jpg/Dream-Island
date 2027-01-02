@@ -80,7 +80,7 @@ func _layout() -> void:
 		var k := minf(1.0, body.size.x / maxf(_hint.size.x, 1.0))      # une langue plus bavarde s'écrit un peu plus petit
 		_hint.scale = Vector2(k, k)
 		_hint.position = Vector2((body.size.x - _hint.size.x * k) * 0.5, body.size.y - _hint.size.y * k + 6.0)
-		low = _hint.size.y * k + 8.0
+		low = _hint.size.y * k + 2.0
 	var rows := ceili(_grid.get_child_count() / float(COLS))
 	var s := Vector2((body.size.x - 12.0 * (COLS - 1)) / COLS, (body.size.y - low - 12.0 * (rows - 1)) / rows)
 	_grid.position = Vector2.ZERO

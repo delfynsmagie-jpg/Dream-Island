@@ -430,7 +430,8 @@ func _process(delta: float) -> void:
 	if _hit <= 0.0 and not _crew.is_empty():
 		# les ouvriers travaillent, chacun à son tour
 		_hit = randf_range(0.7, 1.6)
-		var c: Copain = _crew.pick_random()
+		var any: Variant = _crew.pick_random()
+		var c: Copain = any if is_instance_valid(any) else null
 		if is_instance_valid(c):
 			c.rig.play_action("craft" if c.rig.has_anim("craft") else "pickup", 0.1, 1.0)
 			main.fx.burst("poussiere", c.global_position + Vector3(c.face.x, 0.6, c.face.y) * 0.8, 4)
