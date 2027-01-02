@@ -27,8 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         lot:
-          - { nom: avec-internet, scenes: "commune" }
-          - { nom: sans-internet, scenes: "commune" }
+          - { nom: commune, scenes: "commune" }
           - { nom: conte, scenes: "ws:conte" }
     steps:
       - uses: actions/checkout@v7
