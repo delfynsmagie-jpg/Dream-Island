@@ -11522,6 +11522,59 @@ func e_sentier() -> void:
 	await press_node(main.hud._lead)
 	await check("on l'eteint pareil", await wait(func(): return main.trail._mm.multimesh.visible_instance_count == 0, 4.0))
 	Quetes.follow("")
+	await _to_water()
+
+
+func _to_water() -> void:
+	## « Me guider » mène au bord de l'eau, d'où que l'on soit : pour pêcher, et pour boire. Arrivé là, le bouton est bien proposé.
+	var r := RandomNumberGenerator.new()
+	r.seed = 27
+	var bad := []
+	var n := 0
+	var slow := 0
+	if not Jeu.made("canne"):
+		Jeu.state.outils.append("canne")
+	for k in 400:
+		if n >= 24:
+			break
+		var p := Vector2(r.randf_range(-60.0, 60.0), r.randf_range(-66.0, 44.0))
+		if not main.walk.ground_ok(p.x, p.y) or main.walk.blocked(p, 0.4) or not main.walk.connected(p, Main.START):
+			continue
+		n += 1
+		var step: String = ["pas:boire", "pas:poisson"][n % 2] if Ventre.on() else "pas:poisson"      # sur l'île terminée, ni faim ni soif
+		main.player.teleport(p, Vector2(0, 1))
+		Jeu.state.ventre.soif = 50.0
+		await pause(0.15)
+		var t0 := Time.get_ticks_usec()
+		var to := Quetes.place(step, main)
+		slow = maxi(slow, int((Time.get_ticks_usec() - t0) / 1000.0))
+		if to == Vector2.INF:
+			bad.append("%s depuis %s : aucun endroit" % [step, p.round()])
+			continue
+		var way := main.walk.find_path(p, to)
+		if way.is_empty() or way[-1].distance_to(to) > 1.5:
+			bad.append("%s depuis %s : pas de chemin jusqu'a %s" % [step, p.round(), to.round()])
+			continue
+		main.player.teleport(way[-1], (to - way[-1]).normalized() if to.distance_to(way[-1]) > 0.2 else Vector2(0, 1))
+		if Quetes.place(step, main).distance_to(to) > 3.0:
+			bad.append("%s depuis %s : l'endroit a change en y allant" % [step, p.round()])
+		var want: String = {"pas:boire": "boire", "pas:poisson": "eau_peche"}[step]
+		var ok := false
+		for a in 8:                      # on se tourne vers l'eau
+			main.player.dir = Vector2.from_angle(a * TAU / 8.0)
+			main.player.rotation.y = atan2(main.player.dir.x, main.player.dir.y)
+			if await wait(func(): return main.meals._place.enabled if want == "boire" else main.fishing._place.enabled, 0.5):
+				ok = true
+				break
+			if want == "boire" and main.fishing._place.enabled and main.meals._fresh() != Vector2.INF:
+				ok = true                    # la canne est proposée, et « Boire » est le petit bouton à côté
+				break
+		if not ok:
+			bad.append("%s depuis %s : arrive en %s, rien n'est propose" % [step, p.round(), to.snapped(Vector2.ONE * 0.1)])
+	await check("« Me guider » mene a l'eau depuis %d endroits, en %d ms au plus %s" % [n, slow, bad], n >= 24 and bad.is_empty())
+	main.player.teleport(Main.START)
+	main.cam.snap()
+	await pause(0.3)
 
 
 func e_bulles() -> void:
@@ -11794,6 +11847,9 @@ func e_skatepark() -> void:
 	await shot("skate_parc")
 	main.cam.dist = main.cam.usual()
 	# à pied : les rampes et la bosse se grimpent, et l'on en redescend de partout
+	Jeu.state.ventre.faim = 90.0         # le ventre vide, on marche moins vite : l'essai compte en secondes
+	Jeu.state.ventre.soif = 90.0
+	await pause(0.1)
 	await _push(c + Vector2(2.6, 0.0), Vector2(1, 0), 1.6)
 	await check("a pied, on monte sur la rampe (%.2f)" % up.call(), up.call() > 0.45)
 	await shot("parc_pied_rampe")
@@ -11899,7 +11955,7 @@ func e_skatepark() -> void:
 	await glide(at2 + Vector2(80, 0), 4)
 	await check("le manche du parc repond (%s)" % g.ui.stick(), g.ui.stick().x > 0.6)
 	main._go_back()
-	await check("la touche retour vaut la croix : a pied, dehors", await wait(func(): return g.playing == "" and playing(), 6.0) and main.player.ride.id == "")
+	await check("la touche retour vaut la croix : dehors, a pied si la planche etait pretee (%s)" % main.player.ride.id, await wait(func(): return g.playing == "" and playing(), 6.0) and (main.player.ride.id == "" or not g.lent))
 	await glide(at2 + Vector2(85, 5), 4)
 	await finger(at2 + Vector2(85, 5), false, 4)
 	await pause(0.4)

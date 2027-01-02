@@ -67,6 +67,7 @@ var _shader: Shader = preload("res://shaders/ombre_poisson.gdshader")
 var _deep := 0.0                     ## secondes passées dans les eaux sombres, ce tour-ci
 var _deep_turn := -1
 var _met := -1                       ## tour où un géant est déjà venu
+var _bank := []                      ## la dernière berge montrée : eau douce ou non, l'inventaire des eaux, jusqu'où elle vaut, où elle est
 var _tug := 0.0                      ## prochain moment où l'on dit aux amis où en est la ligne
 
 
@@ -109,6 +110,55 @@ func _brew() -> void:
 	var b := [null]
 	_box = b
 	_job = WorkerThreadPool.add_task(func() -> void: b[0] = Eaux.new(d), false, "Eaux de l'île")
+
+
+func bank(fresh := false) -> Vector2:
+	## La berge la plus proche à pied, pour pêcher ou pour boire (eau douce seulement) : c'est là que mène « Me guider ».
+	var p := main.player.pos2()
+	if not _bank.is_empty() and _bank[0] == fresh and _bank[1] == water and p.distance_to(_bank[3]) < float(_bank[2]) and _dry(_bank[3]):
+		return _bank[3]                  # on garde la même tant que l'on marche vers elle
+	var rings := {}                      # les points d'eau, rangés par distance
+	for k: String in (Eaux.DOUCE if fresh else water.points.keys()):
+		for q: Vector2 in water.points[k]:
+			rings.get_or_add(int(q.distance_to(p) * 0.5), []).append(q)
+	var order := rings.keys()
+	order.sort()
+	var seen: Array[Vector2] = []
+	var best := Vector2.INF
+	var short := 1e9
+	for r: int in order:
+		if r * 2.0 > short or seen.size() >= 8:
+			break
+		for q: Vector2 in rings[r]:
+			var b := _stand(q)
+			if b == Vector2.INF or seen.any(func(o: Vector2) -> bool: return o.distance_to(b) < 6.0):
+				continue
+			seen.append(b)
+			var l := main.walk.path_length(p, b)
+			if l >= 0.0 and l < short:
+				short = l
+				best = b
+			if seen.size() >= 8:
+				break
+	if best == Vector2.INF and not seen.is_empty():
+		best = seen[0]                   # aucune n'est à portée de marche : on montre au moins la direction
+	if best != Vector2.INF:
+		_bank = [fresh, water, p.distance_to(best) + 5.0, best]
+	return best
+
+
+func _dry(b: Vector2) -> bool:
+	return water.kind(b) == "" and not main.walk.blocked(b, 0.3) and main.walk.ground_ok(b.x, b.y)
+
+
+func _stand(q: Vector2) -> Vector2:
+	## Où poser les pieds pour avoir ce point d'eau juste devant soi.
+	for d: float in [1.0, 1.5]:
+		for k in 8:
+			var b := q + Vector2.from_angle(k * TAU / 8.0) * d
+			if _dry(b):
+				return b
+	return Vector2.INF
 
 
 func _finish() -> void:

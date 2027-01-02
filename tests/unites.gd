@@ -2688,6 +2688,10 @@ func t_evenements() -> void:
 
 
 func t_objectifs() -> void:
+	for l_: String in ["jour", "semaine", "niveau"]:
+		for o: Array in Db.objectifs[l_]:
+			var n: String = Progres.icon_of({"k": o[0], "niv": 1} if l_ == "niveau" else {"k": o[0]})
+			check("%s, %s : son image existe (%s)" % [l_, o[0], n], Db.items.has(n) and ResourceLoader.exists("res://assets/icons/objets/%s.png" % n) or ResourceLoader.exists("res://assets/icons/%s.png" % n))
 	for l: int in [1, 4, 9, 18, 30]:
 		Jeu.state = Jeu.new_state()
 		Jeu.state.eclats = Jeu.threshold(l)
@@ -2698,7 +2702,7 @@ func t_objectifs() -> void:
 			check("niveau %d jour %d : cinq idees" % [l, day], g.size() == 5)
 			for o: Dictionary in g:
 				check("idee lisible : %s" % Progres.text_of(o), Progres.text_of(o) != "" and int(o.n) > 0 and not Progres.text_of(o).contains("{") and not Progres.text_of(o).contains("("))
-				check("idee avec image : %s" % Progres.icon_of(o), ResourceLoader.exists("res://assets/icons/%s.png" % Progres.icon_of(o)))
+				check("idee avec image : %s" % Progres.icon_of(o), Progres.picture_of(o) != null)
 	Jeu.state = Jeu.new_state()
 	on_day(AVRIL + 3)
 	Progres.refresh_goals()

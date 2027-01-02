@@ -245,8 +245,7 @@ static func info(id: String) -> Dictionary:
 			var g := Progres.trial(k)
 			if g.is_empty():
 				return q
-			var ic := Progres.icon_of(g)
-			q.merge({"tex": Db.icon(ic) if Db.items.has(ic) else Style.icon(ic), "nom": Progres.text_of(g), "sous": "Quête du niveau %d" % int(g.niv), "fait": g.get("fait", false), "desc": "Les trois quêtes du niveau rapportent à elles seules la moitié des éclats qu'il faut. Prends ton temps : elles t'attendent.",
+			q.merge({"tex": Progres.picture_of(g), "nom": Progres.text_of(g), "sous": "Quête du niveau %d" % int(g.niv), "fait": g.get("fait", false), "desc": "Les trois quêtes du niveau rapportent à elles seules la moitié des éclats qu'il faut. Prends ton temps : elles t'attendent.",
 				"besoins": [_count("defi", "etoile", "Avancée", Progres.progress(g), int(g.n))],
 				"gain": [[Style.icon("etoile"), "%d éclats" % int(g.prix)], [Style.icon("songe"), Besoins.coins(int(g.or)), true, Besoins.OR]]}, true)
 			q.teinte = Style.tint_of(q.tex)
@@ -267,7 +266,8 @@ static func info(id: String) -> Dictionary:
 			var g: Dictionary = Progres.goals()[int(k)]
 			var week: bool = g.get("semaine", false)
 			var over: bool = g.get("fait", false)
-			q.merge({"tex": Style.icon(Progres.icon_of(g)), "teinte": Style.MENTHE if over else (Style.LAVANDE if week else Style.CORAIL), "nom": Progres.text_of(g), "sous": "Cette semaine" if week else "Aujourd'hui", "fait": over,
+			var drawn := Db.items.has(Progres.icon_of(g))      # un objet garde ses couleurs
+			q.merge({"tex": Progres.picture_of(g), "teinte": Color.WHITE if drawn else (Style.MENTHE if over else (Style.LAVANDE if week else Style.CORAIL)), "nom": Progres.text_of(g), "sous": "Cette semaine" if week else "Aujourd'hui", "fait": over,
 				"desc": "C'est fait ! Bravo." if over else "Une simple idée, si le cœur t'en dit. Demain, il y en aura d'autres.",
 				"besoins": [_count("idee", "chrono", "Avancée", int(g.n) if over else Progres.progress(g), int(g.n))], "gain": [[Style.icon("songe"), Besoins.coins(350 if week else 70), true, Besoins.OR]]}, true)
 		"finie":
@@ -567,6 +567,14 @@ static func _here(where: String, step: String, main: Main) -> Vector2:
 		return _in_town(step, main)
 	if where.begins_with("pres:"):
 		var i := main.inter.nearest(main.player.global_position, where.trim_prefix("pres:"))
+		if where in ["pres:eau_peche", "pres:boire"]:
+			# le bouton n'existe qu'au bord de l'eau : on y mène, au plus près
+			var me := main.player.pos2()
+			var b := main.meals.spring() if where == "pres:boire" else Vector2.INF
+			if b == Vector2.INF:
+				b = main.fishing.bank(where == "pres:boire")
+			if b != Vector2.INF and (i == null or me.distance_to(b) < me.distance_to(Vector2(i.pos.x, i.pos.z))):
+				return b
 		if i == null and where == "pres:insecte":
 			i = main.inter.nearest(main.player.global_position, "arbre")      # aucun en vue : ils viennent sur les fleurs et sur les troncs
 		return Vector2(i.pos.x, i.pos.z) if i != null else Vector2.INF

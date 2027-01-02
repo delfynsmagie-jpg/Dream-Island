@@ -97,7 +97,7 @@ func _offer() -> void:
 	## Au bord de l'eau douce, quand on a un peu soif : « Boire ».
 	var was := _place.enabled
 	_place.enabled = false
-	if not main.inside and not main.player.swimming and Ventre.soif() < 92.0 and main.fishing.water != null and not main.fishing._place.enabled:
+	if not main.inside and not main.player.swimming and _thirsty() and main.fishing.water != null and not main.fishing._place.enabled:
 		var q := _fresh()
 		if q != Vector2.INF:
 			var p := main.player.pos2()
@@ -109,19 +109,29 @@ func _offer() -> void:
 		main.refresh_action()
 
 
+func _thirsty() -> bool:
+	## La toute première fois, on peut boire même sans avoir soif : c'est une étape de l'aventure.
+	return Ventre.soif() < 92.0 or int(Jeu.state.stats.get("gorgees", 0)) == 0
+
+
+func spring() -> Vector2:
+	## La grande fontaine de la ville, quand on y est.
+	return _spring
+
+
 func _fresh() -> Vector2:
 	## Bord d'eau douce juste devant soi ; la mer, elle, ne se boit pas.
 	if _spring != Vector2.INF and _spring.distance_to(main.player.pos2()) < 5.2:
 		return _spring
 	var q := main.fishing.water.shore(main.player.pos2(), main.player.dir, 1.9)
-	return q if q != Vector2.INF and main.fishing.water.kind(q) in ["riviere", "etang"] else Vector2.INF
+	return q if q != Vector2.INF and main.fishing.water.kind(q) in Eaux.DOUCE else Vector2.INF
 
 
 func extras(i: Interactable) -> Array:
 	var out := []
 	if i.kind == "boire" and i.data.has("pose") and Db.items[i.data.item].has("lum"):
 		out.append(["eclairer", "Allumer" if i.data.de.store[i.data.pose].get("off", false) else "Éteindre", "ampoule"])
-	if Ventre.on() and Ventre.soif() < 92.0 and (i.kind == "eau_peche" and _fresh() != Vector2.INF or i.kind == "eau"):
+	if Ventre.on() and _thirsty() and (i.kind == "eau_peche" and _fresh() != Vector2.INF or i.kind == "eau"):
 		out.append(["boire", "Boire", "goutte"])
 	return out
 

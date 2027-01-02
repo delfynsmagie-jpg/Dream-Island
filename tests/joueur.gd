@@ -752,6 +752,10 @@ func p_manger() -> void:
 
 func p_boire() -> void:
 	Jeu.state.ventre.soif = minf(float(Jeu.state.ventre.soif), 60.0)
+	var to := Quetes.place("pas:boire", main)
+	if await check("le jeu sait ou est l'eau la plus proche (%s)" % to.round(), to != Vector2.INF):
+		await _walk(to, 0.5)
+		await wait(func(): return main.meals._place.enabled, 4.0)
 	var i := await _touch_near("boire")
 	if await check("de l'eau fraiche", i != null):
 		await _more("Boire")

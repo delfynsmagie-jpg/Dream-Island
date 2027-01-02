@@ -4,6 +4,7 @@ extends RefCounted
 
 const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang", "large": "le large", "geant": "les eaux sombres"}
 
+const DOUCE := ["riviere", "lac", "etang"]      ## celles que l'on peut boire
 const LARGE := -2.3                  ## profondeur à partir de laquelle ce n'est plus le bord de mer
 
 var data: IslandData

@@ -315,6 +315,12 @@ static func icon_of(g: Dictionary) -> String:
 	return "valider"
 
 
+static func picture_of(g: Dictionary) -> Texture2D:
+	## Son image : un objet du jeu (un quartz, du coton de nuage) ou un pictogramme.
+	var n := icon_of(g)
+	return Db.icon(n) if Db.items.has(n) else Style.icon(n)
+
+
 # --- quêtes de niveau -------------------------------------------------------------------------------------------------
 
 static func trials() -> Array:
