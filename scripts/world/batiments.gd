@@ -542,6 +542,14 @@ func reserved(ignore := "") -> Array:
 	return out
 
 
+var _doors: Array = []               ## les devants de porte, relevés une fois pour toutes pendant que l'on cherche une place
+
+
+func searching(on: bool, ignore := "") -> void:
+	## On va essayer des dizaines de places d'affilée pour le même bâtiment : rien d'autre ne bouge pendant ce temps.
+	_doors = reserved(ignore) if on else []
+
+
 func covers(x: float, z: float, margin := 0.55) -> bool:
 	## Vrai si un bâtiment occupe cet endroit (l'herbe n'y pousse pas).
 	return not at(Vector2(x, z), margin).is_empty()
@@ -612,7 +620,7 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 		return "Un arbre, un objet ou un bâtiment gêne"
 	if walk.hit(d, Vector2(0.55, 0.55), yaw, ign) != WalkMap.NONE:
 		return "Quelque chose gêne devant la porte"
-	for z_ in reserved(ignore):
+	for z_: Array in (reserved(ignore) if _doors.is_empty() else _doors):
 		var l: Vector2 = (z_[0] - c).rotated(yaw)
 		if absf(l.x) < hf.x + 0.6 and absf(l.y) < hf.y + 0.6:
 			return "Laisse le passage libre devant la porte"

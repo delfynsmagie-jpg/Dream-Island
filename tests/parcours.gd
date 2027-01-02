@@ -14986,6 +14986,39 @@ func e_modeler_vitesse() -> void:
 			else:
 				ch.drop_ghost()
 			await get_tree().process_frame
+	for id: String in ["boutique", "cafe", "salle_fetes", "mairie", "musee"]:
+		if not Jeu.monde.batiments.has(id):
+			continue
+		for on: String in ["cafe", "bibliotheque", "restaurant", "couture"]:      # lâché en plein sur un autre bâtiment : il cherche une place autour
+			if on == id or not Jeu.monde.batiments.has(on):
+				continue
+			ch.pick("batiments", id)
+			var p := Vector2(Jeu.monde.batiments[on].x, Jeu.monde.batiments[on].z)
+			var t := Time.get_ticks_usec()
+			ch._move_to(p)
+			note.call("tenir une maison", t)
+			t = Time.get_ticks_usec()
+			ch.let_go()
+			note.call("lacher une maison sur une autre", t)
+			ch.drop_ghost()
+			await get_tree().process_frame
+	for list: String in ["poses", "arbres", "rochers", "buissons", "fleurs", "ponts"]:
+		var src: Dictionary = main.outside.store if list == "poses" else Jeu.monde[list]
+		var ids: Array = src.keys()
+		for i in mini(12, ids.size()):
+			var id: String = ids[i * ids.size() / mini(12, ids.size())]
+			if list == "poses" and not Db.items.has(src[id].i):
+				continue
+			ch.pick(list, id)
+			var on: Dictionary = Jeu.monde.batiments[["cafe", "maison", "boutique"][i % 3]]
+			var t := Time.get_ticks_usec()
+			ch._move_to(Vector2(on.x, on.z))
+			note.call("tenir : " + list, t)
+			t = Time.get_ticks_usec()
+			ch.let_go()
+			note.call("lacher sur une maison : " + list, t)
+			ch.drop_ghost()
+			await get_tree().process_frame
 	ch.close()
 	var l: Array = worst.keys()
 	l.sort_custom(func(a: String, b: String) -> bool: return worst[a][0] > worst[b][0])

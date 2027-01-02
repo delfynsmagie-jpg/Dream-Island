@@ -225,6 +225,7 @@ func _seal() -> void:
 func _commit() -> void:
 	_seal()
 	_dirty = true
+	_near.clear()
 	main.share.hurry()
 	state_changed.emit()
 
@@ -248,6 +249,7 @@ func undo() -> void:
 	if _undo.is_empty():
 		return
 	drop_ghost()
+	_near.clear()
 	var u: Dictionary = _undo.pop_back()
 	var area := Rect2()
 	var spots := PackedVector2Array()
@@ -969,26 +971,65 @@ func _in_the_way() -> Array:
 	var flat: bool = ghost.genre == "meuble" and Db.items[ghost.item].get("plat", false)
 	for f: Array in _footprints():
 		var far: float = (f[1] as Vector2).length()
-		for id: String in P.store:
+		for id: String in _close_to("poses", f[0], far + Poses.widest()):
+			if not P.store.has(id):
+				continue
 			var o: Dictionary = P.store[id]
 			if id == me or me != "" and o.get("s", "") == me or not Db.items.has(o.i) or out.has(["poses", id]):
 				continue
 			var it: Dictionary = Db.items[o.i]
-			if it.lieu == "mur" or it.get("plat", false) != flat and ghost.genre != "batiment" or o.get("s", "") != "" or stays(id, o):
-				continue
 			var hf := Poses._solid_half(it)
 			var at := Vector2(o.x, o.z)
-			if at.distance_to(f[0]) < far + hf.length() and WalkMap.boxes_touch(f[0], f[1], f[2], at, hf.max(Vector2(0.05, 0.05)), deg_to_rad(o.r)):
+			if at.distance_to(f[0]) >= far + hf.length():
+				continue                     # d'abord la distance : le reste est bien plus long à demander, et l'île compte des centaines d'objets
+			if it.lieu == "mur" or it.get("plat", false) != flat and ghost.genre != "batiment" or o.get("s", "") != "" or stays(id, o):
+				continue
+			if WalkMap.boxes_touch(f[0], f[1], f[2], at, hf.max(Vector2(0.05, 0.05)), deg_to_rad(o.r)):
 				out.append(["poses", id])
 		if main.inside or flat:
 			continue
 		for list: String in TAILLES:
 			var r: float = TAILLES[list]
-			for id: String in Jeu.monde[list]:
+			for id: String in _close_to(list, f[0], far + r * 1.5):
+				if not Jeu.monde[list].has(id):
+					continue
 				var o: Dictionary = Jeu.monde[list][id]
 				var at := Vector2(o.x, o.z)
 				if id != me and at.distance_to(f[0]) < far + r * 1.5 and WalkMap.boxes_touch(f[0], f[1], f[2], at, Vector2(r, r), 0.0) and not out.has([list, id]):
 					out.append([list, id])
+	return out
+
+
+const PARAGES := 8.0
+var _near := {}                      ## liste -> carré de 8 m -> numéros : ce qui est posé ou pousse là. Relire toute l'île à chaque mouvement du doigt la figeait
+var _near_key: Array = []
+
+
+func _close_to(list: String, c: Vector2, reach: float) -> Array:
+	## Ce qui se trouve dans les parages d'un endroit, dans cette liste. Le tri se refait dès que quelque chose est posé, retiré ou déplacé.
+	var all := _store(list)
+	if main.inside:
+		return all.keys()
+	var key := [main.walk.version, poses().store.size()]
+	for l: String in TAILLES:
+		key.append(Jeu.monde[l].size())
+	if key != _near_key:
+		_near.clear()
+		_near_key = key
+	if not _near.has(list):
+		var squares := {}
+		for id: String in all:
+			var s := Vector2i((Vector2(all[id].x, all[id].z) / PARAGES).floor())
+			if not squares.has(s):
+				squares[s] = []
+			squares[s].append(id)
+		_near[list] = squares
+	var out := []
+	var lo := Vector2i(((c - Vector2(reach, reach)) / PARAGES).floor())
+	var hi := Vector2i(((c + Vector2(reach, reach)) / PARAGES).floor())
+	for i in range(lo.x, hi.x + 1):
+		for j in range(lo.y, hi.y + 1):
+			out.append_array((_near[list] as Dictionary).get(Vector2i(i, j), []))
 	return out
 
 
@@ -1653,6 +1694,22 @@ func let_go() -> void:
 	if ghost.genre == "meuble":
 		ghost.h = 0.0
 		ghost.erase("s")
+	if ghost.genre == "batiment":
+		main.batiments.searching(true, ghost.get("id", ""))
+	var found := _slide_free(c, way, g)
+	main.batiments.searching(false)
+	if not found:
+		_move_to(c, h)
+		return
+	_slide_from(from)
+	if ui and String(ghost.get("note", "")) == "":
+		ui.say(aside_words(was), 3.2)      # ce qui va revenir dans la réserve est plus important : il passe devant
+	elif ui:
+		ui.hush()
+
+
+func _slide_free(c: Vector2, way: Array, g: float) -> bool:
+	## La place libre la plus proche, en cercles de plus en plus larges. Vrai si ce que l'on tient s'y est posé.
 	for ring in range(1, int(way[0] / way[1]) + 1):
 		var n := maxi(8, mini(24, ring * 6))
 		for k in n:
@@ -1662,15 +1719,9 @@ func let_go() -> void:
 			if why() != "":
 				continue
 			_move_to(q)
-			if not ghost.ok:
-				continue
-			_slide_from(from)
-			if ui and String(ghost.get("note", "")) == "":
-				ui.say(aside_words(was), 3.2)      # ce qui va revenir dans la réserve est plus important : il passe devant
-			elif ui:
-				ui.hush()
-			return
-	_move_to(c, h)
+			if ghost.ok:
+				return true
+	return false
 
 
 func _seek_berth() -> void:
@@ -2301,6 +2352,7 @@ func _unfirm() -> void:
 	## Quelque chose a pu bouger : ce qui protège chaque endroit sera regardé de nouveau.
 	_firm.clear()
 	_corners.clear()
+	_near.clear()
 	_pens = main.systems.filter(func(s: Object) -> bool: return s.has_method("covers") and not s is Fouilles and not s is Potager)      # un endroit à creuser suit le sol ; un potager aussi, ou revient dans la réserve
 
 
@@ -2483,6 +2535,7 @@ func _land(wide: float) -> void:
 		away = _tidy(_stroke_box.grow(wide + 2.2))
 		if not away.is_empty():
 			_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ce qui tenait un bout de terre debout n'est plus là
+			_box_all()                       # et ce qui est planté tout près suit ce dernier changement
 	_settle(_stroke_box, wide + 4.4)     # d'abord la carte des passages : tout le reste demande si une place est libre
 	if land:
 		_follow_ground(_stroke_box.grow(wide + 2.2))
