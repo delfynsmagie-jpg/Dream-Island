@@ -185,6 +185,11 @@ func pan(rel: Vector2, limit: Rect2) -> void:
 
 
 func _goal() -> Vector3:
+	if not target.global_position.is_finite():
+		# un endroit qui n'existe plus : la vue reste où elle est, plutôt que de se perdre dans le noir
+		if free:
+			target.global_position = Vector3(_focus.x, 0, _focus.z)
+		return _focus
 	if free:
 		# le catalogue couvre le bas de l'écran : on vise un peu plus près pour garder le sujet au milieu de ce qui reste
 		return target.global_position + Vector3(0, 0.4, 0) + Vector3(sin(yaw), 0, cos(yaw)) * dist * 0.13
@@ -279,6 +284,8 @@ func clear_way(from: Vector3, f: Vector3, reach: float) -> float:
 
 
 func set_shot(pos: Vector3, at: Vector3, fov := 34.0) -> void:
+	if not pos.is_finite() or not at.is_finite():
+		return
 	_shot = {"pos": pos, "at": at, "fov": fov}
 	_stage = {}
 
@@ -329,6 +336,8 @@ func _process(delta: float) -> void:
 		return
 	if pilot.is_valid():
 		var s: Array = pilot.call(delta)
+		if not (s[0] as Vector3).is_finite() or not (s[1] as Vector3).is_finite():
+			return
 		cam.global_transform = Transform3D(Basis.IDENTITY, s[0]).looking_at(s[1])
 		cam.fov = s[2]
 		_clear_way(s[1], delta)

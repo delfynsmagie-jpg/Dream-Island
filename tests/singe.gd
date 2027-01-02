@@ -102,6 +102,9 @@ func _ready() -> void:
 		print("[lent] %4.0f ms, %d fois : %s" % [_slow[k][1], _slow[k][0], k])
 	await wait(func(): return not main._busy and main.voile.is_open(), 60.0)      # une île se charge peut-être encore : on n'efface pas la partie sous ses pieds
 	Jeu.erase()
+	if not Style.lost.is_empty():
+		ko += 1
+		log_line("ECHEC des pictogrammes manquent : %s" % [Style.lost])
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	log_line("PARCOURS_FINI")
 	await get_tree().create_timer(0.5).timeout

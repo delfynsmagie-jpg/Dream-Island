@@ -22,6 +22,7 @@ func _ready() -> void:
 			await call(m.name)
 	Jeu.state = keep[0]
 	Jeu.has_save = keep[1]
+	check("aucun pictogramme ne manque %s" % [Style.lost], Style.lost.is_empty())
 	print("UNITES reussis=%d echecs=%d" % [ok, ko])
 	get_tree().quit(1 if ko > 0 else 0)
 
@@ -1107,6 +1108,48 @@ func t_homme_femme() -> void:
 		check("%s : sa coupe, et la barbe seulement pour un homme" % c, a._skinned["body"].mesh == Avatar._cuts[c + ":body"] and a._skinned["top_pyjama"].mesh == Avatar._cuts[c + ":top_pyjama"] and a._on_head.barbe.visible == (c == "h"))
 	a.queue_free()
 	Jeu.state.look = was
+
+
+func t_camera_perdue() -> void:
+	## On demande de montrer un endroit qui n'existe pas : la vue reste où elle est, et elle repart dès que l'endroit redevient bon.
+	var rig := CameraRig.new()
+	add_child(rig)
+	rig.set_process(false)
+	var who := Node3D.new()
+	add_child(who)
+	rig.target = who
+	for free: bool in [false, true]:
+		rig.free = free
+		who.global_position = Vector3(4, 0, 6)
+		rig.snap()
+		var was := rig.cam.global_position
+		who.global_position = Vector3.INF
+		for k in 30:
+			rig._process(0.05)
+		check("%s : la vue ne se perd pas (%s)" % ["en construction" if free else "en promenade", rig.cam.global_position], rig.cam.global_position.is_finite() and rig.cam.global_position.distance_to(was) < 1.5)
+		if free:
+			check("l'endroit vise est redevenu un vrai endroit", who.global_position.is_finite())
+		who.global_position = Vector3(20, 0, -6)
+		for k in 120:
+			rig._process(0.05)
+		check("… et elle repart", Vector2(rig.cam.global_position.x - was.x, rig.cam.global_position.z - was.z).distance_to(Vector2(16, -12)) < 0.6)
+	rig.free = false
+	var was2 := rig.cam.global_transform
+	rig.pilot = func(_d: float) -> Array: return [Vector3.INF, Vector3.ZERO, 50.0]
+	rig._process(0.05)
+	check("une scene qui vise nulle part ne l'emporte pas", rig.cam.global_transform.is_equal_approx(was2))
+	rig.pilot = Callable()
+	rig.set_shot(Vector3.INF, Vector3.ZERO)
+	check("… ni un plan impose", not rig.on_shot())
+	rig.queue_free()
+	who.queue_free()
+
+
+func t_symboles() -> void:
+	## Maître Rébus ne demande jamais de trouver une image qui n'existe pas.
+	for s: String in SymbolePanel.SIGNES:
+		check("symbole cache : %s" % s, ResourceLoader.exists("res://assets/icons/%s.png" % s))
+	check("seize symboles differents", SymbolePanel.SIGNES.size() == 16 and SymbolePanel.SIGNES.filter(func(s: String) -> bool: return SymbolePanel.SIGNES.count(s) > 1).is_empty())
 
 
 func t_camera_salles() -> void:

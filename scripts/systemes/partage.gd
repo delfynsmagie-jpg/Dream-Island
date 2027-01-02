@@ -2327,7 +2327,7 @@ func leave_visit(text: String) -> void:
 
 func claim(list: String, key: String) -> int:
 	## Avant de ramasser quelque chose chez un ami, on demande : deux joueurs ne prennent jamais la même chose.
-	## 1 : accordé. 0 : il ne reste plus rien ici. -1 : pas de réponse.
+	## 1 : accordé. 0 : il ne reste plus rien ici. -1 : pas de réponse, ou refusé alors qu'il en reste (trop loin) ; rien ne tombe.
 	if role != "ami" or town.on:
 		hurry.call_deferred()
 		return 1

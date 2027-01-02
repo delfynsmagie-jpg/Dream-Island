@@ -57,6 +57,9 @@ func _ready() -> void:
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 200.0)
 	log_line("DEMARRAGE %s %d" % [role, num])
 	await call("%s_%s" % [role, scene])
+	if not Style.lost.is_empty():
+		ko += 1
+		log_line("ECHEC des pictogrammes manquent : %s" % [Style.lost])
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	for r in report:
 		log_line(r)
@@ -3579,8 +3582,8 @@ func ami_grotte() -> void:
 	var M := Protocole.M
 	main.share.link.send(1, M.BATIR, {"grotte": {"lune": 1, "echo": 1, "raccourci": 1, "eboulis": 0, "p0": 3}})
 	main.share.link.send(1, M.BATIR, {"grotte": {"eboulis": null}})
-	await check("un cristal d'une autre salle est refuse", await main.share.claim("grotte", "cristaux:c0") == 0)
-	await check("la larme aussi", await main.share.claim("grotte", "lac:larme") == 0)
+	await check("un cristal d'une autre salle est refuse", await main.share.claim("grotte", "cristaux:c0") <= 0)
+	await check("la larme aussi", await main.share.claim("grotte", "lac:larme") <= 0)
 	flag("triche")
 	await until("vu_triche")
 	await until("galerie")

@@ -97,6 +97,8 @@ func teleport(p: Vector2, face := Vector2.ZERO) -> void:
 
 func place(p: Vector2) -> void:
 	## Un petit pas décidé par une scène : ni saut de caméra, ni élan perdu.
+	if not p.is_finite():
+		return
 	global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
 
 

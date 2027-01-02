@@ -137,6 +137,9 @@ func _ready() -> void:
 			await call("e_" + s)
 		else:
 			await check("l'étape « %s » existe" % s, false)
+	if not Style.lost.is_empty():
+		ko += 1
+		log_line("ECHEC des pictogrammes manquent : %s" % [Style.lost])
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	for r in report:
 		log_line(r)

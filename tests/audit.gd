@@ -42,6 +42,9 @@ func _ready() -> void:
 	where = only_
 	await call("a_" + what)
 	Jeu.erase()
+	if not Style.lost.is_empty():
+		ko += 1
+		log_line("ECHEC des pictogrammes manquent : %s" % [Style.lost])
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	log_line("PARCOURS_FINI")
 	get_tree().quit(1 if ko > 0 else 0)

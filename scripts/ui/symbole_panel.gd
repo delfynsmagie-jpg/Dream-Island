@@ -5,7 +5,7 @@ extends Panneau
 signal found
 
 const W := Vector2(860, 500)
-const SIGNES := ["plume", "cle", "ancre", "lune", "drapeau", "coeur", "flute", "perle", "gomme", "pinceau", "fleur", "poisson", "note", "cristal", "champignon", "gant"]
+const SIGNES := ["couronne", "cle", "ancre", "lune", "drapeau", "coeur", "flute", "perle", "gomme", "pinceau", "fleur", "poisson", "note", "cristal", "champignon", "gant"]
 const ESSAIS := 6                    ## erreurs avant que Maître Rébus ne mélange tout
 
 static var _crowd: Array = []

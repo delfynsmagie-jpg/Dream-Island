@@ -20,6 +20,7 @@ const F_TEXTE := preload("res://assets/fonts/Nunito-Bold.ttf")
 const F_FORT := preload("res://assets/fonts/Nunito-ExtraBold.ttf")
 
 static var _icons := {}
+static var lost: Array[String] = []  ## les pictogrammes demandés qui n'existent pas : vide, sinon les essais échouent
 static var _theme: Theme
 
 
@@ -52,7 +53,12 @@ static func ts(px: int) -> int:
 
 static func icon(n: String) -> Texture2D:
 	if not _icons.has(n):
-		_icons[n] = load("res://assets/icons/%s.png" % n)
+		var p := "res://assets/icons/%s.png" % n
+		if not ResourceLoader.exists(p):     # mieux vaut une étoile qu'un trou ; les essais, eux, refusent la moindre image perdue
+			push_error("Pictogramme inconnu : « %s »" % n)
+			lost.append(n)
+			p = "res://assets/icons/etoile.png"
+		_icons[n] = load(p)
 	return _icons[n]
 
 

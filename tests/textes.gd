@@ -124,6 +124,9 @@ func _ready() -> void:
 				await pause(0.5)
 	await check("%d textes regardes, %d qui debordent" % [looked, seen.size()], seen.is_empty())
 	Jeu.erase()
+	if not Style.lost.is_empty():
+		ko += 1
+		log_line("ECHEC des pictogrammes manquent : %s" % [Style.lost])
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	log_line("PARCOURS_FINI")
 	get_tree().quit(1 if ko > 0 else 0)
