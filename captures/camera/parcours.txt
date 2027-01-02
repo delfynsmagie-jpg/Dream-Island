@@ -1,0 +1,58 @@
+[parcours] 0.2 s : lancement
+[parcours] 5.7 s : apres modeles
+[parcours] 5.9 s : apres donnees
+[parcours] 6.6 s : apres ile
+[parcours] 6.8 s : apres lieux
+[parcours] 7.0 s : apres personnage
+[parcours] 7.2 s : interface
+[parcours] 7.4 s : systemes
+[parcours] 7.5 s : sol
+[parcours] 7.6 s : nature
+[parcours] 9.4 s : batiments
+[parcours] 12.2 s : objets
+[parcours] 12.5 s : charge Visiteurs
+[parcours] 12.6 s : charge Plongee
+[parcours] 13.4 s : charge Navigation
+[parcours] 13.5 s : charge Fouilles
+[parcours] 13.6 s : charge Enigmes
+[parcours] 13.8 s : charge Telephone
+[parcours] 13.9 s : trouvailles
+[parcours] 16.0 s : trajets
+[parcours] 17.4 s : pret Partage
+[parcours] 17.6 s : pret Habitants
+[parcours] 19.7 s : pret Affiche
+[parcours] 19.9 s : apres piece et interface
+[parcours] 88.4 s : apres prechauffage
+[parcours] GROUPE camera, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 93573 ms, construction { "modeles": 3926, "donnees": 4145, "ile": 4785, "lieux": 5119, "personnage": 5267, "nature et aubin": 5445, "ile du joueur": 18175, "piece et interface": 18177, "prechauffage": 86767 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- camera_fixe
+[parcours] photo camera_ile_1 : 191 nuances, 207 appels, 118287 triangles, 5 i/s, 428 Mo
+[parcours] photo camera_ile_2 : 181 nuances, 202 appels, 99109 triangles, 5 i/s, 428 Mo
+[parcours] photo camera_ile_3 : 162 nuances, 202 appels, 97045 triangles, 6 i/s, 428 Mo
+[parcours] photo camera_ile_4 : 164 nuances, 221 appels, 132902 triangles, 8 i/s, 428 Mo
+[parcours] OK    ile : la camera garde son angle et sa distance (608 endroits, 1 au pied d'une falaise)
+[parcours] OK    ile : rien ne bouche la vue (20 batiments se sont effaces)
+[parcours] OK    derriere la boutique : en marchant, l'angle (0.420 a 0.420) et la distance (7.60 a 7.60) ne bougent pas, et rien ne clignote ({ &"@Node3D@1740": 2, &"@Node3D@1694": 2 })
+[parcours] photo camera_ville_1 : 148 nuances, 312 appels, 200658 triangles, 5 i/s, 444 Mo
+[parcours] photo camera_ville_2 : 172 nuances, 319 appels, 196921 triangles, 5 i/s, 444 Mo
+[parcours] photo camera_ville_3 : 156 nuances, 312 appels, 176125 triangles, 3 i/s, 444 Mo
+[parcours] photo camera_ville_4 : 164 nuances, 190 appels, 151040 triangles, 7 i/s, 445 Mo
+[parcours] photo camera_ville_5 : 160 nuances, 263 appels, 175950 triangles, 9 i/s, 445 Mo
+[parcours] photo camera_ville_6 : 166 nuances, 266 appels, 159550 triangles, 9 i/s, 445 Mo
+[parcours] OK    ville : la camera garde son angle et sa distance (896 endroits, 0 au pied d'une falaise)
+[parcours] OK    ville : rien ne bouche la vue (29 batiments se sont effaces)
+[parcours] OK    en construction, la camera reste libre
+[parcours] --- bords
+[parcours] OK    une place pour piscine
+[parcours] OK    piscine : on arrive devant a pied
+[parcours] OK    piscine : il est bati
+[parcours] OK    piscine : on descend de partout (15 sur 15)
+[parcours] OK    piscine : on y remonte d'un bond (15 sur 15)
+[parcours] OK    on sort du bain a gauche (-2.9, 0.3)
+[parcours] OK    on sort du bain derriere (0.7, -2.0)
+[parcours] OK    on sort du bain a droite (4.2, 1.6)
+[parcours] OK    on sort du bain devant (0.7, 3.1)
+[parcours] RESULTAT reussis=16 echecs=0 duree=492 s
+[parcours] PARCOURS_FINI

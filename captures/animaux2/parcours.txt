@@ -1,0 +1,88 @@
+[parcours] 0.2 s : lancement
+[parcours] 2.5 s : apres modeles
+[parcours] 2.6 s : apres donnees
+[parcours] 3.2 s : apres ile
+[parcours] 3.4 s : apres lieux
+[parcours] 3.6 s : apres personnage
+[parcours] 3.7 s : interface
+[parcours] 4.0 s : systemes
+[parcours] 4.1 s : sol
+[parcours] 4.2 s : nature
+[parcours] 12.2 s : batiments
+[parcours] 14.0 s : objets
+[parcours] 14.1 s : charge Visiteurs
+[parcours] 14.2 s : charge Plongee
+[parcours] 14.8 s : charge Navigation
+[parcours] 14.9 s : charge Fouilles
+[parcours] 15.1 s : charge Enigmes
+[parcours] 15.2 s : charge Telephone
+[parcours] 15.3 s : trouvailles
+[parcours] 18.9 s : trajets
+[parcours] 19.9 s : pret Partage
+[parcours] 20.1 s : pret Habitants
+[parcours] 21.8 s : pret Affiche
+[parcours] 21.9 s : apres piece et interface
+[parcours] 91.3 s : apres prechauffage
+[parcours] GROUPE animaux2, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 96035 ms, construction { "modeles": 1547, "donnees": 1672, "ile": 2212, "lieux": 2446, "personnage": 2595, "nature et aubin": 2781, "ile du joueur": 21024, "piece et interface": 21027, "prechauffage": 90404 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- ecurie
+[parcours] OK    une place pour ecurie
+[parcours] OK    ecurie : on arrive devant a pied
+[parcours] OK    deux choses a y faire
+[parcours] OK    on y arrive a pied : poney
+[parcours] OK    on y arrive a pied : bebes
+[parcours] OK    il faut lui trouver un nom
+[parcours] photo poney_nom : 104 nuances, 285 appels, 237465 triangles, 5 i/s, 431 Mo
+[parcours] OK    le poney est la
+[parcours] photo ecurie : 219 nuances, 301 appels, 235443 triangles, 7 i/s, 430 Mo
+[parcours] OK    on ne le monte pas encore
+[parcours] photo poney_choix : 106 nuances, 256 appels, 230877 triangles, 6 i/s, 431 Mo
+[parcours] photo poney_mange : 222 nuances, 306 appels, 235825 triangles, 6 i/s, 431 Mo
+[parcours] OK    un repas, une brosse, une caresse : un coeur (6)
+[parcours] OK    en selle
+[parcours] photo poney_selle : 224 nuances, 300 appels, 240153 triangles, 6 i/s, 433 Mo
+[parcours] photo poney_galop : 239 nuances, 311 appels, 233682 triangles, 6 i/s, 433 Mo
+[parcours] OK    on descend
+[parcours] OK    il est revenu dans sa stalle
+[parcours] OK    un poulain vient vivre ici, et on le paie
+[parcours] photo ecurie_petits : 223 nuances, 298 appels, 246159 triangles, 7 i/s, 434 Mo
+[parcours] photo petits_choix : 100 nuances, 228 appels, 238643 triangles, 6 i/s, 434 Mo
+[parcours] OK    il a bu
+[parcours] OK    cinq biberons : il est grand
+[parcours] OK    il est devenu un poney
+[parcours] photo ecurie_deux : 233 nuances, 297 appels, 252385 triangles, 7 i/s, 434 Mo
+[parcours] --- reserve
+[parcours] OK    une place pour reserve
+[parcours] OK    reserve : on arrive devant a pied
+[parcours] photo reserve_vide : 184 nuances, 220 appels, 136279 triangles, 8 i/s, 434 Mo
+[parcours] photo mangeoire_choix : 90 nuances, 151 appels, 128625 triangles, 7 i/s, 434 Mo
+[parcours] OK    la mangeoire est pleine
+[parcours] OK    le cerf est venu pour le ble (["cerf"])
+[parcours] photo reserve_cerf : 178 nuances, 231 appels, 139160 triangles, 8 i/s, 434 Mo
+[parcours] OK    les huit sont la
+[parcours] photo reserve_tous : 218 nuances, 222 appels, 127240 triangles, 9 i/s, 434 Mo
+[parcours] OK    personne ne traverse la cloture
+[parcours] photo reserve_caresse : 210 nuances, 227 appels, 127773 triangles, 6 i/s, 434 Mo
+[parcours] OK    il s'en souvient
+[parcours] photo carnet_pattes : 93 nuances, 182 appels, 122911 triangles, 7 i/s, 435 Mo
+[parcours] --- dragon
+[parcours] OK    tout petit
+[parcours] photo dragon_petit : 219 nuances, 247 appels, 140533 triangles, 8 i/s, 435 Mo
+[parcours] OK    a deux coeurs, il grandit
+[parcours] photo dragon_jeune : 220 nuances, 251 appels, 142465 triangles, 7 i/s, 435 Mo
+[parcours] OK    a quatre coeurs, il est grand
+[parcours] photo dragon_grand : 233 nuances, 246 appels, 144081 triangles, 8 i/s, 439 Mo
+[parcours] OK    il nous porte
+[parcours] OK    et il n'est plus derriere
+[parcours] photo dragon_monte : 237 nuances, 243 appels, 148373 triangles, 7 i/s, 439 Mo
+[parcours] photo dragon_vole : 220 nuances, 257 appels, 162586 triangles, 8 i/s, 439 Mo
+[parcours] OK    on descend, il nous suit de nouveau
+[parcours] photo atifer : 127 nuances, 255 appels, 196796 triangles, 7 i/s, 440 Mo
+[parcours] OK    achetee, et sur sa tete
+[parcours] photo atifer_mis : 125 nuances, 252 appels, 197898 triangles, 6 i/s, 441 Mo
+[parcours] photo chaton_habille : 231 nuances, 257 appels, 197456 triangles, 7 i/s, 441 Mo
+[parcours] OK    ses amis le voient habille
+[parcours] RESULTAT reussis=32 echecs=0 duree=268 s
+[parcours] PARCOURS_FINI

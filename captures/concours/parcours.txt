@@ -1,0 +1,217 @@
+[parcours] 0.2 s : lancement
+[parcours] 5.6 s : apres modeles
+[parcours] 5.9 s : apres donnees
+[parcours] 7.1 s : apres ile
+[parcours] 7.4 s : apres lieux
+[parcours] 7.8 s : apres personnage
+[parcours] 8.1 s : interface
+[parcours] 8.3 s : systemes
+[parcours] 8.5 s : sol
+[parcours] 8.6 s : nature
+[parcours] 12.4 s : batiments
+[parcours] 13.6 s : objets
+[parcours] 13.9 s : charge Visiteurs
+[parcours] 14.0 s : charge Plongee
+[parcours] 14.7 s : charge Navigation
+[parcours] 14.8 s : charge Fouilles
+[parcours] 15.1 s : charge Enigmes
+[parcours] 15.2 s : charge Telephone
+[parcours] 15.3 s : trouvailles
+[parcours] 17.2 s : trajets
+[parcours] 18.5 s : pret Partage
+[parcours] 18.7 s : pret Habitants
+[parcours] 20.5 s : pret Affiche
+[parcours] 20.6 s : apres piece et interface
+[parcours] 88.6 s : apres prechauffage
+[parcours] GROUPE concours, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 94247 ms, construction { "modeles": 4078, "donnees": 4328, "ile": 5297, "lieux": 5849, "personnage": 6134, "nature et aubin": 6444, "ile du joueur": 19123, "piece et interface": 19125, "prechauffage": 87083 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- concours
+[parcours] OK    le concours est ouvert
+[parcours] OK    on a un compagnon
+[parcours] OK    la proposition se fait chez Brume
+[parcours] OK    la course demarre
+[parcours] photo concours_depart : 104 nuances, 98 appels, 88627 triangles, 12 i/s, 440 Mo
+[parcours] photo concours_course_1 : 88 nuances, 92 appels, 67134 triangles, 11 i/s, 441 Mo
+[parcours] photo concours_course_2 : 109 nuances, 91 appels, 63020 triangles, 11 i/s, 441 Mo
+[parcours] photo concours_course_3 : 98 nuances, 98 appels, 83809 triangles, 11 i/s, 441 Mo
+[parcours] OK    huit haies passees sur douze (12)
+[parcours] OK    le classement s'affiche
+[parcours] photo concours_classement : 79 nuances, 128 appels, 64468 triangles, 8 i/s, 486 Mo
+[parcours] OK    la grace demarre
+[parcours] photo concours_grace_regarde : 163 nuances, 120 appels, 91404 triangles, 9 i/s, 487 Mo
+[parcours] photo concours_grace_geste : 167 nuances, 126 appels, 90058 triangles, 9 i/s, 487 Mo
+[parcours] OK    sans faute a la grace (18 sur 18)
+[parcours] OK    le lancer demarre
+[parcours] photo concours_lancer : 139 nuances, 103 appels, 81145 triangles, 11 i/s, 487 Mo
+[parcours] OK    la balle rapportee trois fois ([40, 40, 40])
+[parcours] OK    la page de fin
+[parcours] photo concours_fin : 73 nuances, 75 appels, 88544 triangles, 9 i/s, 487 Mo
+[parcours] OK    on a gagne ([344, 166, 208, 205])
+[parcours] OK    la cocarde d'or est rangee
+[parcours] OK    on est au bord du pre, et l'on peut sortir
+[parcours] photo concours_apres : 113 nuances, 154 appels, 75615 triangles, 9 i/s, 488 Mo
+[parcours] OK    retour sur l'ile
+[parcours] --- histoires
+[parcours] OK    « carnet » commence toute seule
+[parcours] photo conte_carnet_debut : 243 nuances, 274 appels, 267020 triangles, 6 i/s, 485 Mo
+[parcours] OK    « Le carnet disparu » est dans les quetes
+[parcours] OK    etape 1, « Demander à Honoré ce qui ne va pas » : on sait ou aller ((-4.4, 22.12))
+[parcours] OK    honore : « Tu fais une drôle de tête… »
+[parcours] OK    etape 2, « Écouter Grisou » : on sait ou aller ((-4.4, 11.82))
+[parcours] OK    grisou : « Honoré croit que tu as pris son carnet »
+[parcours] OK    etape 3, « Chercher le carnet devant la bibliothèque » : on sait ou aller ((37.6, 16.3))
+[parcours] OK    le rendez-vous est pose
+[parcours] OK    on y va a pied
+[parcours] photo conte_carnet_3 : 162 nuances, 174 appels, 62067 triangles, 9 i/s, 489 Mo
+[parcours] OK    trouve
+[parcours] OK    etape 4, « Rapporter le carnet à Honoré » : on sait ou aller ((-4.4, 22.12))
+[parcours] OK    honore : « J'ai trouvé ton carnet ! »
+[parcours] OK    etape 5, « Les réunir devant le Café » : on sait ou aller ((-4.4, 24.8))
+[parcours] OK    le rendez-vous est pose
+[parcours] OK    on y va a pied
+[parcours] OK    la scene commence
+[parcours] OK    7 personnes sont la
+[parcours] rangés le temps de la scène : []
+[parcours] photo conte_carnet_scene_00 : 254 nuances, 315 appels, 326510 triangles, 5 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_01 : 295 nuances, 175 appels, 260548 triangles, 8 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_02 : 265 nuances, 289 appels, 325644 triangles, 7 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_03 : 290 nuances, 174 appels, 261246 triangles, 7 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_04 : 268 nuances, 297 appels, 331511 triangles, 6 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_05 : 300 nuances, 175 appels, 260844 triangles, 8 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_06 : 268 nuances, 278 appels, 325830 triangles, 7 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_07 : 248 nuances, 293 appels, 336986 triangles, 7 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_08 : 252 nuances, 287 appels, 319330 triangles, 7 i/s, 490 Mo
+[parcours] photo conte_carnet_scene_09 : 7 nuances, 313 appels, 351704 triangles, 6 i/s, 490 Mo
+[parcours] OK    la scene se termine, et l'on rejoue
+[parcours] OK    ce qui genait la vue est revenu (0)
+[parcours] OK    l'histoire est finie
+[parcours] OK    on est recompense (748 piecettes)
+[parcours] OK    ils nous aiment plus
+[parcours] photo conte_carnet_fin : 225 nuances, 203 appels, 164613 triangles, 9 i/s, 490 Mo
+[parcours] OK    pas deux histoires le meme jour
+[parcours] OK    « surprise » commence toute seule
+[parcours] photo conte_surprise_debut : 238 nuances, 196 appels, 164273 triangles, 8 i/s, 490 Mo
+[parcours] OK    « Chut, c'est une surprise ! » est dans les quetes
+[parcours] OK    etape 1, « Écouter le secret de Clapotine » : on sait ou aller ((28.6, 3.52))
+[parcours] OK    clapotine : « Tu voulais me voir ? »
+[parcours] OK    etape 2, « Apporter de quoi faire la fête à Clapotine » : on sait ou aller ((28.6, 3.52))
+[parcours] OK    sans rien, on le dit
+[parcours] OK    avec tout, c'est pret
+[parcours] OK    clapotine : « Voilà tout ce qu'il faut »
+[parcours] OK    etape 3, « Occuper Samare pendant que l'on prépare tout » : on sait ou aller ((36.53, 3.62))
+[parcours] OK    samare : « Si on parlait de noisettes ? »
+[parcours] OK    etape 4, « Amener Samare à la salle des fêtes » : on sait ou aller ((28.6, 7.0))
+[parcours] OK    le rendez-vous est pose
+[parcours] OK    on y va a pied
+[parcours] OK    la scene commence
+[parcours] OK    11 personnes sont la
+[parcours] rangés le temps de la scène : []
+[parcours] photo conte_surprise_scene_00 : 233 nuances, 308 appels, 349041 triangles, 5 i/s, 492 Mo
+[parcours] photo conte_surprise_scene_01 : 318 nuances, 343 appels, 430404 triangles, 6 i/s, 492 Mo
+[parcours] photo conte_surprise_scene_02 : 274 nuances, 382 appels, 394718 triangles, 6 i/s, 497 Mo
+[parcours] photo conte_surprise_scene_03 : 331 nuances, 340 appels, 429882 triangles, 5 i/s, 497 Mo
+[parcours] photo conte_surprise_scene_04 : 235 nuances, 218 appels, 249839 triangles, 7 i/s, 497 Mo
+[parcours] photo conte_surprise_scene_05 : 320 nuances, 338 appels, 447219 triangles, 7 i/s, 497 Mo
+[parcours] photo conte_surprise_scene_06 : 252 nuances, 219 appels, 246705 triangles, 6 i/s, 497 Mo
+[parcours] photo conte_surprise_scene_07 : 259 nuances, 423 appels, 407326 triangles, 6 i/s, 497 Mo
+[parcours] photo conte_surprise_scene_08 : 269 nuances, 380 appels, 390878 triangles, 5 i/s, 497 Mo
+[parcours] OK    la scene se termine, et l'on rejoue
+[parcours] OK    ce qui genait la vue est revenu (0)
+[parcours] OK    l'histoire est finie
+[parcours] OK    on est recompense (900 piecettes)
+[parcours] OK    ils nous aiment plus
+[parcours] photo conte_surprise_fin : 198 nuances, 224 appels, 118384 triangles, 9 i/s, 496 Mo
+[parcours] OK    pas deux histoires le meme jour
+[parcours] OK    « tulipes » commence toute seule
+[parcours] photo conte_tulipes_debut : 201 nuances, 229 appels, 133407 triangles, 9 i/s, 496 Mo
+[parcours] OK    a l'etal, on peut aussi parler
+[parcours] photo conte_etal : 237 nuances, 284 appels, 295283 triangles, 8 i/s, 496 Mo
+[parcours] OK    « Les tulipes écrasées » est dans les quetes
+[parcours] OK    etape 1, « Consoler Brume » : on sait ou aller ((-13.75, 12.04))
+[parcours] OK    brume : « Qu'est-il arrivé à tes tulipes ? »
+[parcours] OK    etape 2, « Demander à Ventôse ce qui s'est passé » : on sait ou aller ((45.0, 0.97))
+[parcours] OK    ventose : « Les tulipes de Brume, c'était toi ? »
+[parcours] OK    etape 3, « Donner cinq fleurs à Ventôse » : on sait ou aller ((45.0, 0.97))
+[parcours] OK    sans rien, on le dit
+[parcours] OK    avec tout, c'est pret
+[parcours] OK    ventose : « Voilà cinq fleurs à replanter »
+[parcours] OK    etape 4, « Retrouver Ventôse devant la jardinerie » : on sait ou aller ((-16.4, 15.1))
+[parcours] OK    le rendez-vous est pose
+[parcours] OK    on y va a pied
+[parcours] OK    la scene commence
+[parcours] OK    7 personnes sont la
+[parcours] rangés le temps de la scène : []
+[parcours] OK    la scene se termine, et l'on rejoue
+[parcours] OK    ce qui genait la vue est revenu (0)
+[parcours] OK    l'histoire est finie
+[parcours] OK    on est recompense (1200 piecettes)
+[parcours] OK    ils nous aiment plus
+[parcours] photo conte_tulipes_fin : 208 nuances, 204 appels, 206400 triangles, 8 i/s, 497 Mo
+[parcours] OK    pas deux histoires le meme jour
+[parcours] OK    « noces » commence toute seule
+[parcours] photo conte_noces_debut : 220 nuances, 213 appels, 206364 triangles, 8 i/s, 497 Mo
+[parcours] OK    « Quasar et Brume » est dans les quetes
+[parcours] OK    etape 1, « Demander à Quasar pourquoi il soupire » : on sait ou aller ((25.6, 16.4))
+[parcours] OK    quasar : « Tu as l'air ailleurs… »
+[parcours] OK    etape 2, « Demander à Brume quelle fleur elle préfère » : on sait ou aller ((-16.4, 11.92))
+[parcours] OK    brume : « Quelle est ta fleur préférée ? »
+[parcours] OK    etape 3, « Apporter cinq fleurs à Quasar » : on sait ou aller ((25.6, 16.4))
+[parcours] OK    sans rien, on le dit
+[parcours] OK    avec tout, c'est pret
+[parcours] OK    quasar : « Un bouquet, pour elle »
+[parcours] OK    etape 4, « Porter le bouquet à Brume » : on sait ou aller ((-16.4, 11.92))
+[parcours] OK    brume : « C'est pour toi, de la part de Quasar »
+[parcours] OK    etape 5, « Annoncer la réponse à Quasar » : on sait ou aller ((25.6, 16.4))
+[parcours] OK    quasar : « Elle a dit oui ! »
+[parcours] OK    etape 6, « Apporter un cristal à Quasar » : on sait ou aller ((25.6, 16.4))
+[parcours] OK    sans rien, on le dit
+[parcours] OK    avec tout, c'est pret
+[parcours] OK    quasar : « Voilà un cristal pour la bague »
+[parcours] OK    etape 7, « Être le témoin, devant la mairie » : on sait ou aller ((-2.68, 5.17))
+[parcours] OK    le rendez-vous est pose
+[parcours] OK    on y va a pied
+[parcours] OK    la scene commence
+[parcours] OK    11 personnes sont la
+[parcours] rangés le temps de la scène : ["boite_lettres"]
+[parcours] photo conte_noces_scene_00 : 295 nuances, 286 appels, 346441 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_01 : 299 nuances, 315 appels, 337541 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_02 : 325 nuances, 262 appels, 316898 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_03 : 278 nuances, 281 appels, 340895 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_04 : 294 nuances, 286 appels, 345189 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_05 : 284 nuances, 172 appels, 236162 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_06 : 267 nuances, 166 appels, 237065 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_07 : 330 nuances, 244 appels, 290659 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_08 : 279 nuances, 293 appels, 345685 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_09 : 291 nuances, 346 appels, 314641 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_10 : 194 nuances, 120 appels, 228073 triangles, 9 i/s, 500 Mo
+[parcours] photo conte_noces_scene_11 : 209 nuances, 213 appels, 214927 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_12 : 305 nuances, 296 appels, 293491 triangles, 7 i/s, 500 Mo
+[parcours] photo conte_noces_scene_13 : 288 nuances, 347 appels, 294439 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_14 : 269 nuances, 357 appels, 294471 triangles, 6 i/s, 500 Mo
+[parcours] photo conte_noces_scene_15 : 291 nuances, 320 appels, 306501 triangles, 5 i/s, 500 Mo
+[parcours] OK    la scene se termine, et l'on rejoue
+[parcours] OK    ce qui genait la vue est revenu (1)
+[parcours] OK    l'histoire est finie
+[parcours] OK    on est recompense (3000 piecettes)
+[parcours] OK    ils nous aiment plus
+[parcours] photo conte_noces_fin : 218 nuances, 271 appels, 186883 triangles, 7 i/s, 499 Mo
+[parcours] OK    pas deux histoires le meme jour
+[parcours] OK    Brume et Quasar en parlent
+[parcours] OK    une petite brouille entre caramel et nimbus
+[parcours] OK    « Une histoire de ronflements » est dans les quetes
+[parcours] OK    etape 1, « Demander à Caramel ce qui ne va pas » : on sait ou aller ((-4.25486, 24.11639))
+[parcours] OK    caramel : « Quelque chose ne va pas ? »
+[parcours] OK    etape 2, « En parler à Nimbus » : on sait ou aller ((20.0, 14.0))
+[parcours] OK    nimbus : « Il faut que l'on parle de Caramel »
+[parcours] OK    etape 3, « Réconcilier Caramel et Nimbus » : on sait ou aller ((-14.0, 10.0))
+[parcours] OK    sans rien, on le dit
+[parcours] OK    avec tout, c'est pret
+[parcours] OK    caramel : « C'est de la part de Nimbus »
+[parcours] OK    l'histoire est finie
+[parcours] OK    on est recompense (320 piecettes)
+[parcours] OK    ils nous aiment plus
+[parcours] photo conte_brouille_fin : 195 nuances, 233 appels, 203006 triangles, 6 i/s, 502 Mo
+[parcours] RESULTAT reussis=125 echecs=0 duree=1341 s
+[parcours] PARCOURS_FINI

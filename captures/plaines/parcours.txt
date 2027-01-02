@@ -1,0 +1,102 @@
+[parcours] 0.3 s : lancement
+[parcours] 3.9 s : apres modeles
+[parcours] 4.0 s : apres donnees
+[parcours] 4.6 s : apres ile
+[parcours] 4.7 s : apres lieux
+[parcours] 4.9 s : apres personnage
+[parcours] 5.1 s : interface
+[parcours] 5.3 s : systemes
+[parcours] 5.5 s : sol
+[parcours] 5.6 s : nature
+[parcours] 7.3 s : batiments
+[parcours] 9.1 s : objets
+[parcours] 9.3 s : charge Meteo
+[parcours] 9.4 s : charge Visiteurs
+[parcours] 9.5 s : charge Plongee
+[parcours] 10.1 s : charge Navigation
+[parcours] 10.2 s : charge Fouilles
+[parcours] 10.4 s : charge Enigmes
+[parcours] 10.6 s : charge Telephone
+[parcours] 10.7 s : trouvailles
+[parcours] 13.5 s : trajets
+[parcours] 14.6 s : pret Partage
+[parcours] 14.8 s : pret Habitants
+[parcours] 16.7 s : pret Affiche
+[parcours] 16.8 s : apres piece et interface
+[parcours] 81.3 s : apres prechauffage
+[parcours] GROUPE plaines, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 86041 ms, construction { "modeles": 2588, "donnees": 2708, "ile": 3160, "lieux": 3420, "personnage": 3573, "nature et aubin": 3766, "ile du joueur": 15568, "piece et interface": 15570, "prechauffage": 80026 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- plaines
+[parcours] photo plaines_annonce : 189 nuances, 265 appels, 176401 triangles, 8 i/s, 431 Mo
+[parcours] OK    rien n'a bouge, rien n'a disparu []
+[parcours] OK    Aubin l'ecrit
+[parcours] OK    l'aeroport a suivi la cote (41 m, en -89.4 -36.5)
+[parcours] OK    il flotte, tout entier
+[parcours] photo plaines_aeroport : 176 nuances, 144 appels, 90669 triangles, 7 i/s, 430 Mo
+[parcours] OK    on y entre a pied
+[parcours] OK    plaine de l'ouest : on y va a pied
+[parcours] OK    plaine de l'ouest : de l'herbe seche
+[parcours] photo plaine_ouest : 135 nuances, 204 appels, 110449 triangles, 8 i/s, 431 Mo
+[parcours] OK    plaine de l'est : on y va a pied
+[parcours] OK    plaine de l'est : de l'herbe seche
+[parcours] photo plaine_est : 145 nuances, 198 appels, 79427 triangles, 7 i/s, 431 Mo
+[parcours] OK    un banc se pose sur la plaine
+[parcours] OK    la mairie accepte cet endroit (48, -24)
+[parcours] OK    le mode construction s'ouvre
+[parcours] photo plaines_pose : 159 nuances, 162 appels, 85235 triangles, 9 i/s, 432 Mo
+[parcours] OK    l'endroit convient 
+[parcours] OK    bati
+[parcours] photo plaines_batiment : 180 nuances, 246 appels, 148342 triangles, 6 i/s, 432 Mo
+[parcours] --- expo
+[parcours] OK    la page du concours s'ouvre
+[parcours] OK    sans internet, on dit pourquoi
+[parcours] photo expo_sans_internet : 65 nuances, 165 appels, 140120 triangles, 6 i/s, 433 Mo
+[parcours] --- vraies_fetes
+[parcours] OK    decor de valentin en place
+[parcours] OK    valentin : la grande decoration a sa place
+[parcours] OK    valentin : une lettre, avec son cadeau
+[parcours] photo decor_valentin : 234 nuances, 322 appels, 285141 triangles, 7 i/s, 436 Mo
+[parcours] photo milieu_valentin : 246 nuances, 424 appels, 323941 triangles, 5 i/s, 436 Mo
+[parcours] photo rue_valentin : 270 nuances, 410 appels, 357913 triangles, 4 i/s, 436 Mo
+[parcours] OK    l'amitie compte double
+[parcours] OK    decor de carnaval en place
+[parcours] OK    carnaval : la grande decoration a sa place
+[parcours] OK    carnaval : une lettre, avec son cadeau
+[parcours] photo decor_carnaval : 275 nuances, 316 appels, 282633 triangles, 6 i/s, 436 Mo
+[parcours] photo milieu_carnaval : 258 nuances, 414 appels, 320517 triangles, 5 i/s, 436 Mo
+[parcours] photo rue_carnaval : 274 nuances, 406 appels, 353971 triangles, 6 i/s, 436 Mo
+[parcours] OK    les peintures sont offertes
+[parcours] OK    decor de juillet en place
+[parcours] OK    juillet : la grande decoration a sa place
+[parcours] OK    juillet : une lettre, avec son cadeau
+[parcours] photo decor_juillet : 260 nuances, 317 appels, 286265 triangles, 6 i/s, 436 Mo
+[parcours] photo milieu_juillet : 263 nuances, 412 appels, 321861 triangles, 6 i/s, 436 Mo
+[parcours] photo rue_juillet : 260 nuances, 410 appels, 359023 triangles, 6 i/s, 436 Mo
+[parcours] OK    le 14 juillet a 22 h, le feu d'artifice
+[parcours] photo feu_juillet : 231 nuances, 395 appels, 289880 triangles, 5 i/s, 438 Mo
+[parcours] OK    a 23 h, c'est fini
+[parcours] OK    la fete finie, tout s'enleve
+[parcours] photo fetes_apercu : 99 nuances, 333 appels, 245397 triangles, 3 i/s, 440 Mo
+[parcours] OK    le Carnaval se montre en avance
+[parcours] OK    sans lettre ni cadeau
+[parcours] OK    deux minutes plus tard, l'ile se rhabille
+[parcours] OK    et rien n'a bouge sur l'ile
+[parcours] OK    en avril, pas de calendrier
+[parcours] OK    en decembre, la petite maison est la
+[parcours] OK    douze portes a ouvrir, et une lettre
+[parcours] photo avent : 223 nuances, 294 appels, 153063 triangles, 6 i/s, 439 Mo
+[parcours] OK    on s'en approche
+[parcours] OK    les portes, en grand
+[parcours] OK    la premiere : 150 piecettes
+[parcours] OK    une seule fois
+[parcours] OK    la neuvieme : une montagne de coussins
+[parcours] OK    la vingtieme attend le 20
+[parcours] photo avent_portes : 106 nuances, 312 appels, 154553 triangles, 5 i/s, 440 Mo
+[parcours] OK    les douze portes sont ouvertes
+[parcours] photo avent_ouvertes : 205 nuances, 288 appels, 152233 triangles, 6 i/s, 439 Mo
+[parcours] OK    le 3 janvier, tout peut encore s'ouvrir
+[parcours] OK    le 7, elle est remontee au grenier
+[parcours] RESULTAT reussis=47 echecs=0 duree=274 s
+[parcours] PARCOURS_FINI

@@ -1,0 +1,143 @@
+[parcours] 0.1 s : lancement
+[parcours] 2.4 s : apres modeles
+[parcours] 2.6 s : apres donnees
+[parcours] 3.4 s : apres ile
+[parcours] 3.5 s : apres lieux
+[parcours] 3.8 s : apres personnage
+[parcours] 4.0 s : interface
+[parcours] 4.3 s : systemes
+[parcours] 4.4 s : sol
+[parcours] 4.6 s : nature
+[parcours] 6.3 s : batiments
+[parcours] 7.2 s : objets
+[parcours] 7.3 s : charge Visiteurs
+[parcours] 7.4 s : charge Plongee
+[parcours] 7.7 s : charge Navigation
+[parcours] 7.8 s : charge Enigmes
+[parcours] 7.8 s : trouvailles
+[parcours] 8.4 s : trajets
+[parcours] 9.1 s : pret Partage
+[parcours] 9.2 s : pret Habitants
+[parcours] 10.2 s : pret Affiche
+[parcours] 10.2 s : apres piece et interface
+[parcours] 59.2 s : apres prechauffage
+[parcours] GROUPE bouge, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 64601 ms, construction { "modeles": 1840, "donnees": 2023, "ile": 2614, "lieux": 2928, "personnage": 3087, "nature et aubin": 3342, "ile du joueur": 9667, "piece et interface": 9669, "prechauffage": 58656 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- tout_bouge
+[parcours] OK    le mode construction s'ouvre
+[parcours] OK    boutique : deplace de 48 m 
+[parcours] OK    boutique : son chemin l'a suivi, et l'on passe partout []
+[parcours] OK    boutique : sa porte aussi (48 m)
+[parcours] photo bouge_boutique : 155 nuances, 152 appels, 114254 triangles, 11 i/s, 429 Mo
+[parcours] OK    mairie : deplace de 37 m 
+[parcours] OK    mairie : son chemin l'a suivi, et l'on passe partout []
+[parcours] OK    mairie : sa porte aussi (37 m)
+[parcours] photo bouge_mairie : 161 nuances, 143 appels, 120898 triangles, 10 i/s, 429 Mo
+[parcours] OK    gare : deplace de 51 m 
+[parcours] OK    gare : son chemin l'a suivi, et l'on passe partout []
+[parcours] OK    gare : sa porte aussi (51 m)
+[parcours] OK    musee : deplace de 71 m 
+[parcours] OK    musee : son chemin l'a suivi, et l'on passe partout []
+[parcours] OK    musee : sa porte aussi (71 m)
+[parcours] OK    cafe : deplace de 60 m 
+[parcours] OK    cafe : son chemin l'a suivi, et l'on passe partout []
+[parcours] OK    cafe : sa porte aussi (60 m)
+[parcours] OK    arbres : se deplace au doigt 
+[parcours] OK    rochers : se deplace au doigt 
+[parcours] OK    buissons : se deplace au doigt 
+[parcours] OK    fleurs : se deplace au doigt 
+[parcours] OK    le vieux pont est la ou il etait ({ "s": "pont_origine", "x": 8.4, "z": 0.6, "r": 4.0, "l": 6.6, "y": 1.24 })
+[parcours] nouvelle place du pont : (4.0, 8.0)
+[parcours] OK    le vieux pont se deplace 
+[parcours] OK    on passe toujours partout 
+[parcours] photo bouge_pont : 141 nuances, 131 appels, 96895 triangles, 11 i/s, 429 Mo
+[parcours] OK    pierre : se deplace 
+[parcours] photo bouge_pierre : 122 nuances, 155 appels, 50063 triangles, 11 i/s, 429 Mo
+[parcours] OK    cabane : se deplace 
+[parcours] photo bouge_cabane : 151 nuances, 157 appels, 67196 triangles, 12 i/s, 430 Mo
+[parcours] OK    ponton : se deplace le long de la cote (55 m) 
+[parcours] OK    ponton : sa maison le suit (54 m), son chemin aussi []
+[parcours] pied a (45.96095, 29.95727) : sable 0.44 ; quai 0.62
+[parcours] OK    ponton : on y va a pied 
+[parcours] photo bouge_ponton : 136 nuances, 143 appels, 79038 triangles, 11 i/s, 430 Mo
+[parcours] OK    quai : se deplace le long de la cote (27 m) 
+[parcours] OK    quai : sa maison le suit (26 m), son chemin aussi []
+[parcours] pied a (-48.62265, 30.46809) : sable 0.18 ; quai 1.05
+[parcours] OK    quai : on y va a pied 
+[parcours] photo bouge_quai : 155 nuances, 123 appels, 106837 triangles, 12 i/s, 430 Mo
+[parcours] OK    le paquebot est le long du quai
+[parcours] OK    annuler remet tout comme avant (14 pas)
+[parcours] OK    le quai et le ponton sont revenus
+[parcours] photo bouge_annule : 125 nuances, 118 appels, 58933 triangles, 12 i/s, 430 Mo
+[parcours] OK    ponton : encore une fois 
+[parcours] OK    quai : encore une fois 
+[parcours] OK    ponton : on marche jusqu'au bout (a 0.8 m)
+[parcours] photo bouge_sur_ponton : 183 nuances, 281 appels, 264158 triangles, 9 i/s, 430 Mo
+[parcours] OK    quai : on marche jusqu'au bout (a 0.8 m)
+[parcours] photo bouge_sur_quai : 209 nuances, 172 appels, 115657 triangles, 11 i/s, 430 Mo
+[parcours] OK    on peut embarquer sur le paquebot
+[parcours] OK    et prendre la mer sur le petit bateau
+[parcours] OK    tout est garde apres un redemarrage
+[parcours] OK    les ports sont rebatis la ou on les a mis
+[parcours] OK    et plus rien a l'ancienne place
+[parcours] avant : 36010 caracteres, apres : 40691
+[parcours] --- ports_partout
+[parcours] OK    le mode construction s'ouvre
+[parcours] OK    ponton : pose a 14 endroits, sa rue le suit partout []
+[parcours] OK    ponton : tout annuler remet l'ile comme avant
+[parcours] OK    quai : pose a 14 endroits, sa rue le suit partout []
+[parcours] OK    quai : tout annuler remet l'ile comme avant
+[parcours] --- modeler_hasard
+[parcours] OK    le mode construction s'ouvre
+[parcours] graine 1 : { "origine": 3, "deplacer": 6, "etage3": 11, "terre": 10, "butte": 3, "etang": 7, "eau": 15, "meandre": 3, "annuler": 16, "riviere": 2, "chemin": 7, "plateau": 2, "etage2": 6, "etage0": 6, "etage1": 13, "cascade": 6, "terrasse": 5, "montee": 5, "gomme": 4, "plaine": 1, "haricot": 1 } ; refuses : 26 ; au pire 349 ms
+[parcours] OK    graine 1 : 160 gestes, aucun defaut (0)
+[parcours] OK    graine 1 : 92 tuiles, aucune trouee []
+[parcours] OK    graine 1 : relue a l'identique (0.000, 0.000)
+[parcours] --- modeler_dessins
+[parcours] OK    le mode construction s'ouvre
+[parcours] OK    du_plateau_a_la_plaine : aucun defaut []
+[parcours] OK    du_plateau_a_la_plaine : chaque cascade finit dans l'eau []
+[parcours] OK    riviere_dans_la_pente : aucun defaut []
+[parcours] OK    riviere_dans_la_pente : chaque cascade finit dans l'eau []
+[parcours] OK    etang_au_bord : aucun defaut []
+[parcours] OK    etang_au_bord : chaque cascade finit dans l'eau []
+[parcours] OK    butte_et_ruisseau : aucun defaut []
+[parcours] OK    butte_et_ruisseau : chaque cascade finit dans l'eau []
+[parcours] OK    terrasse_a_flanc : aucun defaut []
+[parcours] OK    terrasse_a_flanc : chaque cascade finit dans l'eau []
+[parcours] OK    deux_rivieres : aucun defaut []
+[parcours] OK    deux_rivieres : chaque cascade finit dans l'eau []
+[parcours] photo du_plateau_a_la_plaine_0 : 174 nuances, 212 appels, 190878 triangles, 9 i/s, 435 Mo
+[parcours] photo du_plateau_a_la_plaine_2 : 140 nuances, 106 appels, 79854 triangles, 8 i/s, 435 Mo
+[parcours] photo du_plateau_a_la_plaine_3 : 209 nuances, 220 appels, 185915 triangles, 10 i/s, 435 Mo
+[parcours] photo du_plateau_a_la_plaine_5 : 229 nuances, 321 appels, 370731 triangles, 7 i/s, 435 Mo
+[parcours] photo du_plateau_a_la_plaine_dessus : 140 nuances, 58 appels, 67510 triangles, 6 i/s, 435 Mo
+[parcours] photo riviere_dans_la_pente_0 : 201 nuances, 150 appels, 155435 triangles, 5 i/s, 435 Mo
+[parcours] photo riviere_dans_la_pente_2 : 174 nuances, 108 appels, 112792 triangles, 9 i/s, 435 Mo
+[parcours] photo riviere_dans_la_pente_3 : 202 nuances, 268 appels, 256639 triangles, 10 i/s, 435 Mo
+[parcours] photo riviere_dans_la_pente_5 : 195 nuances, 312 appels, 350518 triangles, 4 i/s, 435 Mo
+[parcours] photo riviere_dans_la_pente_dessus : 152 nuances, 56 appels, 75240 triangles, 8 i/s, 435 Mo
+[parcours] photo etang_au_bord_0 : 214 nuances, 138 appels, 113135 triangles, 11 i/s, 435 Mo
+[parcours] photo etang_au_bord_2 : 206 nuances, 129 appels, 125305 triangles, 7 i/s, 436 Mo
+[parcours] photo etang_au_bord_3 : 216 nuances, 347 appels, 368437 triangles, 8 i/s, 436 Mo
+[parcours] photo etang_au_bord_5 : 247 nuances, 239 appels, 265565 triangles, 7 i/s, 436 Mo
+[parcours] photo etang_au_bord_dessus : 166 nuances, 65 appels, 78184 triangles, 10 i/s, 436 Mo
+[parcours] photo butte_et_ruisseau_0 : 156 nuances, 83 appels, 71071 triangles, 11 i/s, 435 Mo
+[parcours] photo butte_et_ruisseau_2 : 186 nuances, 93 appels, 76716 triangles, 11 i/s, 435 Mo
+[parcours] photo butte_et_ruisseau_3 : 184 nuances, 236 appels, 277559 triangles, 9 i/s, 436 Mo
+[parcours] photo butte_et_ruisseau_5 : 193 nuances, 176 appels, 170086 triangles, 9 i/s, 435 Mo
+[parcours] photo butte_et_ruisseau_dessus : 125 nuances, 48 appels, 39822 triangles, 10 i/s, 436 Mo
+[parcours] photo terrasse_a_flanc_0 : 176 nuances, 96 appels, 92869 triangles, 9 i/s, 435 Mo
+[parcours] photo terrasse_a_flanc_2 : 221 nuances, 164 appels, 140604 triangles, 10 i/s, 435 Mo
+[parcours] photo terrasse_a_flanc_3 : 219 nuances, 291 appels, 358741 triangles, 9 i/s, 436 Mo
+[parcours] photo terrasse_a_flanc_5 : 201 nuances, 205 appels, 226785 triangles, 9 i/s, 436 Mo
+[parcours] photo terrasse_a_flanc_dessus : 190 nuances, 62 appels, 42500 triangles, 11 i/s, 436 Mo
+[parcours] photo deux_rivieres_0 : 121 nuances, 63 appels, 61543 triangles, 11 i/s, 435 Mo
+[parcours] photo deux_rivieres_2 : 112 nuances, 55 appels, 42993 triangles, 11 i/s, 435 Mo
+[parcours] photo deux_rivieres_3 : 131 nuances, 82 appels, 68337 triangles, 13 i/s, 436 Mo
+[parcours] photo deux_rivieres_5 : 129 nuances, 91 appels, 86689 triangles, 11 i/s, 436 Mo
+[parcours] photo deux_rivieres_dessus : 98 nuances, 34 appels, 32212 triangles, 10 i/s, 436 Mo
+[parcours] RESULTAT reussis=66 echecs=0 duree=331 s
+[parcours] PARCOURS_FINI

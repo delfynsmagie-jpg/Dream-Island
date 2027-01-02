@@ -1,0 +1,43 @@
+[ami1] DEMARRAGE ami 1
+[ami1] image figee 2092 ms (dehors, etape joue)
+[ami1] OK    arrive
+[ami1] OK    les deux iles sont identiques (depart, 3542 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    le mode construction s'ouvre
+[ami1] photo chantier : 171 nuances, 125 appels, 127490 triangles, 14 i/s, 436 Mo
+[ami1] OK    le banc de la reserve de l'ile suit le doigt
+[ami1] OK    banc pose
+[ami1] OK    il en reste un de moins (3)
+[ami1] photo chantier_eau : 177 nuances, 147 appels, 133894 triangles, 11 i/s, 439 Mo
+[ami1] OK    falaise et eau (139, 59)
+[ami1] OK    les deux iles sont identiques (chantier, 3855 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    meme relief sous les pieds ([1.13, 1.17, 1.16, 1.26, 1.22, 1.09] / [1.13, 1.17, 1.16, 1.26, 1.22, 1.09])
+[ami1] 5 gestes annules
+[ami1] OK    les deux iles sont identiques (annule, 3542 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    aucun refus
+[ami1] OK    les deux iles sont identiques (boutique, 3543 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    les deux iles sont identiques (deplacee, 3543 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    le decor de la fete (6 objets sur 6)
+[ami1] image figee 3221 ms (dehors, etape joue)
+[ami1] photo fete : 281 nuances, 362 appels, 245290 triangles, 7 i/s, 442 Mo
+[ami1] OK    le soir tombe ici aussi (19:00, 5 septembre)
+[ami1] OK    le decor est range
+[ami1] photo fin : 311 nuances, 362 appels, 243116 triangles, 7 i/s, 442 Mo
+[ami1] image figee 1791 ms (dehors, etape )
+[ami1] OK    de retour
+[ami1] RESULTAT reussis=22 echecs=0 duree=197 s
+[ami1] PARCOURS_FINI
+[hote1] DEMARRAGE hote 1
+[hote1] OK    ile ouverte
+[hote1] OK    un ami arrive
+[hote1] OK    sa falaise et son eau sont chez nous (190, 59)
+[hote1] photo vu_de_l_hote : 321 nuances, 338 appels, 164676 triangles, 14 i/s, 471 Mo
+[hote1] maison proposee en (-8.5, 3.25)
+[hote1] OK    la fete commence
+[hote1] image figee 1697 ms (dehors, etape )
+[hote1] RESULTAT reussis=4 echecs=0 duree=199 s
+[hote1] PARCOURS_FINI

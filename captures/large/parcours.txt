@@ -1,0 +1,156 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.5 s : apres modeles
+[parcours] 1.5 s : apres donnees
+[parcours] 1.9 s : apres ile
+[parcours] 2.0 s : apres lieux
+[parcours] 2.2 s : apres personnage
+[parcours] 2.4 s : interface
+[parcours] 2.6 s : systemes
+[parcours] 2.7 s : sol
+[parcours] 2.8 s : nature
+[parcours] 5.3 s : batiments
+[parcours] 7.2 s : objets
+[parcours] 7.4 s : charge Partage
+[parcours] 7.6 s : charge Visiteurs
+[parcours] 7.7 s : charge Plongee
+[parcours] 8.0 s : charge Navigation
+[parcours] 8.1 s : charge Enigmes
+[parcours] 8.2 s : charge Telephone
+[parcours] 8.3 s : trouvailles
+[parcours] 9.3 s : trajets
+[parcours] 9.9 s : pret Partage
+[parcours] 10.0 s : pret Habitants
+[parcours] 11.0 s : pret Affiche
+[parcours] 11.1 s : apres piece et interface
+[parcours] 61.1 s : apres prechauffage
+[parcours] GROUPE large, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 66249 ms, construction { "modeles": 913, "donnees": 996, "ile": 1267, "lieux": 1411, "personnage": 1598, "nature et aubin": 1836, "ile du joueur": 10563, "piece et interface": 10565, "prechauffage": 60618 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- cargo
+[parcours] photo mairie_quai_cargo : 122 nuances, 265 appels, 213228 triangles, 8 i/s, 430 Mo
+[parcours] OK    quai_cargo : le fantome flotte contre le rivage
+[parcours] photo pose_quai_cargo : 193 nuances, 169 appels, 104450 triangles, 2 i/s, 431 Mo
+[parcours] OK    quai_cargo : en chantier
+[parcours] OK    quai_cargo : termine
+[parcours] OK    quai_cargo : on y va a pied
+[parcours] OK    a sept heures, le quai est vide
+[parcours] OK    juste avant huit heures, il arrive du large
+[parcours] photo cargo_arrive : 225 nuances, 177 appels, 109105 triangles, 11 i/s, 431 Mo
+[parcours] OK    il se range contre le quai
+[parcours] OK    et il ne bouge plus
+[parcours] photo cargo_a_quai : 264 nuances, 185 appels, 144699 triangles, 10 i/s, 433 Mo
+[parcours] OK    le capitaine est sur le quai
+[parcours] OK    la cale est ouverte
+[parcours] photo cargo_vente : 95 nuances, 185 appels, 135707 triangles, 9 i/s, 434 Mo
+[parcours] OK    tout est moins cher qu'en ville
+[parcours] OK    on achete
+[parcours] OK    les quantites valent pour la matinee
+[parcours] OK    a dix heures, il part
+[parcours] OK    et il disparait au large
+[parcours] OK    si l'on arrive a neuf heures, il est deja la
+[parcours] --- aeroport
+[parcours] photo mairie_aeroport : 104 nuances, 157 appels, 100858 triangles, 10 i/s, 434 Mo
+[parcours] OK    aeroport : le fantome flotte contre le rivage
+[parcours] photo pose_aeroport : 194 nuances, 152 appels, 120817 triangles, 8 i/s, 434 Mo
+[parcours] OK    aeroport : en chantier
+[parcours] OK    aeroport : termine
+[parcours] OK    aeroport : on y va a pied
+[parcours] OK    l'avion-ecole attend sur la piste
+[parcours] OK    on entre dans le hall
+[parcours] photo aeroport_hall : 163 nuances, 175 appels, 70109 triangles, 14 i/s, 436 Mo
+[parcours] OK    altair est la
+[parcours] OK    altair : a portee de main
+[parcours] photo aeroport_altair : 117 nuances, 40 appels, 46176 triangles, 14 i/s, 436 Mo
+[parcours] OK    altair raconte un premier souvenir
+[parcours] OK    boulonne est la
+[parcours] OK    boulonne : a portee de main
+[parcours] photo aeroport_boulonne : 172 nuances, 41 appels, 55441 triangles, 15 i/s, 436 Mo
+[parcours] OK    boulonne raconte un premier souvenir
+[parcours] OK    nuagine est la
+[parcours] OK    nuagine : a portee de main
+[parcours] photo aeroport_nuagine : 121 nuances, 36 appels, 50560 triangles, 15 i/s, 436 Mo
+[parcours] OK    nuagine raconte un premier souvenir
+[parcours] photo aeroport_achat : 101 nuances, 122 appels, 59613 triangles, 13 i/s, 437 Mo
+[parcours] OK    trop cher : on ne peut pas l'acheter
+[parcours] OK    anneaux : on decolle
+[parcours] photo vol_anneaux_1 : 98 nuances, 63 appels, 36580 triangles, 13 i/s, 462 Mo
+[parcours] photo vol_anneaux_2 : 141 nuances, 139 appels, 62618 triangles, 13 i/s, 462 Mo
+[parcours] anneaux, rang 0 : 11/12, 2 etoile(s), 35.9 s sur 77.5
+[parcours] OK    anneaux : le bilan
+[parcours] photo bilan_anneaux : 65 nuances, 105 appels, 99269 triangles, 11 i/s, 510 Mo
+[parcours] OK    anneaux : de retour a l'aeroport
+[parcours] OK    anneaux : un pilote attentif gagne au moins deux etoiles (2)
+[parcours] OK    colis : on decolle
+[parcours] photo vol_colis_1 : 133 nuances, 103 appels, 50677 triangles, 13 i/s, 510 Mo
+[parcours] photo vol_colis_2 : 126 nuances, 150 appels, 67896 triangles, 11 i/s, 510 Mo
+[parcours] colis, rang 0 : 12/18, 2 etoile(s), 105.0 s sur 105.0
+[parcours] OK    colis : le bilan
+[parcours] photo bilan_colis : 88 nuances, 262 appels, 199758 triangles, 8 i/s, 510 Mo
+[parcours] OK    colis : de retour a l'aeroport
+[parcours] OK    colis : un pilote attentif gagne au moins deux etoiles (2)
+[parcours] OK    ballons : on decolle
+[parcours] photo vol_ballons_1 : 288 nuances, 398 appels, 284124 triangles, 8 i/s, 510 Mo
+[parcours] photo vol_ballons_2 : 189 nuances, 242 appels, 143872 triangles, 12 i/s, 510 Mo
+[parcours] ballons, rang 0 : 56, 3 etoile(s), 80.0 s sur 80.0
+[parcours] OK    ballons : le bilan
+[parcours] photo bilan_ballons : 113 nuances, 372 appels, 336821 triangles, 6 i/s, 510 Mo
+[parcours] OK    ballons : de retour a l'aeroport
+[parcours] OK    ballons : un pilote attentif gagne au moins deux etoiles (3)
+[parcours] OK    on achete l'avion et l'helicoptere
+[parcours] OK    ils attendent dehors
+[parcours] OK    et n'encombrent pas le bouton des velos
+[parcours] OK    l'avion decolle
+[parcours] photo vol_libre : 176 nuances, 182 appels, 93914 triangles, 11 i/s, 510 Mo
+[parcours] OK    meme en pique, on passe au-dessus des toits (7.6 m)
+[parcours] OK    « Rentrer » : l'avion se pose tout seul
+[parcours] photo avion_rentre : 257 nuances, 196 appels, 166237 triangles, 10 i/s, 510 Mo
+[parcours] OK    des voisins veulent bien monter (["caramel"])
+[parcours] OK    l'helicoptere monte
+[parcours] OK    il trouve ou se poser
+[parcours] OK    caramel est a bord (0.58 m)
+[parcours] photo helico_vol : 275 nuances, 410 appels, 311106 triangles, 6 i/s, 511 Mo
+[parcours] OK    il se pose sur l'ile
+[parcours] OK    et il descend avec nous
+[parcours] photo helico_pose : 237 nuances, 179 appels, 155558 triangles, 10 i/s, 511 Mo
+[parcours] OK    et l'on n'est pas coince
+[parcours] OK    si l'on s'eloigne (75 m), il rentre a l'aeroport
+[parcours] --- enigmes
+[parcours] OK    la maison est la, sur son ilot
+[parcours] OK    on accoste a l'ilot
+[parcours] photo enigmes_ilot : 211 nuances, 555 appels, 451645 triangles, 6 i/s, 512 Mo
+[parcours] OK    la porte propose d'entrer
+[parcours] OK    on entre chez Maitre Rebus
+[parcours] photo enigmes_piece : 167 nuances, 161 appels, 78553 triangles, 13 i/s, 514 Mo
+[parcours] OK    il se presente
+[parcours] photo enigmes_rebus : 185 nuances, 169 appels, 79381 triangles, 13 i/s, 514 Mo
+[parcours] OK    les trois epreuves restent a faire
+[parcours] photo enigmes_question : 166 nuances, 61 appels, 39108 triangles, 15 i/s, 514 Mo
+[parcours] OK    une mauvaise reponse : une autre question
+[parcours] OK    la bonne reponse allume une lampe
+[parcours] OK    l'image s'ouvre
+[parcours] photo enigmes_image : 230 nuances, 227 appels, 71321 triangles, 9 i/s, 514 Mo
+[parcours] OK    a cote : ce n'est pas lui
+[parcours] OK    au bout d'un moment, un indice
+[parcours] photo enigmes_indice : 229 nuances, 232 appels, 71821 triangles, 10 i/s, 514 Mo
+[parcours] OK    trouve !
+[parcours] photo enigmes_trouve : 231 nuances, 233 appels, 71717 triangles, 10 i/s, 514 Mo
+[parcours] OK    la deuxieme lampe s'allume
+[parcours] OK    la regate se prepare
+[parcours] OK    les quatre bateaux sont dans l'eau, loin du sable et des quais ([(17.9, 65.1), (17.4, 67.8), (18.4, 62.3), (16.9, 70.6)])
+[parcours] photo enigmes_depart : 207 nuances, 106 appels, 113099 triangles, 12 i/s, 518 Mo
+[parcours] OK    on peut abandonner
+[parcours] OK    et l'on se retrouve devant la porte
+[parcours] photo enigmes_course : 105 nuances, 45 appels, 31447 triangles, 15 i/s, 518 Mo
+[parcours] OK    bien mene, on arrive premier (1, en 33 s)
+[parcours] photo enigmes_arrivee : 171 nuances, 408 appels, 391608 triangles, 7 i/s, 522 Mo
+[parcours] OK    la troisieme lampe s'allume
+[parcours] OK    les trois lampes brillent
+[parcours] photo enigmes_coffre : 114 nuances, 38 appels, 23586 triangles, 22 i/s, 551 Mo
+[parcours] OK    le gros tresor (5000 piecettes de plus)
+[parcours] photo enigmes_tresor : 172 nuances, 157 appels, 78433 triangles, 20 i/s, 551 Mo
+[parcours] OK    il est vide jusqu'a lundi
+[parcours] OK    on ressort devant la petite maison
+[parcours] OK    une semaine plus tard : trois nouvelles epreuves, un plus petit tresor
+[parcours] RESULTAT reussis=83 echecs=0 duree=1228 s
+[parcours] PARCOURS_FINI

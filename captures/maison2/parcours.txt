@@ -1,0 +1,205 @@
+[parcours] 0.2 s : lancement
+[parcours] 3.2 s : apres modeles
+[parcours] 3.3 s : apres donnees
+[parcours] 4.2 s : apres ile
+[parcours] 4.3 s : apres lieux
+[parcours] 4.5 s : apres personnage
+[parcours] 4.8 s : interface
+[parcours] 5.0 s : systemes
+[parcours] 5.1 s : sol
+[parcours] 5.1 s : nature
+[parcours] 8.1 s : batiments
+[parcours] 9.5 s : objets
+[parcours] 9.8 s : charge Visiteurs
+[parcours] 9.9 s : charge Plongee
+[parcours] 10.4 s : charge Navigation
+[parcours] 10.5 s : charge Fouilles
+[parcours] 10.7 s : charge Enigmes
+[parcours] 10.8 s : charge Telephone
+[parcours] 10.9 s : trouvailles
+[parcours] 12.8 s : trajets
+[parcours] 13.7 s : pret Partage
+[parcours] 13.9 s : pret Habitants
+[parcours] 15.7 s : pret Affiche
+[parcours] 15.8 s : apres piece et interface
+[parcours] 80.9 s : apres prechauffage
+[parcours] GROUPE maison2, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 86043 ms, construction { "modeles": 2246, "donnees": 2431, "ile": 3149, "lieux": 3411, "personnage": 3539, "nature et aubin": 3789, "ile du joueur": 14860, "piece et interface": 14862, "prechauffage": 80031 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- cabane
+[parcours] OK    une place pour cabane
+[parcours] OK    cabane : on arrive devant a pied
+[parcours] photo cabane : 252 nuances, 287 appels, 245337 triangles, 7 i/s, 428 Mo
+[parcours] OK    on propose de grimper
+[parcours] OK    dans la cabane
+[parcours] photo cabane_dedans : 167 nuances, 117 appels, 50200 triangles, 11 i/s, 429 Mo
+[parcours] OK    quelques meubles y sont deja
+[parcours] OK    on redescend au pied de l'arbre
+[parcours] OK    on arrive a la balancoire
+[parcours] OK    assis
+[parcours] OK    on monte haut (1.02)
+[parcours] photo balancoire : 233 nuances, 265 appels, 189125 triangles, 6 i/s, 429 Mo
+[parcours] OK    on descend
+[parcours] --- arcade
+[parcours] OK    dans la salle de jeux
+[parcours] photo salle_jeux : 220 nuances, 119 appels, 53230 triangles, 10 i/s, 430 Mo
+[parcours] OK    trois bornes
+[parcours] OK    on arrive devant
+[parcours] OK    on arrive devant
+[parcours] OK    on arrive devant
+[parcours] OK    casse s'ouvre
+[parcours] photo borne_casse_titre : 79 nuances, 60 appels, 46220 triangles, 9 i/s, 431 Mo
+[parcours] photo borne_casse : 72 nuances, 53 appels, 45986 triangles, 9 i/s, 431 Mo
+[parcours] OK    casse : des points (220)
+[parcours] photo borne_casse_fin : 77 nuances, 56 appels, 45952 triangles, 9 i/s, 431 Mo
+[parcours] OK    casse : le record est garde
+[parcours] OK    casse : on recommence
+[parcours] OK    train s'ouvre
+[parcours] photo borne_train_titre : 81 nuances, 54 appels, 45806 triangles, 8 i/s, 431 Mo
+[parcours] photo borne_train : 74 nuances, 52 appels, 45662 triangles, 9 i/s, 431 Mo
+[parcours] OK    train : des points (350)
+[parcours] photo borne_train_fin : 79 nuances, 60 appels, 46274 triangles, 9 i/s, 431 Mo
+[parcours] OK    train : le record est garde
+[parcours] OK    train : on recommence
+[parcours] OK    mouton s'ouvre
+[parcours] photo borne_mouton_titre : 73 nuances, 51 appels, 45510 triangles, 8 i/s, 431 Mo
+[parcours] photo borne_mouton : 80 nuances, 53 appels, 45410 triangles, 9 i/s, 431 Mo
+[parcours] OK    mouton : des points (435)
+[parcours] photo borne_mouton_fin : 79 nuances, 60 appels, 46020 triangles, 9 i/s, 431 Mo
+[parcours] OK    mouton : le record est garde
+[parcours] OK    mouton : on recommence
+[parcours] --- boutons
+[parcours] OK    un endroit libre
+[parcours] photo boutons_fermes : 216 nuances, 246 appels, 172773 triangles, 7 i/s, 431 Mo
+[parcours] OK    ferme : on ne passe pas
+[parcours] OK    le rouge ouvre le portail et eteint la lampe, ou l'inverse
+[parcours] OK    ouvert : on passe
+[parcours] photo boutons_ouvert : 219 nuances, 249 appels, 173367 triangles, 7 i/s, 431 Mo
+[parcours] dalle : n1025, ouverte true, dalles ["n1025"], on est a (-21.18833, -0.671763), dalle a (-21.18833, -0.671763), sous nos pieds « n1025 », bloque false
+[parcours] OK    la dalle ouvre la haie bleue
+[parcours] photo dalle_haie : 216 nuances, 245 appels, 167883 triangles, 8 i/s, 431 Mo
+[parcours] OK    la lampe propose de la relier
+[parcours] photo canaux : 105 nuances, 203 appels, 164243 triangles, 7 i/s, 432 Mo
+[parcours] OK    la lampe est passee au bleu
+[parcours] OK    tout voyage entre deux telephones
+[parcours] --- skatepark
+[parcours] OK    une place pour skatepark
+[parcours] OK    skatepark : on arrive devant a pied
+[parcours] photo skate_parc : 254 nuances, 329 appels, 232217 triangles, 5 i/s, 432 Mo
+[parcours] OK    a pied, on monte sur la rampe (1.12)
+[parcours] photo parc_pied_rampe : 250 nuances, 290 appels, 186116 triangles, 8 i/s, 432 Mo
+[parcours] OK    … et sur la bosse (0.57, x -0.58)
+[parcours] OK    … d'ou l'on redescend par le cote (0.07)
+[parcours] OK    … et l'on saute dessus (0.57)
+[parcours] OK    roller : on entre en roulant, sans rien toucher d'autre
+[parcours] OK    roller : toujours aux pieds
+[parcours] OK    roller : le doigt conduit encore ((0.0, -0.9375))
+[parcours] OK    roller : … et il tourne ((0.9375, 0.0))
+[parcours] photo parc_libre_roller : 259 nuances, 247 appels, 199973 triangles, 6 i/s, 485 Mo
+[parcours] photo parc_roller_retourne : 284 nuances, 258 appels, 216754 triangles, 6 i/s, 513 Mo
+[parcours] photo parc_roller_vrille : 283 nuances, 252 appels, 186204 triangles, 6 i/s, 516 Mo
+[parcours] photo parc_roller_salto : 272 nuances, 244 appels, 186026 triangles, 6 i/s, 518 Mo
+[parcours] OK    roller : 24 secondes sans jamais rester bloque (77 m, arret 0.1 s)
+[parcours] OK    roller : on s'envole (2.7 m) et l'on fait des figures ({ "Salto": 4, "Retourné": 4, "Attrapé": 3, "Vrille": 3 })
+[parcours] OK    roller : on passe la barre, par devant (-1.5)
+[parcours] OK    roller : on passe la bosse, par le cote (-1.3)
+[parcours] OK    roller : on passe la bosse, par derriere (1.3)
+[parcours] OK    roller : on ressort en roulant
+[parcours] OK    roller : on l'a toujours aux pieds, dehors
+[parcours] OK    roller : le doigt conduit toujours, dehors ((0.0, 0.978261))
+[parcours] photo parc_sorti_roller : 202 nuances, 316 appels, 229652 triangles, 6 i/s, 518 Mo
+[parcours] OK    roller : on leve le doigt, on s'arrete ((0.0, 0.0))
+[parcours] OK    skateboard : on entre en roulant, sans rien toucher d'autre
+[parcours] OK    skateboard : toujours aux pieds
+[parcours] OK    skateboard : le doigt conduit encore ((0.0, -0.9375))
+[parcours] OK    skateboard : … et il tourne ((0.9375, 0.0))
+[parcours] photo parc_libre_skateboard : 254 nuances, 249 appels, 199029 triangles, 6 i/s, 518 Mo
+[parcours] photo parc_skateboard_vrille : 261 nuances, 251 appels, 187272 triangles, 6 i/s, 518 Mo
+[parcours] photo parc_skateboard_attrape : 272 nuances, 252 appels, 212453 triangles, 6 i/s, 518 Mo
+[parcours] photo parc_skateboard_salto : 274 nuances, 250 appels, 211513 triangles, 6 i/s, 518 Mo
+[parcours] OK    skateboard : 24 secondes sans jamais rester bloque (78 m, arret 0.1 s)
+[parcours] OK    skateboard : on s'envole (3.5 m) et l'on fait des figures ({ "Vrille": 6, "Salto": 5, "Retourné": 4, "Attrapé": 4 })
+[parcours] OK    skateboard : on passe la barre, par devant (-1.5)
+[parcours] OK    skateboard : on passe la bosse, par le cote (-1.3)
+[parcours] OK    skateboard : on passe la bosse, par derriere (1.3)
+[parcours] OK    skateboard : on ressort en roulant
+[parcours] OK    skateboard : on l'a toujours aux pieds, dehors
+[parcours] OK    skateboard : le doigt conduit toujours, dehors ((0.0, 0.978261))
+[parcours] photo parc_sorti_skateboard : 178 nuances, 320 appels, 229090 triangles, 7 i/s, 518 Mo
+[parcours] OK    skateboard : on leve le doigt, on s'arrete ((0.0, 0.0))
+[parcours] OK    trottinette : on entre en roulant, sans rien toucher d'autre
+[parcours] OK    trottinette : toujours aux pieds
+[parcours] OK    trottinette : le doigt conduit encore ((0.0, -0.9375))
+[parcours] OK    trottinette : … et il tourne ((0.9375, 0.0))
+[parcours] photo parc_libre_trottinette : 267 nuances, 248 appels, 203925 triangles, 6 i/s, 518 Mo
+[parcours] photo parc_trottinette_vrille : 267 nuances, 251 appels, 185510 triangles, 6 i/s, 518 Mo
+[parcours] photo parc_trottinette_salto : 283 nuances, 253 appels, 177930 triangles, 6 i/s, 518 Mo
+[parcours] photo parc_trottinette_attrape : 272 nuances, 252 appels, 211991 triangles, 6 i/s, 518 Mo
+[parcours] OK    trottinette : 24 secondes sans jamais rester bloque (87 m, arret 0.0 s)
+[parcours] OK    trottinette : on s'envole (3.2 m) et l'on fait des figures ({ "Salto": 6, "Retourné": 6, "Attrapé": 6, "Vrille": 5 })
+[parcours] OK    trottinette : on passe la barre, par devant (-1.5)
+[parcours] OK    trottinette : on passe la bosse, par le cote (-1.3)
+[parcours] OK    trottinette : on passe la bosse, par derriere (1.3)
+[parcours] OK    trottinette : on ressort en roulant
+[parcours] OK    trottinette : on l'a toujours aux pieds, dehors
+[parcours] OK    trottinette : le doigt conduit toujours, dehors ((0.0, 0.978261))
+[parcours] photo parc_sorti_trottinette : 201 nuances, 320 appels, 229646 triangles, 7 i/s, 518 Mo
+[parcours] OK    trottinette : on leve le doigt, on s'arrete ((0.0, 0.0))
+[parcours] OK    les figures rapportent (570)
+[parcours] OK    … on y roule encore
+[parcours] OK    aucun message ne vient devant les yeux pendant qu'on roule
+[parcours] OK    en entrant, la camera garde son angle et sa distance (0.80, 8.0 m puis 8.0 m)
+[parcours] photo parc_camera_du_joueur : 202 nuances, 148 appels, 181332 triangles, 7 i/s, 518 Mo
+[parcours] OK    le manche suit le regard ((0.0, -1.0) : 1.00)
+[parcours] OK    le manche suit le regard ((1.0, 0.0) : 1.00)
+[parcours] OK    un doigt a droite tourne la camera (0.18)
+[parcours] OK    en sortant non plus, elle ne tourne pas toute seule (0.18)
+[parcours] OK    a pied, on propose une planche
+[parcours] photo parc_planche : 242 nuances, 194 appels, 176688 triangles, 8 i/s, 518 Mo
+[parcours] OK    la planche pretee : on roule, sans page ni chrono
+[parcours] OK    le manche du parc repond ((0.833333, 0.0))
+[parcours] OK    la touche retour vaut la croix : dehors, a pied si la planche etait pretee ()
+[parcours] OK    plus aucun doigt ne conduit ((0.0, 0.0))
+[parcours] --- piscine
+[parcours] OK    une place pour piscine
+[parcours] OK    piscine : on arrive devant a pied
+[parcours] OK    l'eau et le canard sont la
+[parcours] photo piscine : 203 nuances, 220 appels, 123731 triangles, 8 i/s, 518 Mo
+[parcours] OK    trois choses a y faire (["baignade", "toboggan", "plongeoir"])
+[parcours] OK    on arrive a pied : baignade
+[parcours] OK    on arrive a pied : toboggan
+[parcours] OK    on arrive a pied : plongeoir
+[parcours] OK    dans l'eau
+[parcours] photo piscine_nage : 193 nuances, 218 appels, 95459 triangles, 7 i/s, 518 Mo
+[parcours] OK    le bouton propose de sortir
+[parcours] OK    on ressort habille, sur la margelle
+[parcours] photo toboggan_haut : 229 nuances, 228 appels, 126360 triangles, 8 i/s, 518 Mo
+[parcours] photo toboggan_bas : 247 nuances, 216 appels, 106598 triangles, 8 i/s, 518 Mo
+[parcours] OK    plouf
+[parcours] photo toboggan_plouf : 213 nuances, 225 appels, 106661 triangles, 8 i/s, 518 Mo
+[parcours] photo plongeoir_saut : 252 nuances, 213 appels, 108164 triangles, 8 i/s, 518 Mo
+[parcours] OK    plongeon
+[parcours] photo plongeoir_eau : 187 nuances, 227 appels, 99035 triangles, 8 i/s, 518 Mo
+[parcours] OK    tout est fini, on marche
+[parcours] OK    emmene ailleurs en plein bain, le bain est fini
+[parcours] OK    deux transats
+[parcours] --- ballon
+[parcours] OK    une place pour montgolfiere
+[parcours] OK    montgolfiere : on arrive devant a pied
+[parcours] photo ballon : 278 nuances, 338 appels, 227880 triangles, 6 i/s, 518 Mo
+[parcours] photo ballon_monte : 256 nuances, 183 appels, 111355 triangles, 7 i/s, 519 Mo
+[parcours] photo ballon_haut : 215 nuances, 209 appels, 163508 triangles, 7 i/s, 519 Mo
+[parcours] photo ballon_chute : 257 nuances, 240 appels, 219000 triangles, 7 i/s, 519 Mo
+[parcours] photo ballon_voile : 234 nuances, 217 appels, 190442 triangles, 6 i/s, 519 Mo
+[parcours] OK    la balade finit au sol
+[parcours] OK    a pied, sur la terre ferme
+[parcours] photo saut_haut : 174 nuances, 124 appels, 72031 triangles, 9 i/s, 519 Mo
+[parcours] photo saut_voile_1 : 250 nuances, 169 appels, 95025 triangles, 8 i/s, 519 Mo
+[parcours] photo saut_voile_2 : 205 nuances, 128 appels, 69901 triangles, 9 i/s, 519 Mo
+[parcours] saut : 804 points, 3 anneaux, a 1.6 m
+[parcours] photo saut_fin : 79 nuances, 115 appels, 66731 triangles, 8 i/s, 520 Mo
+[parcours] OK    on compte les points
+[parcours] OK    on est a pied
+[parcours] RESULTAT reussis=115 echecs=0 duree=869 s
+[parcours] PARCOURS_FINI

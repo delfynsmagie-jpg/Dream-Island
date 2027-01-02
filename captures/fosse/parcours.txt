@@ -1,0 +1,93 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.0 s : apres modeles
+[parcours] 1.1 s : apres donnees
+[parcours] 1.4 s : apres ile
+[parcours] 1.5 s : apres lieux
+[parcours] 1.6 s : apres personnage
+[parcours] 1.7 s : interface
+[parcours] 1.8 s : systemes
+[parcours] 1.8 s : sol
+[parcours] 1.9 s : nature
+[parcours] 2.1 s : batiments
+[parcours] 2.5 s : objets
+[parcours] 2.6 s : charge Visiteurs
+[parcours] 2.7 s : charge Plongee
+[parcours] 2.8 s : charge Navigation
+[parcours] 2.9 s : charge Enigmes
+[parcours] 3.0 s : trouvailles
+[parcours] 3.3 s : trajets
+[parcours] 3.8 s : pret Partage
+[parcours] 3.9 s : pret Habitants
+[parcours] 4.7 s : pret Affiche
+[parcours] 4.7 s : apres piece et interface
+[parcours] 44.3 s : apres prechauffage
+[parcours] GROUPE fosse, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 47937 ms, construction { "modeles": 639, "donnees": 700, "ile": 971, "lieux": 1097, "personnage": 1159, "nature et aubin": 1258, "ile du joueur": 4332, "piece et interface": 4333, "prechauffage": 43892 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- fosse
+[parcours] OK    Neree propose la visite
+[parcours] photo fosse_choix : 113 nuances, 205 appels, 207212 triangles, 8 i/s, 429 Mo
+[parcours] OK    une seule fosse ouverte, le premier billet est offert
+[parcours] OK    fosse 1 ouverte
+[parcours] OK    on plonge dans la fosse 1
+[parcours] OK    cinq betes de sortie
+[parcours] photo fosse_nautile : 129 nuances, 155 appels, 67802 triangles, 13 i/s, 439 Mo
+[parcours] photo fosse_arche_36 : 138 nuances, 127 appels, 72888 triangles, 9 i/s, 508 Mo
+[parcours] photo fosse_arche_40 : 124 nuances, 129 appels, 78322 triangles, 12 i/s, 508 Mo
+[parcours] photo fosse_raie_lune : 131 nuances, 155 appels, 71939 triangles, 13 i/s, 508 Mo
+[parcours] photo fosse_1_1 : 148 nuances, 122 appels, 69287 triangles, 11 i/s, 508 Mo
+[parcours] photo fosse_tortue_luth : 134 nuances, 145 appels, 66054 triangles, 12 i/s, 508 Mo
+[parcours] photo fosse_1_2 : 138 nuances, 140 appels, 72101 triangles, 11 i/s, 508 Mo
+[parcours] photo fosse_meduse_reine : 86 nuances, 144 appels, 70765 triangles, 11 i/s, 508 Mo
+[parcours] photo fosse_arche_138 : 116 nuances, 109 appels, 61986 triangles, 13 i/s, 508 Mo
+[parcours] photo fosse_lune_geante : 118 nuances, 132 appels, 47031 triangles, 14 i/s, 508 Mo
+[parcours] photo fosse_1_3 : 96 nuances, 97 appels, 42957 triangles, 15 i/s, 508 Mo
+[parcours] fosse 1 : { "nautile": 3, "raie_lune": 3, "tortue_luth": 3, "meduse_reine": 3, "lune_geante": 3 }, 77 s, billet et gains 230
+[parcours] OK    aucune arche ne nous a caches (2 arches, 0 images)
+[parcours] OK    les cinq betes photographiees (["nautile", "raie_lune", "tortue_luth", "meduse_reine", "lune_geante"])
+[parcours] OK    la page de fin
+[parcours] photo fosse_1_fin : 51 nuances, 58 appels, 41927 triangles, 15 i/s, 509 Mo
+[parcours] OK    on remonte sur l'ile, visible, a sa place
+[parcours] OK    le souvenir est range (hublot_mural)
+[parcours] OK    fosse 2 ouverte
+[parcours] OK    on plonge dans la fosse 2
+[parcours] OK    cinq betes de sortie
+[parcours] photo fosse_crabe_geant : 107 nuances, 147 appels, 78048 triangles, 13 i/s, 509 Mo
+[parcours] photo fosse_pieuvre_dumbo : 126 nuances, 141 appels, 62018 triangles, 12 i/s, 509 Mo
+[parcours] photo fosse_2_1 : 114 nuances, 141 appels, 64048 triangles, 11 i/s, 513 Mo
+[parcours] photo fosse_baudroie : 152 nuances, 142 appels, 65800 triangles, 12 i/s, 513 Mo
+[parcours] photo fosse_requin_baleine : 92 nuances, 142 appels, 62768 triangles, 13 i/s, 513 Mo
+[parcours] photo fosse_2_2 : 86 nuances, 145 appels, 69514 triangles, 11 i/s, 513 Mo
+[parcours] photo fosse_coelacanthe : 153 nuances, 128 appels, 50463 triangles, 13 i/s, 513 Mo
+[parcours] photo fosse_2_3 : 89 nuances, 89 appels, 44371 triangles, 14 i/s, 513 Mo
+[parcours] fosse 2 : { "crabe_geant": 3, "pieuvre_dumbo": 3, "baudroie": 3, "requin_baleine": 3, "coelacanthe": 3 }, 73 s, billet et gains 170
+[parcours] OK    aucune arche ne nous a caches (0 arches, 0 images)
+[parcours] OK    les cinq betes photographiees (["crabe_geant", "pieuvre_dumbo", "baudroie", "requin_baleine", "coelacanthe"])
+[parcours] OK    la page de fin
+[parcours] photo fosse_2_fin : 51 nuances, 49 appels, 39831 triangles, 14 i/s, 514 Mo
+[parcours] OK    on remonte sur l'ile, visible, a sa place
+[parcours] OK    le souvenir est range (maquette_sousmarin)
+[parcours] OK    fosse 3 ouverte
+[parcours] OK    on plonge dans la fosse 3
+[parcours] OK    cinq betes de sortie
+[parcours] photo fosse_lanternes_nuee : 92 nuances, 142 appels, 70265 triangles, 13 i/s, 514 Mo
+[parcours] photo fosse_regalec_geant : 96 nuances, 141 appels, 66934 triangles, 13 i/s, 514 Mo
+[parcours] photo fosse_arche_58 : 84 nuances, 138 appels, 62711 triangles, 12 i/s, 514 Mo
+[parcours] photo fosse_3_1 : 94 nuances, 138 appels, 64649 triangles, 12 i/s, 514 Mo
+[parcours] photo fosse_calmar_geant : 133 nuances, 141 appels, 83865 triangles, 13 i/s, 514 Mo
+[parcours] photo fosse_cachalot : 101 nuances, 139 appels, 77948 triangles, 13 i/s, 514 Mo
+[parcours] photo fosse_3_2 : 96 nuances, 138 appels, 75475 triangles, 13 i/s, 514 Mo
+[parcours] photo fosse_sourire : 87 nuances, 125 appels, 47859 triangles, 12 i/s, 514 Mo
+[parcours] photo fosse_3_3 : 100 nuances, 90 appels, 46189 triangles, 13 i/s, 514 Mo
+[parcours] fosse 3 : { "lanternes_nuee": 3, "regalec_geant": 3, "calmar_geant": 3, "cachalot": 3, "sourire": 3 }, 72 s, billet et gains -60
+[parcours] OK    aucune arche ne nous a caches (1 arches, 0 images)
+[parcours] OK    les cinq betes photographiees (["lanternes_nuee", "regalec_geant", "calmar_geant", "cachalot", "sourire"])
+[parcours] OK    la page de fin
+[parcours] photo fosse_3_fin : 50 nuances, 46 appels, 39205 triangles, 16 i/s, 514 Mo
+[parcours] OK    on remonte sur l'ile, visible, a sa place
+[parcours] OK    le souvenir est range (lampe_calmar)
+[parcours] OK    quinze betes au carnet
+[parcours] photo fosse_carnet : 118 nuances, 224 appels, 209276 triangles, 11 i/s, 514 Mo
+[parcours] RESULTAT reussis=28 echecs=0 duree=487 s
+[parcours] PARCOURS_FINI

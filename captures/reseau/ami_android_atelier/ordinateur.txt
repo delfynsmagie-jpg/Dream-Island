@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+CONSTRUCTION { "modeles": 119, "donnees": 133, "ile": 250, "lieux": 287, "personnage": 297, "nature et aubin": 321, "ile du joueur": 1092, "piece et interface": 1094, "prechauffage": 5630 }
+[hote1] DEMARRAGE hote 1
+[hote1] OK    ile ouverte
+[hote1] OK    un ami arrive
+[hote1] OK    sa falaise et son eau sont chez nous (190, 59)
+[hote1] photo vu_de_l_hote : 321 nuances, 338 appels, 164676 triangles, 14 i/s, 471 Mo
+[hote1] maison proposee en (-8.5, 3.25)
+[hote1] OK    la fete commence
+[hote1] image figee 1697 ms (dehors, etape )
+[hote1] RESULTAT reussis=4 echecs=0 duree=199 s
+[hote1] PARCOURS_FINI
+WARNING: 96 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 10 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,290 @@
+[parcours] 0.4 s : lancement
+[parcours] 7.2 s : apres modeles
+[parcours] 7.6 s : apres donnees
+[parcours] 9.3 s : apres ile
+[parcours] 9.7 s : apres lieux
+[parcours] 10.1 s : apres personnage
+[parcours] 10.5 s : interface
+[parcours] 10.9 s : systemes
+[parcours] 11.2 s : sol
+[parcours] 11.4 s : nature
+[parcours] 13.8 s : batiments
+[parcours] 15.2 s : objets
+[parcours] 15.3 s : charge Visiteurs
+[parcours] 15.5 s : charge Plongee
+[parcours] 16.1 s : charge Navigation
+[parcours] 16.2 s : charge Fouilles
+[parcours] 16.5 s : charge Enigmes
+[parcours] 16.6 s : charge Telephone
+[parcours] 16.8 s : trouvailles
+[parcours] 20.1 s : trajets
+[parcours] 21.4 s : pret Partage
+[parcours] 21.6 s : pret Habitants
+[parcours] 23.5 s : pret Affiche
+[parcours] 23.6 s : apres piece et interface
+[parcours] 96.5 s : apres prechauffage
+[parcours] GROUPE village, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 101478 ms, construction { "modeles": 5310, "donnees": 5756, "ile": 7261, "lieux": 7778, "personnage": 8171, "nature et aubin": 8587, "ile du joueur": 21822, "piece et interface": 21824, "prechauffage": 94655 }
+[parcours] --- vitrine
+[parcours] OK    ile vitrine chargee : 34 batiments, 16 habitants
+[parcours] photo vitrine : 265 nuances, 321 appels, 338781 triangles, 6 i/s, 443 Mo
+[parcours] --- vitrine_nord
+[parcours] OK    promenade : on y va a pied
+[parcours] photo vitrine_promenade : 216 nuances, 226 appels, 124322 triangles, 1 i/s, 443 Mo
+[parcours] OK    lac : on y va a pied
+[parcours] photo vitrine_lac : 184 nuances, 180 appels, 74513 triangles, 8 i/s, 443 Mo
+[parcours] OK    verger : on y va a pied
+[parcours] photo vitrine_verger : 190 nuances, 179 appels, 93752 triangles, 8 i/s, 443 Mo
+[parcours] OK    foot : on y va a pied
+[parcours] photo vitrine_foot : 208 nuances, 167 appels, 78354 triangles, 6 i/s, 443 Mo
+[parcours] OK    fleurs : on y va a pied
+[parcours] photo vitrine_fleurs : 157 nuances, 179 appels, 68061 triangles, 5 i/s, 444 Mo
+[parcours] OK    clairiere : on y va a pied
+[parcours] photo vitrine_clairiere : 163 nuances, 176 appels, 71941 triangles, 2 i/s, 444 Mo
+[parcours] OK    plage : on y va a pied
+[parcours] photo vitrine_plage : 172 nuances, 155 appels, 51929 triangles, 7 i/s, 444 Mo
+[parcours] OK    jardin : on y va a pied
+[parcours] photo vitrine_jardin : 164 nuances, 184 appels, 89126 triangles, 8 i/s, 444 Mo
+[parcours] OK    cote_est : on y va a pied
+[parcours] photo vitrine_cote_est : 207 nuances, 149 appels, 58433 triangles, 9 i/s, 444 Mo
+[parcours] OK    cote_ouest : on y va a pied
+[parcours] photo vitrine_cote_ouest : 178 nuances, 170 appels, 60797 triangles, 8 i/s, 444 Mo
+[parcours] --- bavards
+[parcours] OK    des villageois installes (5)
+[parcours] OK    ils commencent a se parler
+[parcours]     Caramel : Le potager d'Alix pousse à vue d'œil.
+[parcours]     Praline : Pomme de terre, surtout. J'ai regardé. De loin. De très près, en fait.
+[parcours] photo bavardage : 183 nuances, 173 appels, 140557 triangles, 7 i/s, 446 Mo
+[parcours]     Caramel : Tu as goûté ?
+[parcours]     Praline : …Non.
+[parcours] OK    une vraie conversation (4 repliques)
+[parcours] OK    ils s'entendent mieux (0 -> 3)
+[parcours] OK    ils s'en souviennent
+[parcours] OK    ils vont chez Caramel
+[parcours]       17.74 h caramel (34.0, -14.0) : etape=2 vers=? chez= dehors=true ensuite=chez_caramel
+[parcours]       17.74 h praline (35.0, -14.0) : etape=2 vers=? chez= dehors=true ensuite=chez_caramel
+[parcours]       17.74 h caramel (34.0, -14.0) : etape=0 vers=? chez= dehors=true ensuite=chez_caramel
+[parcours]       17.74 h praline (35.0, -14.0) : etape=0 vers=? chez= dehors=true ensuite=chez_caramel
+[parcours]       17.74 h caramel (34.0, -14.0) : etape=1 vers=chez_caramel chez= dehors=true ensuite=
+[parcours]       17.74 h praline (35.0, -14.0) : etape=1 vers=chez_caramel chez= dehors=true ensuite=
+[parcours]       17.76 h praline (-44.0, 3.0) : etape=5 vers=chez_caramel chez=chez_caramel dehors=false ensuite=
+[parcours]       17.76 h caramel (54.0, 2.0) : etape=5 vers=chez_caramel chez=chez_caramel dehors=false ensuite=
+[parcours] OK    tous les deux sont entres
+[parcours]     caramel : chez=chez_caramel dehors=false etape=5 vers=chez_caramel pos=(53.6, 1.55) reste=42 heure=17.8
+[parcours]     praline : chez=chez_caramel dehors=false etape=5 vers=chez_caramel pos=(-44.0, 3.15) reste=53 heure=17.8
+[parcours] OK    on les retrouve a l'interieur (2)
+[parcours] photo visite_a_deux : 160 nuances, 131 appels, 65178 triangles, 9 i/s, 446 Mo
+[parcours] OK    une balade de 3 etapes
+[parcours] OK    il prend son vehicule
+[parcours] photo villageois_caramel : 150 nuances, 190 appels, 167981 triangles, 15 i/s, 446 Mo
+[parcours] photo villageois_praline : 153 nuances, 222 appels, 172061 triangles, 8 i/s, 446 Mo
+[parcours] photo villageois_colvert : 160 nuances, 211 appels, 172905 triangles, 8 i/s, 446 Mo
+[parcours] photo villageois_truffe : 160 nuances, 213 appels, 177413 triangles, 8 i/s, 446 Mo
+[parcours] OK    il garde sa taille en descendant
+[parcours]     occupations : { "jouer": 12, "balade": 8, "flaner": 7, "courir": 5, "visite": 14, "plage": 5, "cafe": 14, "sport": 3, "bavarder": 11, "explorer": 4, "courses": 3, "banc": 11, "cueillir": 2, "fleurs": 2, "lire": 3, "regarder": 6, "peche": 1, "potager": 2, "vue": 8, "feu": 2, "observer": 2 }
+[parcours] OK    21 occupations differentes
+[parcours] --- meubles
+[parcours] OK    reverbere devant le joueur : plein
+[parcours] photo devant_reverbere : 357 nuances, 389 appels, 346361 triangles, 5 i/s, 446 Mo
+[parcours] OK    panneau devant le joueur : plein
+[parcours] photo devant_panneau : 252 nuances, 462 appels, 449745 triangles, 3 i/s, 446 Mo
+[parcours] OK    mat_drapeau devant le joueur : plein
+[parcours] photo devant_mat_drapeau : 287 nuances, 333 appels, 372955 triangles, 6 i/s, 446 Mo
+[parcours] OK    lampions devant le joueur : plein
+[parcours] photo devant_lampions : 269 nuances, 228 appels, 211532 triangles, 7 i/s, 446 Mo
+[parcours] OK    chariot_glaces devant le joueur : plein
+[parcours] photo devant_chariot_glaces : 313 nuances, 300 appels, 324064 triangles, 5 i/s, 446 Mo
+[parcours] OK    epouvantail devant le joueur : plein
+[parcours] photo devant_epouvantail : 298 nuances, 330 appels, 384937 triangles, 6 i/s, 446 Mo
+[parcours] OK    serre devant le joueur : plein
+[parcours] photo devant_serre : 301 nuances, 320 appels, 365920 triangles, 6 i/s, 446 Mo
+[parcours] OK    pergola devant le joueur : plein
+[parcours] photo devant_pergola : 262 nuances, 514 appels, 491080 triangles, 5 i/s, 446 Mo
+[parcours] OK    statue_etoile devant le joueur : plein
+[parcours] photo devant_statue_etoile : 274 nuances, 296 appels, 258561 triangles, 6 i/s, 446 Mo
+[parcours] OK    des grands meubles ont ete essayes (9)
+[parcours] OK    derriere atelier : la camera n'est pas dedans
+[parcours] photo derriere_atelier : 175 nuances, 240 appels, 174294 triangles, 7 i/s, 446 Mo
+[parcours] OK    derriere bibliotheque : la camera n'est pas dedans
+[parcours] photo derriere_bibliotheque : 284 nuances, 339 appels, 296380 triangles, 6 i/s, 446 Mo
+[parcours] OK    derriere cabane : la camera n'est pas dedans
+[parcours] photo derriere_cabane : 192 nuances, 219 appels, 108229 triangles, 9 i/s, 447 Mo
+[parcours] OK    derriere cafe : la camera n'est pas dedans
+[parcours] photo derriere_cafe : 256 nuances, 347 appels, 338224 triangles, 6 i/s, 447 Mo
+[parcours] OK    derriere chez_caramel : la camera n'est pas dedans
+[parcours] photo derriere_chez_caramel : 231 nuances, 266 appels, 223419 triangles, 6 i/s, 447 Mo
+[parcours] OK    derriere chez_colvert : la camera n'est pas dedans
+[parcours] photo derriere_chez_colvert : 207 nuances, 221 appels, 130347 triangles, 6 i/s, 447 Mo
+[parcours] OK    derriere chez_praline : la camera n'est pas dedans
+[parcours] photo derriere_chez_praline : 211 nuances, 242 appels, 158154 triangles, 7 i/s, 447 Mo
+[parcours] OK    derriere chez_truffe : la camera n'est pas dedans
+[parcours] photo derriere_chez_truffe : 217 nuances, 253 appels, 189178 triangles, 6 i/s, 447 Mo
+[parcours] OK    des batiments ont ete contournes (8)
+[parcours] --- adaptation
+[parcours] OK    un telephone a l'aise garde ses reglages
+[parcours] OK    a 25 images par seconde, on allege d'abord, sans toucher aux reglages (4)
+[parcours] OK    si cela ne suffit pas, on passe en Economique, a 30 images regulieres
+[parcours] OK    25 sur 30 : c'est assez, les ombres restent
+[parcours] OK    a 18, les ombres sont simplifiees
+[parcours] OK    chaque chose garde une tache a son pied, les personnages aussi
+[parcours] image des taches refaite en 10.8 ms
+[parcours] OK    refaire les taches de toute l'ile reste bref
+[parcours] photo ombres_simplifiees : 238 nuances, 251 appels, 232652 triangles, 7 i/s, 447 Mo
+[parcours] OK    le joueur les remet : le jeu n'y touche plus
+[parcours] --- foule
+[parcours] OK    dialogue avec aubin : personne devant la camera
+[parcours] photo foule_aubin : 253 nuances, 225 appels, 293735 triangles, 6 i/s, 447 Mo
+[parcours] OK    apres le dialogue, tout le monde est la
+[parcours] OK    dialogue avec caramel : personne devant la camera
+[parcours] photo foule_caramel : 202 nuances, 175 appels, 279368 triangles, 7 i/s, 448 Mo
+[parcours] OK    apres le dialogue, tout le monde est la
+[parcours] OK    dialogue avec praline : personne devant la camera
+[parcours] photo foule_praline : 199 nuances, 193 appels, 294026 triangles, 6 i/s, 448 Mo
+[parcours] OK    apres le dialogue, tout le monde est la
+[parcours] OK    dialogue avec colvert : personne devant la camera
+[parcours] photo foule_colvert : 183 nuances, 196 appels, 340824 triangles, 7 i/s, 448 Mo
+[parcours] OK    apres le dialogue, tout le monde est la
+[parcours] OK    dialogue avec truffe : personne devant la camera
+[parcours] photo foule_truffe : 189 nuances, 256 appels, 399921 triangles, 6 i/s, 448 Mo
+[parcours] OK    apres le dialogue, tout le monde est la
+[parcours] OK    dialogue avec sirius : personne devant la camera
+[parcours] photo foule_sirius : 265 nuances, 389 appels, 473196 triangles, 5 i/s, 448 Mo
+[parcours] OK    apres le dialogue, tout le monde est la
+[parcours] OK    toute la foule (6), 8 fois quelqu'un s'est ecarte
+[parcours] --- saisons
+[parcours] photo saison_printemps : 283 nuances, 395 appels, 393389 triangles, 5 i/s, 448 Mo
+[parcours] photo saison_ete : 283 nuances, 396 appels, 393523 triangles, 5 i/s, 450 Mo
+[parcours] photo saison_automne : 285 nuances, 397 appels, 393493 triangles, 4 i/s, 450 Mo
+[parcours] photo saison_hiver : 250 nuances, 390 appels, 394997 triangles, 3 i/s, 451 Mo
+[parcours] photo temps_pluie_14 : 283 nuances, 392 appels, 370277 triangles, 5 i/s, 452 Mo
+[parcours] photo temps_orage_16 : 275 nuances, 392 appels, 370323 triangles, 4 i/s, 452 Mo
+[parcours] photo temps_brouillard_8 : 202 nuances, 405 appels, 370669 triangles, 4 i/s, 453 Mo
+[parcours] photo temps_vent_15 : 271 nuances, 404 appels, 370659 triangles, 4 i/s, 452 Mo
+[parcours] photo temps_nuages_13 : 263 nuances, 404 appels, 370255 triangles, 6 i/s, 452 Mo
+[parcours] photo temps_soleil_21 : 233 nuances, 399 appels, 370479 triangles, 5 i/s, 453 Mo
+[parcours] photo temps_soleil_19 : 270 nuances, 412 appels, 372129 triangles, 4 i/s, 453 Mo
+[parcours] --- interieurs
+[parcours] photo lieu_boutique : 202 nuances, 138 appels, 80813 triangles, 7 i/s, 455 Mo
+[parcours] photo lieu_jardinerie : 206 nuances, 134 appels, 115902 triangles, 9 i/s, 455 Mo
+[parcours] photo lieu_port : 185 nuances, 143 appels, 73673 triangles, 11 i/s, 455 Mo
+[parcours] photo lieu_atelier : 164 nuances, 134 appels, 67718 triangles, 9 i/s, 455 Mo
+[parcours] photo lieu_musee : 178 nuances, 146 appels, 88373 triangles, 8 i/s, 456 Mo
+[parcours] photo lieu_cafe : 170 nuances, 143 appels, 67736 triangles, 8 i/s, 457 Mo
+[parcours] photo lieu_couture : 154 nuances, 120 appels, 66921 triangles, 10 i/s, 457 Mo
+[parcours] photo lieu_mairie : 207 nuances, 118 appels, 71094 triangles, 8 i/s, 457 Mo
+[parcours] photo lieu_salle_fetes : 156 nuances, 126 appels, 68236 triangles, 7 i/s, 458 Mo
+[parcours] photo lieu_loisirs : 193 nuances, 130 appels, 61355 triangles, 10 i/s, 458 Mo
+[parcours] photo lieu_bibliotheque : 218 nuances, 113 appels, 70396 triangles, 7 i/s, 458 Mo
+[parcours] photo lieu_gare : 212 nuances, 112 appels, 64371 triangles, 4 i/s, 458 Mo
+[parcours] photo lieu_garage : 163 nuances, 140 appels, 67213 triangles, 7 i/s, 458 Mo
+[parcours] photo lieu_chez_caramel : 160 nuances, 117 appels, 58852 triangles, 9 i/s, 458 Mo
+[parcours] photo lieu_chez_praline : 194 nuances, 121 appels, 75783 triangles, 9 i/s, 458 Mo
+[parcours] photo lieu_chez_truffe : 181 nuances, 109 appels, 53519 triangles, 10 i/s, 458 Mo
+[parcours] photo lieu_chez_sirius : 209 nuances, 121 appels, 55199 triangles, 11 i/s, 458 Mo
+[parcours] photo lieu_chez_colvert : 178 nuances, 118 appels, 52250 triangles, 11 i/s, 458 Mo
+[parcours] OK    tous les lieux s'ouvrent
+[parcours] OK    maison:salon : la camera est pres du personnage (4.1 m)
+[parcours] OK    maison:cuisine : la camera est pres du personnage (3.9 m)
+[parcours] OK    maison:bureau : la camera est pres du personnage (3.9 m)
+[parcours] OK    boutique : la camera est pres du personnage (4.4 m)
+[parcours] OK    musee : la camera est pres du personnage (4.8 m)
+[parcours] OK    mairie : la camera est pres du personnage (4.4 m)
+[parcours] OK    cafe : la camera est pres du personnage (4.4 m)
+[parcours] OK    chez_caramel : la camera est pres du personnage (4.1 m)
+[parcours] OK    211 places essayees, le personnage est toujours a l'image []
+[parcours] --- fond
+[parcours] photo fond_mairie_11 : 161 nuances, 119 appels, 61022 triangles, 11 i/s, 459 Mo
+[parcours] photo fond_mairie_9 : 184 nuances, 119 appels, 59868 triangles, 9 i/s, 459 Mo
+[parcours] photo fond_mairie_3 : 193 nuances, 119 appels, 59868 triangles, 9 i/s, 459 Mo
+[parcours] photo fond_musee_11 : 151 nuances, 138 appels, 68908 triangles, 6 i/s, 459 Mo
+[parcours] photo fond_musee_9 : 156 nuances, 140 appels, 70088 triangles, 6 i/s, 459 Mo
+[parcours] photo fond_musee_3 : 209 nuances, 141 appels, 67698 triangles, 12 i/s, 459 Mo
+[parcours] photo fond_salle_fetes_11 : 144 nuances, 116 appels, 50489 triangles, 11 i/s, 459 Mo
+[parcours] photo fond_salle_fetes_9 : 150 nuances, 115 appels, 48669 triangles, 12 i/s, 459 Mo
+[parcours] photo fond_salle_fetes_3 : 177 nuances, 118 appels, 54705 triangles, 11 i/s, 459 Mo
+[parcours] --- boutique
+[parcours] OK    Grisou est derriere son comptoir
+[parcours] OK    la boutique s'ouvre
+[parcours] photo boutique_acheter : 93 nuances, 117 appels, 71811 triangles, 9 i/s, 460 Mo
+[parcours] OK    le stock du jour contient 15 articles
+[parcours] OK    achat : Tapis de rêve pour 135 piécettes
+[parcours] photo boutique_vendre : 117 nuances, 200 appels, 82729 triangles, 5 i/s, 469 Mo
+[parcours] OK    vente : 20 piécettes gagnes
+[parcours] OK    Boreal est dans son salon
+[parcours] OK    la collection s'ouvre
+[parcours] photo boutique_couture : 75 nuances, 133 appels, 77183 triangles, 8 i/s, 462 Mo
+[parcours] photo boutique_revente : 85 nuances, 161 appels, 80973 triangles, 5 i/s, 465 Mo
+[parcours] OK    un vetement revendu (110 piécettes)
+[parcours] --- musee
+[parcours] OK    Quasar attend au musee
+[parcours] OK    on ne peche pas dans le musee
+[parcours] OK    5 dons enregistres
+[parcours] photo musee_premiers_dons : 213 nuances, 148 appels, 77135 triangles, 10 i/s, 462 Mo
+[parcours] photo musee_hall : 194 nuances, 146 appels, 81561 triangles, 10 i/s, 462 Mo
+[parcours] OK    une porte mene a la galerie des poissons
+[parcours] OK    on entre dans la galerie des poissons
+[parcours] OK    les poissons donnes sont tous la (42)
+[parcours] photo musee_poissons : 231 nuances, 225 appels, 114819 triangles, 10 i/s, 464 Mo
+[parcours] OK    le nom des poissons proches s'affiche
+[parcours] photo musee_vasque : 231 nuances, 173 appels, 107735 triangles, 9 i/s, 464 Mo
+[parcours] OK    on revient dans le hall
+[parcours] OK    une porte mene a la galerie des insectes
+[parcours] OK    on entre dans la galerie des insectes
+[parcours] OK    les insectes donnes sont tous la (39)
+[parcours] photo musee_insectes : 156 nuances, 139 appels, 69333 triangles, 10 i/s, 469 Mo
+[parcours] OK    chaque insecte a son pot, et l'on peut s'en approcher
+[parcours] photo musee_pots : 161 nuances, 129 appels, 52927 triangles, 12 i/s, 469 Mo
+[parcours] OK    toucher un insecte ouvre sa fiche
+[parcours] photo musee_fiche : 89 nuances, 158 appels, 60675 triangles, 8 i/s, 470 Mo
+[parcours] OK    on revient dans le hall
+[parcours] photo musee_visite : 91 nuances, 139 appels, 64239 triangles, 9 i/s, 470 Mo
+[parcours] --- aquarium
+[parcours] OK    on entre dans la galerie des poissons
+[parcours] photo aquarium_0 : 226 nuances, 199 appels, 120619 triangles, 9 i/s, 469 Mo
+[parcours] photo aquarium_1 : 243 nuances, 183 appels, 111453 triangles, 9 i/s, 469 Mo
+[parcours] photo aquarium_2 : 230 nuances, 183 appels, 111609 triangles, 9 i/s, 469 Mo
+[parcours] photo aquarium_vasque : 232 nuances, 201 appels, 112283 triangles, 9 i/s, 469 Mo
+[parcours] OK    les poissons nagent (72 sur 72)
+[parcours] OK    tous ceux que l'on a donnes sont la (42)
+[parcours] --- carnet
+[parcours] photo carnet : 95 nuances, 221 appels, 208587 triangles, 6 i/s, 468 Mo
+[parcours] OK    la tuile ouvre les collections
+[parcours] photo carnet_collections_poissons : 113 nuances, 302 appels, 222307 triangles, 5 i/s, 470 Mo
+[parcours] photo carnet_collections_vetements : 132 nuances, 284 appels, 221365 triangles, 2 i/s, 472 Mo
+[parcours] photo carnet_succes : 74 nuances, 361 appels, 224105 triangles, 6 i/s, 471 Mo
+[parcours] photo carnet_recettes : 103 nuances, 272 appels, 214849 triangles, 6 i/s, 469 Mo
+[parcours] photo carnet_habitants : 119 nuances, 248 appels, 211713 triangles, 5 i/s, 469 Mo
+[parcours] photo carnet_profil : 102 nuances, 276 appels, 231950 triangles, 4 i/s, 470 Mo
+[parcours] photo carnet_quetes : 104 nuances, 231 appels, 209103 triangles, 4 i/s, 470 Mo
+[parcours] OK    l'onglet « jour » a ses lignes
+[parcours] photo carnet_quetes_jour : 81 nuances, 231 appels, 208971 triangles, 5 i/s, 469 Mo
+[parcours] OK    l'onglet « pas » a ses lignes
+[parcours] photo carnet_quetes_pas : 88 nuances, 232 appels, 208697 triangles, 5 i/s, 470 Mo
+[parcours] OK    l'onglet « lieux » a ses lignes
+[parcours] photo carnet_quetes_lieux : 91 nuances, 228 appels, 208255 triangles, 6 i/s, 470 Mo
+[parcours] OK    le telephone s'ouvre
+[parcours] photo carnet_telephone : 118 nuances, 232 appels, 208485 triangles, 6 i/s, 470 Mo
+[parcours] OK    les evenements s'ouvrent
+[parcours] photo carnet_evenements : 101 nuances, 224 appels, 208563 triangles, 5 i/s, 471 Mo
+[parcours] OK    le mois s'ouvre
+[parcours] photo carnet_mois : 89 nuances, 335 appels, 221545 triangles, 5 i/s, 470 Mo
+[parcours] OK    et l'on revient a la liste
+[parcours] OK    toutes les pages s'ouvrent et se ferment
+[parcours] photo profil_anniversaire : 79 nuances, 312 appels, 236504 triangles, 4 i/s, 471 Mo
+[parcours] OK    anniversaire enregistre : [1, 2]
+[parcours] --- mairie
+[parcours] photo mairie_reputation : 81 nuances, 211 appels, 207723 triangles, 5 i/s, 470 Mo
+[parcours] photo mairie_projets : 104 nuances, 262 appels, 213233 triangles, 5 i/s, 470 Mo
+[parcours] OK    projet vote, six bancs recus
+[parcours] OK    feu d'artifice prevu
+[parcours] OK    on peut lever les yeux : Regarder le ciel
+[parcours] photo feu_artifice : 168 nuances, 106 appels, 166946 triangles, 8 i/s, 470 Mo
+[parcours] --- biblio
+[parcours] photo bibliotheque : 67 nuances, 90 appels, 68228 triangles, 8 i/s, 471 Mo
+[parcours] photo livre_ouvert : 41 nuances, 107 appels, 67032 triangles, 7 i/s, 471 Mo
+[parcours] OK    la recette du livre est apprise
+[parcours] photo kiosque : 201 nuances, 349 appels, 247422 triangles, 7 i/s, 471 Mo
+[parcours] OK    au kiosque, « Écouter » propose les airs
+[parcours] OK    et l'air choisi se joue
+[parcours] RESULTAT reussis=114 echecs=0 duree=877 s
+[parcours] PARCOURS_FINI

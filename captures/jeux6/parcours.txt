@@ -1,0 +1,146 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.4 s : apres modeles
+[parcours] 1.5 s : apres donnees
+[parcours] 1.9 s : apres ile
+[parcours] 1.9 s : apres lieux
+[parcours] 2.0 s : apres personnage
+[parcours] 2.1 s : interface
+[parcours] 2.2 s : systemes
+[parcours] 2.3 s : sol
+[parcours] 2.3 s : nature
+[parcours] 2.6 s : batiments
+[parcours] 3.1 s : objets
+[parcours] 3.2 s : charge Visiteurs
+[parcours] 3.3 s : charge Plongee
+[parcours] 3.4 s : charge Navigation
+[parcours] 3.5 s : charge Enigmes
+[parcours] 3.5 s : charge Telephone
+[parcours] 3.6 s : trouvailles
+[parcours] 4.0 s : trajets
+[parcours] 4.4 s : pret Partage
+[parcours] 4.5 s : pret Habitants
+[parcours] 5.4 s : pret Affiche
+[parcours] 5.4 s : apres piece et interface
+[parcours] 45.5 s : apres prechauffage
+[parcours] GROUPE jeux6, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 49147 ms, construction { "modeles": 998, "donnees": 1078, "ile": 1356, "lieux": 1487, "personnage": 1552, "nature et aubin": 1651, "ile du joueur": 5005, "piece et interface": 5006, "prechauffage": 45088 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- hauts_forme
+[parcours] OK    hauts_forme : elle est en ville, et l'on y va a pied
+[parcours] photo hauts_forme_facade : 212 nuances, 323 appels, 221303 triangles, 11 i/s, 443 Mo
+[parcours] OK    hauts_forme : on entre
+[parcours] photo hauts_forme_accueil : 167 nuances, 110 appels, 67863 triangles, 17 i/s, 445 Mo
+[parcours] OK    hauts_forme : quelqu'un accueille, et l'on peut ressortir
+[parcours] OK    l'ascenseur : on y va a pied
+[parcours] photo appart_ascenseur : 138 nuances, 100 appels, 62581 triangles, 18 i/s, 445 Mo
+[parcours] OK    ses boutons
+[parcours] photo appart_boutons : 76 nuances, 48 appels, 56983 triangles, 17 i/s, 447 Mo
+[parcours] OK    l'appartement temoin
+[parcours] OK    le tampon des Hauts-de-Forme
+[parcours] photo appart_temoin : 203 nuances, 132 appels, 80591 triangles, 17 i/s, 447 Mo
+[parcours] OK    la, on ne decore pas
+[parcours] OK    on redescend devant l'ascenseur
+[parcours] OK    achete, et paye une seule fois (3300 piecettes)
+[parcours] photo appart_achete : 90 nuances, 60 appels, 58501 triangles, 16 i/s, 448 Mo
+[parcours] OK    la porte se regle
+[parcours] OK    chez moi
+[parcours] photo appart_vide : 140 nuances, 121 appels, 51955 triangles, 18 i/s, 447 Mo
+[parcours] OK    le concierge offre son paillasson
+[parcours] OK    le marteau est la
+[parcours] OK    la decoration s'ouvre
+[parcours] OK    je pose : tapis_luxe ()
+[parcours] OK    je pose : canape_luxe ()
+[parcours] OK    je pose : lampadaire_arc ()
+[parcours] OK    je pose : lit_luxe ()
+[parcours] OK    je pose : paillasson_dore ()
+[parcours] OK    je pose : monstera ()
+[parcours] OK    et un cadre au mur
+[parcours] photo appart_decor : 185 nuances, 134 appels, 58869 triangles, 1 i/s, 449 Mo
+[parcours] OK    sept meubles, numerotes a part de ceux de l'ile
+[parcours] photo appart_meuble : 157 nuances, 130 appels, 60561 triangles, 15 i/s, 448 Mo
+[parcours] OK    en revenant, tout est a sa place
+[parcours] OK    la fiche envoyee aux autres : 108 octets, rien ne manque
+[parcours] OK    une fiche abimee est refusee
+[parcours] OK    dix meubles : un palmier de palace
+[parcours] OK    et l'on ressort en ville
+[parcours] --- grand_chantier
+[parcours] OK    grand_chantier : elle est en ville, et l'on y va a pied
+[parcours] photo grand_chantier_facade : 203 nuances, 211 appels, 121389 triangles, 12 i/s, 448 Mo
+[parcours] OK    grand_chantier : on entre
+[parcours] photo grand_chantier_accueil : 140 nuances, 146 appels, 65728 triangles, 19 i/s, 450 Mo
+[parcours] OK    grand_chantier : quelqu'un accueille, et l'on peut ressortir
+[parcours] OK    un chantier tout neuf : le trace au sol, trois ouvriers
+[parcours] OK    on va a pied au pied du monument
+[parcours] OK    on va a pied au tas de bois
+[parcours] OK    on va a pied au tas de pierres
+[parcours] OK    on va a pied a la plaque
+[parcours] photo chantier_debut : 138 nuances, 133 appels, 60648 triangles, 18 i/s, 450 Mo
+[parcours] OK    la feuille du chantier
+[parcours] photo chantier_feuille : 55 nuances, 92 appels, 56466 triangles, 16 i/s, 450 Mo
+[parcours] OK    dix buches : dans le monument, et plus dans le sac
+[parcours] OK    le tampon du chantier
+[parcours] OK    tous les cailloux qu'il faut, pas un de plus ([10, 20])
+[parcours] OK    l'etape est finie, et le reste du bois sert a la suivante (1, [16, 0])
+[parcours] OK    pas plus de quarante par jour
+[parcours] photo chantier_etape : 64 nuances, 96 appels, 54310 triangles, 15 i/s, 451 Mo
+[parcours] OK    les fondations sont la
+[parcours] photo chantier_presque : 145 nuances, 147 appels, 61984 triangles, 15 i/s, 451 Mo
+[parcours] OK    le monument est fini : mille piecettes, et le suivant commence
+[parcours] OK    une journee, on garde celui qui vient d'etre fini
+[parcours] photo chantier_fini : 154 nuances, 147 appels, 64130 triangles, 18 i/s, 451 Mo
+[parcours] photo chantier_fontaine : 148 nuances, 144 appels, 68296 triangles, 18 i/s, 451 Mo
+[parcours] photo chantier_arche : 145 nuances, 138 appels, 65560 triangles, 17 i/s, 451 Mo
+[parcours] OK    les comptes sont ceux du serveur
+[parcours] chantier : pas de serveur d'essai (chantier=http://127.0.0.1:8801)
+[parcours] --- grand_panneau
+[parcours] OK    le grand panneau est debout a l'entree
+[parcours] photo panneau_arrivee : 186 nuances, 163 appels, 92124 triangles, 14 i/s, 449 Mo
+[parcours] OK    on va a pied devant
+[parcours] OK    il dit l'heure qu'il est
+[parcours] OK    en ce moment : la maison de l'heure
+[parcours] OK    bientot : le concours de peche, a 16 heures
+[parcours] photo panneau_de_pres : 222 nuances, 373 appels, 241248 triangles, 11 i/s, 449 Mo
+[parcours] OK    des ballons devant la maison de l'heure
+[parcours] OK    le programme s'ouvre
+[parcours] OK    quatre pages
+[parcours] OK    la maison de l'heure en premier
+[parcours] photo panneau_maintenant : 84 nuances, 335 appels, 238179 triangles, 9 i/s, 450 Mo
+[parcours] OK    tous les jeux, les quatorze maisons comprises
+[parcours] photo panneau_jeux : 81 nuances, 344 appels, 238709 triangles, 9 i/s, 451 Mo
+[parcours] OK    les boutiques et leurs heures
+[parcours] photo panneau_boutiques : 80 nuances, 340 appels, 238595 triangles, 9 i/s, 450 Mo
+[parcours] OK    quatorze places dans le passeport
+[parcours] OK    le tampon porte la date du jour
+[parcours] photo panneau_passeport : 96 nuances, 954 appels, 259019 triangles, 4 i/s, 451 Mo
+[parcours] OK    le chemin s'allume, jusqu'a sa porte
+[parcours] OK    les pas de lumiere sont au sol
+[parcours] photo panneau_y_aller : 191 nuances, 356 appels, 239222 triangles, 4 i/s, 450 Mo
+[parcours] OK    on y arrive a pied
+[parcours] OK    et le chemin s'eteint : on y est
+[parcours] OK    le bouton dit ou l'on va
+[parcours] OK    un doigt dessus, et il s'efface
+[parcours] OK    une heure plus tard, une autre maison
+[parcours] OK    les ballons ont change de porte
+[parcours] OK    treize tampons : pas encore
+[parcours] OK    quatorze : la cle d'or et les piecettes
+[parcours] photo panneau_cle_d_or : 155 nuances, 348 appels, 220392 triangles, 11 i/s, 451 Mo
+[parcours] OK    une seule fois
+[parcours] OK    du telephone aussi
+[parcours] photo panneau_passeport_plein : 96 nuances, 783 appels, 263064 triangles, 6 i/s, 451 Mo
+[parcours] OK    le soir : la fete
+[parcours] photo panneau_nuit : 179 nuances, 362 appels, 232975 triangles, 10 i/s, 452 Mo
+[parcours] photo panneau_de_dos : 178 nuances, 159 appels, 115629 triangles, 9 i/s, 452 Mo
+[parcours] --- croix
+[parcours] OK    boxe1 : la croix repond au doigt
+[parcours] OK    boxe1 : et l'on en sort
+[parcours] OK    foot : la croix repond au doigt
+[parcours] OK    foot : et l'on en sort
+[parcours] OK    parcours : la croix repond au doigt
+[parcours] OK    parcours : et l'on en sort
+[parcours] OK    manoir : la croix repond au doigt
+[parcours] OK    manoir : et l'on en sort
+[parcours] OK    labyrinthe : la croix repond au doigt
+[parcours] OK    labyrinthe : et l'on en sort
+[parcours] RESULTAT reussis=83 echecs=0 duree=279 s
+[parcours] PARCOURS_FINI

@@ -1,0 +1,281 @@
+[parcours] 0.1 s : lancement
+[parcours] 2.2 s : apres modeles
+[parcours] 2.2 s : apres donnees
+[parcours] 2.6 s : apres ile
+[parcours] 2.7 s : apres lieux
+[parcours] 2.8 s : apres personnage
+[parcours] 3.0 s : interface
+[parcours] 3.1 s : systemes
+[parcours] 3.2 s : sol
+[parcours] 3.3 s : nature
+[parcours] 4.1 s : batiments
+[parcours] 4.9 s : objets
+[parcours] 5.1 s : charge Visiteurs
+[parcours] 5.3 s : charge Plongee
+[parcours] 5.8 s : charge Navigation
+[parcours] 5.9 s : charge Fouilles
+[parcours] 6.0 s : charge Enigmes
+[parcours] 6.0 s : trouvailles
+[parcours] 10.2 s : trajets
+[parcours] 10.9 s : pret Partage
+[parcours] 11.1 s : pret Habitants
+[parcours] 12.3 s : pret Affiche
+[parcours] 12.4 s : apres piece et interface
+[parcours] 62.2 s : apres prechauffage
+[parcours] GROUPE ville, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 66473 ms, construction { "modeles": 1466, "donnees": 1587, "ile": 1895, "lieux": 2057, "personnage": 2138, "nature et aubin": 2268, "ile du joueur": 11751, "piece et interface": 11753, "prechauffage": 61559 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- ports
+[parcours] OK    la maison du port a les pieds dans l'eau
+[parcours] OK    on va a pied de la maison aux deux ports
+[parcours] OK    chaque port est relie par une rue
+[parcours] photo port_au_bord_de_l_eau : 264 nuances, 341 appels, 307629 triangles, 6 i/s, 428 Mo
+[parcours] OK    on monte sur le grand quai a pied
+[parcours] photo grand_quai : 255 nuances, 309 appels, 266899 triangles, 7 i/s, 428 Mo
+[parcours] photo grand_quai_paquebot : 227 nuances, 132 appels, 106516 triangles, 10 i/s, 428 Mo
+[parcours] OK    le paquebot est amarre
+[parcours] OK    avant le niveau 10, la barque attend : ["La barque va jusqu\'aux îles à ressources. Elle attend que tu aies le pied marin : reviens au niveau 10."]
+[parcours] OK    au niveau 10, le jeu annonce les iles a ressources
+[parcours] photo niveau_10 : 256 nuances, 434 appels, 353383 triangles, 7 i/s, 429 Mo
+[parcours] OK    avant le niveau 15, le paquebot attend : ["Le paquebot pour Belle-Étoile, la grande ville. Il n\'embarque que les habitués de la mer : reviens au niveau 15."]
+[parcours] OK    au niveau 15, le jeu annonce le paquebot
+[parcours] OK    tout est dit, en 3 cartes de quatre lignes au plus
+[parcours] photo niveau_15 : 223 nuances, 419 appels, 275486 triangles, 7 i/s, 430 Mo
+[parcours] --- traversee
+[parcours] OK    la traversee est proposee
+[parcours] photo paquebot_choix : 119 nuances, 346 appels, 268128 triangles, 6 i/s, 431 Mo
+[parcours] photo paquebot_depart : 161 nuances, 219 appels, 208295 triangles, 10 i/s, 430 Mo
+[parcours] OK    arrivee a Belle-Etoile
+[parcours] OK    une seule fois, le jeu dit que la ville est ouverte a tous
+[parcours] photo ville_question_internet : 114 nuances, 281 appels, 230930 triangles, 7 i/s, 442 Mo
+[parcours] OK    et l'on peut refuser : plus rien ne passe par internet
+[parcours] photo ville_arrivee : 190 nuances, 355 appels, 240364 triangles, 7 i/s, 445 Mo
+[parcours] OK    mon ile n'a pas bouge
+[parcours] OK    en ville, il est la meme heure que chez soi (10.0)
+[parcours] OK    22 habitants connus en ville
+[parcours] --- ville
+[parcours] OK    9 habitants dehors a 14 h
+[parcours] photo ville_place : 198 nuances, 338 appels, 209297 triangles, 3 i/s, 445 Mo
+[parcours] photo ville_rue : 222 nuances, 298 appels, 175854 triangles, 8 i/s, 446 Mo
+[parcours] photo ville_carte : 108 nuances, 448 appels, 181388 triangles, 3 i/s, 447 Mo
+[parcours] OK    quelqu'un a rencontrer
+[parcours] dialogue : Bonjour. Je t'ai vu arriver. Tu m'as dépassé trois fois. / Galet. Je traverse la place depuis mardi. On me propose de l'aide. Je propose de la conversation.
+[parcours] OK    rencontre avec galet
+[parcours] OK    quelqu'un tient mille_tiroirs
+[parcours] photo ville_mille_tiroirs : 197 nuances, 148 appels, 72478 triangles, 13 i/s, 448 Mo
+[parcours] OK    mille_tiroirs ouvre sa vitrine
+[parcours] photo ville_mille_tiroirs_vitrine : 78 nuances, 134 appels, 59453 triangles, 11 i/s, 449 Mo
+[parcours] OK    mille_tiroirs : trampoline pour 320 piécettes (18 articles)
+[parcours] OK    quelqu'un tient paillette
+[parcours] photo ville_paillette : 212 nuances, 156 appels, 71496 triangles, 12 i/s, 448 Mo
+[parcours] OK    paillette ouvre sa vitrine
+[parcours] photo ville_paillette_vitrine : 93 nuances, 117 appels, 61980 triangles, 11 i/s, 449 Mo
+[parcours] OK    paillette : tenue:veste_paillettes pour 1250 piécettes (16 articles)
+[parcours] OK    quelqu'un tient casserole
+[parcours] photo ville_casserole : 161 nuances, 148 appels, 65384 triangles, 8 i/s, 450 Mo
+[parcours] OK    casserole ouvre sa vitrine
+[parcours] photo ville_casserole_vitrine : 97 nuances, 109 appels, 58855 triangles, 7 i/s, 450 Mo
+[parcours] OK    casserole : tisane_miel pour 1840 piécettes (10 articles)
+[parcours] OK    quelqu'un tient octave
+[parcours] photo ville_octave : 210 nuances, 154 appels, 93155 triangles, 8 i/s, 451 Mo
+[parcours] OK    octave ouvre sa vitrine
+[parcours] photo ville_octave_vitrine : 89 nuances, 97 appels, 63007 triangles, 12 i/s, 451 Mo
+[parcours] OK    octave : globe pour 90 piécettes (14 articles)
+[parcours] OK    quelqu'un tient verriere
+[parcours] photo ville_verriere : 233 nuances, 159 appels, 92487 triangles, 10 i/s, 451 Mo
+[parcours] OK    verriere ouvre sa vitrine
+[parcours] photo ville_verriere_vitrine : 97 nuances, 126 appels, 67696 triangles, 8 i/s, 452 Mo
+[parcours] OK    verriere : fl_marguerite_4 pour 200 piécettes (18 articles)
+[parcours] OK    Basile est au salon
+[parcours] OK    le miroir du salon s'ouvre
+[parcours] photo ville_coiffeur : 180 nuances, 214 appels, 74848 triangles, 12 i/s, 452 Mo
+[parcours] OK    nouvelle coupe, payee 150 piécettes
+[parcours] --- plaisirs
+[parcours] OK    on monte dans la Grande Roue
+[parcours] photo ville_grande_roue : 213 nuances, 139 appels, 58224 triangles, 11 i/s, 452 Mo
+[parcours] OK    la nacelle s'eleve (5.0 m)
+[parcours] OK    on redescend quand on veut
+[parcours] OK    on monte en haut de la tour
+[parcours] photo ville_vue_de_la_tour : 230 nuances, 305 appels, 193882 triangles, 9 i/s, 452 Mo
+[parcours] photo ville_vue_de_la_tour_2 : 150 nuances, 131 appels, 48871 triangles, 12 i/s, 452 Mo
+[parcours] OK    des etoiles d'or sont cachees (8)
+[parcours] photo ville_etoile_or : 191 nuances, 202 appels, 116153 triangles, 9 i/s, 452 Mo
+[parcours] OK    une etoile d'or attrapee
+[parcours] OK    Pistache est la
+[parcours] photo ville_palais : 178 nuances, 139 appels, 65080 triangles, 12 i/s, 453 Mo
+[parcours] OK    le palais propose ses jeux
+[parcours] photo ville_jeux_choix : 58 nuances, 58 appels, 52494 triangles, 12 i/s, 453 Mo
+[parcours] OK    Coucou chapeau commence
+[parcours] photo jeu_chapeaux : 86 nuances, 113 appels, 61082 triangles, 7 i/s, 454 Mo
+[parcours] photo jeu_melodie : 70 nuances, 68 appels, 58748 triangles, 12 i/s, 454 Mo
+[parcours] OK    Tamaris est la
+[parcours] OK    trois annonces affichees
+[parcours] photo ville_annonces : 69 nuances, 54 appels, 50765 triangles, 14 i/s, 454 Mo
+[parcours] OK    une annonce acceptee : Galet a perdu une écharpe, à l'est de la grande place, rue du milieu
+[parcours] photo ville_objet_perdu : 213 nuances, 151 appels, 143021 triangles, 12 i/s, 453 Mo
+[parcours] OK    objet retrouve
+[parcours] dialogue : Déjà l'après-midi ? Je n'ai pas fini mon matin. / Dis-moi tout. / Oh, merci ! Tu me sauves la journée. / Tiens, c'est pour toi : 110 piécettes. Et un grand sourire, il est gratuit.
+[parcours] OK    annonce rendue, 110 piécettes
+[parcours] OK    on sonne a un immeuble
+[parcours] --- recre
+[parcours] OK    la ville a des rochers
+[parcours] OK    un coup de pioche, et ça tombe
+[parcours] OK    un panneau des jeux attend au bout du quai
+[parcours] OK    il s'ouvre
+[parcours] OK    tous les jeux y sont, le cache-cache aussi
+[parcours] photo ville_panneau_des_jeux : 91 nuances, 120 appels, 89898 triangles, 7 i/s, 455 Mo
+[parcours] OK    la carte montre le kiosque
+[parcours] photo ville_carte_kiosque : 121 nuances, 351 appels, 101857 triangles, 3 i/s, 455 Mo
+[parcours] OK    un habitant parle des jeux quand on passe
+[parcours] photo ville_habitant_annonce : 163 nuances, 299 appels, 193220 triangles, 3 i/s, 454 Mo
+[parcours] OK    le kiosque est au bord de la place
+[parcours] OK    on peut s'approcher du comptoir
+[parcours] OK    son enseigne dit « Cache-cache »
+[parcours] photo recre_kiosque : 219 nuances, 191 appels, 149363 triangles, 7 i/s, 454 Mo
+[parcours] photo recre_cherche_choix : 103 nuances, 153 appels, 146753 triangles, 8 i/s, 454 Mo
+[parcours] OK    le cache-cache commence, les yeux fermes
+[parcours] OK    douze cachettes dans le parc, toutes accessibles
+[parcours] OK    cinq habitants jouent, et aucun marchand
+[parcours] photo recre_yeux_fermes : 9 nuances, 209 appels, 106456 triangles, 9 i/s, 460 Mo
+[parcours] OK    on rouvre les yeux
+[parcours] OK    tout le monde est cache
+[parcours] photo recre_cherche : 202 nuances, 172 appels, 95838 triangles, 9 i/s, 461 Mo
+[parcours] OK    une cachette vide ne donne rien
+[parcours] photo recre_trouve : 196 nuances, 171 appels, 78350 triangles, 11 i/s, 461 Mo
+[parcours] OK    les cinq sont trouves
+[parcours] OK    la partie est gagnee
+[parcours] photo recre_resultat : 77 nuances, 155 appels, 50494 triangles, 11 i/s, 461 Mo
+[parcours] OK    on revient au kiosque, le parc est range
+[parcours] OK    on peut marcher ou etaient les cachettes
+[parcours] photo recre_cache_choix : 99 nuances, 289 appels, 157355 triangles, 8 i/s, 461 Mo
+[parcours] OK    un habitant compte, on peut bouger
+[parcours] OK    le chercheur n'est pas un marchand
+[parcours] OK    on entre dans la cachette
+[parcours] photo recre_cache : 121 nuances, 116 appels, 27609 triangles, 12 i/s, 461 Mo
+[parcours] OK    on en ressort
+[parcours] OK    on y retourne
+[parcours] OK    il a fini de compter
+[parcours] photo recre_chercheur : 132 nuances, 131 appels, 27881 triangles, 11 i/s, 461 Mo
+[parcours] OK    il se met a chercher
+[parcours] OK    on ramasse une etoile d'or
+[parcours] OK    a decouvert devant lui, il nous voit
+[parcours] photo recre_vu : 211 nuances, 176 appels, 81260 triangles, 10 i/s, 461 Mo
+[parcours] OK    et il nous attrape
+[parcours] OK    le resultat s'affiche
+[parcours] OK    « Encore » relance une partie
+[parcours] OK    bien cache jusqu'au bout : gagne
+[parcours] photo recre_couleurs_choix : 100 nuances, 288 appels, 154812 triangles, 7 i/s, 461 Mo
+[parcours] OK    la bataille des couleurs commence, quatre contre quatre
+[parcours] OK    la place se peint (23 % et 19 %)
+[parcours] photo recre_couleurs : 202 nuances, 285 appels, 148792 triangles, 8 i/s, 462 Mo
+[parcours] OK    sauter eclabousse
+[parcours] OK    un seau apparait
+[parcours] photo recre_seau : 207 nuances, 358 appels, 162883 triangles, 7 i/s, 462 Mo
+[parcours] OK    on le renverse
+[parcours] photo recre_couleurs_fin : 207 nuances, 301 appels, 157050 triangles, 9 i/s, 462 Mo
+[parcours] OK    les scores sont justes (618 + 504 sur 1451)
+[parcours] OK    le resultat de la bataille
+[parcours] photo recre_couleurs_resultat : 109 nuances, 327 appels, 159238 triangles, 8 i/s, 462 Mo
+[parcours] photo recre_fanions_choix : 98 nuances, 255 appels, 150347 triangles, 8 i/s, 461 Mo
+[parcours] OK    les fanions, trois contre trois
+[parcours] photo recre_fanions : 199 nuances, 284 appels, 173648 triangles, 7 i/s, 462 Mo
+[parcours] OK    on prend leur fanion
+[parcours] photo recre_fanion_pris : 208 nuances, 295 appels, 157427 triangles, 8 i/s, 462 Mo
+[parcours] OK    rapporte au camp, il donne un point
+[parcours] OK    dans leur cercle, on est a l'abri
+[parcours] photo recre_abri : 212 nuances, 292 appels, 159868 triangles, 9 i/s, 462 Mo
+[parcours] OK    touche chez eux : on repart du camp
+[parcours] OK    et l'on peut vite rejouer
+[parcours] OK    la partie se termine
+[parcours] photo recre_fanions_resultat : 107 nuances, 294 appels, 174792 triangles, 9 i/s, 462 Mo
+[parcours] OK    tout est remis en place
+[parcours] OK    les habitants sont revenus sur la place
+[parcours] OK    le chapitre avance
+[parcours] photo recre_fanions_choix : 99 nuances, 265 appels, 150790 triangles, 8 i/s, 461 Mo
+[parcours] OK    la croix demande avant d'arreter
+[parcours] OK    on se retrouve au kiosque
+[parcours] --- groupe
+[parcours] OK    la scene attend des musiciens
+[parcours] OK    le bouton propose de monter
+[parcours] photo groupe_scene : 183 nuances, 173 appels, 90890 triangles, 10 i/s, 461 Mo
+[parcours] OK    la fenetre du concert s'ouvre
+[parcours] photo groupe_choix : 95 nuances, 150 appels, 88738 triangles, 9 i/s, 462 Mo
+[parcours] OK    on est sur scene
+[parcours] OK    quatre habitants completent le groupe
+[parcours] OK    la guitare est dans mes mains
+[parcours] photo groupe_depart : 211 nuances, 197 appels, 95192 triangles, 7 i/s, 469 Mo
+[parcours] photo groupe_joue : 219 nuances, 269 appels, 101374 triangles, 4 i/s, 473 Mo
+[parcours] OK    les notes touchees comptent (11 parfaites, 6 bien, 1 manquees)
+[parcours] OK    le doigt sur la touche joue la note
+[parcours] OK    le morceau se termine
+[parcours] photo groupe_resultat : 116 nuances, 140 appels, 89768 triangles, 10 i/s, 474 Mo
+[parcours] OK    des etoiles et des piecettes (2 etoiles, +100)
+[parcours] OK    on rejoue sans quitter la scene
+[parcours] OK    quitter : le jeu demande
+[parcours] OK    et l'on se retrouve devant la scene
+[parcours] OK    les habitants sont revenus
+[parcours] photo groupe_apres : 173 nuances, 178 appels, 90230 triangles, 9 i/s, 474 Mo
+[parcours] --- metiers
+[parcours] OK    le chariot du courrier est en ville
+[parcours] OK    on peut faire la tournee
+[parcours] photo metier_chariot : 161 nuances, 337 appels, 233024 triangles, 10 i/s, 474 Mo
+[parcours] OK    trois rangs, un seul ouvert
+[parcours] photo metier_rangs : 89 nuances, 268 appels, 225862 triangles, 7 i/s, 474 Mo
+[parcours] OK    le velo est prete
+[parcours] OK    quatre portes a livrer, assez de temps (96 s)
+[parcours] OK    toutes sont accessibles
+[parcours] photo metier_velo : 191 nuances, 346 appels, 236784 triangles, 8 i/s, 474 Mo
+[parcours] OK    en suivant la fleche, le colis est livre
+[parcours] photo metier_livre : 178 nuances, 318 appels, 207258 triangles, 8 i/s, 474 Mo
+[parcours] OK    la paie arrive
+[parcours] photo metier_paie : 94 nuances, 316 appels, 176462 triangles, 8 i/s, 474 Mo
+[parcours] OK    on rend le velo
+[parcours] OK    Eglantine propose de composer des bouquets
+[parcours] OK    les bouquets commencent
+[parcours] photo metier_bouquets : 94 nuances, 121 appels, 73823 triangles, 9 i/s, 477 Mo
+[parcours] OK    une fleur en trop est refusee
+[parcours] OK    huit bouquets, et la paie
+[parcours] OK    Cumin prete un tablier
+[parcours] OK    le service commence
+[parcours] OK    douze places assises
+[parcours] OK    un client s'installe et commande
+[parcours] photo metier_service : 169 nuances, 96 appels, 59899 triangles, 11 i/s, 482 Mo
+[parcours] OK    la camera reste pres du personnage
+[parcours] OK    des clients servis (8 sur 8, 0 perdus)
+[parcours] OK    la paie du service
+[parcours] photo metier_service_paie : 73 nuances, 87 appels, 65511 triangles, 12 i/s, 482 Mo
+[parcours] OK    et l'on reprend sa visite
+[parcours] OK    des piecettes gagnees (+661)
+[parcours] --- fete_ville
+[parcours] OK    la fete bat son plein
+[parcours] OK    10 habitants a la fete
+[parcours] photo fete_de_la_ville : 165 nuances, 320 appels, 149741 triangles, 9 i/s, 484 Mo
+[parcours] photo fete_danse : 179 nuances, 315 appels, 149235 triangles, 8 i/s, 484 Mo
+[parcours] OK    on danse avec eux
+[parcours] OK    la musique de la fete
+[parcours] photo fete_feu_d_artifice : 205 nuances, 333 appels, 150584 triangles, 8 i/s, 484 Mo
+[parcours] --- invitation
+[parcours] dialogue : Mika ! La ville sèche au soleil. Touche à rien. / Tu tombes bien ! / Une île, je la juge à ses cailloux. Dedans, il y a les vraies couleurs. / Deux argiles et deux minerais. J'en ferai de la peinture. Et peut-être un chez-moi. / Deux argiles et deux minerais. Tape sur les rochers, ils adorent parler couleurs.
+[parcours] OK    il demande d'abord un service
+[parcours] dialogue : Mika ! La ville sèche au soleil. Touche à rien. / Je suis tout ouïe. / Oh, cette rouille… On dirait un dimanche soir. C'est bon signe. / Si un jour tu me proposes un mur, je ne dirai pas non.
+[parcours] OK    service rendu
+[parcours] dialogue : Mika ! La ville sèche au soleil. Touche à rien. / Qu'est-ce qui t'amène ? / Rester ? Moi ? J'ai jamais signé un tableau, alors un bail… / Allez. Mets-moi un mur au soleil. Je m'occupe du reste de l'île. Doucement. Au crayon. / Je fais ma valise. Laisse-moi une petite demi-heure, et je débarque sur ton île !
+[parcours] OK    il fait ses valises
+[parcours] photo ville_invitation : 178 nuances, 321 appels, 170673 triangles, 9 i/s, 484 Mo
+[parcours] OK    retour sur l'ile
+[parcours] photo retour_de_la_ville : 250 nuances, 378 appels, 268092 triangles, 8 i/s, 480 Mo
+[parcours] OK    on descend sur le grand quai
+[parcours] OK    une demi-heure plus tard, il debarque
+[parcours] OK    il n'est plus en ville
+[parcours] photo invitation_arrivee : 248 nuances, 360 appels, 261379 triangles, 9 i/s, 480 Mo
+[parcours] --- quetes_niveau
+[parcours] OK    trois quetes ouvertes
+[parcours] photo quetes_de_niveau : 113 nuances, 342 appels, 259993 triangles, 7 i/s, 480 Mo
+[parcours] OK    quete finie : Manger 8 fois, 56 eclats
+[parcours] photo quete_de_niveau_finie : 249 nuances, 362 appels, 261383 triangles, 9 i/s, 480 Mo
+[parcours] OK    au niveau 13, trois quetes a nouveau
+[parcours] photo niveau_47 : 256 nuances, 360 appels, 261079 triangles, 9 i/s, 480 Mo
+[parcours] OK    apres le niveau 30, l'aventure continue : Apprivoiseur d'escargots
+[parcours] RESULTAT reussis=157 echecs=0 duree=1134 s
+[parcours] PARCOURS_FINI

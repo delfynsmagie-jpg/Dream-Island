@@ -1,0 +1,142 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.3 s : apres modeles
+[parcours] 1.4 s : apres donnees
+[parcours] 1.9 s : apres ile
+[parcours] 1.9 s : apres lieux
+[parcours] 2.0 s : apres personnage
+[parcours] 2.1 s : interface
+[parcours] 2.2 s : systemes
+[parcours] 2.3 s : sol
+[parcours] 2.4 s : nature
+[parcours] 2.6 s : batiments
+[parcours] 3.1 s : objets
+[parcours] 3.2 s : charge Visiteurs
+[parcours] 3.2 s : charge Plongee
+[parcours] 3.4 s : charge Navigation
+[parcours] 3.5 s : charge Fouilles
+[parcours] 3.6 s : charge Enigmes
+[parcours] 3.7 s : charge Telephone
+[parcours] 3.7 s : trouvailles
+[parcours] 4.1 s : trajets
+[parcours] 4.7 s : pret Partage
+[parcours] 4.8 s : pret Habitants
+[parcours] 5.7 s : pret Affiche
+[parcours] 5.7 s : apres piece et interface
+[parcours] 50.0 s : apres prechauffage
+[parcours] GROUPE jeux4, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 53918 ms, construction { "modeles": 822, "donnees": 898, "ile": 1252, "lieux": 1416, "personnage": 1489, "nature et aubin": 1594, "ile du joueur": 5213, "piece et interface": 5214, "prechauffage": 49553 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- minigolf
+[parcours] OK    minigolf : elle est en ville, et l'on y va a pied
+[parcours] photo minigolf_facade : 224 nuances, 256 appels, 144405 triangles, 10 i/s, 443 Mo
+[parcours] OK    minigolf : on entre
+[parcours] photo minigolf_accueil : 148 nuances, 115 appels, 78190 triangles, 16 i/s, 445 Mo
+[parcours] OK    minigolf : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo minigolf_choix : 79 nuances, 69 appels, 73240 triangles, 14 i/s, 446 Mo
+[parcours] OK    minigolf : la partie commence
+[parcours] OK    golf : la croix repond au doigt
+[parcours] OK    trois trous, quatre balles
+[parcours] photo golf_trou_1 : 106 nuances, 71 appels, 66698 triangles, 17 i/s, 449 Mo
+[parcours] OK    la fleche suit le doigt
+[parcours] photo golf_vise : 106 nuances, 88 appels, 68182 triangles, 17 i/s, 449 Mo
+[parcours] OK    la balle part, un coup compte
+[parcours] photo golf_trou_2 : 86 nuances, 68 appels, 68056 triangles, 18 i/s, 452 Mo
+[parcours] photo golf_trou_3 : 108 nuances, 68 appels, 67639 triangles, 16 i/s, 452 Mo
+[parcours] les coups : { "Mika": [3, 2, 2], "Bergamote": [8, 3, 8], "Mimosa": [7, 2, 8], "Réglisse": [2, 2, 3] }
+[parcours] OK    trois trous notes pour chacun
+[parcours] OK    le moins de coups passe devant
+[parcours] OK    minigolf : la page de la fin
+[parcours] photo minigolf_fin : 81 nuances, 74 appels, 70193 triangles, 14 i/s, 453 Mo
+[parcours] OK    minigolf : des points (18), et un tampon
+[parcours] photo minigolf_boutique : 91 nuances, 57 appels, 70842 triangles, 17 i/s, 452 Mo
+[parcours] OK    minigolf : ses prix
+[parcours] OK    minigolf : et l'on reprend la main
+[parcours] --- voleur
+[parcours] OK    chapeau_vole : elle est en ville, et l'on y va a pied
+[parcours] photo chapeau_vole_facade : 223 nuances, 204 appels, 146226 triangles, 11 i/s, 451 Mo
+[parcours] OK    chapeau_vole : on entre
+[parcours] photo chapeau_vole_accueil : 159 nuances, 120 appels, 94290 triangles, 15 i/s, 452 Mo
+[parcours] OK    chapeau_vole : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo chapeau_vole_choix : 78 nuances, 64 appels, 88332 triangles, 13 i/s, 452 Mo
+[parcours] OK    chapeau_vole : la partie commence
+[parcours] OK    voleur : la croix repond au doigt
+[parcours] OK    sept a la soiree, trois voleurs differents, et moi une fois
+[parcours] photo voleur_carte_0 : 166 nuances, 88 appels, 96847 triangles, 12 i/s, 454 Mo
+[parcours] photo voleur_soiree_0 : 151 nuances, 149 appels, 95792 triangles, 8 i/s, 454 Mo
+[parcours] photo voleur_alarme_0 : 152 nuances, 77 appels, 89945 triangles, 13 i/s, 454 Mo
+[parcours] photo voleur_parole_0 : 206 nuances, 122 appels, 100461 triangles, 13 i/s, 454 Mo
+[parcours] OK    manche 1 : ma phrase est dite ([["b3", "J\'ai vu Grenadine près du chapeau !"], ["b1", "J\'ai vu Safran près du chapeau !"], ["1", "J\'étais près de la bibliothèque."]])
+[parcours] photo voleur_paroles : 204 nuances, 149 appels, 102917 triangles, 12 i/s, 454 Mo
+[parcours] photo voleur_vote_0 : 174 nuances, 109 appels, 100299 triangles, 12 i/s, 455 Mo
+[parcours] OK    manche 1 : mon vote compte
+[parcours] photo voleur_verdict_0 : 214 nuances, 126 appels, 105891 triangles, 14 i/s, 455 Mo
+[parcours] OK    manche 2 : ma phrase est dite ([["b2", "J\'ai vu Bergamote près du chapeau !"], ["b3", "J\'ai vu Réglisse près du chapeau !"], ["1", "J\'étais près du gramophone."]])
+[parcours] OK    manche 2 : mon vote compte
+[parcours] photo voleur_carte_2 : 185 nuances, 88 appels, 99081 triangles, 13 i/s, 455 Mo
+[parcours] OK    manche 3 : ma phrase est dite ([["b0", "J\'ai vu Mika près du chapeau !"], ["1", "J\'étais près de la cheminée."], ["b2", "J\'ai vu Mika près du chapeau !"]])
+[parcours] OK    manche 3 : mon vote compte
+[parcours] la soiree : ["carte_0", "soiree_0", "alarme_0", "parole_0", "vote_0", "verdict_0", "carte_1", "soiree_1", "alarme_1", "parole_1", "vote_1", "verdict_1", "carte_2", "soiree_2", "alarme_2", "parole_2", "vote_2", "verdict_2"] ; les points { "1": 28, "b0": 37, "b1": 37, "b2": 37, "b3": 37, "b4": 26, "b5": 26 }
+[parcours] OK    trois manches, et au moins deux vols
+[parcours] OK    chapeau_vole : la page de la fin
+[parcours] photo chapeau_vole_fin : 83 nuances, 112 appels, 97997 triangles, 11 i/s, 455 Mo
+[parcours] OK    chapeau_vole : des points (9), et un tampon
+[parcours] photo chapeau_vole_boutique : 71 nuances, 57 appels, 85245 triangles, 13 i/s, 454 Mo
+[parcours] OK    chapeau_vole : ses prix
+[parcours] OK    chapeau_vole : et l'on reprend la main
+[parcours] --- mode
+[parcours] OK    podium_mode : elle est en ville, et l'on y va a pied
+[parcours] photo podium_mode_facade : 210 nuances, 186 appels, 136331 triangles, 11 i/s, 453 Mo
+[parcours] OK    podium_mode : on entre
+[parcours] photo podium_mode_accueil : 190 nuances, 129 appels, 82872 triangles, 14 i/s, 454 Mo
+[parcours] OK    podium_mode : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo podium_mode_choix : 83 nuances, 73 appels, 76906 triangles, 13 i/s, 454 Mo
+[parcours] OK    podium_mode : la partie commence
+[parcours] OK    mode : la croix repond au doigt
+[parcours] photo mode_theme : 193 nuances, 77 appels, 80518 triangles, 14 i/s, 456 Mo
+[parcours] OK    on s'habille
+[parcours] photo mode_habille : 216 nuances, 171 appels, 107342 triangles, 12 i/s, 458 Mo
+[parcours] OK    seulement les vetements, pas le visage (5 onglets)
+[parcours] OK    les chapeaux sont pretes (44)
+[parcours] OK    le mannequin le porte
+[parcours] photo mode_chapeau : 182 nuances, 171 appels, 109193 triangles, 10 i/s, 457 Mo
+[parcours] photo mode_passe_1 : 244 nuances, 104 appels, 109218 triangles, 13 i/s, 457 Mo
+[parcours] OK    quatre etoiles pour Mimosa
+[parcours] OK    ma pose
+[parcours] photo mode_moi : 234 nuances, 94 appels, 92152 triangles, 14 i/s, 457 Mo
+[parcours] OK    quatre etoiles pour Safran
+[parcours] OK    quatre etoiles pour Myrtille
+[parcours] OK    quatre etoiles pour Ondine
+[parcours] OK    quatre etoiles pour Igloo
+[parcours] photo mode_palmares : 208 nuances, 111 appels, 98191 triangles, 13 i/s, 457 Mo
+[parcours] OK    les six ont defile
+[parcours] OK    j'ai retrouve mes vetements, et rien de prete n'est reste
+[parcours] OK    podium_mode : la page de la fin
+[parcours] photo podium_mode_fin : 86 nuances, 105 appels, 97539 triangles, 12 i/s, 457 Mo
+[parcours] OK    podium_mode : des points (16), et un tampon
+[parcours] photo podium_mode_boutique : 91 nuances, 67 appels, 75026 triangles, 15 i/s, 456 Mo
+[parcours] OK    podium_mode : ses prix
+[parcours] OK    podium_mode : et l'on reprend la main
+[parcours] --- glisse
+[parcours] OK    au Grand Froid
+[parcours] photo glisse_porte : 125 nuances, 152 appels, 99235 triangles, 12 i/s, 427 Mo
+[parcours] photo glisse_porte_pres : 146 nuances, 136 appels, 92351 triangles, 12 i/s, 427 Mo
+[parcours] OK    parvis : c'est de la glace (1.00)
+[parcours] parvis : a 0.66 m du depart, 2.36 m/s, mode 4, verrou false, manche (0.978261, 0.0)
+[parcours] photo glisse_parvis : 149 nuances, 142 appels, 92245 triangles, 14 i/s, 427 Mo
+[parcours] OK    parvis : on glisse encore de 1.83 m, puis on s'arrete (equilibre)
+[parcours] OK    lac : c'est de la glace (1.00)
+[parcours] lac : a 0.66 m du depart, 2.36 m/s, mode 4, verrou false, manche (0.978261, 0.0)
+[parcours] photo glisse_lac : 128 nuances, 199 appels, 108973 triangles, 12 i/s, 427 Mo
+[parcours] OK    lac : on glisse encore de 1.83 m, puis on s'arrete (equilibre)
+[parcours] OK    a cote, la neige ne glisse pas
+[parcours] OK    on entre au palais
+[parcours] photo glisse_vestibule : 141 nuances, 134 appels, 72298 triangles, 14 i/s, 428 Mo
+[parcours] OK    palais : c'est de la glace (0.75)
+[parcours] palais : a 0.57 m du depart, 2.42 m/s, mode 4, verrou false, manche (0.978261, 0.0)
+[parcours] photo glisse_palais : 146 nuances, 130 appels, 68570 triangles, 13 i/s, 428 Mo
+[parcours] OK    palais : on glisse encore de 0.93 m, puis on s'arrete (equilibre)
+[parcours] OK    et l'on ressort devant la porte
+[parcours] photo glisse_sortie : 128 nuances, 215 appels, 95065 triangles, 13 i/s, 427 Mo
+[parcours] RESULTAT reussis=63 echecs=0 duree=836 s
+[parcours] PARCOURS_FINI

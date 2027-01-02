@@ -1,0 +1,1 @@
+Version 0.27.0.127, commit 4d71816903aa846ecd780f118dbb164c43e9b613, émulateur : success

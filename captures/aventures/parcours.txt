@@ -1,0 +1,165 @@
+[parcours] 0.2 s : lancement
+[parcours] 2.1 s : apres modeles
+[parcours] 2.2 s : apres donnees
+[parcours] 2.6 s : apres ile
+[parcours] 2.8 s : apres lieux
+[parcours] 2.9 s : apres personnage
+[parcours] 3.0 s : interface
+[parcours] 3.2 s : systemes
+[parcours] 3.3 s : sol
+[parcours] 3.4 s : nature
+[parcours] 4.1 s : batiments
+[parcours] 5.4 s : objets
+[parcours] 5.5 s : charge Visiteurs
+[parcours] 5.6 s : charge Plongee
+[parcours] 6.5 s : charge Navigation
+[parcours] 6.8 s : charge Fouilles
+[parcours] 7.1 s : charge Enigmes
+[parcours] 7.2 s : charge Telephone
+[parcours] 7.4 s : trouvailles
+[parcours] 12.6 s : trajets
+[parcours] 14.0 s : pret Partage
+[parcours] 14.2 s : pret Habitants
+[parcours] 15.5 s : pret Affiche
+[parcours] 15.6 s : apres piece et interface
+[parcours] 80.7 s : apres prechauffage
+[parcours] GROUPE aventures, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 85518 ms, construction { "modeles": 1143, "donnees": 1264, "ile": 1634, "lieux": 1825, "personnage": 1933, "nature et aubin": 2072, "ile du joueur": 14658, "piece et interface": 14659, "prechauffage": 79796 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- ventre
+[parcours] OK    les deux barres sont a l'ecran
+[parcours] OK    ventre vide : on marche moins vite (0.70)
+[parcours] photo ventre_vide : 194 nuances, 268 appels, 213900 triangles, 7 i/s, 428 Mo
+[parcours] OK    toucher les barres montre ce que l'on peut manger
+[parcours] OK    la page montre la barre de faim et la barre de soif, vides
+[parcours] OK    elles annoncent ce que la pomme apporte
+[parcours] photo a_table : 110 nuances, 224 appels, 209152 triangles, 6 i/s, 430 Mo
+[parcours] OK    elles montent quand on mange (14, 8)
+[parcours] photo a_table_mange : 108 nuances, 227 appels, 209058 triangles, 7 i/s, 430 Mo
+[parcours] OK    la pomme nourrit (14, 8)
+[parcours] OK    on pose une fontaine
+[parcours] OK    un insecte se pose devant la fontaine
+[parcours] OK    et l'on peut quand meme boire
+[parcours] photo insecte_a_la_fontaine : 206 nuances, 311 appels, 217808 triangles, 6 i/s, 430 Mo
+[parcours] OK    a la fontaine, on peut boire
+[parcours] photo a_la_fontaine : 212 nuances, 260 appels, 196362 triangles, 7 i/s, 430 Mo
+[parcours] OK    l'eau fraiche desaltere (8 -> 48)
+[parcours] OK    on marche de nouveau normalement
+[parcours] OK    les etapes du chapitre se cochent
+[parcours] --- panneau
+[parcours] OK    le panneau est la, pres de la mairie (5 m)
+[parcours] OK    le portail des rollers aussi
+[parcours] OK    on peut le lire
+[parcours] photo panneau : 249 nuances, 313 appels, 241372 triangles, 6 i/s, 430 Mo
+[parcours] OK    il s'ouvre
+[parcours] photo panneau_page : 124 nuances, 286 appels, 238366 triangles, 5 i/s, 432 Mo
+[parcours] OK    dix rendez-vous au moins (33)
+[parcours] OK    la course est ouverte a 10 h
+[parcours] OK    la carte montre la piste
+[parcours] photo panneau_carte : 160 nuances, 420 appels, 244186 triangles, 3 i/s, 432 Mo
+[parcours] OK    on le prend en main
+[parcours] OK    il ne se range pas : tout le village s'en sert
+[parcours] OK    une deuxieme visite n'en pose pas un autre
+[parcours] --- patins
+[parcours] OK    le portail propose d'entrer
+[parcours] photo portail : 217 nuances, 248 appels, 139439 triangles, 5 i/s, 431 Mo
+[parcours] OK    le portail propose les trois courses
+[parcours] photo trois_courses : 104 nuances, 186 appels, 133323 triangles, 7 i/s, 431 Mo
+[parcours] OK    de l'autre cote : la piste des rollers
+[parcours] photo piste : 208 nuances, 176 appels, 138397 triangles, 8 i/s, 436 Mo
+[parcours] OK    Pirouette est a son comptoir
+[parcours] photo pirouette : 189 nuances, 56 appels, 115215 triangles, 10 i/s, 436 Mo
+[parcours] OK    on est sur la grille
+[parcours] photo grille : 248 nuances, 189 appels, 150403 triangles, 5 i/s, 442 Mo
+[parcours] OK    partez !
+[parcours] OK    l'elan est parti (2.9 s)
+[parcours] photo course : 179 nuances, 133 appels, 109700 triangles, 8 i/s, 488 Mo
+[parcours] OK    on avance (29 m)
+[parcours] OK    la ligne d'arrivee
+[parcours] OK    le classement s'affiche
+[parcours] photo classement : 89 nuances, 154 appels, 146786 triangles, 7 i/s, 546 Mo
+[parcours] OK    premier : 100 points, une victoire
+[parcours] OK    la boutique de Rustine
+[parcours] photo rustine : 103 nuances, 156 appels, 134729 triangles, 7 i/s, 545 Mo
+[parcours] OK    un bandeau contre 40 points
+[parcours] OK    on ressort devant le portail (545.3 m)
+[parcours] OK    les etapes de la piste se cochent
+[parcours] --- minuit
+[parcours] OK    la lumiere brille quelque part
+[parcours] OK    a un endroit ou l'on va a pied
+[parcours] photo lumiere : 207 nuances, 348 appels, 279094 triangles, 6 i/s, 543 Mo
+[parcours] OK    le panneau et la carte la montrent
+[parcours] OK    on se fait aspirer
+[parcours] photo aspire : 242 nuances, 255 appels, 227411 triangles, 7 i/s, 543 Mo
+[parcours] OK    dans la grande cage
+[parcours] photo zouf : 90 nuances, 18 appels, 21581 triangles, 17 i/s, 546 Mo
+[parcours] OK    trois, deux, un
+[parcours] OK    le doigt sur l'etoile : les ombres eclatent
+[parcours] photo combat : 78 nuances, 85 appels, 27536 triangles, 11 i/s, 560 Mo
+[parcours] OK    l'etoile geante part
+[parcours] photo etoile_geante : 91 nuances, 83 appels, 27396 triangles, 11 i/s, 560 Mo
+[parcours] OK    touche : un coeur de moins
+[parcours] photo coeurs : 76 nuances, 80 appels, 28748 triangles, 10 i/s, 560 Mo
+[parcours] OK    un petit etourdissement
+[parcours] OK    et l'on repart avec trois coeurs
+[parcours] OK    le Roi des Ombres arrive
+[parcours] photo roi : 86 nuances, 91 appels, 35074 triangles, 10 i/s, 561 Mo
+[parcours] OK    trois minutes, et c'est fini
+[parcours] OK    34 points a echanger, on est toujours dans la cage
+[parcours] OK    la machine
+[parcours] photo machine : 138 nuances, 101 appels, 42996 triangles, 15 i/s, 581 Mo
+[parcours] OK    34 piecettes, et retour au village
+[parcours] OK    la ou brillait la lumiere (0.0 m)
+[parcours] photo retour_au_village : 262 nuances, 318 appels, 199987 triangles, 4 i/s, 579 Mo
+[parcours] OK    minuit a sonne pendant le combat, et la lumiere s'est eteinte (0:00)
+[parcours] OK    une seule visite par nuit
+[parcours] OK    les etapes de la nuit se cochent
+[parcours] OK    la nuit suivante, elle revient ailleurs
+[parcours] OK    au matin, elle s'eteint
+[parcours] --- marchands
+[parcours] OK    la pension est construite
+[parcours] OK    avant 22 h, Grisou tient sa boutique
+[parcours] OK    a 22 h, il sort et ferme
+[parcours] photo marchand_ferme : 204 nuances, 388 appels, 285009 triangles, 5 i/s, 580 Mo
+[parcours] OK    il rentre a la pension a pied
+[parcours] OK    porte close : la boutique est vide
+[parcours] photo boutique_fermee : 233 nuances, 372 appels, 282774 triangles, 6 i/s, 580 Mo
+[parcours] OK    la maison des marchands reste ouverte
+[parcours] photo pension_soir : 175 nuances, 194 appels, 92245 triangles, 9 i/s, 581 Mo
+[parcours] OK    les marchands s'y retrouvent (7)
+[parcours] OK    un registre a l'accueil
+[parcours] OK    a portee de main
+[parcours] OK    la liste des marchands
+[parcours] photo pension_registre : 83 nuances, 163 appels, 90897 triangles, 7 i/s, 581 Mo
+[parcours] OK    on n'y reveille personne
+[parcours] OK    avant 8 h, pas encore d'etal
+[parcours] OK    a 8 h, huit etals
+[parcours] photo marchands_partent : 202 nuances, 424 appels, 356680 triangles, 7 i/s, 583 Mo
+[parcours] OK    Grisou va derriere son etal
+[parcours] OK    aucune porte n'est bouchee ([])
+[parcours] OK    on peut acheter dehors
+[parcours] photo etal_boutique : 247 nuances, 425 appels, 334462 triangles, 6 i/s, 583 Mo
+[parcours] OK    les articles du jour
+[parcours] photo etal_achat : 215 nuances, 507 appels, 343406 triangles, 6 i/s, 583 Mo
+[parcours] OK    dedans, personne : il est dehors
+[parcours] OK    a midi, tout est range
+[parcours] OK    on entre au port a midi passe : Neree est deja a son comptoir
+[parcours] OK    et Grisou est dans sa boutique
+[parcours] OK    le jeudi, pas de marche
+[parcours] --- dorures
+[parcours] OK    apres deux coups, la pioche est cassee
+[parcours] photo outil_casse : 197 nuances, 474 appels, 360347 triangles, 6 i/s, 584 Mo
+[parcours] OK    sans pioche, on ne casse plus rien
+[parcours] OK    l'etabli propose de refaire la pioche, et la doree
+[parcours] photo etabli_pioche : 113 nuances, 505 appels, 367857 triangles, 5 i/s, 585 Mo
+[parcours] OK    elle est comme neuve
+[parcours] photo etabli_pioche_or : 112 nuances, 502 appels, 367945 triangles, 4 i/s, 585 Mo
+[parcours] OK    la pioche doree est a nous
+[parcours] OK    l'etabli ne propose plus la simple
+[parcours] photo coup_dore : 183 nuances, 477 appels, 362586 triangles, 4 i/s, 585 Mo
+[parcours] OK    on la tient en main
+[parcours] OK    et elle ne s'use pas
+[parcours] photo sac_outils : 81 nuances, 421 appels, 356860 triangles, 6 i/s, 585 Mo
+[parcours] RESULTAT reussis=92 echecs=0 duree=577 s
+[parcours] PARCOURS_FINI

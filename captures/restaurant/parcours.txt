@@ -1,0 +1,67 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.5 s : apres modeles
+[parcours] 1.6 s : apres donnees
+[parcours] 2.0 s : apres ile
+[parcours] 2.1 s : apres lieux
+[parcours] 2.2 s : apres personnage
+[parcours] 2.3 s : interface
+[parcours] 2.5 s : systemes
+[parcours] 2.5 s : sol
+[parcours] 2.6 s : nature
+[parcours] 3.3 s : batiments
+[parcours] 3.9 s : objets
+[parcours] 4.0 s : charge Visiteurs
+[parcours] 4.1 s : charge Plongee
+[parcours] 4.4 s : charge Navigation
+[parcours] 4.4 s : charge Progres
+[parcours] 4.5 s : charge Enigmes
+[parcours] 4.6 s : trouvailles
+[parcours] 5.4 s : trajets
+[parcours] 6.0 s : pret Partage
+[parcours] 6.2 s : pret Habitants
+[parcours] 7.3 s : pret Affiche
+[parcours] 7.3 s : apres piece et interface
+[parcours] 60.6 s : apres prechauffage
+[parcours] GROUPE restaurant, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 64657 ms, construction { "modeles": 1007, "donnees": 1092, "ile": 1396, "lieux": 1558, "personnage": 1651, "nature et aubin": 1779, "ile du joueur": 6839, "piece et interface": 6840, "prechauffage": 60152 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- restaurant
+[parcours] OK    une place pour restaurant
+[parcours] OK    restaurant : on arrive devant a pied
+[parcours] photo restaurant_dehors : 217 nuances, 288 appels, 232997 triangles, 10 i/s, 428 Mo
+[parcours] OK    on entre
+[parcours] photo restaurant_dedans : 143 nuances, 119 appels, 72541 triangles, 14 i/s, 429 Mo
+[parcours] OK    une carte de trois plats au moins (["compote", "pain", "salade_composee"])
+[parcours] OK    des habitants viendront (11)
+[parcours] photo restaurant_menu : 73 nuances, 85 appels, 69129 triangles, 13 i/s, 430 Mo
+[parcours] photo restaurant_carte : 112 nuances, 134 appels, 80521 triangles, 10 i/s, 431 Mo
+[parcours] OK    le plat du jour est choisi
+[parcours] OK    le service commence
+[parcours] OK    la camera reste pres du personnage, comme d'habitude
+[parcours] photo restaurant_service : 131 nuances, 74 appels, 62863 triangles, 13 i/s, 437 Mo
+[parcours] photo restaurant_couper : 131 nuances, 99 appels, 66727 triangles, 1 i/s, 437 Mo
+[parcours] photo restaurant_melanger : 129 nuances, 104 appels, 65575 triangles, 10 i/s, 437 Mo
+[parcours] photo restaurant_saladier : 132 nuances, 105 appels, 64180 triangles, 9 i/s, 437 Mo
+[parcours] photo restaurant_feu : 147 nuances, 83 appels, 62244 triangles, 11 i/s, 437 Mo
+[parcours] OK    en cuisine : couper (17), verser (2), melanger (6), cuire (5), rien de brule (0)
+[parcours] OK    des clients servis en s'approchant, sans bouton (6 sur 6, 0 partis, 91 s)
+[parcours] OK    la page de fin
+[parcours] photo restaurant_fin : 69 nuances, 76 appels, 78021 triangles, 12 i/s, 438 Mo
+[parcours] OK    des clients contents, des piecettes (+354), une etoile (0)
+[parcours] OK    la caisse se vide une fois
+[parcours] OK    on ressort devant
+[parcours] --- duos
+[parcours] OK    un habitant est dehors
+[parcours] photo duo_boutons : 225 nuances, 343 appels, 241979 triangles, 7 i/s, 438 Mo
+[parcours] OK    les gestes a deux sont proposes
+[parcours] photo duo_tape : 237 nuances, 304 appels, 236237 triangles, 9 i/s, 441 Mo
+[parcours] OK    tape : fait a deux
+[parcours] OK    les gestes a deux sont proposes
+[parcours] photo duo_calin : 220 nuances, 308 appels, 237471 triangles, 8 i/s, 441 Mo
+[parcours] OK    calin : fait a deux
+[parcours] OK    les gestes a deux sont proposes
+[parcours] photo duo_danse : 227 nuances, 310 appels, 238945 triangles, 8 i/s, 441 Mo
+[parcours] OK    danse : fait a deux
+[parcours] RESULTAT reussis=22 echecs=0 duree=306 s
+[parcours] PARCOURS_FINI

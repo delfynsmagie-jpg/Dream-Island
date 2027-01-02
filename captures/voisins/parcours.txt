@@ -1,0 +1,371 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.5 s : apres modeles
+[parcours] 1.6 s : apres donnees
+[parcours] 1.9 s : apres ile
+[parcours] 2.0 s : apres lieux
+[parcours] 2.1 s : apres personnage
+[parcours] 2.2 s : interface
+[parcours] 2.4 s : systemes
+[parcours] 2.5 s : sol
+[parcours] 2.5 s : nature
+[parcours] 3.3 s : batiments
+[parcours] 3.8 s : objets
+[parcours] 3.9 s : charge Visiteurs
+[parcours] 3.9 s : charge Plongee
+[parcours] 4.2 s : charge Navigation
+[parcours] 4.3 s : charge Enigmes
+[parcours] 4.4 s : trouvailles
+[parcours] 5.1 s : trajets
+[parcours] 5.7 s : pret Partage
+[parcours] 5.8 s : pret Habitants
+[parcours] 6.9 s : pret Affiche
+[parcours] 7.0 s : apres piece et interface
+[parcours] 61.0 s : apres prechauffage
+[parcours] GROUPE voisins, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 65054 ms, construction { "modeles": 980, "donnees": 1069, "ile": 1323, "lieux": 1481, "personnage": 1570, "nature et aubin": 1697, "ile du joueur": 6510, "piece et interface": 6511, "prechauffage": 60481 }
+[parcours] --- rues
+[parcours] OK    chaque porte a son allee []
+[parcours] OK    on ne nous demande rien
+[parcours] OK    aucun batiment n'a bouge
+[parcours] OK    tout est encore accessible
+[parcours] OK    tous les magasins sont la, avec leur couleur
+[parcours] OK    rien n'a bouge : banc
+[parcours] OK    rien n'a bouge : parcelle_2
+[parcours] OK    rien n'a bouge : piscine
+[parcours] OK    rien n'a bouge : pot_fleurs
+[parcours] OK    la carotte pousse toujours
+[parcours] OK    le chemin peint par le joueur aussi (5 points a lui)
+[parcours] photo rues_place : 202 nuances, 277 appels, 198772 triangles, 11 i/s, 433 Mo
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- corps
+[parcours] OK    le jeu pose la question
+[parcours] photo corps_question : 154 nuances, 194 appels, 205254 triangles, 9 i/s, 433 Mo
+[parcours] OK    c'est retenu, et rien d'autre ne bouge
+[parcours] OK    la question ne revient pas
+[parcours] photo corps_boutique_h : 127 nuances, 255 appels, 212420 triangles, 8 i/s, 435 Mo
+[parcours] OK    chez Boreal, tout est pour h (16 articles)
+[parcours] photo corps_boutique_f : 126 nuances, 255 appels, 212500 triangles, 8 i/s, 435 Mo
+[parcours] OK    chez Boreal, tout est pour f (16 articles)
+[parcours] photo dressing_corps : 190 nuances, 94 appels, 52608 triangles, 13 i/s, 437 Mo
+[parcours] photo dressing_homme : 201 nuances, 152 appels, 58022 triangles, 14 i/s, 437 Mo
+[parcours] OK    au dressing : ses habits, et la robe achetee n'est pas perdue
+[parcours] photo dressing_barbe : 155 nuances, 120 appels, 56031 triangles, 13 i/s, 437 Mo
+[parcours] OK    le dressing garde le choix
+[parcours] photo reglages_personnage : 88 nuances, 102 appels, 49274 triangles, 9 i/s, 437 Mo
+[parcours] OK    une femme : sa coiffure, et rien que ses vetements
+[parcours] OK    un homme : tout est comme avant
+[parcours] --- voisins
+[parcours] OK    tous les commercants sont installes
+[parcours] OK    tous les magasins sont ouverts
+[parcours] photo grisou_rencontre : 219 nuances, 209 appels, 224060 triangles, 9 i/s, 437 Mo
+[parcours] OK    rencontre avec Grisou
+[parcours] photo chez_grisou : 202 nuances, 135 appels, 71436 triangles, 13 i/s, 439 Mo
+[parcours] grisou : (598.0, 0.3, -2.3) visible=true rig=true parent=Main mode=2 anim=idle
+[parcours] OK    Grisou est derriere son comptoir
+[parcours] photo chez_grisou_dialogue : 145 nuances, 44 appels, 61800 triangles, 16 i/s, 439 Mo
+[parcours] OK    il retourne a ses occupations
+[parcours] --- sonnette
+[parcours] photo mairie_fermee : 231 nuances, 184 appels, 193341 triangles, 4 i/s, 439 Mo
+[parcours] OK    a quatre heures, tout est ferme, la mairie aussi (sauf : [])
+[parcours] OK    la page des quetes dit quand revenir voir Aubin (7 h)
+[parcours] OK    a dix heures, on peut le voir tout de suite
+[parcours] --- enseignes
+[parcours] OK    une enseigne par magasin, aucune sur les maisons []
+[parcours] photo enseigne_boutique : 225 nuances, 332 appels, 263665 triangles, 9 i/s, 439 Mo
+[parcours] photo enseigne_garage : 232 nuances, 263 appels, 159297 triangles, 10 i/s, 439 Mo
+[parcours] photo enseigne_mairie : 220 nuances, 303 appels, 181437 triangles, 9 i/s, 439 Mo
+[parcours] --- villageois
+[parcours] OK    un visiteur debarque (biscotte)
+[parcours] OK    la cabane des visiteurs est au bord de l'eau (9.4, 36.3)
+[parcours] OK    on y va a pied
+[parcours] OK    il arrive en barque, assis dedans
+[parcours] OK    la camera montre la barque qui accoste
+[parcours] photo visiteur_barque : 247 nuances, 351 appels, 321279 triangles, 9 i/s, 440 Mo
+[parcours] OK    la barque touche le sable, il descend
+[parcours] photo visiteur_debarque : 239 nuances, 348 appels, 320643 triangles, 7 i/s, 440 Mo
+[parcours] OK    puis il marche jusqu'a la cabane
+[parcours] photo visiteur_arrive : 243 nuances, 419 appels, 358590 triangles, 7 i/s, 441 Mo
+[parcours] dialogue : Oh, mais tu es tout maigre ! Bonjour, mon poussin ! / Moi, c'est Biscotte. Je suis née un midi d'avril, à l'heure du repas. Ça ne s'invente pas. / Je cherche une île où il y a du monde à nourrir. Tu connais du monde ? / Je reste quelques jours. J'ai apporté de quoi tenir deux mois.
+[parcours] OK    rencontre avec biscotte
+[parcours] photo visiteur_tente : 242 nuances, 422 appels, 316478 triangles, 7 i/s, 441 Mo
+[parcours] dialogue : Mika ! J'ai fait trop de crêpes. C'était exprès. / Qu'est-ce qui t'amène ? / Je juge une île à ses pommiers. Et aux gens qui les secouent. / Rapporte-moi trois pommes d'étoile, mon poussin. Je m'occupe du reste. / Trois pommes. Secoue un pommier, et attention à ta tête !
+[parcours] OK    il demande un service avant de rester
+[parcours] OK    service rendu ({ "apporter": { "pomme": 3.0 } })
+[parcours] dialogue : Bonjour, Mika ! Approche, que je te recoiffe. Voilà. / Qu'est-ce qui t'amène ? / Fermes, sucrées, et ramassées avec le sourire. Je le sens à la peau. / Une île qui a d'aussi bonnes pommes a forcément une place à table.
+[parcours] OK    il veut bien rester
+[parcours] dialogue : Mika ! J'ai fait trop de crêpes. C'était exprès. / Je suis tout ouïe. / Rester ? Oh, mon poussin. J'ai la gorge toute serrée, et ce n'est pas la crêpe. / Mais bien sûr que oui ! Choisis un coin, je mettrai l'eau à chauffer ! / Pour ma maison, c'est Aubin qui a les plans, à la mairie. Il te laissera choisir l'endroit.
+[parcours] OK    il attend sa maison
+[parcours] Aubin : ["Tu as vu la mairie ? Un vrai plafond ! J\'y ai accroché des nuages.", "Pour agrandir ta maison, ou en bâtir une pour un villageois, viens m\'y voir. De 7 h à 22 h."]
+[parcours] OK    le mode construction s'ouvre avec sa maison
+[parcours] OK    une place libre est proposee d'emblee
+[parcours] photo visiteur_maison_propose : 206 nuances, 184 appels, 173107 triangles, 10 i/s, 443 Mo
+[parcours] OK    une place sur la plaine ((53.5, 3.5))
+[parcours] photo visiteur_maison_choix : 181 nuances, 160 appels, 111247 triangles, 10 i/s, 443 Mo
+[parcours] OK    le cout s'affiche avec ce que l'on a
+[parcours] OK    maison posee et payee
+[parcours] photo maison_en_travaux : 171 nuances, 138 appels, 94467 triangles, 10 i/s, 443 Mo
+[parcours] OK    en travaux : il reste 1 min 58 s
+[parcours] photo visiteur_emmenage : 240 nuances, 257 appels, 160061 triangles, 9 i/s, 443 Mo
+[parcours] OK    les travaux finis, il emmenage
+[parcours] OK    plus de visiteur cette semaine
+[parcours] photo villageois_maison : 215 nuances, 292 appels, 201940 triangles, 9 i/s, 443 Mo
+[parcours] photo villageois_interieur : 158 nuances, 125 appels, 54368 triangles, 13 i/s, 443 Mo
+[parcours] OK    il est chez lui a l'heure du dejeuner
+[parcours] OK    un autre visiteur, un samedi (colvert)
+[parcours] --- vehicules
+[parcours] photo garage_dehors : 241 nuances, 353 appels, 334368 triangles, 8 i/s, 445 Mo
+[parcours] photo garage_dedans : 144 nuances, 141 appels, 65420 triangles, 14 i/s, 446 Mo
+[parcours] OK    cinq vehicules exposes
+[parcours] OK    la vitrine s'ouvre (Trottinette : 900 piécettes)
+[parcours] photo vehicules_vitrine : 67 nuances, 113 appels, 58748 triangles, 11 i/s, 446 Mo
+[parcours] OK    trottinette achetee
+[parcours] OK    velo achete
+[parcours] OK    le bouton des vehicules apparait dehors
+[parcours] OK    on choisit parmi ses vehicules
+[parcours] photo vehicules_choix : 209 nuances, 287 appels, 187861 triangles, 9 i/s, 445 Mo
+[parcours] OK    en selle
+[parcours] photo roule_trottinette : 176 nuances, 209 appels, 91317 triangles, 10 i/s, 445 Mo
+[parcours] photo tourne_trottinette : 183 nuances, 199 appels, 82640 triangles, 10 i/s, 445 Mo
+[parcours] OK    trottinette : plus rapide que la course (5.8 m/s), 8 m parcourus
+[parcours] OK    trottinette : s'arrete en roue libre
+[parcours] photo roule_velo : 178 nuances, 219 appels, 94027 triangles, 11 i/s, 446 Mo
+[parcours] photo tourne_velo : 192 nuances, 207 appels, 85350 triangles, 10 i/s, 446 Mo
+[parcours] OK    velo : plus rapide que la course (6.6 m/s), 8 m parcourus
+[parcours] OK    velo : s'arrete en roue libre
+[parcours] photo roule_roller : 172 nuances, 221 appels, 93217 triangles, 10 i/s, 446 Mo
+[parcours] photo tourne_roller : 182 nuances, 212 appels, 84778 triangles, 11 i/s, 446 Mo
+[parcours] OK    roller : plus rapide que la course (5.4 m/s), 8 m parcourus
+[parcours] OK    roller : s'arrete en roue libre
+[parcours] photo roule_skateboard : 166 nuances, 216 appels, 91393 triangles, 11 i/s, 446 Mo
+[parcours] photo tourne_skateboard : 187 nuances, 206 appels, 83240 triangles, 10 i/s, 446 Mo
+[parcours] OK    skateboard : plus rapide que la course (5.1 m/s), 8 m parcourus
+[parcours] OK    skateboard : s'arrete en roue libre
+[parcours] OK    une riviere a sauter
+[parcours] OK    skateboard : a l'arret, un petit saut sur place
+[parcours] OK    skateboard : elle s'envole
+[parcours] photo saut_riviere_skateboard : 183 nuances, 222 appels, 91746 triangles, 11 i/s, 445 Mo
+[parcours] OK    skateboard : de l'autre cote (3.4 m)
+[parcours] OK    roller : a l'arret, un petit saut sur place
+[parcours] OK    roller : elle s'envole
+[parcours] photo saut_riviere_roller : 186 nuances, 224 appels, 94580 triangles, 10 i/s, 446 Mo
+[parcours] OK    roller : de l'autre cote (3.4 m)
+[parcours] OK    une falaise
+[parcours] OK    le bouton de saut change de couleur
+[parcours] photo falaise_avant : 193 nuances, 224 appels, 81009 triangles, 8 i/s, 446 Mo
+[parcours] photo falaise_en_lair : 183 nuances, 224 appels, 81639 triangles, 9 i/s, 446 Mo
+[parcours] OK    en bas, debout sur ses pieds
+[parcours] photo falaise_en_bas : 173 nuances, 229 appels, 89710 triangles, 10 i/s, 446 Mo
+[parcours] OK    les metres sont comptes (70)
+[parcours] OK    on descend pour se servir de ses mains
+[parcours] --- potager
+[parcours] photo jardinerie_graines : 90 nuances, 241 appels, 100777 triangles, 8 i/s, 446 Mo
+[parcours] photo jardinerie_parcelles : 83 nuances, 211 appels, 95059 triangles, 8 i/s, 446 Mo
+[parcours] OK    parcelle achetee
+[parcours] OK    plus de potager dans Modeler l'ile
+[parcours] photo parcelle_a_poser : 180 nuances, 143 appels, 133009 triangles, 2 i/s, 446 Mo
+[parcours] OK    elle trouve une place ()
+[parcours] OK    quatre places a semer
+[parcours] photo potager_graines : 107 nuances, 264 appels, 261828 triangles, 6 i/s, 446 Mo
+[parcours] OK    quatre plants semes
+[parcours] photo potager_arrosage : 216 nuances, 309 appels, 267308 triangles, 8 i/s, 446 Mo
+[parcours] OK    un coup arrose toute la parcelle
+[parcours] OK    il grandit au fil des minutes (2 a 20 %)
+[parcours] photo potager_herbes : 224 nuances, 309 appels, 268028 triangles, 9 i/s, 446 Mo
+[parcours] OK    on propose de desherber (Désherber)
+[parcours] OK    herbes arrachees
+[parcours] photo carnet_potager : 82 nuances, 252 appels, 261704 triangles, 7 i/s, 447 Mo
+[parcours] OK    le carnet s'ouvre sur la parcelle
+[parcours] photo carnet_cultures : 118 nuances, 329 appels, 271846 triangles, 7 i/s, 447 Mo
+[parcours] photo carnet_produits : 129 nuances, 296 appels, 270996 triangles, 7 i/s, 447 Mo
+[parcours] photo parcelle_soulevee : 164 nuances, 158 appels, 137619 triangles, 7 i/s, 447 Mo
+[parcours] OK    rangee : quatre graines rendues
+[parcours] OK    annuler : tout repousse
+[parcours] OK    quatre salades mures
+[parcours] photo potager_mur : 199 nuances, 319 appels, 268304 triangles, 7 i/s, 447 Mo
+[parcours] OK    tout recolte d'un coup (11)
+[parcours] OK    les neuf parcelles se posent
+[parcours] photo parcelles_toutes : 161 nuances, 232 appels, 141477 triangles, 10 i/s, 447 Mo
+[parcours] photo parcelles_pres : 188 nuances, 222 appels, 129224 triangles, 10 i/s, 447 Mo
+[parcours] photo table_jardinier : 87 nuances, 174 appels, 125406 triangles, 8 i/s, 448 Mo
+[parcours] OK    le ble devient farine
+[parcours] --- nage
+[parcours] OK    une riviere a traverser
+[parcours] OK    sans combinaison, l'eau arrete
+[parcours] photo combinaison_boutique : 107 nuances, 191 appels, 85880 triangles, 9 i/s, 448 Mo
+[parcours] OK    combinaison achetee
+[parcours] OK    elle entre dans l'eau
+[parcours] OK    en combinaison
+[parcours] photo nage_riviere : 169 nuances, 201 appels, 81975 triangles, 9 i/s, 447 Mo
+[parcours] photo nage_sur_place : 156 nuances, 207 appels, 202706 triangles, 10 i/s, 447 Mo
+[parcours] photo nage_de_pres : 152 nuances, 210 appels, 193458 triangles, 9 i/s, 447 Mo
+[parcours] OK    elle traverse
+[parcours] OK    ses vetements reviennent
+[parcours] photo nage_rive : 183 nuances, 263 appels, 226964 triangles, 9 i/s, 448 Mo
+[parcours] OK    des bulles (mer)
+[parcours] OK    on propose de plonger
+[parcours] photo nage_mer : 87 nuances, 123 appels, 35624 triangles, 11 i/s, 447 Mo
+[parcours] photo plongee_mer : 78 nuances, 123 appels, 35084 triangles, 13 i/s, 447 Mo
+[parcours] OK    bulles fouillees
+[parcours] photo plongee_butin : 79 nuances, 114 appels, 34112 triangles, 14 i/s, 447 Mo
+[parcours] OK    des bulles (douce)
+[parcours] OK    on propose de plonger
+[parcours] photo nage_douce : 139 nuances, 148 appels, 57413 triangles, 12 i/s, 447 Mo
+[parcours] photo plongee_douce : 122 nuances, 150 appels, 56961 triangles, 11 i/s, 448 Mo
+[parcours] OK    bulles fouillees
+[parcours] photo plongee_butin : 129 nuances, 149 appels, 56099 triangles, 12 i/s, 448 Mo
+[parcours] OK    deux plongees au compteur
+[parcours] OK    a terre
+[parcours] --- peche
+[parcours] OK    ponton : on propose de pecher
+[parcours] photo peche_ponton_attente : 194 nuances, 50 appels, 89694 triangles, 13 i/s, 448 Mo
+[parcours] OK    ponton : ca mord
+[parcours] photo peche_ponton_touche : 207 nuances, 51 appels, 89828 triangles, 14 i/s, 450 Mo
+[parcours] photo peche_ponton_combat : 210 nuances, 55 appels, 90526 triangles, 12 i/s, 450 Mo
+[parcours] photo peche_ponton_prise : 324 nuances, 327 appels, 359559 triangles, 8 i/s, 450 Mo
+[parcours] OK    ponton : poisson attrape
+[parcours] OK    lac : on propose de pecher
+[parcours] photo peche_lac_attente : 146 nuances, 56 appels, 71155 triangles, 14 i/s, 450 Mo
+[parcours] OK    lac : ca mord
+[parcours] photo peche_lac_touche : 137 nuances, 58 appels, 71017 triangles, 12 i/s, 450 Mo
+[parcours] photo peche_lac_combat : 148 nuances, 63 appels, 71719 triangles, 12 i/s, 450 Mo
+[parcours] photo peche_lac_prise : 221 nuances, 154 appels, 112515 triangles, 11 i/s, 450 Mo
+[parcours] OK    lac : poisson attrape
+[parcours] --- quai
+[parcours] OK    au milieu du grand quai, on ne peche pas (0)
+[parcours] OK    au bord, oui, et toujours dans l'eau libre (102, 0 sous les planches)
+[parcours] OK    au milieu, pas de bouton
+[parcours] OK    au bord, le bouton revient
+[parcours] OK    le bouchon flotte a cote du quai
+[parcours] photo quai_peche : 180 nuances, 43 appels, 96478 triangles, 15 i/s, 450 Mo
+[parcours] --- filet
+[parcours] OK    des papillons volent (4)
+[parcours] photo papillon : 196 nuances, 255 appels, 172167 triangles, 10 i/s, 450 Mo
+[parcours] photo coup_de_filet : 201 nuances, 256 appels, 171973 triangles, 9 i/s, 450 Mo
+[parcours] photo papillon_attrape : 247 nuances, 150 appels, 144224 triangles, 8 i/s, 450 Mo
+[parcours] OK    papillon attrape
+[parcours] OK    un escargot sous la pluie
+[parcours] photo escargot : 161 nuances, 176 appels, 177600 triangles, 9 i/s, 451 Mo
+[parcours] photo escargot_coquille : 158 nuances, 175 appels, 179014 triangles, 11 i/s, 451 Mo
+[parcours] OK    l'escargot reste par terre (0.00 m)
+[parcours] --- fouille
+[parcours] OK    places a creuser du jour (8)
+[parcours] photo terre_grattee : 151 nuances, 149 appels, 142383 triangles, 13 i/s, 451 Mo
+[parcours] photo terre_grattee_de_pres : 119 nuances, 123 appels, 116883 triangles, 13 i/s, 451 Mo
+[parcours] photo creuser : 113 nuances, 126 appels, 114985 triangles, 12 i/s, 451 Mo
+[parcours] OK    tresor deterre
+[parcours] OK    le trou reste ouvert, on ne marche pas dedans
+[parcours] photo trou : 151 nuances, 145 appels, 119615 triangles, 9 i/s, 451 Mo
+[parcours] photo trou_de_pres : 129 nuances, 124 appels, 116237 triangles, 12 i/s, 451 Mo
+[parcours] devant le trou : rien
+[parcours] OK    on peut le reboucher
+[parcours] OK    trou rebouche
+[parcours] photo trou_rebouche : 97 nuances, 120 appels, 110877 triangles, 13 i/s, 451 Mo
+[parcours] --- arbres
+[parcours] OK    chaque arbre montre ce qu'il porte
+[parcours] OK    l'insecte pose sur le tronc se propose
+[parcours] OK    et l'on peut quand meme secouer l'arbre
+[parcours] photo insecte_sur_l_arbre : 188 nuances, 234 appels, 119249 triangles, 10 i/s, 451 Mo
+[parcours] OK    et y couper du bois
+[parcours] OK    l'insecte s'envole sous le doigt : on coupe quand meme
+[parcours] OK    l'arbre a bien ete secoue
+[parcours] OK    aucun arbre n'est vide le matin
+[parcours] OK    sapin : on peut le secouer
+[parcours] OK    sapin : le bouton annonce ["pomme_de_pin", "pomme_de_pin", "branche"]
+[parcours] photo arbre_sapin : 217 nuances, 329 appels, 252919 triangles, 8 i/s, 451 Mo
+[parcours] photo arbre_sapin_secoue : 215 nuances, 320 appels, 254353 triangles, 9 i/s, 451 Mo
+[parcours] OK    sapin : il tombe ce que l'on voyait ({ "pomme_de_pin": 2, "branche": 1 })
+[parcours] OK    sapin : l'arbre est vide, on le dit
+[parcours] OK    cerisier : on peut le secouer
+[parcours] OK    cerisier : le bouton annonce ["cerise", "cerise", "branche"]
+[parcours] photo arbre_cerisier : 211 nuances, 240 appels, 110399 triangles, 10 i/s, 451 Mo
+[parcours] photo arbre_cerisier_secoue : 200 nuances, 233 appels, 110299 triangles, 9 i/s, 451 Mo
+[parcours] OK    cerisier : il tombe ce que l'on voyait ({ "cerise": 2, "branche": 1 })
+[parcours] OK    cerisier : l'arbre est vide, on le dit
+[parcours] OK    palmier : on peut le secouer
+[parcours] OK    palmier : le bouton annonce ["noix_coco", "noix_coco", "branche"]
+[parcours] photo arbre_palmier : 181 nuances, 302 appels, 288664 triangles, 9 i/s, 451 Mo
+[parcours] photo arbre_palmier_secoue : 179 nuances, 294 appels, 288642 triangles, 9 i/s, 451 Mo
+[parcours] OK    palmier : il tombe ce que l'on voyait ({ "noix_coco": 2, "branche": 1 })
+[parcours] OK    palmier : l'arbre est vide, on le dit
+[parcours] OK    pommier : on peut le secouer
+[parcours] OK    pommier : le bouton annonce ["pomme", "pomme", "pomme", "branche"]
+[parcours] photo arbre_pommier : 205 nuances, 290 appels, 161167 triangles, 10 i/s, 451 Mo
+[parcours] photo arbre_pommier_secoue : 198 nuances, 282 appels, 161425 triangles, 10 i/s, 451 Mo
+[parcours] OK    pommier : il tombe ce que l'on voyait ({ "pomme": 3, "branche": 1 })
+[parcours] OK    pommier : l'arbre est vide, on le dit
+[parcours] OK    la nuit, chaque arbre montre encore ce qu'il porte
+[parcours] OK    etoile : on peut le secouer
+[parcours] OK    etoile : le bouton annonce ["pomme_de_pin", "pomme_de_pin", "branche", "poussiere_etoile"]
+[parcours] photo arbre_etoile : 121 nuances, 266 appels, 134283 triangles, 10 i/s, 452 Mo
+[parcours] photo arbre_etoile_secoue : 116 nuances, 255 appels, 135163 triangles, 10 i/s, 452 Mo
+[parcours] OK    etoile : il tombe ce que l'on voyait ({ "pomme_de_pin": 2, "branche": 1, "poussiere_etoile": 1 })
+[parcours] OK    etoile : l'arbre est vide, on le dit
+[parcours] OK    trois objets notes pendant la chute
+[parcours] OK    rien ne se perd si l'ile se remplit pendant la chute (3)
+[parcours] --- mission
+[parcours] OK    Aubin a quelque chose a demander
+[parcours] OK    la page Quetes dit ou le trouver : Va lui parler à la mairie et choisis « Je peux aider ? ». Il y a une récompense à la clé.
+[parcours] OK    et la carte montre la mairie
+[parcours] photo mission_a_la_mairie : 166 nuances, 132 appels, 60032 triangles, 15 i/s, 452 Mo
+[parcours] OK    histoire acceptee
+[parcours] OK    objectif affiche : Casser un rocher  Aubin : Sièges dehors 0/3
+[parcours] OK    histoire terminee
+[parcours] photo mission_finie : 173 nuances, 141 appels, 65131 triangles, 12 i/s, 452 Mo
+[parcours] OK    recompense recue
+[parcours] --- courrier
+[parcours] photo courrier : 106 nuances, 176 appels, 133485 triangles, 9 i/s, 452 Mo
+[parcours] OK    cadeau pris dans la lettre
+[parcours] photo courrier_ecrire : 126 nuances, 207 appels, 137805 triangles, 9 i/s, 452 Mo
+[parcours] --- demandes
+[parcours] OK    toucher l'ecran ne fait pas marcher (0.00 m)
+[parcours] OK    un villageois se promene
+[parcours] OK    de pres, on lit le nom de Biscotte
+[parcours] photo nom_villageois : 194 nuances, 304 appels, 215956 triangles, 10 i/s, 452 Mo
+[parcours] OK    de loin, le nom s'efface
+[parcours] OK    boite_lettres : le toucher le prend en main
+[parcours] OK    le logo suit la boite que l'on deplace (0.00 m a cote)
+[parcours] photo boite_en_main : 142 nuances, 152 appels, 151149 triangles, 11 i/s, 452 Mo
+[parcours] OK    boite_lettres deplace de 2.9 m
+[parcours] OK    reverbere : le toucher le prend en main
+[parcours] OK    reverbere deplace de 3.6 m
+[parcours] OK    on peut poser un objet sur le ponton ()
+[parcours] OK    les marchands sont dans leur magasin ou a la pension (99 regards, dehors : [])
+[parcours] OK    decor de noel en place
+[parcours] photo decor_noel : 235 nuances, 327 appels, 272508 triangles, 8 i/s, 455 Mo
+[parcours] OK    decor de halloween en place
+[parcours] photo decor_halloween : 255 nuances, 313 appels, 252712 triangles, 9 i/s, 455 Mo
+[parcours] OK    decor de paques en place
+[parcours] photo decor_paques : 233 nuances, 316 appels, 262200 triangles, 9 i/s, 455 Mo
+[parcours] OK    la fete finie, tout s'enleve
+[parcours] OK    et rien n'a bouge sur l'ile
+[parcours] --- reglages
+[parcours] OK    partie avancee chargee
+[parcours] photo reglages_famille : 94 nuances, 262 appels, 215814 triangles, 8 i/s, 453 Mo
+[parcours] OK    le code famille se voit sans faire defiler
+[parcours] photo reglages_famille_bas : 79 nuances, 255 appels, 214456 triangles, 8 i/s, 453 Mo
+[parcours] OK    un code famille a quatre chiffres
+[parcours] OK    code famille enregistre
+[parcours] OK    sans le bon code, la ville ne s'ouvre pas a internet
+[parcours] OK    avec le code, un adulte peut l'ouvrir
+[parcours] photo reglages_code_refuse : 62 nuances, 278 appels, 217364 triangles, 7 i/s, 454 Mo
+[parcours] OK    un mauvais code n'ouvre rien
+[parcours] OK    le bon code ferme le multijoueur
+[parcours] photo multijoueur_ferme : 91 nuances, 183 appels, 206220 triangles, 8 i/s, 453 Mo
+[parcours] OK    le multijoueur est bien ferme
+[parcours] OK    tout est rouvert
+[parcours] photo reglages_infos : 78 nuances, 221 appels, 211342 triangles, 8 i/s, 454 Mo
+[parcours] OK    les reglages proposent la nouvelle version
+[parcours] photo reglages_version : 84 nuances, 241 appels, 213030 triangles, 9 i/s, 454 Mo
+[parcours] photo reglages_infos_bas : 80 nuances, 221 appels, 212894 triangles, 9 i/s, 454 Mo
+[parcours] photo licences : 50 nuances, 232 appels, 221568 triangles, 7 i/s, 456 Mo
+[parcours] photo reglages_partie : 96 nuances, 239 appels, 213394 triangles, 9 i/s, 453 Mo
+[parcours] FENETRE enregistrer
+[parcours] OK    la partie est copiee (Enregistré)
+[parcours] photo partie_copiee : 96 nuances, 239 appels, 213324 triangles, 7 i/s, 453 Mo
+[parcours] FENETRE ouvrir living-lands_mika_jour1.ile
+[parcours] OK    la copie a remplace la partie
+[parcours] photo partie_reprise : 299 nuances, 231 appels, 165353 triangles, 10 i/s, 453 Mo
+[parcours] OK    on rejoue la partie reprise
+[parcours] RESULTAT reussis=198 echecs=0 duree=965 s
+[parcours] PARCOURS_FINI

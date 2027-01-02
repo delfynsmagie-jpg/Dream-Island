@@ -1,0 +1,171 @@
+[parcours] 0.3 s : lancement
+[parcours] 3.4 s : apres modeles
+[parcours] 3.5 s : apres donnees
+[parcours] 4.3 s : apres ile
+[parcours] 4.4 s : apres lieux
+[parcours] 4.6 s : apres personnage
+[parcours] 4.9 s : interface
+[parcours] 5.2 s : systemes
+[parcours] 5.4 s : sol
+[parcours] 5.5 s : nature
+[parcours] 7.4 s : batiments
+[parcours] 9.0 s : objets
+[parcours] 9.1 s : charge Meteo
+[parcours] 9.3 s : charge Visiteurs
+[parcours] 9.4 s : charge Plongee
+[parcours] 10.0 s : charge Navigation
+[parcours] 10.2 s : charge Fouilles
+[parcours] 10.4 s : charge Enigmes
+[parcours] 10.6 s : charge Telephone
+[parcours] 10.7 s : trouvailles
+[parcours] 12.9 s : trajets
+[parcours] 14.0 s : pret Partage
+[parcours] 14.2 s : pret Habitants
+[parcours] 16.2 s : pret Affiche
+[parcours] 16.3 s : apres piece et interface
+[parcours] 84.8 s : apres prechauffage
+[parcours] GROUPE animaux, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 89900 ms, construction { "modeles": 1907, "donnees": 2052, "ile": 2668, "lieux": 2926, "personnage": 3076, "nature et aubin": 3298, "ile du joueur": 14818, "piece et interface": 14820, "prechauffage": 83372 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- remise
+[parcours] Aubin : ["Tu as vu la mairie ? Un vrai plafond ! J\'y ai accroché des nuages.", "Pour agrandir ta maison, ou en bâtir une pour un villageois, viens m\'y voir. De 7 h à 22 h."]
+[parcours] OK    Aubin sort les plans du garage
+[parcours] photo garage_plans : 83 nuances, 129 appels, 61744 triangles, 9 i/s, 434 Mo
+[parcours] OK    le garage est en main
+[parcours] OK    une place libre est proposee d'emblee ()
+[parcours] photo garage_pose : 216 nuances, 182 appels, 212687 triangles, 6 i/s, 434 Mo
+[parcours] OK    je le pose sur la plaine
+[parcours] OK    il a coute son prix
+[parcours] OK    il se construit, puis il est fini
+[parcours] OK    on ne le demande pas deux fois
+[parcours] OK    trois vehicules se voient par la grande porte
+[parcours] photo garage_dehors : 210 nuances, 370 appels, 332454 triangles, 5 i/s, 434 Mo
+[parcours] OK    on y va a pied
+[parcours] OK    on entre
+[parcours] photo garage_dedans : 158 nuances, 143 appels, 79795 triangles, 12 i/s, 436 Mo
+[parcours] OK    huit places, cinq prises
+[parcours] OK    on peut s'approcher : skateboard
+[parcours] OK    on peut s'approcher : voiture
+[parcours] OK    on peut s'approcher : tandem
+[parcours] OK    on peut s'approcher : moto
+[parcours] OK    on peut s'approcher : velo
+[parcours] OK    on peut s'approcher : nuage
+[parcours] OK    on peut s'approcher : trottinette
+[parcours] OK    on peut s'approcher : roller
+[parcours] OK    la voiture n'est pas encore a moi, et l'on me dit comment l'avoir (Voiture de course : pas encore)
+[parcours] photo garage_place_vide : 136 nuances, 133 appels, 75741 triangles, 11 i/s, 436 Mo
+[parcours] OK    la fiche du tandem s'ouvre
+[parcours] photo garage_fiche : 69 nuances, 98 appels, 63951 triangles, 9 i/s, 437 Mo
+[parcours] OK    rien que mes vehicules
+[parcours] OK    repeint pour trente piecettes
+[parcours] OK    dehors, et deja en selle
+[parcours] OK    la grande porte montre les autres
+[parcours] photo garage_sortie : 233 nuances, 362 appels, 301778 triangles, 6 i/s, 436 Mo
+[parcours] OK    il se deplace
+[parcours] --- balade
+[parcours] OK    un voisin est dehors
+[parcours] OK    en skateboard, personne ne monte
+[parcours] OK    en tandem, on peut proposer
+[parcours] OK    clapotine grimpe derriere
+[parcours] photo tandem_voisin : 259 nuances, 345 appels, 224661 triangles, 6 i/s, 436 Mo
+[parcours] photo tandem_roule : 204 nuances, 336 appels, 238001 triangles, 6 i/s, 436 Mo
+[parcours] OK    il est toujours la (0.28 m)
+[parcours] OK    changer d'engin le depose
+[parcours] OK    il est debout a cote, plus ami qu'avant (0, 6)
+[parcours] photo moto_voisin : 222 nuances, 335 appels, 237082 triangles, 7 i/s, 436 Mo
+[parcours] OK    moto : il tient bon
+[parcours] photo voiture_voisin : 247 nuances, 349 appels, 228402 triangles, 6 i/s, 436 Mo
+[parcours] OK    voiture : il tient bon
+[parcours] OK    et l'on descend
+[parcours] photo balade_finie : 232 nuances, 344 appels, 220398 triangles, 6 i/s, 436 Mo
+[parcours] --- palmares
+[parcours] OK    la page Amis s'ouvre
+[parcours] photo amis_classement : 95 nuances, 272 appels, 213147 triangles, 5 i/s, 437 Mo
+[parcours] OK    le classement s'ouvre
+[parcours] OK    sans internet, on dit pourquoi (Le classement passe par internet. Un parent peut l'autoriser dans Réglages, Famille.)
+[parcours] photo classement_sans_internet : 52 nuances, 297 appels, 216095 triangles, 4 i/s, 437 Mo
+[parcours] --- compagnon
+[parcours] OK    chapitre ouvert, premiere etape : adopter
+[parcours] OK    le coin des compagnons est chez Brume (4 petits)
+[parcours] OK    on peut s'en approcher
+[parcours] photo compagnon_refuge : 210 nuances, 143 appels, 113223 triangles, 9 i/s, 438 Mo
+[parcours] photo compagnon_choix : 104 nuances, 292 appels, 130707 triangles, 5 i/s, 440 Mo
+[parcours] OK    le chaton est choisi
+[parcours] OK    un gros mot n'est pas un nom
+[parcours] photo compagnon_couleurs : 119 nuances, 393 appels, 140415 triangles, 6 i/s, 440 Mo
+[parcours] OK    adopte : Moka, chaton
+[parcours] OK    il est la, a cote de nous
+[parcours] photo compagnon_adopte : 201 nuances, 145 appels, 114201 triangles, 8 i/s, 439 Mo
+[parcours] OK    il suit nos pas (1.3 m)
+[parcours] OK    il a les pattes par terre
+[parcours] photo compagnon_suit : 237 nuances, 328 appels, 266847 triangles, 7 i/s, 439 Mo
+[parcours] OK    arrete, on peut le caliner
+[parcours] photo compagnon_calin : 229 nuances, 336 appels, 267855 triangles, 6 i/s, 439 Mo
+[parcours] OK    un calin compte (1)
+[parcours] photo compagnon_balle : 222 nuances, 341 appels, 268433 triangles, 7 i/s, 439 Mo
+[parcours] OK    la balle est rapportee
+[parcours] photo compagnon_repas : 105 nuances, 263 appels, 260179 triangles, 6 i/s, 439 Mo
+[parcours] OK    il adore le poisson grille (+5)
+[parcours] OK    plus de compagnon au milieu du repas : on reprend la main
+[parcours] OK    on ne part jamais nulle part
+[parcours] OK    il a senti quelque chose
+[parcours] photo compagnon_flair : 219 nuances, 348 appels, 269019 triangles, 6 i/s, 439 Mo
+[parcours] OK    on le rejoint
+[parcours] OK    une trouvaille de plus dans le sac
+[parcours] OK    le panier tient dans le salon
+[parcours] OK    il est entre avec nous
+[parcours] photo compagnon_fiche : 83 nuances, 103 appels, 63557 triangles, 8 i/s, 440 Mo
+[parcours] OK    il reste a la maison
+[parcours] OK    la nuit, il dort dans son panier
+[parcours] photo compagnon_dodo : 242 nuances, 132 appels, 64051 triangles, 10 i/s, 440 Mo
+[parcours] OK    apres un grand saut, il nous retrouve
+[parcours] OK    les etapes du chapitre se cochent
+[parcours] --- ferme
+[parcours] photo ferme_boutique : 124 nuances, 295 appels, 184935 triangles, 6 i/s, 441 Mo
+[parcours] OK    petit poulailler achete
+[parcours] OK    le poulailler est pose
+[parcours] OK    vide, il propose d'accueillir
+[parcours] photo ferme_robe : 124 nuances, 325 appels, 284920 triangles, 5 i/s, 441 Mo
+[parcours] OK    Mirabelle est arrivee, pour 450 piecettes
+[parcours] photo ferme_poules : 250 nuances, 377 appels, 299577 triangles, 6 i/s, 440 Mo
+[parcours] OK    deux poules se promenent
+[parcours] OK    complet : on ne peut pas en accueillir une troisieme
+[parcours] OK    deux oeufs attendent (Ramasser 2 œufs)
+[parcours] OK    deux oeufs dans le sac
+[parcours] OK    elles ont faim (Nourrir les poules)
+[parcours] photo ferme_repas : 240 nuances, 391 appels, 311940 triangles, 6 i/s, 440 Mo
+[parcours] OK    nourries, deux bles en moins
+[parcours] OK    calin donne
+[parcours] OK    nourries, elles ont pondu (2)
+[parcours] photo ferme_oeufs : 238 nuances, 398 appels, 301577 triangles, 6 i/s, 440 Mo
+[parcours] OK    la nuit, les poules rentrent
+[parcours] OK    un poulailler habite ne se range pas
+[parcours] OK    la bergerie est posee
+[parcours] photo ferme_moutons : 230 nuances, 363 appels, 279145 triangles, 5 i/s, 441 Mo
+[parcours] OK    sa laine est prete (Tondre Pelote)
+[parcours] photo ferme_tonte : 242 nuances, 343 appels, 276308 triangles, 5 i/s, 441 Mo
+[parcours] OK    une pelote de laine, et un mouton tout leger
+[parcours] OK    l'essaim arrive tout seul
+[parcours] OK    du miel en six tours (6 pots, 4 fleurs)
+[parcours] photo ferme_ruche : 218 nuances, 418 appels, 315964 triangles, 6 i/s, 441 Mo
+[parcours] OK    le miel est recolte
+[parcours] photo ferme_carnet : 115 nuances, 353 appels, 301282 triangles, 5 i/s, 442 Mo
+[parcours] photo ferme_chapitres : 95 nuances, 355 appels, 301858 triangles, 5 i/s, 443 Mo
+[parcours] OK    les etapes de la ferme se cochent
+[parcours] --- animaux
+[parcours] OK    ile vitrine chargee : 34 batiments, 16 habitants
+[parcours] photo vitrine : 258 nuances, 343 appels, 343145 triangles, 3 i/s, 456 Mo
+[parcours] OK    huit compagnons, onze betes
+[parcours] OK    Biscuit nous suit
+[parcours] OK    la ferme est peuplee (5 batiments)
+[parcours] photo animaux_ferme : 248 nuances, 364 appels, 321523 triangles, 6 i/s, 456 Mo
+[parcours] photo animaux_carnet : 99 nuances, 332 appels, 320119 triangles, 4 i/s, 456 Mo
+[parcours] photo animaux_compagnons : 107 nuances, 349 appels, 321515 triangles, 4 i/s, 461 Mo
+[parcours] OK    un portrait chacun, et une place a prendre (9)
+[parcours] OK    Moka prend la place de Biscuit
+[parcours] photo animaux_ferme_page : 114 nuances, 330 appels, 320287 triangles, 5 i/s, 461 Mo
+[parcours] OK    onze betes dans la page (11)
+[parcours] OK    Moka est la, devant la maison
+[parcours] RESULTAT reussis=93 echecs=0 duree=506 s
+[parcours] PARCOURS_FINI

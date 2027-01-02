@@ -1,0 +1,97 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.3 s : apres modeles
+[parcours] 1.4 s : apres donnees
+[parcours] 1.7 s : apres ile
+[parcours] 1.8 s : apres lieux
+[parcours] 1.9 s : apres personnage
+[parcours] 2.0 s : interface
+[parcours] 2.1 s : systemes
+[parcours] 2.2 s : sol
+[parcours] 2.3 s : nature
+[parcours] 2.7 s : batiments
+[parcours] 3.2 s : objets
+[parcours] 3.4 s : charge Visiteurs
+[parcours] 3.4 s : charge Plongee
+[parcours] 3.6 s : charge Navigation
+[parcours] 3.7 s : charge Enigmes
+[parcours] 3.7 s : trouvailles
+[parcours] 4.3 s : trajets
+[parcours] 4.8 s : pret Partage
+[parcours] 4.9 s : pret Habitants
+[parcours] 5.8 s : pret Affiche
+[parcours] 5.9 s : apres piece et interface
+[parcours] 51.2 s : apres prechauffage
+[parcours] GROUPE jeux, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 55037 ms, construction { "modeles": 852, "donnees": 925, "ile": 1203, "lieux": 1337, "personnage": 1416, "nature et aubin": 1521, "ile du joueur": 5427, "piece et interface": 5428, "prechauffage": 50757 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- soleil
+[parcours] OK    le soleil compte pareil sur tous les telephones (Facile)
+[parcours] OK    le soleil compte pareil sur tous les telephones (Normal)
+[parcours] OK    le soleil compte pareil sur tous les telephones (Difficile)
+[parcours] photo recre_soleil_choix : 98 nuances, 280 appels, 162268 triangles, 9 i/s, 445 Mo
+[parcours] OK    le grand soleil est au bout de l'avenue, et sept habitants courent avec moi
+[parcours] OK    tout le monde est derriere la ligne
+[parcours] OK    rien sur la piste ne barre la route
+[parcours] photo soleil_dort : 270 nuances, 504 appels, 269421 triangles, 8 i/s, 448 Mo
+[parcours] OK    celui qui bouge encore est vu
+[parcours] photo soleil_vu : 274 nuances, 503 appels, 288898 triangles, 7 i/s, 448 Mo
+[parcours] OK    il recule, et reste fige un instant
+[parcours] OK    puis il repart
+[parcours] OK    un telephone qui se fige une seconde n'est pas puni
+[parcours] soleil, manche 1
+[parcours] photo soleil_regarde : 246 nuances, 452 appels, 207887 triangles, 8 i/s, 448 Mo
+[parcours] soleil, manche 2
+[parcours] soleil, manche 3
+[parcours] OK    qui s'arrete a temps n'est plus jamais vu
+[parcours] OK    trois manches, et des points ({ "1": 28, "b0": 15, "b1": 8, "b2": 6, "b3": 15, "b4": 24, "b5": 10, "b6": 11 })
+[parcours] OK    le resultat s'affiche
+[parcours] photo soleil_resultat : 103 nuances, 409 appels, 210956 triangles, 9 i/s, 449 Mo
+[parcours] OK    le soleil est range, l'avenue est libre
+[parcours] --- quiz
+[parcours] OK    cent quarante questions au moins, quatre reponses differentes a chacune
+[parcours] OK    douze questions differentes (Facile)
+[parcours] OK    douze questions differentes (Normal)
+[parcours] OK    douze questions differentes (Difficile)
+[parcours] photo recre_quiz_choix : 91 nuances, 342 appels, 165258 triangles, 8 i/s, 448 Mo
+[parcours] OK    le quiz commence, quatre dalles sur l'esplanade
+[parcours] OK    on peut aller a pied sur chaque dalle
+[parcours] photo quiz_question : 164 nuances, 248 appels, 101202 triangles, 11 i/s, 449 Mo
+[parcours] OK    bonne reponse : je garde mes coeurs
+[parcours] photo quiz_bonne : 164 nuances, 257 appels, 101605 triangles, 11 i/s, 449 Mo
+[parcours] OK    mauvaise reponse : un coeur de moins
+[parcours] photo quiz_ratee : 163 nuances, 270 appels, 105290 triangles, 11 i/s, 449 Mo
+[parcours] OK    hors des dalles : un coeur de moins aussi
+[parcours] quiz, question 3, 8 encore debout
+[parcours] quiz, question 4, 8 encore debout
+[parcours] quiz, question 5, 6 encore debout
+[parcours] quiz, question 6, 6 encore debout
+[parcours] quiz, question 7, 5 encore debout
+[parcours] quiz, question 8, 4 encore debout
+[parcours] quiz, question 9, 4 encore debout
+[parcours] quiz, question 10, 4 encore debout
+[parcours] quiz, question 11, 2 encore debout
+[parcours] quiz, question 12, 2 encore debout
+[parcours] OK    je suis encore debout, avec 10 bonnes reponses
+[parcours] OK    ceux qui n'ont plus de coeur sont sortis du jeu
+[parcours] OK    le resultat du quiz s'affiche
+[parcours] photo quiz_resultat : 83 nuances, 241 appels, 106942 triangles, 11 i/s, 450 Mo
+[parcours] OK    les dalles sont rangees
+[parcours] --- bouchons
+[parcours] photo recre_peche_choix : 97 nuances, 289 appels, 163713 triangles, 8 i/s, 450 Mo
+[parcours] OK    le concours commence, des habitants a cote de moi
+[parcours] OK    douze places au bord du quai, et de l'eau devant chacune
+[parcours] OK    sans canne a moi, on m'en prete une
+[parcours] photo concours_peche : 195 nuances, 417 appels, 238965 triangles, 10 i/s, 450 Mo
+[parcours] OK    la prise montree, je suis de nouveau face a l'eau : on relance aussitot
+[parcours] photo concours_remonte : 133 nuances, 128 appels, 54663 triangles, 13 i/s, 453 Mo
+[parcours] OK    mes deux prises sont pesees, la plus grosse compte (["p_bar", 58.0])
+[parcours] OK    elles sont dans mon sac
+[parcours] OK    les habitants attrapent quelque chose aussi
+[parcours] photo concours_tableau : 133 nuances, 182 appels, 67370 triangles, 15 i/s, 453 Mo
+[parcours] OK    la cloche sonne : on range les cannes
+[parcours] OK    le resultat du concours s'affiche
+[parcours] photo concours_resultat : 115 nuances, 410 appels, 236895 triangles, 8 i/s, 453 Mo
+[parcours] OK    tout est rendu : plus de canne pretee
+[parcours] RESULTAT reussis=38 echecs=0 duree=710 s
+[parcours] PARCOURS_FINI

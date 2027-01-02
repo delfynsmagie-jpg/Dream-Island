@@ -1,0 +1,166 @@
+[parcours] 0.1 s : lancement
+[parcours] 3.0 s : apres modeles
+[parcours] 3.2 s : apres donnees
+[parcours] 4.0 s : apres ile
+[parcours] 4.1 s : apres lieux
+[parcours] 4.3 s : apres personnage
+[parcours] 4.5 s : interface
+[parcours] 4.8 s : systemes
+[parcours] 4.9 s : sol
+[parcours] 5.0 s : nature
+[parcours] 7.6 s : batiments
+[parcours] 9.2 s : objets
+[parcours] 9.5 s : charge Visiteurs
+[parcours] 9.6 s : charge Plongee
+[parcours] 10.2 s : charge Navigation
+[parcours] 10.3 s : charge Fouilles
+[parcours] 10.5 s : charge Enigmes
+[parcours] 10.6 s : charge Telephone
+[parcours] 10.7 s : trouvailles
+[parcours] 13.3 s : trajets
+[parcours] 14.4 s : pret Partage
+[parcours] 14.7 s : pret Habitants
+[parcours] 16.4 s : pret Affiche
+[parcours] 16.5 s : apres piece et interface
+[parcours] 83.4 s : apres prechauffage
+[parcours] GROUPE ciel, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 88919 ms, construction { "modeles": 2022, "donnees": 2178, "ile": 2836, "lieux": 3133, "personnage": 3303, "nature et aubin": 3489, "ile du joueur": 15517, "piece et interface": 15519, "prechauffage": 82496 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- ciel
+[parcours] photo gare_hall : 203 nuances, 111 appels, 59999 triangles, 5 i/s, 428 Mo
+[parcours] OK    le hall a son portail
+[parcours] OK    on arrive sur le quai du ciel
+[parcours] photo gare_quai : 133 nuances, 142 appels, 83631 triangles, 10 i/s, 435 Mo
+[parcours] OK    Duvet est sur le quai
+[parcours] photo gare_duvet : 142 nuances, 46 appels, 74733 triangles, 9 i/s, 436 Mo
+[parcours] OK    Duvet nous a parle
+[parcours] OK    le portail ramene au hall
+[parcours] OK    le train est a quai
+[parcours] OK    la gare propose ses voyages
+[parcours] photo ciel_gare : 64 nuances, 81 appels, 81707 triangles, 8 i/s, 437 Mo
+[parcours] OK    la gare ne va qu'aux nuages
+[parcours] OK    les trois iles partent du port
+[parcours] OK    on est assis dans la nacelle
+[parcours] photo train_assis : 154 nuances, 52 appels, 73449 triangles, 12 i/s, 437 Mo
+[parcours] OK    le train nous emporte
+[parcours] photo ciel_trajet : 149 nuances, 48 appels, 65673 triangles, 12 i/s, 437 Mo
+[parcours] photo train_envol : 128 nuances, 42 appels, 67549 triangles, 12 i/s, 437 Mo
+[parcours] OK    arrivee au Monde des Nuages
+[parcours] OK    on est descendu du train
+[parcours] photo ciel_arrivee : 164 nuances, 307 appels, 154878 triangles, 7 i/s, 414 Mo
+[parcours] OK    l'aventure le note
+[parcours] photo ciel_place : 136 nuances, 295 appels, 124528 triangles, 4 i/s, 414 Mo
+[parcours] photo ciel_carte : 95 nuances, 322 appels, 122993 triangles, 4 i/s, 415 Mo
+[parcours] OK    la carte ne montre pas l'ilot oublie
+[parcours] OK    celestine est la
+[parcours] OK    aurore est la
+[parcours] OK    lyra est la
+[parcours] OK    cendre est la
+[parcours] OK    azur est la
+[parcours] dialogue : Hm ? Ah. Un visiteur. Il y avait longtemps. Deux cents ans, peut-être. Ou mardi. / Azur. Je suis un dragon, mais n'en faisons pas toute une histoire. On en a déjà fait beaucoup, d'histoires. / Je ne crache pas de feu. Je souffle des nuages. C'est moins impressionnant, mais on peut s'asseoir dessus. / Tu prendras bien une tasse ?
+[parcours] OK    on a rencontre Azur
+[parcours] OK    ses cinq conditions s'affichent
+[parcours] photo ciel_confiance : 63 nuances, 77 appels, 74434 triangles, 9 i/s, 415 Mo
+[parcours] OK    cinq lignes
+[parcours] OK    Celestine tient sa boutique
+[parcours] photo ciel_boutique : 223 nuances, 156 appels, 72179 triangles, 9 i/s, 415 Mo
+[parcours] OK    elle montre ses etoffes
+[parcours] photo ciel_vitrine : 76 nuances, 94 appels, 52034 triangles, 9 i/s, 416 Mo
+[parcours] OK    7 articles, tous tres chers
+[parcours] OK    achat : tenue:souliers_aube, 2600 piecettes
+[parcours] photo ciel_cotonnier : 136 nuances, 217 appels, 99434 triangles, 8 i/s, 415 Mo
+[parcours] OK    le cotonnier donne du coton
+[parcours] OK    une seule fois par jour
+[parcours] photo ciel_cristal : 119 nuances, 158 appels, 52873 triangles, 9 i/s, 415 Mo
+[parcours] OK    le cristal donne des eclats
+[parcours] OK    des gouttes au pied de l'arc-en-ciel
+[parcours] OK    on peut y aller a pied
+[parcours] OK    une goutte de plus
+[parcours] photo ciel_rebond : 123 nuances, 217 appels, 80853 triangles, 5 i/s, 415 Mo
+[parcours] OK    trois bonds sur le coussin
+[parcours] photo ciel_pierre : 61 nuances, 153 appels, 90950 triangles, 7 i/s, 415 Mo
+[parcours] OK    la pierre est lue
+[parcours] --- vide
+[parcours] OK    on ne tombe pas du bord (-7.0, -5.0), avec combinaison ((-10.8, -4.0))
+[parcours] OK    on ne tombe pas du bord (-7.0, -5.0), sans combinaison ((-10.8, -4.0))
+[parcours] OK    on ne tombe pas du bord (16.0, 6.0), avec combinaison ((17.5, 10.4))
+[parcours] OK    on ne tombe pas du bord (16.0, 6.0), sans combinaison ((17.5, 10.4))
+[parcours] OK    on ne tombe pas du bord (17.0, 8.0), avec combinaison ((14.1, 0.0))
+[parcours] OK    on ne tombe pas du bord (17.0, 8.0), sans combinaison ((14.1, 0.0))
+[parcours] photo ciel_bord : 96 nuances, 213 appels, 96045 triangles, 9 i/s, 415 Mo
+[parcours] OK    pas de saut sans retour en (-13.0, -37.0)
+[parcours] OK    pas de saut sans retour en (15.0, -38.5)
+[parcours] photo ciel_arc : 132 nuances, 124 appels, 49792 triangles, 11 i/s, 416 Mo
+[parcours] OK    l'arc-en-ciel mene chez Cendre
+[parcours] OK    et on en revient
+[parcours] photo ciel_nuage_secours : 69 nuances, 97 appels, 38944 triangles, 12 i/s, 416 Mo
+[parcours] OK    un petit nuage nous remonte
+[parcours] photo ciel_remonte : 135 nuances, 137 appels, 51990 triangles, 11 i/s, 416 Mo
+[parcours] --- soleils
+[parcours] photo ciel_soleil_dort : 60 nuances, 157 appels, 54990 triangles, 11 i/s, 416 Mo
+[parcours] photo ciel_soleil_leve : 127 nuances, 88 appels, 67143 triangles, 11 i/s, 416 Mo
+[parcours] OK    Grasse Matinee est debout
+[parcours] OK    Petit Gouter est debout
+[parcours] OK    Veilleuse est debout
+[parcours] OK    le Grand Soleil dit ce qu'il lui faut
+[parcours] photo ciel_offrande : 70 nuances, 204 appels, 122971 triangles, 7 i/s, 417 Mo
+[parcours] OK    tout est donne
+[parcours] photo ciel_grand_soleil : 139 nuances, 218 appels, 110438 triangles, 8 i/s, 417 Mo
+[parcours] OK    le Grand Soleil est leve, et donne une graine
+[parcours] photo ciel_eveille : 132 nuances, 312 appels, 132154 triangles, 7 i/s, 417 Mo
+[parcours] photo ciel_derriere_le_soleil : 142 nuances, 238 appels, 121440 triangles, 7 i/s, 417 Mo
+[parcours] OK    la camera ne passe pas a travers le Grand Soleil
+[parcours] OK    et sa couronne ne cache pas le joueur
+[parcours] OK    vu de devant, il est la tout entier
+[parcours] --- baleineau
+[parcours] OK    le jour, aucun chemin n'y mene
+[parcours] OK    la nuit, on peut y aller a pied
+[parcours] photo ciel_marches : 99 nuances, 183 appels, 68018 triangles, 9 i/s, 417 Mo
+[parcours] OK    des fils de lumiere descendent
+[parcours] OK    un fil de plus
+[parcours] OK    on y arrive en marchant
+[parcours] OK    l'ilot oublie est trouve
+[parcours] photo ciel_nid : 105 nuances, 149 appels, 53858 triangles, 10 i/s, 417 Mo
+[parcours] OK    trouve quatre fois, en 4 appuis
+[parcours] photo ciel_grande_baleine : 121 nuances, 50 appels, 47926 triangles, 11 i/s, 417 Mo
+[parcours] OK    il choisit de rester
+[parcours] photo ciel_baleineau_nom : 82 nuances, 365 appels, 87532 triangles, 7 i/s, 419 Mo
+[parcours] OK    un baleineau de plus dans la famille
+[parcours] photo ciel_baleineau : 98 nuances, 153 appels, 54838 triangles, 10 i/s, 418 Mo
+[parcours] --- graine
+[parcours] OK    au retour aussi, on monte dans le train
+[parcours] photo train_retour : 132 nuances, 38 appels, 62072 triangles, 13 i/s, 418 Mo
+[parcours] OK    retour sur l'ile
+[parcours] OK    on descend a la gare
+[parcours] OK    la graine a germe dans la poche
+[parcours] OK    la pousse est plantee
+[parcours] photo lumiere_pousse : 198 nuances, 295 appels, 171825 triangles, 5 i/s, 442 Mo
+[parcours] OK    un tour plus tard : jeune_lumiere
+[parcours] photo lumiere_jeune_lumiere : 207 nuances, 308 appels, 200509 triangles, 3 i/s, 442 Mo
+[parcours] OK    un tour plus tard : arbre_lumiere
+[parcours] photo lumiere_arbre_lumiere : 204 nuances, 307 appels, 205629 triangles, 6 i/s, 442 Mo
+[parcours] --- belle_nuit
+[parcours] OK    l'arbre de lumiere est la
+[parcours] devant grande_nuit, le bouton propose : fleur (JEU)
+[parcours] OK    l'arbre ouvre sa page
+[parcours] photo belle_nuit_page : 108 nuances, 242 appels, 197455 triangles, 6 i/s, 443 Mo
+[parcours] OK    les invitations sont parties, on repond par lettre
+[parcours] OK    cinq plats sur la table
+[parcours] photo belle_nuit_prete : 107 nuances, 243 appels, 197745 triangles, 6 i/s, 443 Mo
+[parcours] OK    la page de la fete se rouvre le soir
+[parcours] OK    la fete commence
+[parcours] photo belle_nuit_titre : 207 nuances, 318 appels, 254130 triangles, 6 i/s, 453 Mo
+[parcours] photo belle_nuit_aubin : 249 nuances, 293 appels, 289118 triangles, 7 i/s, 454 Mo
+[parcours] photo belle_nuit_danse : 187 nuances, 367 appels, 295641 triangles, 7 i/s, 454 Mo
+[parcours] photo belle_nuit_generique : 202 nuances, 327 appels, 254327 triangles, 5 i/s, 456 Mo
+[parcours] OK    6 invites autour de l'arbre
+[parcours] OK    la fete se termine, et l'on rejoue
+[parcours] OK    le nuage est a nous
+[parcours] OK    la derniere etape est cochee
+[parcours] OK    plus personne d'invisible
+[parcours] OK    on monte sur le nuage
+[parcours] photo nuage_chevauche : 230 nuances, 309 appels, 209793 triangles, 6 i/s, 451 Mo
+[parcours] OK    et l'on en descend
+[parcours] RESULTAT reussis=85 echecs=0 duree=892 s
+[parcours] PARCOURS_FINI

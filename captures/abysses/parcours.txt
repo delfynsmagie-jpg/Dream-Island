@@ -1,0 +1,152 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.4 s : apres modeles
+[parcours] 1.5 s : apres donnees
+[parcours] 1.9 s : apres ile
+[parcours] 2.0 s : apres lieux
+[parcours] 2.1 s : apres personnage
+[parcours] 2.2 s : interface
+[parcours] 2.4 s : systemes
+[parcours] 2.4 s : sol
+[parcours] 2.5 s : nature
+[parcours] 3.1 s : batiments
+[parcours] 3.7 s : objets
+[parcours] 3.8 s : charge Visiteurs
+[parcours] 3.8 s : charge Plongee
+[parcours] 4.1 s : charge Navigation
+[parcours] 4.2 s : charge Enigmes
+[parcours] 4.2 s : trouvailles
+[parcours] 5.3 s : trajets
+[parcours] 5.8 s : pret Partage
+[parcours] 6.0 s : pret Habitants
+[parcours] 7.0 s : pret Affiche
+[parcours] 7.1 s : apres piece et interface
+[parcours] 57.9 s : apres prechauffage
+[parcours] GROUPE abysses, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 61774 ms, construction { "modeles": 951, "donnees": 1041, "ile": 1351, "lieux": 1497, "personnage": 1581, "nature et aubin": 1702, "ile du joueur": 6632, "piece et interface": 6633, "prechauffage": 57380 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- abysses
+[parcours] OK    au large, sur son bateau
+[parcours] OK    sans combinaison, on reste a bord
+[parcours] photo abysses_saut : 145 nuances, 289 appels, 255171 triangles, 3 i/s, 428 Mo
+[parcours] OK    on saute a l'eau
+[parcours] OK    le bateau attend la ou on l'a laisse
+[parcours] OK    en combinaison, au large
+[parcours] OK    a cote du bateau, on peut plonger ou remonter a bord (Plonger, Remonter à bord)
+[parcours] photo abysses_a_l_eau : 118 nuances, 180 appels, 126044 triangles, 11 i/s, 428 Mo
+[parcours] OK    on nage autour du bateau, pas plus loin (12.0 m)
+[parcours] OK    loin du bateau, le grand bouton propose de plonger
+[parcours] OK    la partie s'enregistre au ponton, pas en pleine mer
+[parcours] OK    on remonte a bord
+[parcours] OK    et l'on retrouve ses vetements
+[parcours] photo abysses_remonte : 129 nuances, 226 appels, 207115 triangles, 12 i/s, 429 Mo
+[parcours] OK    on plonge dans les abysses
+[parcours] OK    le fond de la mer est la
+[parcours] OK    sans equipement : trente secondes d'air (30)
+[parcours] photo abysses_fond : 175 nuances, 188 appels, 116344 triangles, 9 i/s, 433 Mo
+[parcours] OK    l'air baisse (28.5 -> 27.0)
+[parcours] OK    sac ouvert, l'air ne bouge pas
+[parcours] OK    le bouton propose de ramasser
+[parcours] photo abysses_prise : 146 nuances, 243 appels, 139216 triangles, 8 i/s, 434 Mo
+[parcours] OK    corail_lumineux est dans le sac
+[parcours] OK    un battement de pieds : on s'eleve (1.7 m)
+[parcours] OK    l'huitre geante s'ouvre
+[parcours] photo abysses_huitre : 144 nuances, 188 appels, 127417 triangles, 9 i/s, 433 Mo
+[parcours] OK    une perle noire
+[parcours] photo abysses_peu_d_air : 157 nuances, 189 appels, 128277 triangles, 9 i/s, 433 Mo
+[parcours] OK    les bulles redonnent de l'air (30 s)
+[parcours] photo abysses_bulles : 179 nuances, 170 appels, 93893 triangles, 11 i/s, 434 Mo
+[parcours] photo abysses_epave : 201 nuances, 193 appels, 119471 triangles, 10 i/s, 434 Mo
+[parcours] OK    le coffre de l'epave (+180)
+[parcours] OK    sans air, on remonte tout seul
+[parcours] OK    a cote du bateau, sans rien perdre
+[parcours] photo abysses_surface : 95 nuances, 137 appels, 66484 triangles, 13 i/s, 432 Mo
+[parcours] OK    jour 0 : tout l'equipement est chez Boreal
+[parcours] OK    jour 4 : tout l'equipement est chez Boreal
+[parcours] OK    jour 8 : tout l'equipement est chez Boreal
+[parcours] OK    le casque : une minute
+[parcours] OK    bouteille_petite : 150 secondes
+[parcours] OK    bouteille_moyenne : 240 secondes
+[parcours] OK    bouteille_grande : 420 secondes
+[parcours] OK    casque et bouteille sont portes
+[parcours] OK    il nage au-dessus du fond, pas dedans
+[parcours] photo abysses_equipement : 123 nuances, 117 appels, 45226 triangles, 9 i/s, 433 Mo
+[parcours] photo abysses_bouteilles : 174 nuances, 186 appels, 120604 triangles, 14 i/s, 433 Mo
+[parcours] OK    ce qui est pris ne revient pas tout de suite
+[parcours] photo abysses_dessus_0 : 141 nuances, 167 appels, 113337 triangles, 11 i/s, 434 Mo
+[parcours] OK    rocher_2 : on nage par-dessus, tout droit (monte a -18.6 m, dessus a -20.4, ecart 0.00)
+[parcours] photo abysses_dessus_1 : 117 nuances, 182 appels, 123991 triangles, 10 i/s, 434 Mo
+[parcours] OK    epave : on nage par-dessus, tout droit (monte a -10.3 m, dessus a -11.2, ecart 0.06)
+[parcours] photo abysses_dessus_2 : 132 nuances, 185 appels, 126496 triangles, 9 i/s, 434 Mo
+[parcours] OK    arche_roche : on nage par-dessus, tout droit (monte a -3.5 m, dessus a -3.9, ecart 0.06)
+[parcours] photo abysses_dessus_3 : 67 nuances, 110 appels, 53531 triangles, 14 i/s, 434 Mo
+[parcours] OK    temple_facade : on nage par-dessus, tout droit (monte a -20.2 m, dessus a -21.1, ecart 0.00)
+[parcours] OK    sous l'arche, on passe aussi (ecart 0.00)
+[parcours] photo abysses_touche : 144 nuances, 123 appels, 73928 triangles, 13 i/s, 434 Mo
+[parcours] OK    une colonne : quand on la touche, elle arrete (a 0.84 m)
+[parcours] OK    devant la grande porte
+[parcours] OK    un petit papier attend non loin de la porte
+[parcours] photo abysses_temple : 149 nuances, 119 appels, 59208 triangles, 13 i/s, 434 Mo
+[parcours] OK    on entre dans le temple
+[parcours] OK    ici, on respire et on marche
+[parcours] photo temple_vestibule : 170 nuances, 134 appels, 90618 triangles, 12 i/s, 433 Mo
+[parcours] OK    retour devant le temple, bouteilles pleines
+[parcours] OK    le bouton Remonter ramene a la surface
+[parcours] OK    a bord, au sec, dans ses vetements
+[parcours] OK    a terre : le bouton de saut resaute
+[parcours] --- remonter
+[parcours] OK    on saute du bateau
+[parcours] OK    au fond
+[parcours] photo remonter_au_fond : 173 nuances, 186 appels, 119552 triangles, 10 i/s, 435 Mo
+[parcours] OK    le doigt sur « Remonter » : on sort de l'eau
+[parcours] OK    on nage jusqu'a la surface, et l'on sort tout seul (4 battements)
+[parcours] OK    devant le temple aussi, on remonte en insistant (8 battements)
+[parcours] photo remonter_loin_du_bateau : 93 nuances, 135 appels, 74829 triangles, 15 i/s, 432 Mo
+[parcours] OK    de loin, « Remonter à bord » : on nage jusqu'au bateau et l'on monte
+[parcours] OK    a cote du ponton, dans l'eau (-7.3, 38.0)
+[parcours] OK    on propose de sortir de l'eau
+[parcours] photo remonter_ponton : 205 nuances, 195 appels, 205672 triangles, 11 i/s, 432 Mo
+[parcours] OK    le bouton de saut hisse sur le ponton
+[parcours] OK    au sec, dans ses vetements
+[parcours] photo remonter_au_sec : 209 nuances, 242 appels, 221006 triangles, 10 i/s, 433 Mo
+[parcours] --- temple
+[parcours] OK    la mosaique raconte la regle du jeu
+[parcours] OK    la grande porte propose deux marees
+[parcours] photo temple_choix : 78 nuances, 72 appels, 80422 triangles, 11 i/s, 435 Mo
+[parcours] OK    le donjon commence
+[parcours] OK    sans coeurs, on tombe assis (sit_ground)
+[parcours] photo temple_chute : 184 nuances, 113 appels, 115410 triangles, 10 i/s, 437 Mo
+[parcours] OK    a la troisieme chute, le donjon s'arrete
+[parcours] photo temple_troisieme_chute : 162 nuances, 106 appels, 111360 triangles, 11 i/s, 437 Mo
+[parcours] OK    un message dit qu'il faut recommencer
+[parcours] OK    on est devant la porte du donjon (a 1.6 m), debout, et elle est refermee
+[parcours] OK    ce que l'on a ramasse reste a nous (+27), et la visite ne compte pas
+[parcours] photo temple_recommencer : 75 nuances, 48 appels, 62754 triangles, 12 i/s, 437 Mo
+[parcours] OK    et l'on repart de la premiere salle, avec trois chances
+[parcours] photo temple_salle_1 : 164 nuances, 108 appels, 98300 triangles, 10 i/s, 438 Mo
+[parcours] OK    salle 1 : la coquille se referme derriere nous
+[parcours] photo temple_salle_2 : 217 nuances, 107 appels, 98768 triangles, 8 i/s, 438 Mo
+[parcours] OK    salle 2 : la coquille se referme derriere nous
+[parcours] photo temple_salle_3 : 174 nuances, 109 appels, 99606 triangles, 9 i/s, 438 Mo
+[parcours] OK    salle 3 : la coquille se referme derriere nous
+[parcours] photo temple_salle_4 : 163 nuances, 99 appels, 96620 triangles, 9 i/s, 438 Mo
+[parcours] OK    salle 4 : la coquille se referme derriere nous
+[parcours] photo temple_salle_5 : 173 nuances, 109 appels, 111702 triangles, 10 i/s, 439 Mo
+[parcours] OK    salle 5 : la coquille se referme derriere nous
+[parcours] OK    les cinq salles du temple sont passees ([1, 2, 3, 4, 5])
+[parcours] OK    le Roi Bernard est vaincu (99 s, assis 1 fois), son coffre attend
+[parcours] photo temple_coffre_ferme : 222 nuances, 101 appels, 105034 triangles, 10 i/s, 440 Mo
+[parcours] OK    on va l'ouvrir soi-meme
+[parcours] photo temple_poulpe : 153 nuances, 98 appels, 94611 triangles, 10 i/s, 440 Mo
+[parcours] photo temple_fin : 82 nuances, 81 appels, 92901 triangles, 11 i/s, 440 Mo
+[parcours] OK    une grosse recompense (5287 piecettes)
+[parcours] OK    le petit poulpe veut un nom
+[parcours] photo temple_compagnon : 103 nuances, 352 appels, 113496 triangles, 9 i/s, 442 Mo
+[parcours] OK    il est a nous, pour toujours
+[parcours] OK    la premiere fois est passee
+[parcours] photo temple_question : 97 nuances, 127 appels, 115690 triangles, 9 i/s, 441 Mo
+[parcours] OK    partir avant la fin garde ce que l'on a ramasse (+68)
+[parcours] OK    de retour sur l'ile, il nous suit
+[parcours] photo temple_poulpe_ile : 252 nuances, 258 appels, 180153 triangles, 10 i/s, 439 Mo
+[parcours] RESULTAT reussis=83 echecs=0 duree=617 s
+[parcours] PARCOURS_FINI

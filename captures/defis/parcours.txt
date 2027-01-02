@@ -1,0 +1,174 @@
+[parcours] 0.1 s : lancement
+[parcours] 4.2 s : apres modeles
+[parcours] 4.3 s : apres donnees
+[parcours] 5.0 s : apres ile
+[parcours] 5.1 s : apres lieux
+[parcours] 5.3 s : apres personnage
+[parcours] 5.5 s : interface
+[parcours] 5.8 s : systemes
+[parcours] 5.9 s : sol
+[parcours] 6.0 s : nature
+[parcours] 7.3 s : batiments
+[parcours] 8.9 s : objets
+[parcours] 9.1 s : charge Visiteurs
+[parcours] 9.2 s : charge Plongee
+[parcours] 10.0 s : charge Navigation
+[parcours] 10.1 s : charge Fouilles
+[parcours] 10.3 s : charge Enigmes
+[parcours] 10.4 s : charge Telephone
+[parcours] 10.6 s : trouvailles
+[parcours] 12.7 s : trajets
+[parcours] 13.9 s : pret Partage
+[parcours] 14.1 s : pret Habitants
+[parcours] 15.8 s : pret Affiche
+[parcours] 15.9 s : apres piece et interface
+[parcours] 86.4 s : apres prechauffage
+[parcours] GROUPE defis, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 91067 ms, construction { "modeles": 2889, "donnees": 3030, "ile": 3631, "lieux": 3845, "personnage": 3980, "nature et aubin": 4198, "ile du joueur": 14693, "piece et interface": 14694, "prechauffage": 85204 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- galerie
+[parcours] OK    la Galerie est au village
+[parcours] OK    on entre
+[parcours] photo galerie : 206 nuances, 193 appels, 148150 triangles, 8 i/s, 432 Mo
+[parcours] OK    tout s'atteint : Opaline, le miroir, les cinq rayons et la porte ()
+[parcours] photo opaline : 146 nuances, 50 appels, 90658 triangles, 10 i/s, 433 Mo
+[parcours] OK    Opaline previent : de vrais euros, avec un adulte
+[parcours] OK    la vitrine s'ouvre
+[parcours] OK    les vetements sont la, avec leur prix
+[parcours] OK    sans Google Play, on ne peut rien acheter
+[parcours] OK    et on dit pourquoi
+[parcours] OK    le filtre trie
+[parcours] photo vitrine : 128 nuances, 201 appels, 166842 triangles, 4 i/s, 437 Mo
+[parcours] OK    on l'essaie sur soi
+[parcours] OK    mais ce n'est pas a nous
+[parcours] photo essayage : 205 nuances, 182 appels, 145937 triangles, 6 i/s, 436 Mo
+[parcours] OK    le miroir la reprend
+[parcours] OK    la caisse ouvre
+[parcours] OK    le bouton dit « Acheter »
+[parcours] OK    achats fermes par un parent : rien ne s'ouvre
+[parcours] photo confirmation : 92 nuances, 255 appels, 143280 triangles, 5 i/s, 437 Mo
+[parcours] OK    une question, avec le prix et l'argent reel
+[parcours] OK    « Non merci » : rien ne part
+[parcours] OK    au premier achat, un adulte choisit un code
+[parcours] photo code : 91 nuances, 254 appels, 142976 triangles, 5 i/s, 438 Mo
+[parcours] OK    deux chiffres ne suffisent pas
+[parcours] OK    le code est garde, et le paiement part
+[parcours] OK    sans l'accord du serveur, rien n'est donne
+[parcours] photo paye_pas_encore_livre : 148 nuances, 238 appels, 141024 triangles, 4 i/s, 438 Mo
+[parcours] OK    un recu mal signe ne donne rien
+[parcours] OK    le recu du serveur donne l'article, une fois
+[parcours] photo a_toi : 155 nuances, 239 appels, 141014 triangles, 6 i/s, 438 Mo
+[parcours] OK    la case dit « À toi »
+[parcours] OK    un mauvais code ne paie rien
+[parcours] OK    un pack se verse une fois
+[parcours] OK    le plafond du mois arrete la suite
+[parcours] photo mes_achats : 104 nuances, 180 appels, 139120 triangles, 5 i/s, 438 Mo
+[parcours] OK    mes achats : l'historique et ses commandes
+[parcours] OK    le compagnon arrive : on lui choisit un nom
+[parcours] photo phenix_arrive : 125 nuances, 416 appels, 160036 triangles, 6 i/s, 439 Mo
+[parcours] OK    il est la, et il nous suit
+[parcours] OK    il vole a cote de nous
+[parcours] photo phenix_dehors : 211 nuances, 282 appels, 199558 triangles, 8 i/s, 437 Mo
+[parcours] --- parcours
+[parcours] photo parcours_accueil : 200 nuances, 138 appels, 74589 triangles, 12 i/s, 454 Mo
+[parcours] OK    le parcours 0 demarre
+[parcours] photo parcours_depart : 222 nuances, 79 appels, 67797 triangles, 12 i/s, 456 Mo
+[parcours] photo parcours_0_01 : 207 nuances, 69 appels, 59607 triangles, 12 i/s, 456 Mo
+[parcours] photo parcours_0_05 : 215 nuances, 71 appels, 61203 triangles, 10 i/s, 456 Mo
+[parcours] photo parcours_0_09 : 213 nuances, 69 appels, 62775 triangles, 11 i/s, 456 Mo
+[parcours] photo parcours_0_13 : 210 nuances, 56 appels, 58361 triangles, 10 i/s, 456 Mo
+[parcours] photo parcours_0_17 : 215 nuances, 47 appels, 55063 triangles, 10 i/s, 456 Mo
+[parcours] OK    arrive, on reste debout sur le dernier bloc
+[parcours] photo parcours_arrivee_0 : 185 nuances, 21 appels, 50665 triangles, 14 i/s, 456 Mo
+[parcours] OK    rien ne passe devant les yeux (0 fois sur 47)
+[parcours] OK    aucun message pendant la partie
+[parcours] OK    le robot arrive au bout du parcours 0 (26 s, 0 chutes)
+[parcours] photo parcours_resultat_0 : 81 nuances, 41 appels, 52527 triangles, 12 i/s, 457 Mo
+[parcours] OK    un temps est garde
+[parcours] OK    le parcours 1 demarre
+[parcours] photo parcours_1_01 : 202 nuances, 90 appels, 62637 triangles, 12 i/s, 457 Mo
+[parcours] photo parcours_1_05 : 223 nuances, 91 appels, 64765 triangles, 11 i/s, 457 Mo
+[parcours] photo parcours_1_09 : 205 nuances, 102 appels, 69621 triangles, 11 i/s, 457 Mo
+[parcours] photo parcours_1_13 : 213 nuances, 89 appels, 67613 triangles, 11 i/s, 457 Mo
+[parcours] photo parcours_1_17 : 212 nuances, 82 appels, 65763 triangles, 12 i/s, 457 Mo
+[parcours] photo parcours_1_21 : 222 nuances, 67 appels, 61985 triangles, 12 i/s, 457 Mo
+[parcours] photo parcours_1_25 : 185 nuances, 50 appels, 55069 triangles, 13 i/s, 457 Mo
+[parcours] OK    arrive, on reste debout sur le dernier bloc
+[parcours] photo parcours_arrivee_1 : 152 nuances, 17 appels, 14665 triangles, 14 i/s, 457 Mo
+[parcours] OK    rien ne passe devant les yeux (0 fois sur 72)
+[parcours] OK    aucun message pendant la partie
+[parcours] OK    le robot arrive au bout du parcours 1 (39 s, 0 chutes)
+[parcours] photo parcours_resultat_1 : 76 nuances, 37 appels, 16529 triangles, 12 i/s, 457 Mo
+[parcours] OK    un temps est garde
+[parcours] OK    le parcours 2 demarre
+[parcours] OK    le ventre vide ne ralentit personne dans un jeu (1.00)
+[parcours] photo parcours_2_01 : 211 nuances, 115 appels, 70007 triangles, 11 i/s, 458 Mo
+[parcours] photo parcours_2_05 : 229 nuances, 108 appels, 70711 triangles, 10 i/s, 458 Mo
+[parcours] photo parcours_2_09 : 228 nuances, 98 appels, 69725 triangles, 11 i/s, 458 Mo
+[parcours] photo parcours_2_13 : 227 nuances, 106 appels, 70449 triangles, 12 i/s, 458 Mo
+[parcours] photo parcours_2_17 : 228 nuances, 84 appels, 67507 triangles, 12 i/s, 458 Mo
+[parcours] photo parcours_2_21 : 213 nuances, 57 appels, 61209 triangles, 12 i/s, 458 Mo
+[parcours] OK    arrive, on reste debout sur le dernier bloc
+[parcours] photo parcours_arrivee_2 : 70 nuances, 18 appels, 17013 triangles, 15 i/s, 458 Mo
+[parcours] OK    rien ne passe devant les yeux (0 fois sur 91)
+[parcours] OK    aucun message pendant la partie
+[parcours] OK    le robot arrive au bout du parcours 2 (50 s, 1 chutes)
+[parcours] photo parcours_resultat_2 : 50 nuances, 38 appels, 18883 triangles, 12 i/s, 458 Mo
+[parcours] OK    un temps est garde
+[parcours] OK    la cloche a paye (790 piecettes)
+[parcours] OK    on est revenu a l'accueil
+[parcours] --- arene
+[parcours] photo arene_accueil : 182 nuances, 132 appels, 49815 triangles, 11 i/s, 457 Mo
+[parcours] OK    boxe1 : le combat demarre
+[parcours] OK    boxe1 : le bon nombre de combattants
+[parcours] OK    boxe1 : si la ligne tombe, je reste le meme joueur
+[parcours] photo arene_boxe1_garde : 140 nuances, 111 appels, 41156 triangles, 10 i/s, 457 Mo
+[parcours] photo arene_boxe1_1 : 156 nuances, 122 appels, 46100 triangles, 9 i/s, 458 Mo
+[parcours] photo arene_boxe1_2 : 146 nuances, 112 appels, 44208 triangles, 9 i/s, 459 Mo
+[parcours] photo arene_boxe1_3 : 150 nuances, 112 appels, 43246 triangles, 9 i/s, 459 Mo
+[parcours] photo arene_boxe1_4 : 160 nuances, 106 appels, 39883 triangles, 9 i/s, 459 Mo
+[parcours] OK    boxe1 : personne ne passe les cordes (5.35 m)
+[parcours] OK    boxe1 : une equipe gagne deux manches ([2, 0])
+[parcours] photo arene_boxe1_fin : 82 nuances, 67 appels, 36872 triangles, 11 i/s, 459 Mo
+[parcours] OK    boxe1 : des points d'arene (14)
+[parcours] OK    boxe2 : le combat demarre
+[parcours] OK    boxe2 : le bon nombre de combattants
+[parcours] OK    boxe2 : si la ligne tombe, je reste le meme joueur
+[parcours] photo arene_boxe2_garde : 144 nuances, 153 appels, 51008 triangles, 8 i/s, 459 Mo
+[parcours] photo arene_boxe2_1 : 162 nuances, 155 appels, 50892 triangles, 7 i/s, 459 Mo
+[parcours] photo arene_boxe2_2 : 162 nuances, 138 appels, 51078 triangles, 7 i/s, 459 Mo
+[parcours] photo arene_boxe2_3 : 166 nuances, 164 appels, 53338 triangles, 7 i/s, 459 Mo
+[parcours] photo arene_boxe2_4 : 148 nuances, 150 appels, 52686 triangles, 9 i/s, 459 Mo
+[parcours] OK    boxe2 : personne ne passe les cordes (5.20 m)
+[parcours] OK    boxe2 : une equipe gagne deux manches ([2, 0])
+[parcours] photo arene_boxe2_fin : 79 nuances, 101 appels, 48628 triangles, 10 i/s, 459 Mo
+[parcours] OK    boxe2 : des points d'arene (25)
+[parcours] OK    la partie finie, mon numero est rendu
+[parcours] OK    les gants sont ranges
+[parcours] photo arene_boutique : 83 nuances, 77 appels, 42819 triangles, 10 i/s, 459 Mo
+[parcours] OK    la boutique montre six prix
+[parcours] --- manoir
+[parcours] photo manoir_accueil : 182 nuances, 136 appels, 96759 triangles, 10 i/s, 460 Mo
+[parcours] OK    la visite commence
+[parcours] OK    la premiere porte est ouverte, les autres fermees
+[parcours] photo manoir_salle_1 : 150 nuances, 109 appels, 109999 triangles, 8 i/s, 461 Mo
+[parcours] OK    salle 1 : la porte se referme derriere nous
+[parcours] photo manoir_salle_2 : 188 nuances, 120 appels, 123879 triangles, 8 i/s, 461 Mo
+[parcours] OK    salle 2 : la porte se referme derriere nous
+[parcours] photo manoir_salle_3 : 159 nuances, 112 appels, 117468 triangles, 8 i/s, 461 Mo
+[parcours] OK    salle 3 : la porte se referme derriere nous
+[parcours] photo manoir_salle_4 : 175 nuances, 103 appels, 110282 triangles, 9 i/s, 461 Mo
+[parcours] OK    salle 4 : la porte se referme derriere nous
+[parcours] photo manoir_salle_5 : 159 nuances, 107 appels, 129167 triangles, 8 i/s, 462 Mo
+[parcours] OK    salle 5 : la porte se referme derriere nous
+[parcours] OK    les cinq salles sont passees ([1, 2, 3, 4, 5])
+[parcours] OK    le Baron est vaincu (96 s, assis 1 fois)
+[parcours] photo manoir_tresor : 131 nuances, 57 appels, 112879 triangles, 8 i/s, 462 Mo
+[parcours] photo manoir_fin : 66 nuances, 79 appels, 114707 triangles, 8 i/s, 462 Mo
+[parcours] OK    des points du manoir (316)
+[parcours] OK    retour au vestibule, portes fermees
+[parcours] photo manoir_question : 109 nuances, 135 appels, 138765 triangles, 7 i/s, 462 Mo
+[parcours] OK    partir avant la fin garde les points
+[parcours] RESULTAT reussis=80 echecs=0 duree=1054 s
+[parcours] PARCOURS_FINI

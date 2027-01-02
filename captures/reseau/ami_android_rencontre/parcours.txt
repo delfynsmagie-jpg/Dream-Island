@@ -1,0 +1,31 @@
+[ami1] DEMARRAGE ami 1
+[ami1] image figee 2089 ms (dehors, etape )
+[ami1] image figee 3363 ms (dehors, etape )
+[ami1] OK    arrive en ville
+[ami1] OK    la ville de Mika est trouvee, par internet
+[ami1] OK    on voit Mika
+[ami1] image figee 1411 ms (dehors, etape joue)
+[ami1] OK    les memes habitants, aux memes endroits (9, 1.3 m)
+[ami1] photo rencontre : 200 nuances, 305 appels, 157473 triangles, 1 i/s, 449 Mo
+[ami1] OK    Mika a parle
+[ami1] OK    mon sac a trois pommes de moins
+[ami1] liaison : 90 ms aller et retour, 15 envois
+[ami1] OK    Zoe prend la suite
+[ami1] OK    les habitants vivent maintenant ici
+[ami1] OK    Mika est revenu
+[ami1] RESULTAT reussis=9 echecs=0 duree=115 s
+[ami1] PARCOURS_FINI
+[hote1] DEMARRAGE hote 1
+[hote1] OK    arrive en ville
+[hote1] OK    Mika est en ville, par internet
+[hote1] OK    Zoe nous rejoint, sans code
+[hote1] OK    on la voit
+[hote1] OK    elle est au bon endroit
+[hote1] OK    elle a repondu
+[hote1] OK    un cadeau de Zoe
+[hote1] liaison : 73 ms aller et retour, 40 envois
+[hote1] OK    de retour chez soi, la liaison est fermee
+[hote1] OK    arrive en ville
+[hote1] OK    la ville a continue : on la rejoint
+[hote1] RESULTAT reussis=10 echecs=0 duree=116 s
+[hote1] PARCOURS_FINI

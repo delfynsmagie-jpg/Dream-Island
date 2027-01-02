@@ -1,0 +1,85 @@
+[hote1] DEMARRAGE hote 1
+[hote1] image figee 1648 ms (dehors, etape )
+[hote1] OK    partie de l'hote chargee
+[hote1] photo amis_accueil : 110 nuances, 208 appels, 192506 triangles, 10 i/s, 435 Mo
+[hote1] OK    le solo ne s'ouvre pas aux amis : on choisit une partie a plusieurs
+[hote1] OK    l'ile est ouverte
+[hote1] photo amis_code : 110 nuances, 215 appels, 193762 triangles, 10 i/s, 438 Mo
+[hote1] image figee 1546 ms (dehors, etape )
+[hote1] OK    un ami arrive
+[hote1] OK    il a le bon prenom et la bonne tenue (Zoé)
+[hote1] OK    on le voit au bon endroit ((-5.6, 1.6))
+[hote1] photo deux_sur_l_ile : 262 nuances, 279 appels, 134965 triangles, 10 i/s, 439 Mo
+[hote1] OK    il a marche jusqu'ici ((-8.33, 3.05))
+[hote1] OK    il a parle : « Regarde ça ! »
+[hote1] photo bulles : 261 nuances, 279 appels, 135569 triangles, 10 i/s, 439 Mo
+[hote1] OK    sa trouvaille a disparu de l'ile (trouvailles:29)
+[hote1] OK    il n'a pas encore le droit de construire
+[hote1] OK    sa chaise est posee chez nous (j3_373_n1001)
+[hote1] OK    elle vient de notre reserve (2)
+[hote1] OK    le chemin qu'il a peint est la (2878 cases)
+[hote1] photo construit_par_l_ami : 268 nuances, 276 appels, 139011 triangles, 10 i/s, 439 Mo
+[hote1] OK    notre banc est pose
+[hote1] OK    un cadeau arrive
+[hote1] OK    la table d'echange s'ouvre
+[hote1] OK    objet « coquillage_nacre » dans le sac
+[hote1] OK    objet « coquillage_nacre » dans le sac
+[hote1] photo echange : 113 nuances, 222 appels, 134931 triangles, 10 i/s, 440 Mo
+[hote1] OK    on voit son offre ([["cristal", 1]])
+[hote1] OK    l'echange est conclu
+[hote1] OK    on le voit sur sa trottinette (trottinette, 0.7 m/s)
+[hote1] photo ami_trottinette : 257 nuances, 288 appels, 138307 triangles, 10 i/s, 440 Mo
+[hote1] OK    aubin l'ecoute
+[hote1] image figee 3537 ms (maison:salon, etape )
+[hote1] OK    on se retrouve dans le salon
+[hote1] photo dans_le_salon : 237 nuances, 135 appels, 62177 triangles, 15 i/s, 440 Mo
+[hote1] OK    l'ile vit encore dehors
+[hote1] photo amis_joueurs : 54 nuances, 80 appels, 23717 triangles, 16 i/s, 440 Mo
+[hote1] OK    l'ile est refermee
+[hote1] liaison : 695 etats recus, plus long silence 3711 ms, dernier il y a 119 ms, image la plus longue 8271 ms
+[hote1] OK    la chaise de l'ami est restee
+[hote1] RESULTAT reussis=26 echecs=0 duree=211 s
+[hote1] PARCOURS_FINI
+[ami1] DEMARRAGE ami 1
+[ami1] photo titre : 329 nuances, 236 appels, 138339 triangles, 19 i/s, 462 Mo
+[ami1] photo accueil : 99 nuances, 267 appels, 141987 triangles, 17 i/s, 464 Mo
+[ami1] OK    carte « Rejoindre une île »
+[ami1] photo adresse : 54 nuances, 277 appels, 142555 triangles, 17 i/s, 469 Mo
+[ami1] OK    un mauvais code est refuse
+[ami1] photo mauvais_code : 103 nuances, 304 appels, 127431 triangles, 17 i/s, 468 Mo
+[ami1] OK    on arrive sur l'ile
+[ami1] photo arrivee : 209 nuances, 354 appels, 234653 triangles, 9 i/s, 474 Mo
+[ami1] OK    chez Mika, au tour 3 (3, 9:30)
+[ami1] OK    son ile, pas la notre
+[ami1] OK    ses habitants sont la (12)
+[ami1] OK    on voit l'hote ((-7.0, 1.0))
+[ami1] photo deux_sur_l_ile : 249 nuances, 287 appels, 130400 triangles, 17 i/s, 475 Mo
+[ami1] OK    l'hote a dit bonjour
+[ami1] photo phrases : 151 nuances, 269 appels, 158601 triangles, 19 i/s, 475 Mo
+[ami1] OK    ramasse chez l'ami : caillou
+[ami1] OK    pas de bouton construire
+[ami1] OK    construire est refuse
+[ami1] OK    le droit arrive
+[ami1] OK    le mode construction s'ouvre
+[ami1] photo chantier_chez_l_ami : 184 nuances, 143 appels, 118548 triangles, 21 i/s, 476 Mo
+[ami1] OK    chaise posee
+[ami1] OK    on voit le banc de l'hote (n1021)
+[ami1] OK    le cadeau est parti
+[ami1] OK    invitation recue
+[ami1] OK    la table s'ouvre
+[ami1] OK    objet « cristal » dans le sac
+[ami1] photo echange : 99 nuances, 241 appels, 145149 triangles, 18 i/s, 477 Mo
+[ami1] OK    echange recu
+[ami1] OK    un habitant nous parle
+[ami1] photo aubin_chez_l_ami : 261 nuances, 187 appels, 193822 triangles, 17 i/s, 477 Mo
+[ami1] image figee 3625 ms (maison:salon, etape joue)
+[ami1] photo dans_le_salon : 227 nuances, 123 appels, 45234 triangles, 12 i/s, 477 Mo
+[ami1] OK    le nouveau tour arrive ici aussi (3)
+[ami1] OK    memes trouvailles au sol (101 sur 98)
+[ami1] OK    retour chez soi
+[ami1] photo retour_titre : 323 nuances, 232 appels, 137337 triangles, 14 i/s, 476 Mo
+[ami1] OK    notre partie est intacte : tour 12, Zoé
+[ami1] OK    notre sac nous a suivi (2 coquillages, 3 pommes, 0 cristal)
+[ami1] liaison : 431 etats recus, plus long silence 3669 ms, dernier il y a -1 ms, image la plus longue 3625 ms
+[ami1] RESULTAT reussis=26 echecs=0 duree=213 s
+[ami1] PARCOURS_FINI

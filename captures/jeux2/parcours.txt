@@ -1,0 +1,127 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.7 s : apres modeles
+[parcours] 1.8 s : apres donnees
+[parcours] 2.2 s : apres ile
+[parcours] 2.4 s : apres lieux
+[parcours] 2.7 s : apres personnage
+[parcours] 3.0 s : interface
+[parcours] 3.3 s : systemes
+[parcours] 3.5 s : sol
+[parcours] 3.7 s : nature
+[parcours] 5.8 s : batiments
+[parcours] 6.5 s : objets
+[parcours] 6.6 s : charge Visiteurs
+[parcours] 6.7 s : charge Plongee
+[parcours] 7.0 s : charge Navigation
+[parcours] 7.1 s : charge Enigmes
+[parcours] 7.2 s : trouvailles
+[parcours] 8.0 s : trajets
+[parcours] 8.6 s : pret Partage
+[parcours] 8.7 s : pret Habitants
+[parcours] 9.8 s : pret Affiche
+[parcours] 9.9 s : apres piece et interface
+[parcours] 59.6 s : apres prechauffage
+[parcours] GROUPE jeux2, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 64337 ms, construction { "modeles": 1151, "donnees": 1233, "ile": 1540, "lieux": 1873, "personnage": 2066, "nature et aubin": 2388, "ile du joueur": 9363, "piece et interface": 9364, "prechauffage": 59086 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- labyrinthe
+[parcours] photo labyrinthe_arche : 209 nuances, 149 appels, 73465 triangles, 7 i/s, 443 Mo
+[parcours] OK    l'arche du labyrinthe est dans les jardins
+[parcours] OK    derriere, un jardin et son jardinier
+[parcours] photo labyrinthe_jardin : 144 nuances, 188 appels, 84449 triangles, 11 i/s, 447 Mo
+[parcours] OK    hors d'une partie, l'entree est fermee
+[parcours] photo labyrinthe_choix : 70 nuances, 144 appels, 80297 triangles, 9 i/s, 448 Mo
+[parcours] OK    la partie commence, un habitant avec moi
+[parcours] OK    le plan est celui du jour, et le chemin passe par les deux portes
+[parcours] photo labyrinthe_entree : 128 nuances, 110 appels, 64621 triangles, 11 i/s, 451 Mo
+[parcours] OK    un indice montre le chemin
+[parcours] photo labyrinthe_indice : 111 nuances, 105 appels, 52390 triangles, 10 i/s, 451 Mo
+[parcours] OK    on ne traverse pas une haie
+[parcours] OK    je suis sur ma dalle : elle s'enfonce, la porte attend l'autre
+[parcours] photo labyrinthe_dalle : 103 nuances, 82 appels, 38808 triangles, 11 i/s, 451 Mo
+[parcours] OK    l'habitant court sur l'autre dalle, et la porte s'ouvre
+[parcours] OK    je trouve la cle
+[parcours] photo labyrinthe_cle : 122 nuances, 89 appels, 34343 triangles, 11 i/s, 451 Mo
+[parcours] OK    et sa porte s'ouvre
+[parcours] photo labyrinthe_porte : 107 nuances, 78 appels, 27933 triangles, 12 i/s, 451 Mo
+[parcours] OK    une etoile d'or ramassee
+[parcours] OK    la cloche sonne : c'est gagne
+[parcours] photo labyrinthe_resultat : 51 nuances, 62 appels, 29115 triangles, 14 i/s, 451 Mo
+[parcours] OK    retour sur la terrasse
+[parcours] OK    le meme jour, le meme plan
+[parcours] photo labyrinthe_nuit : 144 nuances, 166 appels, 79707 triangles, 10 i/s, 452 Mo
+[parcours] OK    on ressort devant l'arche
+[parcours] --- parade
+[parcours] OK    les chars ont la place de passer partout (215 m de tour) []
+[parcours] OK    le public est au bord, jamais sur la route
+[parcours] OK    les groupes se suivent le long du chemin
+[parcours] OK    un char abime redevient un char
+[parcours] photo parade_choix : 94 nuances, 134 appels, 76210 triangles, 10 i/s, 452 Mo
+[parcours] OK    l'atelier du char s'ouvre
+[parcours] photo parade_atelier : 111 nuances, 197 appels, 112785 triangles, 7 i/s, 454 Mo
+[parcours] photo parade_char_0 : 109 nuances, 196 appels, 115021 triangles, 6 i/s, 454 Mo
+[parcours] photo parade_char_1 : 112 nuances, 196 appels, 111261 triangles, 6 i/s, 454 Mo
+[parcours] photo parade_char_2 : 109 nuances, 196 appels, 112236 triangles, 7 i/s, 454 Mo
+[parcours] photo parade_char_3 : 109 nuances, 194 appels, 109611 triangles, 7 i/s, 454 Mo
+[parcours] OK    mon char est garde
+[parcours] OK    la parade demarre : cinq chars
+[parcours] photo parade_quai : 238 nuances, 294 appels, 216421 triangles, 5 i/s, 455 Mo
+[parcours] photo parade_public_0 : 255 nuances, 303 appels, 218090 triangles, 5 i/s, 455 Mo
+[parcours] photo parade_public_2 : 236 nuances, 345 appels, 202658 triangles, 6 i/s, 455 Mo
+[parcours] photo parade_public_3 : 213 nuances, 279 appels, 159683 triangles, 6 i/s, 456 Mo
+[parcours] photo parade_public_6 : 182 nuances, 216 appels, 167951 triangles, 7 i/s, 456 Mo
+[parcours] OK    le public a eu tout ce qu'il voulait (9 sur 9)
+[parcours] OK    je suis revenu au quai sur mon char
+[parcours] OK    le resultat de la parade
+[parcours] photo parade_resultat : 91 nuances, 167 appels, 160639 triangles, 10 i/s, 456 Mo
+[parcours] OK    la ville redevient comme avant
+[parcours] OK    le samedi a 18 h, leurs chars passent dans la rue
+[parcours] photo parade_samedi : 218 nuances, 322 appels, 238504 triangles, 8 i/s, 456 Mo
+[parcours] OK    un char ne traverse jamais quelqu'un reste sur la route (1.33 m)
+[parcours] --- marche_joueurs
+[parcours] OK    quatre-vingts denrees au moins, et pas un outil (82)
+[parcours] OK    jamais moins que la boutique, jamais plus du double
+[parcours] OK    les trois premiers prix plaisent aux habitants, les deux autres non
+[parcours] OK    ce qui vient d'internet est remis au propre
+[parcours] OK    on peut venir devant l'etal (-30.0, 4.9)
+[parcours] OK    et se tenir derriere
+[parcours] OK    on peut venir devant l'etal (-33.4, 4.9)
+[parcours] OK    et se tenir derriere
+[parcours] OK    on peut venir devant l'etal (-30.0, 0.9)
+[parcours] OK    et se tenir derriere
+[parcours] OK    on peut venir devant l'etal (-33.4, 0.9)
+[parcours] OK    et se tenir derriere
+[parcours] OK    on peut venir devant l'etal (-30.0, -3.1)
+[parcours] OK    et se tenir derriere
+[parcours] OK    on peut venir devant l'etal (-33.4, -3.1)
+[parcours] OK    et se tenir derriere
+[parcours] OK    la parade ne passe pas par la
+[parcours] OK    cinq habitants vendent aujourd'hui, a des prix permis
+[parcours] OK    le premier se tient derriere son etal
+[parcours] photo marche_entree : 190 nuances, 293 appels, 177940 triangles, 10 i/s, 457 Mo
+[parcours] photo marche_etal : 229 nuances, 234 appels, 143837 triangles, 10 i/s, 457 Mo
+[parcours] OK    son etal s'ouvre
+[parcours] photo marche_acheter : 133 nuances, 255 appels, 147195 triangles, 7 i/s, 457 Mo
+[parcours] OK    ses marchandises viennent d'abord
+[parcours] OK    une piece achetee, au prix ecrit
+[parcours] OK    il en reste une de moins
+[parcours] OK    sans piecettes, on dit ce qu'il manque
+[parcours] photo marche_mon_etal_vide : 100 nuances, 188 appels, 140475 triangles, 8 i/s, 457 Mo
+[parcours] OK    six places libres
+[parcours] OK    on passe a la vente
+[parcours] photo marche_vendre : 112 nuances, 203 appels, 141785 triangles, 8 i/s, 457 Mo
+[parcours] OK    cinq tomates, au bon prix
+[parcours] OK    six tomates, un peu plus cher
+[parcours] photo marche_trop_cher : 115 nuances, 203 appels, 141271 triangles, 8 i/s, 457 Mo
+[parcours] OK    elles quittent le sac et sont sur mon etal
+[parcours] photo marche_mon_etal : 106 nuances, 196 appels, 140527 triangles, 8 i/s, 458 Mo
+[parcours] OK    je les reprends
+[parcours] OK    une fortune pour une tomate : non
+[parcours] OK    ni vingt et une a la fois, ni ce que l'on n'a pas
+[parcours] photo marche_le_mien : 220 nuances, 280 appels, 167716 triangles, 9 i/s, 457 Mo
+[parcours] OK    une demi-journee plus tard, les habitants ont achete le lot raisonnable
+[parcours] photo marche_vendu : 224 nuances, 281 appels, 167626 triangles, 9 i/s, 457 Mo
+[parcours] OK    cinq jours plus tard, l'autre revient
+[parcours] RESULTAT reussis=64 echecs=0 duree=570 s
+[parcours] PARCOURS_FINI

@@ -1,0 +1,110 @@
+[parcours] 0.4 s : lancement
+[parcours] 5.6 s : apres modeles
+[parcours] 5.8 s : apres donnees
+[parcours] 6.7 s : apres ile
+[parcours] 6.9 s : apres lieux
+[parcours] 7.1 s : apres personnage
+[parcours] 7.3 s : interface
+[parcours] 7.7 s : systemes
+[parcours] 7.9 s : sol
+[parcours] 8.0 s : nature
+[parcours] 9.9 s : batiments
+[parcours] 11.1 s : objets
+[parcours] 11.2 s : charge Visiteurs
+[parcours] 11.3 s : charge Plongee
+[parcours] 11.8 s : charge Navigation
+[parcours] 11.9 s : charge Fouilles
+[parcours] 12.1 s : charge Enigmes
+[parcours] 12.2 s : charge Telephone
+[parcours] 12.3 s : trouvailles
+[parcours] 14.4 s : trajets
+[parcours] 15.6 s : pret Partage
+[parcours] 15.8 s : pret Habitants
+[parcours] 18.0 s : pret Affiche
+[parcours] 18.1 s : apres piece et interface
+[parcours] 85.5 s : apres prechauffage
+[parcours] GROUPE poche, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 90516 ms, construction { "modeles": 3848, "donnees": 4078, "ile": 4903, "lieux": 5140, "personnage": 5295, "nature et aubin": 5560, "ile du joueur": 16367, "piece et interface": 16369, "prechauffage": 83762 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- telephone
+[parcours] OK    le bouton du telephone est a l'ecran
+[parcours] OK    grisou ecrit
+[parcours] OK    neree ecrit
+[parcours] OK    brume ecrit
+[parcours] OK    la pastille compte ce qui attend (4)
+[parcours] photo tel_ecran : 202 nuances, 268 appels, 212506 triangles, 4 i/s, 428 Mo
+[parcours] OK    le telephone s'ouvre
+[parcours] photo tel_accueil : 134 nuances, 246 appels, 209612 triangles, 5 i/s, 430 Mo
+[parcours] OK    les messages s'ouvrent
+[parcours] photo tel_messages : 98 nuances, 219 appels, 207756 triangles, 6 i/s, 431 Mo
+[parcours] OK    on repond, et il reagit
+[parcours] photo tel_reponse : 97 nuances, 223 appels, 208284 triangles, 6 i/s, 431 Mo
+[parcours] photo tel_nouveautes : 79 nuances, 201 appels, 205588 triangles, 7 i/s, 431 Mo
+[parcours] photo tel_codes : 92 nuances, 227 appels, 209250 triangles, 6 i/s, 431 Mo
+[parcours] photo tel_meteo : 97 nuances, 213 appels, 205486 triangles, 7 i/s, 431 Mo
+[parcours] photo tel_appels : 116 nuances, 234 appels, 209906 triangles, 6 i/s, 431 Mo
+[parcours] OK    le carnet d'adresses s'ouvre
+[parcours] OK    ça sonne
+[parcours] photo tel_sonne : 123 nuances, 191 appels, 204510 triangles, 7 i/s, 431 Mo
+[parcours] photo tel_appel : 135 nuances, 217 appels, 207682 triangles, 6 i/s, 431 Mo
+[parcours] photo tel_blague : 136 nuances, 216 appels, 207574 triangles, 6 i/s, 431 Mo
+[parcours] photo tel_viens : 137 nuances, 217 appels, 207742 triangles, 6 i/s, 431 Mo
+[parcours] --- papier
+[parcours] OK    un papier est cache sur l'ile
+[parcours] OK    un autre sur l'ilot de Maitre Rebus
+[parcours] OK    le papier ile : un code, un indice, un cadeau
+[parcours] OK    le papier palmes : un code, un indice, un cadeau
+[parcours] OK    le papier givre : un code, un indice, un cadeau
+[parcours] OK    le papier feuilles : un code, un indice, un cadeau
+[parcours] OK    le papier ville : un code, un indice, un cadeau
+[parcours] OK    le papier nuages : un code, un indice, un cadeau
+[parcours] OK    le papier volcan : un code, un indice, un cadeau
+[parcours] OK    le papier froid : un code, un indice, un cadeau
+[parcours] OK    le papier enigmes : un code, un indice, un cadeau
+[parcours] OK    le papier abysses : un code, un indice, un cadeau
+[parcours] OK    on y arrive a pied
+[parcours] photo papier : 195 nuances, 220 appels, 95669 triangles, 5 i/s, 431 Mo
+[parcours] photo papier_lu : 176 nuances, 132 appels, 86563 triangles, 9 i/s, 431 Mo
+[parcours] OK    le code est note
+[parcours] OK    la case pour ecrire
+[parcours] photo code_tape : 47 nuances, 202 appels, 93819 triangles, 6 i/s, 433 Mo
+[parcours] photo code_bon : 49 nuances, 198 appels, 92889 triangles, 5 i/s, 433 Mo
+[parcours] OK    le cadeau est la (600 piecettes)
+[parcours] OK    un code ne sert qu'une fois
+[parcours] --- sentier
+[parcours] OK    le bouton « Me guider » est la
+[parcours] photo guide_bouton : 194 nuances, 216 appels, 94821 triangles, 6 i/s, 432 Mo
+[parcours] OK    le chemin s'allume
+[parcours] photo guide_chemin : 204 nuances, 216 appels, 95173 triangles, 2 i/s, 432 Mo
+[parcours] OK    il mene bien a la quete (7 m)
+[parcours] photo guide_etoile : 190 nuances, 246 appels, 109561 triangles, 7 i/s, 433 Mo
+[parcours] OK    on l'eteint pareil
+[parcours] OK    « Me guider » mene a l'eau depuis 24 endroits, en 7 ms au plus []
+[parcours] OK    chaque berge est a portee de son eau (403 berges) []
+[parcours] --- duos
+[parcours] OK    un habitant est dehors
+[parcours] photo duo_boutons : 220 nuances, 299 appels, 150308 triangles, 7 i/s, 435 Mo
+[parcours] OK    les gestes a deux sont proposes
+[parcours] photo duo_tape : 235 nuances, 261 appels, 145876 triangles, 7 i/s, 437 Mo
+[parcours] OK    tape : fait a deux
+[parcours] OK    les gestes a deux sont proposes
+[parcours] photo duo_calin : 225 nuances, 269 appels, 147014 triangles, 6 i/s, 437 Mo
+[parcours] OK    calin : fait a deux
+[parcours] OK    les gestes a deux sont proposes
+[parcours] photo duo_danse : 235 nuances, 268 appels, 147287 triangles, 7 i/s, 437 Mo
+[parcours] OK    danse : fait a deux
+[parcours] --- fards
+[parcours] photo fards_nuancier : 98 nuances, 114 appels, 68063 triangles, 8 i/s, 439 Mo
+[parcours] OK    dix-sept peintures
+[parcours] OK    payee une fois (160)
+[parcours] photo fard_tigre : 251 nuances, 289 appels, 176253 triangles, 5 i/s, 438 Mo
+[parcours] photo fard_papillon : 251 nuances, 289 appels, 176251 triangles, 7 i/s, 438 Mo
+[parcours] photo fard_heros : 251 nuances, 290 appels, 176317 triangles, 8 i/s, 438 Mo
+[parcours] photo fard_dragon : 252 nuances, 290 appels, 176889 triangles, 7 i/s, 438 Mo
+[parcours] photo fard_arcenciel : 269 nuances, 285 appels, 176775 triangles, 7 i/s, 438 Mo
+[parcours] photo fard_panda : 253 nuances, 291 appels, 176891 triangles, 8 i/s, 438 Mo
+[parcours] photo fard_pirate : 254 nuances, 290 appels, 176887 triangles, 7 i/s, 438 Mo
+[parcours] photo fard_fleurs : 255 nuances, 290 appels, 176887 triangles, 7 i/s, 438 Mo
+[parcours] RESULTAT reussis=43 echecs=0 duree=320 s
+[parcours] PARCOURS_FINI

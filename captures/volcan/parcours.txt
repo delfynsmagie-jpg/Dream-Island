@@ -1,0 +1,116 @@
+[parcours] 0.3 s : lancement
+[parcours] 6.2 s : apres modeles
+[parcours] 6.5 s : apres donnees
+[parcours] 7.6 s : apres ile
+[parcours] 7.9 s : apres lieux
+[parcours] 8.2 s : apres personnage
+[parcours] 8.5 s : interface
+[parcours] 8.9 s : systemes
+[parcours] 9.1 s : sol
+[parcours] 9.2 s : nature
+[parcours] 10.9 s : batiments
+[parcours] 12.8 s : objets
+[parcours] 13.2 s : charge Visiteurs
+[parcours] 13.4 s : charge Plongee
+[parcours] 14.3 s : charge Navigation
+[parcours] 14.4 s : charge Fouilles
+[parcours] 14.6 s : charge Enigmes
+[parcours] 14.7 s : charge Telephone
+[parcours] 14.9 s : trouvailles
+[parcours] 16.6 s : trajets
+[parcours] 17.8 s : pret Partage
+[parcours] 18.0 s : pret Habitants
+[parcours] 20.3 s : pret Affiche
+[parcours] 20.5 s : apres piece et interface
+[parcours] 89.3 s : apres prechauffage
+[parcours] GROUPE volcan, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 94368 ms, construction { "modeles": 4300, "donnees": 4629, "ile": 5613, "lieux": 6052, "personnage": 6295, "nature et aubin": 6621, "ile du joueur": 18662, "piece et interface": 18664, "prechauffage": 87529 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- cartes
+[parcours] photo voyages_choix : 79 nuances, 75 appels, 54124 triangles, 10 i/s, 429 Mo
+[parcours] OK    les cartes des iles s'ouvrent
+[parcours] carte « L'île aux Palmes » [P: (294.0, 207.0), S: (494.0, 116.0)], ouverte true ; fenetre [P: (294.0, 207.0), S: (1012.0, 413.8)]
+[parcours] carte « L'île de Givre » [P: (798.0, 207.0), S: (494.0, 116.0)], ouverte true ; fenetre [P: (294.0, 207.0), S: (1012.0, 413.8)]
+[parcours] carte « L'île des Mille Feuilles » [P: (294.0, 333.0), S: (494.0, 136.9)], ouverte true ; fenetre [P: (294.0, 207.0), S: (1012.0, 413.8)]
+[parcours] carte « L'île du Volcan » [P: (798.0, 333.0), S: (494.0, 136.9)], ouverte true ; fenetre [P: (294.0, 207.0), S: (1012.0, 413.8)]
+[parcours] carte « L'île du Grand Froid » [P: (294.0, 479.0), S: (494.0, 136.9)], ouverte true ; fenetre [P: (294.0, 207.0), S: (1012.0, 413.8)]
+[parcours] OK    cinq iles
+[parcours] OK    la derniere carte nous emmene
+[parcours] photo voyages_froid : 112 nuances, 197 appels, 93111 triangles, 9 i/s, 404 Mo
+[parcours] --- volcan
+[parcours] OK    volcan : on y est
+[parcours] photo volcan_arrivee : 110 nuances, 180 appels, 91587 triangles, 9 i/s, 405 Mo
+[parcours] OK    volcan : on peut marcher jusqu'a la grande porte (6 pas, a 0.0 m)
+[parcours] OK    volcan : on peut marcher jusqu'a la maison (3 pas, a 0.0 m)
+[parcours] OK    volcan : on peut marcher jusqu'a le secret (2 pas, a 0.6 m)
+[parcours] OK    volcan : on peut marcher jusqu'a la pierre (1 pas, a 0.0 m)
+[parcours] OK    volcan : on peut marcher jusqu'a point 0 (5 pas, a 1.0 m)
+[parcours] OK    volcan : on peut marcher jusqu'a point 1 (5 pas, a 1.0 m)
+[parcours] OK    volcan : on peut marcher jusqu'a point 2 (3 pas, a 1.0 m)
+[parcours] OK    volcan : 31 decors poses
+[parcours] photo volcan_porte : 161 nuances, 142 appels, 80089 triangles, 4 i/s, 405 Mo
+[parcours] photo volcan_montagne : 135 nuances, 227 appels, 105522 triangles, 7 i/s, 405 Mo
+[parcours] photo volcan_maison : 139 nuances, 171 appels, 85543 triangles, 1 i/s, 405 Mo
+[parcours] photo volcan_bassin : 153 nuances, 192 appels, 87241 triangles, 6 i/s, 406 Mo
+[parcours] photo volcan_secret : 136 nuances, 174 appels, 85793 triangles, 9 i/s, 405 Mo
+[parcours] OK    volcan : escarbille est la
+[parcours] OK    volcan : la porte dit ce qu'il faut
+[parcours] photo volcan_cle_avant : 161 nuances, 138 appels, 66803 triangles, 5 i/s, 406 Mo
+[parcours] OK    volcan : point 0 fait, une pierre de feu en moins
+[parcours] photo volcan_porte_1 : 119 nuances, 39 appels, 49539 triangles, 13 i/s, 406 Mo
+[parcours] photo volcan_cle_apres : 158 nuances, 145 appels, 68213 triangles, 12 i/s, 406 Mo
+[parcours] OK    volcan : point 1 fait, une pierre de feu en moins
+[parcours] photo volcan_porte_2 : 121 nuances, 40 appels, 50105 triangles, 11 i/s, 406 Mo
+[parcours] OK    volcan : point 2 fait, une pierre de feu en moins
+[parcours] photo volcan_porte_3 : 118 nuances, 39 appels, 49817 triangles, 10 i/s, 406 Mo
+[parcours] OK    volcan : la porte est ouverte
+[parcours] photo volcan_porte_ouverte : 174 nuances, 130 appels, 74207 triangles, 11 i/s, 407 Mo
+[parcours] photo volcan_carte : 107 nuances, 141 appels, 71446 triangles, 6 i/s, 407 Mo
+[parcours] --- lave
+[parcours] OK    sur l'ile du Volcan
+[parcours] OK    la coulee : ruban, bourrelets, lueur, etincelles
+[parcours] OK    on passe le pont (-2, -8)
+[parcours] OK    on passe le pont (13, 5)
+[parcours] photo lave_haut_jour : 185 nuances, 123 appels, 71576 triangles, 10 i/s, 407 Mo
+[parcours] photo lave_chute_jour : 187 nuances, 146 appels, 84630 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_pont_jour : 173 nuances, 128 appels, 71886 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_plaine_jour : 190 nuances, 150 appels, 90241 triangles, 8 i/s, 407 Mo
+[parcours] photo lave_pente_jour : 180 nuances, 185 appels, 89256 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_bas_jour : 165 nuances, 197 appels, 89904 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_mer_jour : 172 nuances, 227 appels, 99662 triangles, 7 i/s, 407 Mo
+[parcours] photo lave_haut_nuit : 177 nuances, 119 appels, 69896 triangles, 10 i/s, 407 Mo
+[parcours] photo lave_chute_nuit : 196 nuances, 150 appels, 85892 triangles, 8 i/s, 407 Mo
+[parcours] photo lave_pont_nuit : 161 nuances, 131 appels, 72994 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_plaine_nuit : 188 nuances, 151 appels, 90951 triangles, 8 i/s, 407 Mo
+[parcours] photo lave_pente_nuit : 164 nuances, 180 appels, 90096 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_bas_nuit : 160 nuances, 193 appels, 90464 triangles, 9 i/s, 407 Mo
+[parcours] photo lave_mer_nuit : 131 nuances, 222 appels, 99584 triangles, 7 i/s, 407 Mo
+[parcours] OK    des bulles gonflent
+[parcours] --- forge
+[parcours] photo forge_vestibule : 157 nuances, 123 appels, 66545 triangles, 9 i/s, 409 Mo
+[parcours] OK    forge : l'image du vestibule raconte la regle du jeu
+[parcours] OK    forge : la porte propose deux niveaux
+[parcours] photo forge_choix : 76 nuances, 66 appels, 60767 triangles, 9 i/s, 409 Mo
+[parcours] OK    forge : le donjon commence
+[parcours] photo forge_salle_1 : 170 nuances, 103 appels, 70959 triangles, 8 i/s, 411 Mo
+[parcours] photo forge_salle_2 : 145 nuances, 98 appels, 74192 triangles, 9 i/s, 411 Mo
+[parcours] photo forge_salle_3 : 149 nuances, 105 appels, 75091 triangles, 8 i/s, 411 Mo
+[parcours] photo forge_salle_4 : 188 nuances, 96 appels, 70152 triangles, 9 i/s, 412 Mo
+[parcours] photo forge_salle_5 : 185 nuances, 100 appels, 80685 triangles, 8 i/s, 413 Mo
+[parcours] photo forge_pluie : 202 nuances, 109 appels, 89041 triangles, 8 i/s, 413 Mo
+[parcours] OK    forge : les cinq salles sont passees ([1, 2, 3, 4, 5, "pluie"])
+[parcours] OK    forge : Sire Fournaise est vaincu (104 s), son coffre attend
+[parcours] OK    forge : on va l'ouvrir soi-meme
+[parcours] photo forge_coffre : 167 nuances, 93 appels, 69779 triangles, 9 i/s, 413 Mo
+[parcours] photo forge_fin : 84 nuances, 75 appels, 67815 triangles, 10 i/s, 414 Mo
+[parcours] OK    forge : une grosse recompense (6275 piecettes) et tout le butin
+[parcours] OK    forge : le nouveau familier veut un nom
+[parcours] photo forge_familier : 98 nuances, 346 appels, 95073 triangles, 6 i/s, 415 Mo
+[parcours] OK    forge : dragon_feu nous suit
+[parcours] OK    forge : on ressort devant la grande porte, avec lui
+[parcours] OK    forge : de la, on va a pied jusqu'a le ponton ((1.0, -14.0), (-7.0, 28.8), bloque false, 6 pas)
+[parcours] OK    forge : de la, on va a pied jusqu'a l'ermite ((1.0, -14.0), (-19.4, 17.4), bloque false, 11 pas)
+[parcours] photo forge_dehors : 169 nuances, 137 appels, 74786 triangles, 10 i/s, 412 Mo
+[parcours] RESULTAT reussis=36 echecs=0 duree=601 s
+[parcours] PARCOURS_FINI

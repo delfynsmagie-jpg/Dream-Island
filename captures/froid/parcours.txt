@@ -1,0 +1,118 @@
+[parcours] 0.3 s : lancement
+[parcours] 3.6 s : apres modeles
+[parcours] 3.7 s : apres donnees
+[parcours] 4.6 s : apres ile
+[parcours] 4.8 s : apres lieux
+[parcours] 5.0 s : apres personnage
+[parcours] 5.2 s : interface
+[parcours] 5.4 s : systemes
+[parcours] 5.6 s : sol
+[parcours] 5.7 s : nature
+[parcours] 7.6 s : batiments
+[parcours] 9.0 s : objets
+[parcours] 9.2 s : charge Partage
+[parcours] 9.4 s : charge Visiteurs
+[parcours] 9.5 s : charge Plongee
+[parcours] 10.4 s : charge Navigation
+[parcours] 10.6 s : charge Fouilles
+[parcours] 10.8 s : charge Enigmes
+[parcours] 11.0 s : charge Telephone
+[parcours] 11.1 s : trouvailles
+[parcours] 14.4 s : trajets
+[parcours] 15.5 s : pret Partage
+[parcours] 15.7 s : pret Habitants
+[parcours] 17.5 s : pret Affiche
+[parcours] 17.6 s : apres piece et interface
+[parcours] 91.9 s : apres prechauffage
+[parcours] GROUPE froid, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 96705 ms, construction { "modeles": 2432, "donnees": 2593, "ile": 3344, "lieux": 3624, "personnage": 3775, "nature et aubin": 4009, "ile du joueur": 16471, "piece et interface": 16473, "prechauffage": 90798 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- froid
+[parcours] OK    froid : on y est
+[parcours] photo froid_arrivee : 119 nuances, 191 appels, 94217 triangles, 9 i/s, 402 Mo
+[parcours] OK    froid : on peut marcher jusqu'a la grande porte (9 pas, a 0.0 m)
+[parcours] OK    froid : on peut marcher jusqu'a la maison (2 pas, a 0.0 m)
+[parcours] OK    froid : on peut marcher jusqu'a le secret (4 pas, a 0.6 m)
+[parcours] OK    froid : on peut marcher jusqu'a la pierre (1 pas, a 0.0 m)
+[parcours] OK    froid : on peut marcher jusqu'a point 0 (4 pas, a 1.1 m)
+[parcours] OK    froid : on peut marcher jusqu'a point 1 (3 pas, a 1.2 m)
+[parcours] OK    froid : on peut marcher jusqu'a point 2 (2 pas, a 1.2 m)
+[parcours] OK    froid : 19 decors poses
+[parcours] photo froid_porte : 124 nuances, 154 appels, 105079 triangles, 2 i/s, 402 Mo
+[parcours] photo froid_montagne : 125 nuances, 225 appels, 119740 triangles, 7 i/s, 404 Mo
+[parcours] photo froid_maison : 106 nuances, 198 appels, 98750 triangles, 5 i/s, 404 Mo
+[parcours] photo froid_bassin : 118 nuances, 172 appels, 84911 triangles, 8 i/s, 404 Mo
+[parcours] photo froid_secret : 111 nuances, 120 appels, 68101 triangles, 5 i/s, 404 Mo
+[parcours] OK    froid : gresil est la
+[parcours] OK    froid : la porte dit ce qu'il faut
+[parcours] photo froid_cle_avant : 117 nuances, 151 appels, 80533 triangles, 9 i/s, 406 Mo
+[parcours] OK    froid : point 0 fait, une pierre de feu en moins
+[parcours] photo froid_porte_1 : 118 nuances, 154 appels, 80211 triangles, 9 i/s, 406 Mo
+[parcours] photo froid_cle_apres : 106 nuances, 157 appels, 80689 triangles, 12 i/s, 406 Mo
+[parcours] OK    froid : point 1 fait, une pierre de feu en moins
+[parcours] photo froid_porte_2 : 129 nuances, 137 appels, 77464 triangles, 9 i/s, 406 Mo
+[parcours] OK    froid : point 2 fait, une pierre de feu en moins
+[parcours] photo froid_porte_3 : 88 nuances, 179 appels, 79897 triangles, 8 i/s, 406 Mo
+[parcours] OK    froid : la porte est ouverte
+[parcours] photo froid_porte_ouverte : 154 nuances, 138 appels, 97973 triangles, 10 i/s, 406 Mo
+[parcours] photo froid_carte : 94 nuances, 133 appels, 94561 triangles, 5 i/s, 407 Mo
+[parcours] --- glacier
+[parcours] photo glacier_vestibule : 134 nuances, 123 appels, 71342 triangles, 9 i/s, 408 Mo
+[parcours] OK    glacier : l'image du vestibule raconte la regle du jeu
+[parcours] OK    glacier : la porte propose deux niveaux
+[parcours] photo glacier_choix : 65 nuances, 71 appels, 64202 triangles, 8 i/s, 409 Mo
+[parcours] OK    glacier : le donjon commence
+[parcours] photo glacier_salle_1 : 149 nuances, 99 appels, 74310 triangles, 7 i/s, 411 Mo
+[parcours] photo glacier_salle_2 : 141 nuances, 95 appels, 76218 triangles, 7 i/s, 411 Mo
+[parcours] photo glacier_salle_3 : 145 nuances, 100 appels, 74862 triangles, 7 i/s, 412 Mo
+[parcours] photo glacier_salle_4 : 166 nuances, 90 appels, 67148 triangles, 7 i/s, 412 Mo
+[parcours] photo glacier_salle_5 : 136 nuances, 98 appels, 89366 triangles, 7 i/s, 413 Mo
+[parcours] photo glacier_glisse : 140 nuances, 100 appels, 90794 triangles, 7 i/s, 413 Mo
+[parcours] photo glacier_pluie : 155 nuances, 109 appels, 87826 triangles, 7 i/s, 413 Mo
+[parcours] OK    glacier : les cinq salles sont passees ([1, 2, 3, 4, 5, "glisse", "pluie"])
+[parcours] OK    glacier : Le Roi Glaglagla est vaincu (108 s), son coffre attend
+[parcours] OK    glacier : on va l'ouvrir soi-meme
+[parcours] photo glacier_coffre : 142 nuances, 93 appels, 73902 triangles, 7 i/s, 413 Mo
+[parcours] photo glacier_fin : 66 nuances, 76 appels, 72248 triangles, 9 i/s, 414 Mo
+[parcours] OK    glacier : une grosse recompense (8264 piecettes) et tout le butin
+[parcours] OK    glacier : le nouveau familier veut un nom
+[parcours] photo glacier_familier : 88 nuances, 346 appels, 98692 triangles, 6 i/s, 415 Mo
+[parcours] OK    glacier : yeti nous suit
+[parcours] OK    glacier : on ressort devant la grande porte, avec lui
+[parcours] OK    glacier : de la, on va a pied jusqu'a le ponton ((-1.0, -14.0), (6.0, 29.8), bloque false, 8 pas)
+[parcours] OK    glacier : de la, on va a pied jusqu'a l'ermite ((-1.0, -14.0), (19.4, 18.2), bloque false, 7 pas)
+[parcours] photo glacier_dehors : 170 nuances, 141 appels, 94947 triangles, 10 i/s, 413 Mo
+[parcours] --- ermites
+[parcours] OK    escarbille : on a fait connaissance
+[parcours] OK    escarbille : les questions commencent
+[parcours] photo quiz_escarbille_debut : 60 nuances, 72 appels, 65061 triangles, 9 i/s, 414 Mo
+[parcours] photo quiz_escarbille_question : 52 nuances, 83 appels, 66049 triangles, 8 i/s, 414 Mo
+[parcours] photo quiz_escarbille_erreur : 62 nuances, 85 appels, 66505 triangles, 8 i/s, 415 Mo
+[parcours] OK    escarbille : deux erreurs, et l'on attend
+[parcours] photo quiz_escarbille_rate : 53 nuances, 72 appels, 64915 triangles, 8 i/s, 415 Mo
+[parcours] OK    escarbille : pas deux essais dans la meme demi-heure
+[parcours] photo quiz_escarbille_bonne : 58 nuances, 77 appels, 66579 triangles, 8 i/s, 415 Mo
+[parcours] OK    escarbille : serie 1 reussie
+[parcours] OK    escarbille : serie 2 reussie
+[parcours] OK    escarbille : serie 3 reussie
+[parcours] photo quiz_escarbille_gagne : 49 nuances, 65 appels, 65013 triangles, 8 i/s, 415 Mo
+[parcours] photo quiz_escarbille_accepte : 115 nuances, 54 appels, 63989 triangles, 8 i/s, 414 Mo
+[parcours] OK    escarbille : la valise est prete, il arrive au prochain tour
+[parcours] OK    gresil : on a fait connaissance
+[parcours] OK    gresil : les questions commencent
+[parcours] photo quiz_gresil_debut : 52 nuances, 87 appels, 89219 triangles, 8 i/s, 415 Mo
+[parcours] photo quiz_gresil_question : 54 nuances, 98 appels, 90245 triangles, 7 i/s, 415 Mo
+[parcours] photo quiz_gresil_erreur : 65 nuances, 100 appels, 90693 triangles, 6 i/s, 415 Mo
+[parcours] OK    gresil : deux erreurs, et l'on attend
+[parcours] photo quiz_gresil_rate : 52 nuances, 87 appels, 89063 triangles, 8 i/s, 415 Mo
+[parcours] OK    gresil : pas deux essais dans la meme demi-heure
+[parcours] photo quiz_gresil_bonne : 60 nuances, 101 appels, 91649 triangles, 7 i/s, 415 Mo
+[parcours] OK    gresil : serie 1 reussie
+[parcours] OK    gresil : serie 2 reussie
+[parcours] OK    gresil : serie 3 reussie
+[parcours] photo quiz_gresil_gagne : 51 nuances, 79 appels, 89335 triangles, 6 i/s, 415 Mo
+[parcours] photo quiz_gresil_accepte : 142 nuances, 67 appels, 87183 triangles, 9 i/s, 415 Mo
+[parcours] OK    gresil : la valise est prete, il arrive au prochain tour
+[parcours] RESULTAT reussis=44 echecs=0 duree=844 s
+[parcours] PARCOURS_FINI

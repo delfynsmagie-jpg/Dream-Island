@@ -1,0 +1,97 @@
+[parcours] 0.2 s : lancement
+[parcours] 1.6 s : apres modeles
+[parcours] 1.7 s : apres donnees
+[parcours] 2.0 s : apres ile
+[parcours] 2.1 s : apres lieux
+[parcours] 2.2 s : apres personnage
+[parcours] 2.4 s : interface
+[parcours] 2.5 s : systemes
+[parcours] 2.6 s : sol
+[parcours] 2.6 s : nature
+[parcours] 3.0 s : batiments
+[parcours] 3.5 s : objets
+[parcours] 3.5 s : charge Visiteurs
+[parcours] 3.6 s : charge Plongee
+[parcours] 3.8 s : charge Navigation
+[parcours] 3.9 s : charge Enigmes
+[parcours] 3.9 s : trouvailles
+[parcours] 4.4 s : trajets
+[parcours] 4.9 s : pret Partage
+[parcours] 5.0 s : pret Habitants
+[parcours] 5.9 s : pret Affiche
+[parcours] 5.9 s : apres piece et interface
+[parcours] 48.7 s : apres prechauffage
+[parcours] GROUPE prairie, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 52600 ms, construction { "modeles": 986, "donnees": 1056, "ile": 1322, "lieux": 1465, "personnage": 1577, "nature et aubin": 1687, "ile du joueur": 5323, "piece et interface": 5324, "prechauffage": 48095 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- prairie
+[parcours] photo prairie_annonce : 191 nuances, 266 appels, 169285 triangles, 10 i/s, 432 Mo
+[parcours] OK    rien n'a bouge, rien n'a disparu []
+[parcours] OK    Aubin l'ecrit
+[parcours] OK    l'aeroport flotte toujours (en 91.9 -45.8)
+[parcours] OK    on y entre a pied
+[parcours] OK    le bateau est a l'eau ((-10.9, 38.8))
+[parcours] OK    par l'ouest : on y va a pied
+[parcours] OK    par l'ouest : de l'herbe seche
+[parcours] OK    par l'est : on y va a pied
+[parcours] OK    par l'est : de l'herbe seche
+[parcours] OK    derriere la falaise, d'un bout a l'autre
+[parcours] photo nord_prairie : 151 nuances, 153 appels, 48902 triangles, 13 i/s, 432 Mo
+[parcours] photo nord_prairie_ouest : 135 nuances, 162 appels, 52871 triangles, 14 i/s, 432 Mo
+[parcours] photo nord_prairie_est : 110 nuances, 155 appels, 71997 triangles, 14 i/s, 432 Mo
+[parcours] photo nord_lac : 175 nuances, 181 appels, 68445 triangles, 14 i/s, 432 Mo
+[parcours] photo nord_bois : 116 nuances, 152 appels, 52377 triangles, 12 i/s, 432 Mo
+[parcours] photo nord_plage_nord : 164 nuances, 292 appels, 193902 triangles, 13 i/s, 432 Mo
+[parcours] photo nord_falaise : 174 nuances, 418 appels, 335824 triangles, 4 i/s, 432 Mo
+[parcours] photo nord_cote_est : 171 nuances, 313 appels, 231860 triangles, 9 i/s, 432 Mo
+[parcours] photo nord_cote_ouest : 193 nuances, 327 appels, 215606 triangles, 9 i/s, 432 Mo
+[parcours] photo nord_ancien_rivage : 129 nuances, 244 appels, 100946 triangles, 10 i/s, 432 Mo
+[parcours] OK    au bord du lac
+[parcours] OK    on peut y pecher
+[parcours] OK    un banc se pose au bord du lac
+[parcours] OK    la mairie accepte cet endroit (16, -54)
+[parcours] OK    le mode construction s'ouvre
+[parcours] photo prairie_pose : 121 nuances, 133 appels, 57630 triangles, 8 i/s, 434 Mo
+[parcours] OK    l'endroit convient 
+[parcours] OK    bati
+[parcours] photo prairie_batiment : 166 nuances, 167 appels, 91124 triangles, 12 i/s, 433 Mo
+[parcours] photo prairie_carte : 113 nuances, 92 appels, 83411 triangles, 10 i/s, 433 Mo
+[parcours] OK    a bord
+[parcours] OK    en bateau par -14, 60
+[parcours] OK    en bateau par -40, 52
+[parcours] OK    en bateau par -76, 40
+[parcours] OK    en bateau par -101, 12
+[parcours] OK    en bateau par -104, -20
+[parcours] OK    en bateau par -96, -54
+[parcours] photo prairie_mer_-96 : 149 nuances, 184 appels, 64415 triangles, 16 i/s, 434 Mo
+[parcours] OK    en bateau par -82, -74
+[parcours] OK    en bateau par -62, -79
+[parcours] OK    en bateau par -34, -86
+[parcours] photo prairie_mer_-34 : 156 nuances, 165 appels, 58937 triangles, 14 i/s, 434 Mo
+[parcours] OK    en bateau par 0, -86
+[parcours] OK    en bateau par 34, -86
+[parcours] photo prairie_mer_34 : 138 nuances, 163 appels, 64411 triangles, 14 i/s, 435 Mo
+[parcours] OK    en bateau par 62, -79
+[parcours] OK    en bateau par 84, -74
+[parcours] OK    en bateau par 109, -62
+[parcours] photo prairie_mer_109 : 128 nuances, 166 appels, 73548 triangles, 14 i/s, 435 Mo
+[parcours] OK    en bateau par 109, -32
+[parcours] photo prairie_mer_109 : 131 nuances, 176 appels, 83166 triangles, 14 i/s, 435 Mo
+[parcours] OK    en bateau par 104, -12
+[parcours] OK    en bateau par 101, 12
+[parcours] OK    en bateau par 76, 40
+[parcours] OK    en bateau par 36, 54
+[parcours] OK    en bateau par 2, 56
+[parcours] OK    « Amarrer au ponton »
+[parcours] OK    de retour sur les planches
+[parcours] --- vue_partout
+[parcours] OK    le mode construction s'ouvre
+[parcours] OK    un doigt amene la vue tout au nord ((-9.464894, -75.1805))
+[parcours] OK    un doigt amene la vue tout a l'ouest ((-93.91496, -75.1805))
+[parcours] OK    un doigt amene la vue tout a l'est ((96.0, -75.1805))
+[parcours] OK    un doigt amene la vue tout au sud ((96.0, 43.14522))
+[parcours] OK    un banc se pose au nord, au doigt ((-46.0, -60.0))
+[parcours] photo vue_nord : 130 nuances, 107 appels, 28533 triangles, 14 i/s, 435 Mo
+[parcours] RESULTAT reussis=47 echecs=0 duree=422 s
+[parcours] PARCOURS_FINI

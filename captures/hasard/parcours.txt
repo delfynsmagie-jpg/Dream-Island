@@ -1,0 +1,5 @@
+[parcours] DEMARRAGE joueur au hasard, graine 127, 420 s, depart vitrine
+[parcours] OK    ile vitrine chargee : 34 batiments, 16 habitants
+[parcours] SINGE graine 127 : 421 gestes en 421 s de jeu, tour 7, niveau 30, 68070 piécettes, 501 objets poses, partie de 201 Ko
+[parcours] RESULTAT reussis=3 echecs=0 duree=501 s
+[parcours] PARCOURS_FINI

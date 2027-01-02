@@ -1,0 +1,199 @@
+[parcours] 0.1 s : lancement
+[parcours] 1.5 s : apres modeles
+[parcours] 1.5 s : apres donnees
+[parcours] 1.9 s : apres ile
+[parcours] 2.0 s : apres lieux
+[parcours] 2.1 s : apres personnage
+[parcours] 2.2 s : interface
+[parcours] 2.3 s : systemes
+[parcours] 2.4 s : sol
+[parcours] 2.5 s : nature
+[parcours] 3.0 s : batiments
+[parcours] 3.5 s : objets
+[parcours] 3.6 s : charge Visiteurs
+[parcours] 3.7 s : charge Plongee
+[parcours] 3.9 s : charge Navigation
+[parcours] 4.0 s : charge Fouilles
+[parcours] 4.1 s : charge Enigmes
+[parcours] 4.1 s : trouvailles
+[parcours] 4.9 s : trajets
+[parcours] 5.6 s : pret Partage
+[parcours] 5.8 s : pret Habitants
+[parcours] 6.8 s : pret Affiche
+[parcours] 6.9 s : apres piece et interface
+[parcours] 63.6 s : apres prechauffage
+[parcours] GROUPE jeux5, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 67954 ms, construction { "modeles": 873, "donnees": 957, "ile": 1250, "lieux": 1399, "personnage": 1477, "nature et aubin": 1597, "ile du joueur": 6313, "piece et interface": 6315, "prechauffage": 63014 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- cuisine_folle
+[parcours] OK    cuisine_folle : elle est en ville, et l'on y va a pied
+[parcours] photo cuisine_folle_facade : 216 nuances, 300 appels, 201428 triangles, 8 i/s, 443 Mo
+[parcours] OK    cuisine_folle : on entre
+[parcours] photo cuisine_folle_accueil : 159 nuances, 113 appels, 123407 triangles, 11 i/s, 445 Mo
+[parcours] OK    cuisine_folle : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo cuisine_folle_choix : 90 nuances, 73 appels, 119417 triangles, 9 i/s, 446 Mo
+[parcours] OK    cuisine_folle : la partie commence
+[parcours] OK    cuisine : la croix repond au doigt
+[parcours] OK    deux contre deux, quatre marmites, cinq caisses chacun
+[parcours] OK    caisse 0 : on y va a pied
+[parcours] OK    caisse 1 : on y va a pied
+[parcours] OK    caisse 2 : on y va a pied
+[parcours] OK    caisse 3 : on y va a pied
+[parcours] OK    caisse 4 : on y va a pied
+[parcours] OK    planche 0 : on y va a pied
+[parcours] OK    planche 1 : on y va a pied
+[parcours] OK    feu 0 : on y va a pied
+[parcours] OK    feu 1 : on y va a pied
+[parcours] OK    passe 0 : on y va a pied
+[parcours] OK    poubelle 0 : on y va a pied
+[parcours] OK    caisse 5 : on y va a pied
+[parcours] OK    caisse 6 : on y va a pied
+[parcours] OK    caisse 7 : on y va a pied
+[parcours] OK    caisse 8 : on y va a pied
+[parcours] OK    caisse 9 : on y va a pied
+[parcours] OK    planche 2 : on y va a pied
+[parcours] OK    planche 3 : on y va a pied
+[parcours] OK    feu 2 : on y va a pied
+[parcours] OK    feu 3 : on y va a pied
+[parcours] OK    passe 1 : on y va a pied
+[parcours] OK    poubelle 1 : on y va a pied
+[parcours] photo cuisine_debut : 186 nuances, 82 appels, 112916 triangles, 9 i/s, 449 Mo
+[parcours] OK    j'ai fromage en main
+[parcours] photo cuisine_en_main : 175 nuances, 92 appels, 112521 triangles, 10 i/s, 449 Mo
+[parcours] photo cuisine_coupe : 174 nuances, 111 appels, 114091 triangles, 11 i/s, 449 Mo
+[parcours] OK    coupe en tranches
+[parcours] photo cuisine_1 : 169 nuances, 90 appels, 112564 triangles, 11 i/s, 449 Mo
+[parcours] photo cuisine_2 : 167 nuances, 96 appels, 113245 triangles, 11 i/s, 449 Mo
+[parcours] plats servis [20, 5], par personne { "1": 20, "b0": 3, "b1": 2, "b2": 0 }, brules vus 0 fois
+[parcours] OK    les deux equipes ont servi ([20, 5]), et moi aussi
+[parcours] OK    cuisine_folle : la page de la fin
+[parcours] photo cuisine_folle_fin : 79 nuances, 59 appels, 108433 triangles, 10 i/s, 450 Mo
+[parcours] OK    cuisine_folle : des points (29), et un tampon
+[parcours] photo cuisine_folle_boutique : 93 nuances, 54 appels, 114381 triangles, 10 i/s, 450 Mo
+[parcours] OK    cuisine_folle : ses prix
+[parcours] OK    cuisine_folle : et l'on reprend la main
+[parcours] --- mystere
+[parcours] OK    mystere : elle est en ville, et l'on y va a pied
+[parcours] photo mystere_facade : 205 nuances, 163 appels, 115538 triangles, 4 i/s, 448 Mo
+[parcours] OK    mystere : on entre
+[parcours] photo mystere_accueil : 169 nuances, 159 appels, 77379 triangles, 12 i/s, 450 Mo
+[parcours] OK    mystere : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo mystere_choix : 95 nuances, 115 appels, 73027 triangles, 10 i/s, 450 Mo
+[parcours] OK    mystere : la partie commence
+[parcours] OK    mystere : la croix repond au doigt
+[parcours] OK    six indices dans huit cachettes, et un habitant qui cherche aussi
+[parcours] OK    cachette 0 : on y va a pied
+[parcours] OK    cachette 1 : on y va a pied
+[parcours] OK    cachette 2 : on y va a pied
+[parcours] OK    cachette 3 : on y va a pied
+[parcours] OK    cachette 4 : on y va a pied
+[parcours] OK    cachette 5 : on y va a pied
+[parcours] OK    cachette 6 : on y va a pied
+[parcours] OK    cachette 7 : on y va a pied
+[parcours] photo mystere_debut : 173 nuances, 139 appels, 72245 triangles, 11 i/s, 451 Mo
+[parcours] photo mystere_fouille : 139 nuances, 119 appels, 62859 triangles, 11 i/s, 451 Mo
+[parcours] OK    un indice trouve en fouillant
+[parcours] OK    tous les indices sont connus (1 dits par l'habitant)
+[parcours] code [6, 3, 2], leviers [2, 1, 0, 3], bougies [true, true, false, true, false], chemin [(4, 4), (3, 4), (3, 3), (4, 3), (4, 2), (3, 2), (2, 2), (2, 1), (3, 1), (4, 1), (4, 0)]
+[parcours] photo mystere_etageres : 189 nuances, 127 appels, 71519 triangles, 9 i/s, 451 Mo
+[parcours] photo mystere_code : 155 nuances, 166 appels, 76193 triangles, 9 i/s, 452 Mo
+[parcours] OK    un mauvais code ne s'ouvre pas, et coute cinq secondes
+[parcours] OK    le bon code ouvre le coffre
+[parcours] photo mystere_coffre : 167 nuances, 178 appels, 73953 triangles, 9 i/s, 451 Mo
+[parcours] OK    le mauvais levier les fait tous remonter
+[parcours] photo mystere_leviers : 170 nuances, 108 appels, 60679 triangles, 11 i/s, 451 Mo
+[parcours] OK    dans l'ordre, ils restent en bas
+[parcours] OK    les bonnes bougies allument les vitraux
+[parcours] photo mystere_bougies : 171 nuances, 111 appels, 69841 triangles, 12 i/s, 451 Mo
+[parcours] OK    une mauvaise dalle nous renvoie en bas
+[parcours] OK    devant le tapis
+[parcours] photo mystere_dalles : 178 nuances, 149 appels, 73651 triangles, 11 i/s, 452 Mo
+[parcours] photo mystere_chemin : 161 nuances, 134 appels, 65379 triangles, 11 i/s, 451 Mo
+[parcours] OK    le chemin d'etoiles mene en haut, et la porte s'ouvre
+[parcours] photo mystere_porte : 161 nuances, 75 appels, 70003 triangles, 13 i/s, 452 Mo
+[parcours] OK    mystere : la page de la fin
+[parcours] photo mystere_fin : 82 nuances, 88 appels, 69259 triangles, 12 i/s, 452 Mo
+[parcours] OK    mystere : des points (52), et un tampon
+[parcours] photo mystere_boutique : 107 nuances, 100 appels, 70800 triangles, 12 i/s, 451 Mo
+[parcours] OK    mystere : ses prix
+[parcours] OK    mystere : et l'on reprend la main
+[parcours] --- cafe_jeux
+[parcours] OK    cafe_jeux : elle est en ville, et l'on y va a pied
+[parcours] photo cafe_jeux_facade : 204 nuances, 332 appels, 154697 triangles, 8 i/s, 450 Mo
+[parcours] OK    cafe_jeux : on entre
+[parcours] photo cafe_jeux_accueil : 171 nuances, 115 appels, 123322 triangles, 12 i/s, 452 Mo
+[parcours] OK    cafe_jeux : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo cafe_jeux_choix : 84 nuances, 81 appels, 120950 triangles, 10 i/s, 452 Mo
+[parcours] OK    cafe_jeux : la partie commence
+[parcours] OK    quatre : la croix repond au doigt
+[parcours] OK    quatre : on est assis face a face
+[parcours] photo quatre_debut : 175 nuances, 42 appels, 124681 triangles, 13 i/s, 452 Mo
+[parcours] photo quatre_tombe : 177 nuances, 45 appels, 124699 triangles, 13 i/s, 452 Mo
+[parcours] photo quatre_aligne : 189 nuances, 64 appels, 125815 triangles, 11 i/s, 452 Mo
+[parcours] OK    quatre : la partie va jusqu'au bout ([2, 0])
+[parcours] OK    cafe_jeux : la page de la fin
+[parcours] photo cafe_jeux_fin : 76 nuances, 49 appels, 122924 triangles, 11 i/s, 452 Mo
+[parcours] OK    cafe_jeux : des points (14), et un tampon
+[parcours] photo cafe_jeux_boutique : 88 nuances, 52 appels, 115163 triangles, 12 i/s, 452 Mo
+[parcours] OK    cafe_jeux : ses prix
+[parcours] OK    cafe_jeux : et l'on reprend la main
+[parcours] photo cafe_jeux_choix : 81 nuances, 69 appels, 117631 triangles, 9 i/s, 452 Mo
+[parcours] OK    cafe_jeux : la partie commence
+[parcours] OK    dames : la croix repond au doigt
+[parcours] photo dames_debut : 170 nuances, 51 appels, 127004 triangles, 13 i/s, 452 Mo
+[parcours] OK    dames : un pion bloque ne se prend pas
+[parcours] photo dames_choix : 174 nuances, 54 appels, 127062 triangles, 13 i/s, 452 Mo
+[parcours] photo dames_milieu : 177 nuances, 47 appels, 126234 triangles, 12 i/s, 452 Mo
+[parcours] dames : pris [12, 6], fin 0, 56 coups
+[parcours] OK    dames : la partie va jusqu'au bout
+[parcours] OK    cafe_jeux : la page de la fin
+[parcours] photo cafe_jeux_fin : 84 nuances, 47 appels, 124133 triangles, 12 i/s, 452 Mo
+[parcours] OK    cafe_jeux : des points (14), et un tampon
+[parcours] photo cafe_jeux_boutique : 88 nuances, 52 appels, 115163 triangles, 11 i/s, 452 Mo
+[parcours] OK    cafe_jeux : ses prix
+[parcours] OK    cafe_jeux : et l'on reprend la main
+[parcours] photo cafe_jeux_choix : 81 nuances, 69 appels, 117631 triangles, 9 i/s, 452 Mo
+[parcours] OK    cafe_jeux : la partie commence
+[parcours] OK    memory : la croix repond au doigt
+[parcours] photo memory_debut : 191 nuances, 38 appels, 126854 triangles, 11 i/s, 452 Mo
+[parcours] OK    memory : toutes les paires sont trouvees
+[parcours] OK    cafe_jeux : la page de la fin
+[parcours] photo cafe_jeux_fin : 91 nuances, 45 appels, 124765 triangles, 12 i/s, 452 Mo
+[parcours] OK    cafe_jeux : des points (15), et un tampon
+[parcours] photo cafe_jeux_boutique : 88 nuances, 52 appels, 115163 triangles, 11 i/s, 452 Mo
+[parcours] OK    cafe_jeux : ses prix
+[parcours] OK    cafe_jeux : et l'on reprend la main
+[parcours] --- studio_photo
+[parcours] OK    studio_photo : elle est en ville, et l'on y va a pied
+[parcours] photo studio_photo_facade : 232 nuances, 290 appels, 149101 triangles, 9 i/s, 450 Mo
+[parcours] OK    studio_photo : on entre
+[parcours] photo studio_photo_accueil : 147 nuances, 117 appels, 64026 triangles, 13 i/s, 452 Mo
+[parcours] OK    studio_photo : quelqu'un accueille, et l'on peut ressortir
+[parcours] photo studio_photo_choix : 98 nuances, 58 appels, 58168 triangles, 12 i/s, 452 Mo
+[parcours] OK    studio_photo : la partie commence
+[parcours] OK    photo : la croix repond au doigt
+[parcours] OK    cinq devant la toile, et moi au milieu de la photo
+[parcours] photo studio_debut : 185 nuances, 94 appels, 92702 triangles, 12 i/s, 453 Mo
+[parcours] photo studio_decor : 141 nuances, 127 appels, 95366 triangles, 11 i/s, 453 Mo
+[parcours] OK    le decor, la pose et l'humeur changent au doigt
+[parcours] photo studio_pose : 113 nuances, 114 appels, 93272 triangles, 11 i/s, 453 Mo
+[parcours] OK    on reste devant la toile ((-2.017517, -4.642292))
+[parcours] OK    trois, deux, un
+[parcours] photo studio_compte : 96 nuances, 56 appels, 86480 triangles, 12 i/s, 453 Mo
+[parcours] OK    la photo est dans l'album
+[parcours] photo studio_mer : 186 nuances, 94 appels, 95864 triangles, 12 i/s, 453 Mo
+[parcours] photo studio_espace : 169 nuances, 92 appels, 95488 triangles, 11 i/s, 453 Mo
+[parcours] photo studio_nuages : 194 nuances, 92 appels, 95232 triangles, 11 i/s, 453 Mo
+[parcours] photo studio_neige : 154 nuances, 92 appels, 95724 triangles, 12 i/s, 453 Mo
+[parcours] OK    la page de la fin
+[parcours] photo studio_fin : 84 nuances, 71 appels, 93198 triangles, 12 i/s, 454 Mo
+[parcours] OK    le tampon du studio
+[parcours] OK    l'album s'ouvre pour choisir
+[parcours] photo studio_encadrer : 118 nuances, 36 appels, 54203 triangles, 12 i/s, 453 Mo
+[parcours] OK    le cadre est paye, et dans la reserve
+[parcours] OK    le cadre pose prend la photo choisie
+[parcours] OK    et il la montre
+[parcours] OK    repris dans le sac, il la garde pour la prochaine fois
+[parcours] RESULTAT reussis=107 echecs=0 duree=842 s
+[parcours] PARCOURS_FINI
