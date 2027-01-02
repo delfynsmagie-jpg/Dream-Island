@@ -9,20 +9,20 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 | Contrôle | Ce qu'il fait | Résultat |
 |---|---|---|
 | Lecture automatique du code | Les 429 scripts du jeu (132 000 lignes) se compilent sans erreur ; recherche des boucles sans fin, des divisions par zéro, des listes vides, des fichiers mal lus, du code jamais utilisé | 0 erreur ; 8 restes inutiles enlevés ; une boucle rendue sûre |
-| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, terrain, commerce, quêtes, réseau, langues, accès à chaque objet | @UNITES@ |
-| Chaque chose que l'on peut toucher (`tests/audit.gd`, `quoi=actions`) | Sur l'île, dans ses 32 pièces, en ville et dans ses 27 lieux, sur les cinq îles et dans les nuages : on s'en approche à pied, on la touche, et l'on vérifie que la main revient | 752 choses dans 66 lieux, 0 blocage, 0 bouton sans effet |
-| Chaque bouton de chaque fenêtre (`quoi=boutons`) | Touché deux fois de suite, comme un doigt qui tremble, puis retour au jeu | @BOUTONS@ |
-| Des heures de jeu en boucle (`quoi=duree`) | On surveille ce qui s'accumule en mémoire | @DUREE@ |
+| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, terrain, commerce, quêtes, réseau, langues, accès à chaque objet | 191 444 vérifications, 0 échec |
+| Chaque chose que l'on peut toucher (`tests/audit.gd`, `quoi=actions`) | Sur l'île, dans ses 32 pièces, en ville et dans ses 27 lieux, sur les cinq îles et dans les nuages : on s'en approche à pied, on la touche, et l'on vérifie que la main revient | 749 choses essayées dans 66 lieux, 0 blocage, 0 bouton sans effet |
+| Chaque bouton de chaque fenêtre (`quoi=boutons`) | Touché deux fois de suite, comme un doigt qui tremble, puis retour au jeu | 740 boutons, 0 échec. Trois idées du jour n'avaient pas d'image : corrigé |
+| Des heures de jeu en boucle (`quoi=duree`) | On surveille ce qui s'accumule en mémoire | Trente minutes de boucles en accéléré : au plus 3 éléments et 0,4 Mo de plus par passage. Rien ne s'accumule |
 | Messages absurdes | Pendant chacun des 26 jeux de la ville, un faux joueur envoie 4 800 messages faux, trop longs ou abîmés, qu'il mène la partie ou non | 249 600 messages, aucune partie bloquée ; une faute corrigée (labyrinthe) |
-| Partie complète sur Android 14 virtuel | 34 téléphones virtuels jouent chacun une partie du jeu, avec de vrais touchers | @EMULATEURS@ |
-| À plusieurs, sur GitHub | 17 lots de scènes, de deux à vingt joueurs | @DUOS@ |
-| Anciennes parties | Reprise de parties enregistrées par les versions 0.3 à 0.26 | @REPRISE@ |
+| Partie complète sur Android 14 virtuel | 34 téléphones virtuels jouent chacun une partie du jeu, avec de vrais touchers | 2 525 contrôles, 0 échec, aucune erreur du moteur. Les 1 458 photos d'une passe complète ont été regardées une par une |
+| À plusieurs, sur GitHub | 17 lots de scènes, de deux à vingt joueurs | 2 204 contrôles, 0 échec. Images figées pendant ces parties : 1 011 avant les réparations, 5 après, celles que l'essai provoque exprès |
+| Anciennes parties | Reprise de parties enregistrées par les versions 0.3 à 0.26 | 53 parties reprises, rien de perdu |
 
 ## Les dix points
 
 ### 1. Le moteur de jeu : marcher, sauter, nager, conduire, agir
 
-*Regardé* : les 752 choses que l'on peut toucher, les véhicules, la nage et la plongée, les sauts, les jeux, les quêtes, et un joueur imaginaire qui suit l'aventure du premier matin à la dernière nuit.
+*Regardé* : les 749 choses que l'on peut toucher, les véhicules, la nage et la plongée, les sauts, les jeux, les quêtes, et un joueur imaginaire qui suit l'aventure du premier matin à la dernière nuit.
 
 *Réparé*
 - Sur une île bien remplie, lâcher une maison sur une autre figeait l'image jusqu'à treize secondes, un meuble ou un rocher, deux secondes. Il faut maintenant une demi-seconde au plus, et l'objet suit le doigt sans saccade (`Chantier._close_to`).
@@ -105,12 +105,12 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 
 Un geste dans « Modeler l'île » prenait jusqu'à 2,5 secondes avant mes réparations ; il prend maintenant 0,2 à 0,9 seconde.
 
-- @DUREE2@
+- La mémoire ne monte pas avec le temps : après des dizaines d'allers et retours entre l'île, la ville, les nuages et les pièces, elle reste au même niveau.
 - Le jeu baisse tout seul la finesse de l'image quand un téléphone peine, puis la remonte.
 
 ### 7. Les écrans et les boutons
 
-*Regardé* : @BOUTONS2@ ; les textes de toutes les fenêtres, en trois langues, aux trois tailles de texte, du téléphone très allongé à la tablette.
+*Regardé* : les 740 boutons de toutes les fenêtres ; les textes de toutes les fenêtres, en trois langues, aux trois tailles de texte, du téléphone très allongé à la tablette.
 
 *Réparé*
 - Le carnet et le téléphone se répétaient : chaque page est à un seul endroit.
@@ -137,8 +137,8 @@ Rien à réparer.
 - Android 7 et plus, 32 et 64 bits. iPhone : par le lien, dans Safari.
 - Essayé sur un Android 14 virtuel, en entier. Écrans de 4:3 à 21:9.
 - Français, anglais, espagnol : 15 731 phrases, aucune ne manque.
-- Sur iPhone, *réparé* : en démarrant, la page gardait le jeu deux fois en mémoire, et c'est le moment où un téléphone la ferme le plus facilement. Elle ne le garde plus qu'une fois : 320 Mo de moins au pire moment (`outils_web/ranger.py`).
-- La 0.27 a été jouée dans le Safari d'un Mac, le même moteur que celui d'un iPhone (44 contrôles, aucun échec), et toutes les maisons de la ville l'ont été dans un navigateur : @WEB@
+- Sur iPhone, *réparé* : en démarrant, la page gardait le jeu deux fois en mémoire, et c'est le moment où un téléphone la ferme le plus facilement. Elle ne le garde plus qu'une fois. Mesuré dans Safari : 1 477 Mo au pire moment avec la 0.26, 1 157 Mo avec la 0.27 (`outils_web/ranger.py`).
+- La version iPhone a été jouée trois fois : dans le Safari d'un Mac, le même moteur que celui d'un iPhone (44 contrôles) ; avec l'application, sur un iPhone SE virtuel (30 contrôles, très lentement) ; et dans un navigateur, pour les quatorze maisons de la ville, les terres du nord, le volcan, la glace et le stade (483 contrôles). Aucun défaut du jeu.
 
 ## Ce que je ne peux pas vérifier d'ici
 

@@ -4,7 +4,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 
 ## 0.27
 
-**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée, et rien de ce que tu as posé ne bouge.
+**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée, et rien de ce que tu as posé ne bouge. Une seule exception : un aéroport ou un quai de marchandises construit sur l'ancien bord de l'île glisse jusqu'à la nouvelle côte, et le jeu te le dit.
 
 **La grande ville : quatorze maisons de jeux**
 
@@ -47,7 +47,6 @@ Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à p
 - **Le skatepark est libre** : arrive en roulant et fais tes figures, avec ta caméra à toi. À pied, on te prête une planche.
 - **La piscine** : on monte sur la terrasse et l'on en redescend de tous les côtés.
 - **Au stade**, on tire en courant. Cinquante matchs gagnés, et **le ballon d'or** est à toi, à sortir sur ton île.
-
 - **« Me guider »** mène jusqu'à l'eau pour pêcher, boire ou plonger. Et l'on boit aussi au lac.
 - **Chez Maître Rébus**, le symbole caché se voit toujours : parfois, c'était une plume invisible.
 
