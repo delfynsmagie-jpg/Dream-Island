@@ -1,0 +1,84 @@
+0.4 s : lancement
+32.2 s : apres modeles
+32.5 s : apres donnees
+33.9 s : apres ile
+34.2 s : apres lieux
+34.8 s : apres personnage
+35.1 s : interface
+35.5 s : systemes
+35.8 s : sol
+36.0 s : nature
+39.0 s : batiments
+41.9 s : objets
+42.1 s : charge Partage
+42.3 s : charge Visiteurs
+42.5 s : charge Plongee
+44.9 s : charge Navigation
+45.1 s : charge Fouilles
+45.4 s : charge Enigmes
+45.6 s : charge Telephone
+45.8 s : trouvailles
+51.5 s : trajets
+56.1 s : pret Partage
+56.3 s : pret Habitants
+60.4 s : pret Affiche
+60.6 s : pret Marchands
+60.8 s : pret Cargo
+61.1 s : apres piece et interface
+1515.3 s : apres prechauffage
+GROUPE <null>, dossier /Users/runner/Library/Developer/CoreSimulator/Devices/559BFFC9-071E-4858-9AF1-C5CEC209B3BC/data/Containers/Data/Application/0FD2AC8C-7516-4F43-AB64-835D57B6AFF7/Documents
+DEMARRAGE 1582130 ms, construction { "modeles": 17170, "donnees": 17463, "ile": 18700, "lieux": 19147, "personnage": 19504, "nature et aubin": 19922, "ile du joueur": 46031, "piece et interface": 46041, "prechauffage": 1500252 }
+--- titre
+photo titre : 303 nuances, 200 appels, 134259 triangles, 1 i/s, 422 Mo
+OK    ecran titre affiche
+OK    un seul bouton mene aux reglages (1)
+--- version
+OK    rien de nouveau : aucun bouton
+photo version_annoncee : 318 nuances, 205 appels, 134827 triangles, 1 i/s, 422 Mo
+photo version_question : 152 nuances, 218 appels, 136617 triangles, 1 i/s, 424 Mo
+OK    l'ecran titre est toujours la
+OK    avec un code famille, on le demande avant d'ouvrir le navigateur
+--- creation
+photo creation_corps : 201 nuances, 206 appels, 172271 triangles, 1 i/s, 428 Mo
+OK    on choisit d'abord un homme ou une femme
+OK    une femme : sa silhouette, ses habits
+photo creation_femme : 208 nuances, 206 appels, 172331 triangles, 1 i/s, 428 Mo
+OK    puis l'on passe au visage
+OK    un homme : on peut changer d'avis
+photo creation_homme : 203 nuances, 206 appels, 173073 triangles, 1 i/s, 428 Mo
+photo creation_visage : 224 nuances, 355 appels, 190916 triangles, 1 i/s, 429 Mo
+OK    couleur de peau modifiable
+photo creation_cheveux : 235 nuances, 292 appels, 180568 triangles, 1 i/s, 429 Mo
+OK    coiffure et couleur modifiables (7, 4)
+photo creation_hauts : 210 nuances, 247 appels, 176361 triangles, 1 i/s, 429 Mo
+photo creation_hasard : 216 nuances, 249 appels, 177158 triangles, 1 i/s, 429 Mo
+OK    le hasard propose un prenom
+OK    le hasard s'habille pour un homme
+OK    saisie du prenom
+--- rencontre
+photo reve : 114 nuances, 106 appels, 1284 triangles, 4 i/s, 419 Mo
+photo reveil : 83 nuances, 22 appels, 60737 triangles, 1 i/s, 428 Mo
+photo rencontre : 246 nuances, 156 appels, 156010 triangles, 1 i/s, 429 Mo
+OK    Aubin vient a ta rencontre
+OK    le prenom est repris par Aubin
+OK    la quete commence
+photo jeu : 234 nuances, 255 appels, 181215 triangles, 1 i/s, 431 Mo
+--- marche
+photo joystick : 253 nuances, 273 appels, 222973 triangles, 1 i/s, 431 Mo
+OK    le joystick fait avancer (6.0 m)
+OK    le personnage s'arrete quand on relache
+OK    a la manette par defaut
+OK    toucher le sol ne fait plus marcher
+OK    sauf si on le redemande dans les reglages
+OK    le saut decolle
+--- camera
+OK    glisser tourne la camera
+OK    ecarter deux doigts ne change rien (7.6 -> 7.6)
+--- ramassage
+OK    cueillir une fleur
+photo cueillette : 213 nuances, 235 appels, 234142 triangles, 1 i/s, 432 Mo
+OK    ramasser une branche ou un caillou
+OK    toucher le buisson b15 : on y va
+OK    et on le fouille
+--- debut
+OK    le guide propose la hache

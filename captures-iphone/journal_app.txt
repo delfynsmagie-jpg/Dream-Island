@@ -1,0 +1,2 @@
+2027-01-02 05:28:44.373 LivingLands[16216:49431] Warning: Unable to create restoration in progress marker file
+2027-01-02 05:28:46.075 LivingLands[16216:49431] Setting up an OpenGL ES 3.0 context.
