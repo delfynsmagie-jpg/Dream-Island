@@ -75,7 +75,7 @@ visite() { # nom, demande, tours de quinze secondes au plus, mot de la fin
 # d'abord la page telle qu'elle sera publiée, photographiée par Safari lui-même
 sudo safaridriver --enable 2>&1 | tail -1
 python3 outils_web/serveur_essai.py "$SITE" 8126 "$OUT/journal_site.txt" &
-python3 outils_ios/safari_perte.py "$OUT" "neuf=http://127.0.0.1:8126/" "enligne=https://delfynsmagie-jpg.github.io/Dream-Island/" 2>&1 | tee "$OUT/vue.txt"
+python3 outils_ios/safari_perte.py "$OUT" "enligne=https://delfynsmagie-jpg.github.io/Dream-Island/" "neuf=http://127.0.0.1:8126/" "encore=http://127.0.0.1:8126/" 2>&1 | tee "$OUT/vue.txt"
 kill %2 2>/dev/null
 if [ -n "$VUE_SEULE" ]; then plantages; kill %1; exit 0; fi
 visite palier "palier=1" 20 PALIERS_FINIS
