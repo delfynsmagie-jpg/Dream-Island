@@ -1418,6 +1418,8 @@ func p_recolter() -> void:
 		log_line("au potager : %s" % what)
 		await act()
 		await pause(1.0)
+		if main.panel != null:
+			await _close_all()           # rien à faire pour l'instant : le bouton a ouvert la page du potager
 		await wait(playing, 6.0)
 		if int(Jeu.state.stats.get("recoltes", 0)) == 0 and button(func(b: Bouton) -> bool: return b.text.contains("écolter")) != null:
 			await press(func(b: Bouton) -> bool: return b.text.contains("écolter"), "Récolter")
