@@ -191,7 +191,8 @@ func tick(delta: float) -> void:
 		var l := main.player.ahead() if main.mode == Main.Mode.JEU else {}
 		main.hud.show_leap(not l.is_empty())
 		var hint := "saut_falaise" if l.has("chute") else "saut_montre"
-		if not l.is_empty() and not l.has("marche") and not l.has("elan") and not Jeu.flag(hint):
+		var deck: bool = l.has("chute") and main.walk.floor_at(main.player.pos2().x, main.player.pos2().y) > -100.0      # une rampe, une terrasse : ce n'est pas la falaise
+		if not l.is_empty() and not deck and not l.has("marche") and not l.has("elan") and not Jeu.flag(hint):
 			Jeu.set_flag(hint)
 			main.hud.toast("De l'élan, une rivière : saute !" if hint == "saut_montre" else "Au bord de la falaise : saute, tu retomberas en douceur !", Style.icon("saut"))
 	if not riding():
