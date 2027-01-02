@@ -9661,6 +9661,7 @@ func e_enigmes() -> void:
 	await wait(playing, 10.0)
 	E.race()
 	await check("la regate se prepare", await wait(func(): return E.regatta != null and E.regatta.ui != null, 12.0))
+	await check("les quatre bateaux sont dans l'eau, loin du sable et des quais (%s)" % [E.regatta.racers.map(func(r: Dictionary) -> Vector2: return (r.p as Vector2).snapped(Vector2(0.1, 0.1)))], E.regatta.racers.size() == 4 and E.regatta.racers.all(func(r: Dictionary) -> bool: return Navigation.deep(main.walk, r.p, 1.2)))
 	await wait(func(): return E.regatta.running, 15.0)
 	await shot("enigmes_depart")
 	E.regatta.ui.quit.emit()

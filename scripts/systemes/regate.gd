@@ -152,10 +152,7 @@ func _line_up() -> void:
 	var side := Vector2(cos(a), -sin(a))
 	var from: Vector2 = gates[0].p - back * 15.0
 	var lanes := [1.4, -1.4, 4.2, -4.2]
-	for tries in 12:                     # tous sur la même ligne, et tous à flot
-		if lanes.all(func(l: float) -> bool: return Navigation.deep(main.walk, from + side * l, 0.4)):
-			break
-		from += back * 0.75
+	from = _free_line(from, back, side, lanes)
 	var who: Array = Residents.ids().filter(func(w: String) -> bool: return main.folk.all.has(w) and Habitants.state(w) == "installe")
 	who.shuffle()
 	for k in 4:
@@ -177,6 +174,20 @@ func _line_up() -> void:
 		n.position = Vector3(p.x, 0, p.y)
 		n.rotation.y = a
 		racers.append({"moi": false, "nom": Db.habitants[id].nom, "n": n, "p": p, "a": a, "v": 0.0, "k": 0, "fin": -1.0, "off": [0.0, 1.6, -1.6, 0.6][k], "vite": VITESSES[k - 1]})
+
+
+func _free_line(from: Vector2, back: Vector2, side: Vector2, lanes: Array) -> Vector2:
+	## Tous sur la même ligne, tous à flot, loin du sable et des quais, et la voie libre jusqu'à la première porte. On avance ou l'on se
+	## décale autant qu'il le faut, et l'on ne se serre que s'il n'y a pas d'autre place.
+	for room: float in [1.8, 1.2, 0.5]:
+		for push: float in [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0]:
+			for slip: float in [0.0, 2.5, -2.5, 5.0, -5.0, 7.5, -7.5, 10.0, -10.0]:
+				var c := from + back * push + side * slip
+				if lanes.all(func(l: float) -> bool:
+					var p := c + side * l
+					return Navigation.deep(main.walk, p, room) and Navigation.deep(main.walk, p.lerp(gates[0].p, 0.35), room) and Navigation.deep(main.walk, p.lerp(gates[0].p, 0.7), room)):
+					return c
+	return from + back * 9.0
 
 
 func done_of(r: Dictionary) -> float:
