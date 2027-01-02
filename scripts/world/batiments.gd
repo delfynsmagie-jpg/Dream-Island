@@ -551,13 +551,16 @@ static func at(p: Vector2, margin := 0.55) -> Dictionary:
 	## La fiche du bâtiment qui occupe cet endroit, vide s'il n'y en a pas.
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
-		if absf(p.x - float(o.x)) > 13.0 or absf(p.y - float(o.z)) > 13.0:
-			continue
-		var hf := half_of(o.b) + Vector2(margin, margin)
-		var l := (p - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
-		if absf(l.x) < hf.x and l.y > -hf.y and l.y < hf.y + 0.55:
+		if absf(p.x - float(o.x)) < 13.0 and absf(p.y - float(o.z)) < 13.0 and spans(o, p, margin):
 			return o
 	return {}
+
+
+static func spans(o: Dictionary, p: Vector2, margin := 0.55) -> bool:
+	## Ce bâtiment-là occupe-t-il cet endroit ?
+	var hf := half_of(o.b) + Vector2(margin, margin)
+	var l := (p - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
+	return absf(l.x) < hf.x and l.y > -hf.y and l.y < hf.y + 0.55
 
 
 var passing := {}                    ## ce que l'on va ranger pour faire de la place : la vérification l'ignore (voir Chantier)

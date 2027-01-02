@@ -358,14 +358,21 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - `menage.gd` : « Tout enlever » demande d'abord, garde la photo de l'île d'avant, et sait tout remettre. Seules les fêtes décorent, et tout repart après elles.
 - `core/reparer.gd` : relit chaque partie à l'ouverture et répare ce qu'une ancienne version avait abîmé.
 
+*Modeler l'île*
+- `Terrain.sharpen` : un trait qui entaille une falaise d'origine la coupe net à cet endroit, le haut d'un côté, le pied de l'autre. L'eau va jusqu'au bord et tombe d'un seul coup ; aucun pilier ne reste debout entre deux traits. « Comme au début » lui rend sa pente.
+- `Chantier._basins` : une cascade tracée par le joueur creuse son petit bassin au pied, sur toute sa largeur, sauf s'il y a quelque chose de posé.
+- `Rabot` : après chaque geste, il regarde un pas plus loin que ce qu'il vient de changer, plus de puits ni d'eau en l'air au bord de la zone. Plus de piquet de terre entre deux chutes.
+- `Relief.wall` : une paroi de pierre seulement là où la marche est nette. Ailleurs, un versant d'un seul tenant : plus d'éclats de roche séparés par des bandes d'herbe, ni de sable sur une pente raide.
+- Essais : `t_falaise_nette`, `t_piquets`, `t_rabot`, et, dans le parcours, `modeler_dessins` (six dessins qu'un joueur ferait) et `modeler_hasard` (des centaines de gestes au hasard).
+
 *Les quatorze maisons de Belle-Étoile* : `scripts/maisons/`, `scripts/systemes/maisons.gd`, `data/maisons.json`
 - `jeu_maison.gd` porte ce qui est commun : inviter, compléter avec des habitants, tenir le classement, continuer quand celui qui avait ouvert s'en va, récompenser.
 - `core/appart.gd` et `systemes/immeuble.gd` : l'appartement ; `systemes/monument.gd` et `serveur/src/chantier.js` : le grand chantier, le même pour toute la ville.
 - `ville_panel.gd`, `ecran_ville.gd` : le grand panneau. `passeport.gd` : les tampons et la clé d'or. Vingt joueurs par ville, quatre places gardées pour les amis.
 
 *Jouer sans être gêné*
-- `world/camera_rig.gd`, `world/degage.gd`, `world/decoupe.gd` : la caméra ne tourne que sous le doigt du joueur. Un bâtiment collé à l'objectif s'efface en entier, puis revient.
-- `service.gd`, `restaurant.gd` : on sert en s'approchant, et l'on cuisine étape par étape. `skatepark.gd` : on y entre en roulant, sans défi.
+- `world/camera_rig.gd`, `world/degage.gd` : la caméra ne tourne que sous le doigt du joueur. Un bâtiment collé à l'objectif, ou un toit qui remplit l'image, s'efface en entier, puis revient. Le Grand Soleil des nuages aussi, sa couronne comprise.
+- `service.gd`, `restaurant.gd`, `world/decoupe.gd` : on sert en s'approchant, et l'on cuisine étape par étape. `skatepark.gd` : on y entre en roulant, sans défi.
 - `walk_map.gd` : toute plateforme se quitte de tous les côtés. `lave.gd`, `lieu_forge.gd`, `lieu_glacier.gd` : la lave et la glace.
 
 *Contrôle* : voir `docs/AUDIT.md`. Protocole 19 : une 0.26 et une 0.27 ne jouent pas ensemble.

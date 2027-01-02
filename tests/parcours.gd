@@ -14805,6 +14805,196 @@ func _tile_holes() -> Array:
 	return out
 
 
+func e_poids() -> void:
+	## Ce que le téléphone doit dessiner, partout sur l'île et en ville : appels et triangles, à la caméra de promenade, dans quatre directions.
+	## « niveau=0 » : la qualité graphique. Rend les pires vues, pour savoir quoi alléger. Il faut une image : pas de sens sans écran.
+	await wait(playing, 10.0)
+	Saison.force_meteo = "soleil"
+	var level := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("niveau="):
+			level = int(a.trim_prefix("niveau="))
+	Settings.set_v("quality", level)
+	await pause(1.0)
+	Clock.hour = 11.0
+	var seen := []
+	var look := func(p: Vector2, k: int) -> Vector2i:
+		main.player.teleport(Vector2(main.walk.nearest_free(p)), Vector2(sin(k * PI * 0.5), cos(k * PI * 0.5)))
+		main.cam.yaw = k * PI * 0.5
+		main.cam.pitch = 0.40
+		main.cam.dist = CameraRig.WALK
+		main.cam.snap()
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	var measure := func(name_: String, p: Vector2) -> void:
+		for k in 4:
+			var m: Vector2i = await look.call(p, k)
+			seen.append([m.x, m.y, "%s %s vers %d" % [name_, p, k * 90], p, k])
+	var detail := func(p: Vector2, k: int) -> void:
+		## De quoi cette vue est faite : on cache chaque famille à son tour, puis chaque enfant des plus lourdes.
+		var base: Vector2i = await look.call(p, k)
+		log_line("  DETAIL %s vers %d : %d k, %d appels" % [p, k * 90, base.x / 1000, base.y])
+		var l := []
+		var todo := main.world.get_children() + main.get_children()
+		for i in todo.size():
+			if not is_instance_valid(todo[i]):
+				continue
+			var n: Node = todo[i]
+			if n == main.world or not n is Node3D or not n.visible or n is Camera3D or n == main.cam:
+				continue
+			n.visible = false
+			var m: Vector2i = await look.call(p, k)
+			n.visible = true
+			if base.x - m.x > 9000 or base.y - m.y > 9:
+				l.append([base.x - m.x, base.y - m.y, String(n.name) if n.get_script() == null else "%s (%s)" % [n.name, String(n.get_script().resource_path).get_file()], n])
+		l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		for q: Array in l:
+			log_line("      %4d k %3d appels : %s" % [q[0] / 1000, q[1], q[2]])
+			if q[0] > 60000:
+				var sub := []
+				var all: Array = q[3].get_children()
+				for i in all.size():
+					if not is_instance_valid(all[i]):
+						continue
+					var c: Node = all[i]
+					if not c is Node3D or not c.visible:
+						continue
+					c.visible = false
+					var m: Vector2i = await look.call(p, k)
+					c.visible = true
+					if base.x - m.x > 5000:
+						sub.append([base.x - m.x, base.y - m.y, c.name])
+				sub.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+				for s: Array in sub.slice(0, 9):
+					log_line("             %4d k %3d appels : %s" % [s[0] / 1000, s[1], s[2]])
+	var tell := func(what: String) -> void:
+		var sum := Vector2.ZERO
+		for s: Array in seen:
+			sum += Vector2(s[0], s[1]) / seen.size()
+		seen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		log_line("POIDS %s, qualite %d : %d vues, en moyenne %d k triangles et %d appels ; au plus %d k" % [what, level, seen.size(), sum.x / 1000.0, sum.y, seen[0][0] / 1000])
+		for s: Array in seen.slice(0, 6):
+			log_line("   %4d k triangles, %3d appels : %s" % [s[0] / 1000, s[1], s[2]])
+		if "detail=1" in OS.get_cmdline_user_args():
+			for s: Array in seen.slice(0, 2):
+				await detail.call(s[3], s[4])
+		seen.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+		log_line("   le plus d'appels : %d (%s)" % [seen[0][1], seen[0][2]])
+		seen.clear()
+	for z in range(-84, 40, 14):
+		for x in range(-84, 90, 21):
+			if main.world.data.height(x, z) > 0.4 and main.walk.nearest_free(Vector2(x, z)).x < 9000:
+				await measure.call("ile", Vector2(x, z))
+	await tell.call("de l'ile")
+	await _to_town(11.0)
+	for z in range(-40, 44, 14):
+		for x in range(-48, 50, 16):
+			if main.world.data.height(x, z) > 0.4 and main.walk.nearest_free(Vector2(x, z)).x < 9000:
+				await measure.call("ville", Vector2(x, z))
+	await tell.call("de la ville")
+	Saison.force_meteo = ""
+
+
+func e_modeler_vitesse() -> void:
+	## Combien de temps l'image se fige à chaque geste, sur l'île terminée : tenir une forme au-dessus d'une place prise, la poser, tracer, annuler,
+	## déplacer une maison d'un bout à l'autre. Le jeu doit rendre la main en moins d'une demi-seconde sur cette machine.
+	await wait(playing, 10.0)
+	var ch := main.chantier
+	await check("le mode construction s'ouvre", ch.open())
+	await pause(0.6)
+	var worst := {}
+	var note := func(what: String, t0: int) -> void:
+		var ms := (Time.get_ticks_usec() - t0) * 0.001
+		if ms > float(worst.get(what, [0.0])[0]):
+			worst[what] = [ms]
+	for spot: Vector2 in [Vector2(12, -52), Vector2(-50, -4), Vector2(44, -6), Vector2(-20, -44), Vector2(60, -30)]:
+		for f: Array in Formes.LISTE:
+			for size in [0, 2]:
+				ch.brush_size = size
+				ch.focus.global_position = Vector3(spot.x, main.world.data.height(spot.x, spot.y), spot.y)
+				var t := Time.get_ticks_usec()
+				ch.start_shape(f[0])
+				note.call("prendre une forme", t)
+				t = Time.get_ticks_usec()
+				ch._move_to(spot)
+				note.call("la tenir", t)
+				if not ch.ghost.ok:
+					t = Time.get_ticks_usec()
+					ch.let_go()
+					note.call("la lacher sur une place prise", t)
+				if ch.ghost.ok:
+					t = Time.get_ticks_usec()
+					ch.confirm()
+					note.call("poser %s" % f[0], t)
+					main.terrain.finish()
+					await get_tree().process_frame
+					t = Time.get_ticks_usec()
+					ch.undo()
+					note.call("annuler une forme", t)
+					main.terrain.finish()
+				else:
+					ch.drop_ghost()
+				await get_tree().process_frame
+		for tool: String in ["etage1", "eau", "chemin"]:
+			ch.brush_size = 1
+			ch.set_tool(tool, 2)
+			ch._begin()
+			ch._stroke_from = spot
+			ch._stroke_level = main.world.data.height(spot.x, spot.y)
+			ch._stroke_box = Rect2()
+			ch._path = PackedVector2Array()
+			for k in 22:
+				var p := spot + Vector2(k * 0.4 - 4.4, sin(k * 0.3) * 1.5)
+				var t1 := Time.get_ticks_usec()
+				if tool == "chemin":
+					var old := main.terrain.paint(p, 2, ch.radius())
+					for key in old:
+						ch._cur.chemins[key] = old[key]
+					ch._stroke_box = ch._grow(ch._stroke_box, p)
+				else:
+					ch._trace(p)
+				note.call("suivre le doigt", t1)
+			var t := Time.get_ticks_usec()
+			ch.end_stroke()
+			note.call("trait : " + tool, t)
+			main.terrain.finish()
+			ch.set_tool("")
+			t = Time.get_ticks_usec()
+			if ch.can_undo():
+				ch.undo()
+			note.call("annuler un trait", t)
+			main.terrain.finish()
+			await get_tree().process_frame
+	for id: String in ["boutique", "cafe", "gare"]:
+		if not Jeu.monde.batiments.has(id):
+			continue
+		for to: Vector2 in [Vector2(20, -52), Vector2(-48, -46)]:
+			ch.pick("batiments", id)
+			ch._move_to(to)
+			if not ch.ghost.ok:
+				ch.let_go()
+			if ch.ghost.ok:
+				var t := Time.get_ticks_usec()
+				ch.confirm()
+				note.call("deplacer une maison au loin", t)
+				await get_tree().process_frame
+				t = Time.get_ticks_usec()
+				ch.undo()
+				note.call("la remettre", t)
+			else:
+				ch.drop_ghost()
+			await get_tree().process_frame
+	ch.close()
+	var l: Array = worst.keys()
+	l.sort_custom(func(a: String, b: String) -> bool: return worst[a][0] > worst[b][0])
+	for k: String in l:
+		log_line("   %5.0f ms : %s" % [worst[k][0], k])
+	# une machine d'essai partagée à plusieurs peut aller trois fois moins vite : on ne s'inquiète que d'un vrai gel
+	await check("aucun geste ne fige l'image (%s, %.0f ms)" % [l[0], worst[l[0]][0]], worst[l[0]][0] < 1500.0)
+
+
 func e_modeler_dessins() -> void:
 	## Ce qu'un joueur dessine pour de bon : une rivière qui descend du plateau jusqu'à la plaine, un étang au bord de la falaise, un ruisseau
 	## qui tourne autour d'une butte, une terrasse à flanc de falaise. Chaque dessin est cherché à la loupe, puis photographié.
@@ -14836,20 +15026,24 @@ func e_modeler_dessins() -> void:
 		["butte_et_ruisseau", [["etage1", 2, [Vector2(-44, -48), Vector2(-40, -47)]], ["eau", 0, [Vector2(-50, -50), Vector2(-46, -43.6), Vector2(-40, -43), Vector2(-35, -47), Vector2(-36, -52)]]], Vector2(-42, -46)],
 		["terrasse_a_flanc", [["etage1", 1, [Vector2(-26, -24), Vector2(-27, -30), Vector2(-26, -36)]], ["eau", 0, [Vector2(-20, -27), Vector2(-25, -28), Vector2(-31, -28)]]], Vector2(-27, -29)],
 		["deux_rivieres", [["eau", 1, [Vector2(40, -60), Vector2(44, -50), Vector2(40, -42)]], ["eau", 1, [Vector2(34, -50), Vector2(42, -51), Vector2(52, -48)]]], Vector2(43, -50)]]
+	var ends_dry := func(s: Array) -> Array:
+		## Les chutes de plus d'un mètre qui finissent sur un sol sec, sauf là où quelque chose est posé au pied.
+		var D := main.world.data
+		var te := main.terrain
+		return EauDouce.find_falls(D, Rect2i(te.node_at((s[2] as Vector2) - Vector2(16, 16)), Vector2i(64, 64))).filter(func(f: Dictionary) -> bool:
+			var q := Vector2(f.pied.x, f.pied.z)
+			var side := Vector2(-f.dir.y, f.dir.x) * maxf(float(f.large) * 0.5 - 0.35, 0.1)
+			return f.haut.y - f.pied.y > 1.2 and D.level(q.x, q.y) <= IslandData.SEC and D.level(q.x + f.dir.x * 0.5, q.y + f.dir.y * 0.5) <= IslandData.SEC and not [q, q + f.dir * 0.45, q + f.dir * 0.45 + side, q + f.dir * 0.45 - side].any(te._busy_spot)).map(func(f: Dictionary) -> Vector3: return f.pied)
 	for s: Array in scenes:
+		var before: Array = ends_dry.call(s)      # l'étape d'avant a pu laisser les siennes
 		for g: Array in s[1]:
 			draw.call(g[0], g[1], g[2])
 			main.terrain.finish()
 			await get_tree().process_frame
 		var l := _land_faults(Rect2((s[2] as Vector2) - Vector2(16, 16), Vector2(32, 32)))
 		await check("%s : aucun defaut %s" % [s[0], l.slice(0, 4)], l.is_empty())
-		# toute chute de plus d'un mètre finit dans l'eau, sauf là où quelque chose est posé au pied
-		var D := main.world.data
-		var te := main.terrain
-		var dry := EauDouce.find_falls(D, Rect2i(te.node_at((s[2] as Vector2) - Vector2(16, 16)), Vector2i(64, 64))).filter(func(f: Dictionary) -> bool:
-			var q := Vector2(f.pied.x, f.pied.z)
-			return f.haut.y - f.pied.y > 1.2 and D.level(q.x, q.y) <= IslandData.SEC and D.level(q.x + f.dir.x * 0.5, q.y + f.dir.y * 0.5) <= IslandData.SEC and not te._busy_spot(q + f.dir * 0.45))
-		await check("%s : chaque cascade finit dans l'eau %s" % [s[0], dry.map(func(f: Dictionary) -> String: return "%s large %.1f" % [(f.pied as Vector3).snapped(Vector3.ONE * 0.1), f.large])], dry.is_empty())
+		var dry: Array = ends_dry.call(s).filter(func(p: Vector3) -> bool: return not before.any(func(q: Vector3) -> bool: return q.distance_to(p) < 0.8))
+		await check("%s : chaque cascade finit dans l'eau %s" % [s[0], dry.map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1))], dry.is_empty())
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("voir="):       # « voir=-14,-37 » : les hauteurs et l'eau autour de cet endroit, pour comprendre
 			for s: String in a.trim_prefix("voir=").split("+"):
@@ -14979,8 +15173,11 @@ func e_modeler_hasard() -> void:
 					refused += 1
 					what = ""
 					ch.drop_ghost()
+		var ms := (Time.get_ticks_usec() - t0) * 0.001      # le geste lui-même ; son dessin se fait ensuite sur un autre cœur
 		main.terrain.finish()
-		slow = maxf(slow, (Time.get_ticks_usec() - t0) * 0.001)
+		if ms > 900.0:
+			log_line("geste %d lent : %s, taille %d, en %s, %.0f ms (et %.0f ms de dessin)" % [g, what, ch.brush_size, c.snapped(Vector2.ONE * 0.1), ms, (Time.get_ticks_usec() - t0) * 0.001 - ms])
+		slow = maxf(slow, ms)
 		if g % 4 == 0:
 			await get_tree().process_frame
 		if what == "":

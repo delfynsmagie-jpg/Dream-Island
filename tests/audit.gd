@@ -324,7 +324,8 @@ func a_duree() -> void:
 				var p: Panneau = windows[k].call()
 				if p == null:
 					continue
-				main._open_panel(p)
+				if p.get_parent() == null:
+					main._open_panel(p)
 				await pause(0.5)
 				_crowd.call(false)
 				_web.call(false)

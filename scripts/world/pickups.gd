@@ -48,6 +48,7 @@ var _pierced: ShaderMaterial         ## fruits dans l'arbre : percés comme son 
 var _t := 0.0
 var _fallen: Array = []              ## [interaction, instant de la chute]
 var ground := {}                     ## ce qui attend au sol aujourd'hui : « rivage:12 » -> [objet, x, z, angle]
+var _kept := {}                      ## ce qui serait au sol si un objet, une maison ou de l'eau n'avait pas pris sa place
 var _laid := {}                      ## « rivage:12 » -> affichage
 
 
@@ -96,6 +97,7 @@ func clear() -> void:
 	_fruit.clear()
 	_laid.clear()
 	ground.clear()
+	_kept.clear()
 
 
 func refresh() -> void:
@@ -107,6 +109,7 @@ func refresh() -> void:
 			n.queue_free()
 	_laid.clear()
 	ground.clear()
+	_kept.clear()
 	if Jeu.guest():
 		# chez un ami, c'est son téléphone qui sait ce qui reste à ramasser
 		for k: String in Jeu.visite.get("sol", {}):
@@ -130,6 +133,30 @@ func refresh() -> void:
 	await hang_all()
 
 
+func follow(area: Rect2) -> void:
+	## Le sol vient de changer ici : ce qui s'y ramasse se pose à la nouvelle hauteur. Ce qui serait sous l'eau ou dans une falaise attend que
+	## sa place se libère. Tout le reste de l'île ne bouge pas : la refaire en entier prenait un dixième de seconde à chaque geste.
+	for k: String in ground.keys():
+		var v: Array = ground[k]
+		if not area.has_point(Vector2(v[1], v[2])):
+			continue
+		if Jeu.guest() or not walk.blocked(Vector2(v[1], v[2]), 0.16):      # chez un ami, c'est son téléphone qui décide de ce qui reste là
+			lay(k, v)
+		else:
+			_kept[k] = v
+			forget(k)
+	for k: String in _kept.keys():
+		var v: Array = _kept[k]
+		if area.has_point(Vector2(v[1], v[2])) and not walk.blocked(Vector2(v[1], v[2]), 0.16):
+			_kept.erase(k)
+			lay(k, v)
+	for f: Array in _fallen:             # ce qui est tombé d'un arbre reste où il est, mais posé sur le sol
+		var it: Interactable = f[0]
+		if area.has_point(Vector2(it.pos.x, it.pos.z)) and is_instance_valid(it.data.node):
+			it.pos.y = walk.height(it.pos.x, it.pos.z)
+			(it.data.node as Node3D).position = it.pos
+
+
 func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary, sure: Array = [], leaning := false) -> void:
 	var order := range(slots.size())
 	for i in range(order.size() - 1, 0, -1):
@@ -150,8 +177,12 @@ func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key
 		var yaw := rng.randf() * TAU
 		var p: Array = slots[idx]
 		# un objet posé ou un bâtiment a pu prendre la place
-		if not st[key].has(idx) and not walk.blocked(Vector2(p[0], p[1]), 0.16):
-			lay("%s:%d" % [key, idx], [id, float(p[0]), float(p[1]), snappedf(yaw, 0.01)])
+		if not st[key].has(idx):
+			var v := [id, float(p[0]), float(p[1]), snappedf(yaw, 0.01)]
+			if walk.blocked(Vector2(p[0], p[1]), 0.16):
+				_kept["%s:%d" % [key, idx]] = v
+			else:
+				lay("%s:%d" % [key, idx], v)
 		if Souffle.due():
 			await Souffle.wait()
 

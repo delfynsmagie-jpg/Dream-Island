@@ -256,11 +256,11 @@ func _planted(k: int, wet: bool, to: float) -> bool:
 	var p := pos_of(Vector2i(k % data.n, k / data.n))
 	if wet and _busy_spot(p):
 		return true
-	var house := Batiments.at(p, 0.35)
-	if not house.is_empty():
-		return _leaves(k, to, data.height(house.x, house.z))
-	for id in Jeu.monde.ponts:
-		var o: Dictionary = Jeu.monde.ponts[id]
+	var here := _things_near(p)
+	for house: Dictionary in here.maisons:
+		if Batiments.spans(house, p, 0.35):
+			return _leaves(k, to, data.height(house.x, house.z))
+	for o: Dictionary in here.ponts:
 		if p.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 0.9:
 			return _leaves(k, to, float(o.y) - 0.06)
 	return false
@@ -273,30 +273,57 @@ func _leaves(k: int, to: float, level: float) -> bool:
 
 func _busy_spot(p: Vector2) -> bool:
 	## Quelque chose est-il posé là ?
-	for list: String in ["poses", "arbres", "buissons", "rochers", "fleurs", "batiments", "ponts"]:
-		var reach := 1.0
-		if list == "batiments":
-			reach = 4.6
-		for id in Jeu.monde.get(list, {}):
-			var o: Dictionary = Jeu.monde[list][id]
-			if o.has("x") and absf(float(o.x) - p.x) < 9.0 and p.distance_to(Vector2(o.x, o.z)) < (reach if list != "ponts" else float(o.l) * 0.5 + 1.0):
-				return true
+	for o: Array in _things_near(p).objets:
+		if p.distance_squared_to(o[0]) < float(o[1]):
+			return true
 	return false
+
+
+const COIN := 8.0
+const VIDE := {"objets": [], "maisons": [], "ponts": []}
+var _things := {}                    ## par carré de 8 m, ce qui est posé là. Le rabot le demande pour chaque point : relire toute l'île à chaque fois figeait l'image
+var _things_at := -1                 ## l'image pour laquelle ce relevé est vrai
+
+
+func _things_near(p: Vector2) -> Dictionary:
+	if _things_at != Engine.get_process_frames():
+		_list_things()
+	return _things.get(Vector2i((p / COIN).floor()), VIDE)
+
+
+func _list_things() -> void:
+	## Range tout ce qui est posé sur l'île par carrés. Refait à chaque image, et au début de chaque rabotage.
+	_things.clear()
+	_things_at = Engine.get_process_frames()
+	for list: String in ["poses", "arbres", "buissons", "rochers", "fleurs", "batiments", "ponts"]:
+		for o: Dictionary in Jeu.monde.get(list, {}).values():
+			if not o.has("x"):
+				continue
+			var c := Vector2(o.x, o.z)
+			var reach := 1.0
+			var wide := 1.0              # jusqu'où il peut compter, pour le retrouver depuis le carré d'à côté
+			if list == "batiments":
+				reach = 4.6
+				wide = maxf(4.6, Batiments.half_of(o.b).length() + 1.0)
+			elif list == "ponts":
+				reach = float(o.l) * 0.5 + 1.0
+				wide = reach
+			var lo := Vector2i(((c - Vector2(wide, wide)) / COIN).floor())
+			var hi := Vector2i(((c + Vector2(wide, wide)) / COIN).floor())
+			for i in range(lo.x, hi.x + 1):
+				for j in range(lo.y, hi.y + 1):
+					var s := Vector2i(i, j)
+					if not _things.has(s):
+						_things[s] = {"objets": [], "maisons": [], "ponts": []}
+					_things[s].objets.append([c, reach * reach])
+					if list == "batiments" or list == "ponts":
+						_things[s]["maisons" if list == "batiments" else "ponts"].append(o)
 
 
 func plane(box: Rect2) -> Dictionary:
 	## À la fin d'un geste : rabote les alentours ; rend les anciennes valeurs, pour l'annulation.
-	var near := {}
-	var lo := node_at(box.position)
-	var hi := node_at(box.end)
-	for i in range(maxi(lo.x, 5), mini(hi.x, data.n - 6) + 1):
-		for j in range(maxi(lo.y, 5), mini(hi.y, data.n - 6) + 1):
-			var k := j * data.n + i
-			if absf(data.heights[k] - _base[k]) < 0.004 and absf(data.water[k] - _water0[k]) < 0.004:
-				continue
-			for a in range(-3, 4):
-				for b in range(-3, 4):
-					near[k + b * data.n + a] = true
+	_list_things()
+	var near := _reworked(box)
 	var out := {"relief": {}, "eau": {}}
 	for tour in 4:
 		if near.is_empty():
@@ -325,6 +352,37 @@ func plane(box: Rect2) -> Dictionary:
 						more[k + b * data.n + a] = true
 		near = more
 	return out
+
+
+func _reworked(box: Rect2) -> Dictionary:
+	## Les points remodelés de ce rectangle, et ceux qui en sont à trois pas. Seuls les points du bord s'étendent : ceux du milieu n'ajouteraient rien.
+	var lo := node_at(box.position).max(Vector2i(5, 5))
+	var hi := node_at(box.end).min(Vector2i(data.n - 6, data.n - 6))
+	var near := {}
+	if hi.x < lo.x or hi.y < lo.y:
+		return near
+	var w := hi.x - lo.x + 3             # une marge d'un point tout autour
+	var made := PackedByteArray()
+	made.resize(w * (hi.y - lo.y + 3))
+	for j in range(lo.y, hi.y + 1):
+		var at := (j - lo.y + 1) * w + 1
+		for k in range(j * data.n + lo.x, j * data.n + hi.x + 1):
+			if absf(data.heights[k] - _base[k]) >= 0.004 or absf(data.water[k] - _water0[k]) >= 0.004:
+				made[at] = 1
+			at += 1
+	for j in range(lo.y, hi.y + 1):
+		for i in range(lo.x, hi.x + 1):
+			var at := (j - lo.y + 1) * w + i - lo.x + 1
+			if made[at] == 0:
+				continue
+			var k := j * data.n + i
+			near[k] = true
+			if made[at - 1] + made[at + 1] + made[at - w] + made[at + w] + made[at - w - 1] + made[at - w + 1] + made[at + w - 1] + made[at + w + 1] == 8:
+				continue
+			for a in range(-3, 4):
+				for b in range(-3, 4):
+					near[k + b * data.n + a] = true
+	return near
 
 
 # --- repères ------------------------------------------------------------------------------------------
@@ -432,6 +490,21 @@ func repaint_all() -> void:
 	for key in Jeu.monde.chemins:
 		_mark(_ij(key), int(Jeu.monde.chemins[key]))
 	_flush()
+
+
+func repaint_keys(keys: Array) -> void:
+	## Redessine les chemins autour de ces points-là seulement : toute l'île d'un coup, c'est un dixième de seconde.
+	if data.town() or keys.size() > 2000:
+		repaint_all()
+		return
+	var squares := {}
+	for key: String in keys:
+		var c := _ij(key)
+		var s := c / 16
+		squares[s] = (squares[s] as Rect2i).expand(c) if squares.has(s) else Rect2i(c, Vector2i.ZERO)
+	for s: Vector2i in squares:
+		var r: Rect2i = squares[s]
+		_repaint(Rect2i(r.position - Vector2i.ONE, r.size + Vector2i(3, 3)))
 
 
 func _repaint(r: Rect2i) -> void:

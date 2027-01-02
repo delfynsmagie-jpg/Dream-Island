@@ -4,6 +4,7 @@ extends RefCounted
 ## et recherche de chemin. Sans moteur physique : léger sur mobile et rejouable à l'identique sur un serveur.
 
 const HASH := 4.0
+const PONT := 8.0                        ## côté des carrés où sont rangés les planchers
 const NONE := 1 << 40
 const AVOID_MS := 6000
 const SEA_FLOOR := -2.6                ## fond de mer le plus bas où l'on nage : au-delà, c'est le large
@@ -11,6 +12,7 @@ const SEA_FLOOR := -2.6                ## fond de mer le plus bas où l'on nage 
 var data: IslandData
 var version := 0                         ## change à chaque obstacle ajouté ou retiré
 var floors: Array[Dictionary] = []       ## surfaces surélevées : {x, z, hw, hd, rot, y: Callable}
+var _decks := {}                         ## les mêmes, rangées par carrés : une île finie en compte des dizaines, et on demande la hauteur sans arrêt
 
 var _circles: Array[Vector3] = []        ## x, z, rayon
 var _boxes: Array[Dictionary] = []
@@ -25,7 +27,7 @@ var _soft := PackedByteArray()          ## 1 si le sol est banal ici (herbe, sab
 var building := false                   ## les chemins de l'île se calculent sur un autre cœur : aucun trajet en attendant
 var _turn := 0                          ## numéro du dernier calcul demandé : un calcul dépassé est jeté
 var _ways := {}                         ## retours déjà mesurés : case d'arrivée d'un saut -> [version, longueur, d'où l'on sautait]
-var _late: Array = []                   ## endroits retouchés pendant le calcul : [centre, rayon]
+var _late: Array[Rect2] = []            ## endroits retouchés pendant le calcul
 
 
 var ways := {}                          ## allées plus étroites qu'une case, à travers un ouvrage : clef -> points que l'on relie l'un à l'autre
@@ -76,9 +78,15 @@ func remove_shape(id: int) -> void:
 	## Retire un obstacle à partir du numéro rendu par add_circle ou add_box.
 	version += 1
 	if id >= 0:
+		var c := _circles[id]
+		if c.z >= 0.0:
+			_unregister(c.x, c.y, c.z, id)
 		_circles[id].z = -1.0
 	else:
-		_boxes[-id - 1].hw = -1.0
+		var b := _boxes[-id - 1]
+		if float(b.hw) >= 0.0:
+			_unregister(b.c.x, b.c.y, Vector2(b.hw, b.hd).length(), id)
+		b.hw = -1.0
 
 
 func clear_shapes() -> void:
@@ -89,6 +97,7 @@ func clear_shapes() -> void:
 	_boxes.clear()
 	_hash.clear()
 	floors.clear()
+	_decks.clear()
 	_ways.clear()
 	ways.clear()
 	ponds.clear()
@@ -104,19 +113,42 @@ func _register(x: float, z: float, r: float, id: int) -> void:
 			_hash.get_or_add(Vector2i(i, j), []).append(id)
 
 
+func _unregister(x: float, z: float, r: float, id: int) -> void:
+	## Un obstacle retiré quitte aussi le classement : sinon, à force de déplacer des choses, on en relisait de plus en plus pour rien.
+	var pad := r + 0.6
+	for i in range(floori((x - pad) / HASH), floori((x + pad) / HASH) + 1):
+		for j in range(floori((z - pad) / HASH), floori((z + pad) / HASH) + 1):
+			var l: Array = _hash.get(Vector2i(i, j), [])
+			l.erase(id)
+
+
 func add_floor(x: float, z: float, hw: float, hd: float, rot: float, y: Callable) -> Dictionary:
 	var f := {"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot, "y": y, "r": Vector2(hw, hd).length()}
 	floors.append(f)
+	for q in _squares(f):
+		(_decks.get_or_add(q, []) as Array).append(f)
 	return f
 
 
 func remove_floor(f: Dictionary) -> void:
 	floors.erase(f)
+	for q in _squares(f):
+		(_decks.get(q, []) as Array).erase(f)
+
+
+static func _squares(f: Dictionary) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var lo := Vector2i((((f.c as Vector2) - Vector2(f.r, f.r)) / PONT).floor())
+	var hi := Vector2i((((f.c as Vector2) + Vector2(f.r, f.r)) / PONT).floor())
+	for i in range(lo.x, hi.x + 1):
+		for j in range(lo.y, hi.y + 1):
+			out.append(Vector2i(i, j))
+	return out
 
 
 func floor_at(x: float, z: float) -> float:
 	## Hauteur d'un plancher à cet endroit, ou -INF s'il n'y en a pas.
-	for f in floors:
+	for f: Dictionary in _decks.get(Vector2i(floori(x / PONT), floori(z / PONT)), []):
 		var c: Vector2 = f.c
 		var r: float = f.r
 		if absf(x - c.x) > r or absf(z - c.y) > r:
@@ -502,6 +534,7 @@ func build_aside() -> void:
 	twin._boxes = _boxes.duplicate(true)
 	twin._hash = _hash.duplicate(true)
 	twin.floors = floors.duplicate()
+	twin._decks = _decks.duplicate(true)
 	twin.ways = ways.duplicate()
 	_blank()
 	_late.clear()
@@ -524,8 +557,8 @@ func build_aside() -> void:
 	_way_ids = twin._way_ids
 	_next = twin._next
 	building = false
-	for l: Array in _late:
-		rebuild_area(l[0], l[1])
+	for l in _late:
+		rebuild_box(l)
 	_late.clear()
 	for key: String in _way_ids.keys() + ways.keys():      # ce qui a été bâti ou enlevé pendant le calcul
 		if not ways.has(key):
@@ -615,13 +648,18 @@ func _lay(key: String) -> void:
 
 func rebuild_area(center: Vector2, radius: float) -> void:
 	## Recalcule les cases autour d'un endroit qui vient de changer (objet posé, retiré, sol modifié).
+	rebuild_box(Rect2(center - Vector2(radius, radius), Vector2(radius, radius) * 2.0))
+
+
+func rebuild_box(box: Rect2) -> void:
+	## La même chose, pour un rectangle : une longue rivière étroite ne demande pas de refaire un grand carré.
 	if _width <= 1:
 		return
 	if building:
-		_late.append([center, radius])
+		_late.append(box)
 		return
-	var a := Vector2i((center - Vector2(radius, radius)).floor()) - Vector2i.ONE
-	var b := Vector2i((center + Vector2(radius, radius)).ceil()) + Vector2i.ONE
+	var a := Vector2i(box.position.floor()) - Vector2i.ONE
+	var b := Vector2i(box.end.ceil()) + Vector2i.ONE
 	a = a.clamp(Vector2i(-_half, -_half), Vector2i(_half, _half))
 	b = b.clamp(Vector2i(-_half, -_half), Vector2i(_half, _half))
 	for i in range(a.x, b.x + 1):
@@ -635,7 +673,7 @@ func rebuild_area(center: Vector2, radius: float) -> void:
 		for j in range(maxi(a.y - 1, -_half), mini(b.y + 1, _half) + 1):
 			_link_node(i, j)
 	for key: String in ways:
-		if Array(ways[key]).any(func(p: Vector2) -> bool: return p.distance_to(center) < radius + 3.0):
+		if Array(ways[key]).any(box.grow(3.0).has_point):
 			_lay(key)
 
 
@@ -643,9 +681,9 @@ func _make_node(i: int, j: int) -> void:
 	var p := Vector2(i, j)
 	var id := _id(i, j)
 	_soft[id] = 0
-	if not ground_ok(p.x, p.y):
-		return
 	var fl := floor_at(p.x, p.y)
+	if fl <= -100.0 and not _plain(p.x, p.y) and not data.is_ground(p.x, p.y):
+		return
 	var h := maxf(data.height(p.x, p.y), fl)
 	var zone := data.zone(p.x, p.y)
 	_hs[id] = h
@@ -727,9 +765,12 @@ func _edge_ok(a: Vector2, b: Vector2, h: float) -> bool:
 	var step := a.distance_to(b) * 0.2
 	for k: float in [0.2, 0.4, 0.6, 0.8, 1.0]:
 		var p := a.lerp(b, k)
-		if blocked(p, 0.23):
+		if touches(p, 0.23):
 			return false
-		var n := height(p.x, p.y)
+		var fl := floor_at(p.x, p.y)      # la même chose que « blocked » et « height », en ne cherchant le plancher qu'une fois
+		if fl <= -100.0 and not _plain(p.x, p.y) and not data.is_ground(p.x, p.y):
+			return false
+		var n := maxf(data.height(p.x, p.y), fl)
 		if absf(n - h) > maxf(0.27, step * 1.3):
 			return false
 		h = n

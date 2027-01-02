@@ -1561,9 +1561,6 @@ func apply(patch: Dictionary) -> void:
 	if not shape.is_empty():
 		main.terrain.refresh_keys(shape)
 		main.terrain.settle_water()
-		main.chantier._follow_ground(area.grow(2.0))
-		if wet:
-			main.fishing.water_changed()
 	if area.size != Vector2.ZERO:
 		var c := area.get_center()
 		var r := area.size.length() * 0.5 + 5.0
@@ -1571,6 +1568,12 @@ func apply(patch: Dictionary) -> void:
 		main.world.refresh_grass(c, r)
 		main.outside.reserved = main.batiments.reserved()
 		main.deco.touch()
+		main.chantier._unfirm()              # une maison ou un pont de plus : la forme que l'on tient en tiendra compte
+	if not shape.is_empty():
+		main.chantier._follow_ground(area.grow(2.0))      # une fois la carte des passages à jour : elle dit ce qui est sous l'eau
+		if wet:
+			main.fishing.water_changed()
+	if area.size != Vector2.ZERO:
 		if not main.inside and not main.chantier.active and not main.player.swimming and not main.player.sitting and main.walk.blocked(main.player.pos2(), 0.18):
 			var q := main.walk.nearest_free(main.player.pos2())
 			if q.x < 9000:

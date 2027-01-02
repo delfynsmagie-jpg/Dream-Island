@@ -143,7 +143,13 @@ func open(tab := "") -> bool:
 	if back.is_empty() and _aside.is_empty():
 		_cur = {}
 	else:
-		_settle(Rect2(-50, -50, 100, 100))
+		var spots := PackedVector2Array()
+		for list: String in _cur.listes:
+			for id: String in _cur.listes[list]:
+				for o: Variant in [_cur.listes[list][id], _store(list).get(id)]:
+					if o is Dictionary and o.has("x"):
+						spots.append(Vector2(o.x, o.z))
+		_settle_spots(spots)
 		_commit()
 		ui.say(_back_now(back), 5.0)
 	return true
@@ -183,8 +189,10 @@ func _free_player() -> void:
 
 # --- annulation -------------------------------------------------------------------------------------------
 
-func _begin() -> void:
-	_firm.clear()
+func _begin(same_place := false) -> void:
+	## same_place : la forme que l'on pose vient d'être essayée ici même, ce qui protège cet endroit est déjà connu.
+	if not same_place:
+		_unfirm()
 	_held = 0
 	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}, "eau": {}, "champs": {}}
 
@@ -242,11 +250,12 @@ func undo() -> void:
 	drop_ghost()
 	var u: Dictionary = _undo.pop_back()
 	var area := Rect2()
+	var spots := PackedVector2Array()
 	for list in u.listes:
 		var src := _store(list)
 		for id in u.listes[list]:
 			if src.has(id):
-				area = _grow(area, Vector2(src[id].x, src[id].z))
+				spots.append(Vector2(src[id].x, src[id].z))
 				_hide(list, id)
 				src.erase(id)
 			var rec = u.listes[list][id]
@@ -254,7 +263,7 @@ func undo() -> void:
 				src[id] = rec
 			if rec != null or list == "reperes":      # un repère sans place écrite retourne là où il est né
 				var o := _record(list, id)
-				area = _grow(area, Vector2(o.x, o.z))
+				spots.append(Vector2(o.x, o.z))
 				_show(list, id)
 	for item in u.reserve:
 		Jeu.add_stock(item, -int(u.reserve[item]))
@@ -265,8 +274,8 @@ func undo() -> void:
 	if not u.chemins.is_empty():
 		for k in u.chemins:
 			main.terrain.set_cell(k, int(u.chemins[k]))
-			area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
-		main.terrain.repaint_all()
+			spots.append(main.terrain.pos_of(main.terrain._ij(k)))
+		main.terrain.repaint_keys(u.chemins.keys())
 	if not u.relief.is_empty() or not u.eau.is_empty():
 		for k in u.relief:
 			main.terrain.set_height(k, int(u.relief[k]))
@@ -276,10 +285,13 @@ func undo() -> void:
 			area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
 		main.terrain.refresh_keys(u.relief.keys() + u.eau.keys())
 		main.terrain.settle_water()
+		_settle(area)
 		_follow_ground(area.grow(2.0))
 		if not u.eau.is_empty():
 			main.fishing.water_changed()
-	_settle(area)
+		var done := area.grow(2.0)
+		spots = PackedVector2Array(Array(spots).filter(func(q: Vector2) -> bool: return not done.has_point(q)))      # ceux-là viennent d'être refaits
+	_settle_spots(spots)
 	Jeu.inventory_changed.emit()
 	Son.play("ui_fermer", -4.0)
 	state_changed.emit()
@@ -453,6 +465,27 @@ static func _grow(r: Rect2, p: Vector2) -> Rect2:
 	return Rect2(p, Vector2(0.01, 0.01)) if r.size == Vector2.ZERO else r.expand(p)
 
 
+func _settle_spots(spots: PackedVector2Array, extra := 5.0) -> void:
+	## La même chose que _settle, pour des endroits éloignés les uns des autres : par petits carrés. Le grand rectangle qui les contient tous
+	## refaisait la moitié de l'île quand on déplaçait une maison loin de sa place, et l'image se figeait.
+	if spots.is_empty():
+		return
+	if main.inside:
+		main.room.walk.build_grid()
+		return
+	var squares := {}
+	for p in spots:
+		var c := Vector2i((p / 12.0).floor())
+		squares[c] = (squares[c] as Rect2).expand(p) if squares.has(c) else Rect2(p, Vector2.ZERO)
+	for c: Vector2i in squares:
+		var a: Rect2 = squares[c]
+		main.walk.rebuild_box(a.grow(extra))
+		main.world.refresh_grass(a.get_center(), a.size.length() * 0.5 + extra)
+	main.outside.reserved = main.batiments.reserved()
+	main.deco.touch()
+	main.avent.touch()
+
+
 func _settle(area: Rect2, extra := 5.0) -> void:
 	## Remet d'accord chemins, herbe et zones réservées autour de ce qui a changé.
 	if area.size == Vector2.ZERO:
@@ -460,13 +493,16 @@ func _settle(area: Rect2, extra := 5.0) -> void:
 	if main.inside:
 		main.room.walk.build_grid()
 		return
-	var c := area.get_center()
-	var r := area.size.length() * 0.5 + extra
-	main.walk.rebuild_area(c, r)
-	main.world.refresh_grass(c, r)
+	main.walk.rebuild_box(area.grow(extra))
+	main.world.refresh_grass(area.get_center(), area.size.length() * 0.5 + extra)
 	main.outside.reserved = main.batiments.reserved()
 	main.deco.touch()
 	main.avent.touch()
+
+
+static func _reach_of(g: Dictionary) -> float:
+	## Jusqu'où l'on sent, tout autour, ce que l'on vient de poser ou de retirer.
+	return maxf(5.0, Batiments.half_of(g.item).length() + 2.0) if g.genre == "batiment" else 5.0
 
 
 # --- fantôme -------------------------------------------------------------------------------------------------
@@ -559,7 +595,7 @@ func start_shape(id: String) -> void:
 	## Une forme toute prête : elle se présente au milieu de l'écran, sur une place libre si possible.
 	drop_ghost()
 	tool = ""
-	_firm.clear()
+	_unfirm()
 	var g := main.ground_under(main.get_viewport().get_visible_rect().size * Vector2(0.5, 0.40))
 	if g == Vector3.INF:
 		g = focus.global_position
@@ -1265,16 +1301,24 @@ func confirm() -> bool:
 	for k in riders:
 		src[k].merge(riders[k], true)
 		poses().refresh(k)
+	var beside := PackedVector2Array()   # la boîte aux lettres, l'établi qui s'est décalé
 	if post != "":
 		poses().put(post)
-		area = _grow(area, Vector2(src_poses()[post].x, src_poses()[post].z))
+		beside.append(Vector2(src_poses()[post].x, src_poses()[post].z))
+		area = _grow(area, beside[-1])
 	for q: Array in steps:
 		if _step_aside(q[1]):
 			_aside.append(main.outside.store[q[1]].i)
-			area = _grow(area, Vector2(main.outside.store[q[1]].x, main.outside.store[q[1]].z))
+			beside.append(Vector2(main.outside.store[q[1]].x, main.outside.store[q[1]].z))
+			area = _grow(area, beside[-1])
 		else:
 			back.append_array(put_away([q]))
-	_settle(area)
+	var far: bool = not fresh and not main.inside and ghost.genre != "repere" and Vector2(_was.x, _was.z).distance_to(Vector2(ghost.x, ghost.z)) > 14.0
+	if far:                              # loin de son ancienne place : chaque bout pour lui
+		_settle_spots(PackedVector2Array([Vector2(_was.x, _was.z), Vector2(ghost.x, ghost.z)]), _reach_of(ghost))
+		_settle_spots(beside, 3.0)
+	else:
+		_settle(area, _reach_of(ghost))
 	# dans la maison, rien ne doit condamner une porte. Dehors, chacun pose ses affaires où il veut.
 	var shut := blocked_place() if main.inside else ""
 	if shut != "" and shut_was == "":
@@ -1382,15 +1426,30 @@ func _alley(old_door: Vector2) -> int:
 	var r := Voirie.refresh(main, Jeu.monde, old_door)
 	if r.cases.is_empty():
 		return 0
-	var area := Rect2()
+	var spots := PackedVector2Array()
 	for k: String in r.cases:
 		if not _cur.chemins.has(k):
 			_cur.chemins[k] = r.cases[k]
-		area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
+		spots.append(main.terrain.pos_of(main.terrain._ij(k)))
+	_settle_spots(spots, 2.0)
+	return _store_flowers_on(r.trace)
+
+
+func _store_flowers_on(trace: PackedVector2Array) -> int:
+	## Les fleurs qui poussaient sur le tracé d'une allée.
+	if trace.is_empty():
+		return 0
+	var around := Rect2(trace[0], Vector2.ZERO)
+	for p in trace:
+		around = around.expand(p)
+	around = around.grow(0.55)
+	var line := Array(trace)
 	var n := 0
-	for p: Vector2 in r.trace:
-		n += _store_flowers(p, Vector2(0.45, 0.45), 0.0)
-	_settle(area, 2.0)
+	for id: String in Jeu.monde.fleurs.keys():
+		var q := Vector2(Jeu.monde.fleurs[id].x, Jeu.monde.fleurs[id].z)
+		if around.has_point(q) and line.any(func(p: Vector2) -> bool: return absf(q.x - p.x) < 0.55 and absf(q.y - p.y) < 0.55):
+			_store_flower(id)
+			n += 1
 	return n
 
 
@@ -1402,14 +1461,18 @@ func _store_flowers(c: Vector2, hf: Vector2, yaw: float) -> int:
 		var l := (Vector2(f.x, f.z) - c).rotated(yaw)
 		if absf(l.x) >= hf.x + 0.10 or absf(l.y) >= hf.y + 0.10:
 			continue
-		var item := item_of("fleur", f)
-		_note("fleurs", id)
-		_note_reserve(item)
-		_hide("fleurs", id)
-		Jeu.monde.fleurs.erase(id)
-		Jeu.add_stock(item, 1)
+		_store_flower(id)
 		n += 1
 	return n
+
+
+func _store_flower(id: String) -> void:
+	var item := item_of("fleur", Jeu.monde.fleurs[id])
+	_note("fleurs", id)
+	_note_reserve(item)
+	_hide("fleurs", id)
+	Jeu.monde.fleurs.erase(id)
+	Jeu.add_stock(item, 1)
 
 
 func _after_confirm(fresh: bool) -> void:
@@ -1487,10 +1550,11 @@ func store_ghost() -> void:
 			_note_reserve(item)
 			Jeu.add_stock(item, 1)
 	var ghost_was: String = ghost.genre
+	var wide := _reach_of(ghost)
 	ghost = {}
 	_node.visible = false
 	_plate.visible = false
-	_settle(area)
+	_settle(area, wide)
 	if ghost_was == "batiment":
 		_alley(Voirie.door_of(o))
 	_commit()
@@ -2032,24 +2096,25 @@ func _why_shape() -> String:
 		var c0 := te.node_at(lo)
 		var c1 := te.node_at(hi)
 		var level := te.water_level(l.at, 1.6) if l.g == "eau" and not l.has("haute") else 0.0
-		for i in range(c0.x, c1.x + 1):
-			for j in range(c0.y, c1.y + 1):
-				var q := te.pos_of(Vector2i(i, j))
-				if not Geometry2D.is_point_in_polygon(q, poly):
-					continue
-				var k := j * D.n + i
-				if i < 3 or j < 3 or i > D.n - 4 or j > D.n - 4 or not te.editable(k):
+		for pas: int in [4, 1]:              # un point sur seize d'abord : une place prise se voit tout de suite, sans la regarder en entier
+			for i in range(c0.x + pas / 2, c1.x + 1, pas):
+				for j in range(c0.y + pas / 2, c1.y + 1, pas):
+					var q := te.pos_of(Vector2i(i, j))
+					if not Geometry2D.is_point_in_polygon(q, poly):
+						continue
+					var k := j * D.n + i
+					if i < 3 or j < 3 or i > D.n - 4 or j > D.n - 4 or not te.editable(k):
+						if gentle:
+							continue
+						return "Trop près du bord de l'île"
+					soft += 1
 					if gentle:
 						continue
-					return "Trop près du bord de l'île"
-				soft += 1
-				if gentle:
-					continue
-				var no := _firm_why(q)
-				if no != "":
-					return no
-				if l.g == "eau" and not l.has("haute") and D.water[k] <= IslandData.SEC and (absf(D.heights[k] - level) > 1.05 or te.hillside(k)):
-					return "Il faut un sol à la même hauteur partout"
+					var no := _firm_why(q)
+					if no != "":
+						return no
+					if l.g == "eau" and not l.has("haute") and D.water[k] <= IslandData.SEC and (absf(D.heights[k] - level) > 1.05 or te.hillside(k)):
+						return "Il faut un sol à la même hauteur partout"
 	if gentle and soft == 0:
 		return "La plage garde sa forme"
 	for l: Dictionary in parts:
@@ -2111,7 +2176,7 @@ func _confirm_shape() -> bool:
 	var g := ghost
 	var high: float = g.get("haut", 0.0)
 	var stay := func(q: Vector2, to := INF) -> bool: return D.height(q.x, q.y) > high + 0.3 or _fixed_ground(q, to)
-	_begin()
+	_begin(true)
 	_stroke_box = Rect2()
 	if g.item != "origine":
 		for l: Dictionary in Formes.placed(g.item, brush_size, Vector2(g.x, g.z), deg_to_rad(g.r), float(g.get("run", 0.0))):
@@ -2196,6 +2261,8 @@ func _tidy(area: Rect2) -> Array:
 
 
 var _firm := {}                      ## réponses de _firm_why déjà connues pendant ce geste
+var _corners := {}                   ## par carré de 8 m : [bâtiments, zones des repères et des ponts] qui pourraient protéger un de ses points
+var _pens: Array = []                ## les enclos des animaux
 var _held := 0                       ## points protégés rencontrés pendant ce geste
 var _worked := 0                     ## points que le trait lui-même a changés, sans compter la falaise d'origine préparée pour lui
 
@@ -2230,33 +2297,51 @@ func _level_beside(q: Vector2) -> float:
 	return main.terrain._base[D.node(q.x, q.y)]          # une rue : elle a le droit de retrouver sa hauteur du début
 
 
+func _unfirm() -> void:
+	## Quelque chose a pu bouger : ce qui protège chaque endroit sera regardé de nouveau.
+	_firm.clear()
+	_corners.clear()
+	_pens = main.systems.filter(func(s: Object) -> bool: return s.has_method("covers") and not s is Fouilles and not s is Potager)      # un endroit à creuser suit le sol ; un potager aussi, ou revient dans la réserve
+
+
+func _corner(q: Vector2) -> Array:
+	## Ce qui pourrait protéger un point de ce coin-là. Sans ce tri, chaque point d'une forme interrogeait toutes les maisons de l'île.
+	var cell := Vector2i((q / 8.0).floor())
+	if not _corners.has(cell):
+		var c := (Vector2(cell) + Vector2(0.5, 0.5)) * 8.0
+		var houses := []
+		for o: Dictionary in Jeu.monde.batiments.values():
+			if c.distance_to(Vector2(o.x, o.z)) < 5.7 + Batiments.half_of(o.b).length() + 2.6:
+				houses.append(o)
+		var zones := []
+		for z_: Array in main.places.keep_clear():
+			zones.append([z_[0], float(z_[1]) + 0.9, "Cet endroit reste comme il est : essaie un peu plus loin"])
+		for o: Dictionary in Jeu.monde.ponts.values():
+			zones.append([Vector2(o.x, o.z), float(o.l) * 0.5 + 1.6, "Trop près d'un pont : éloigne un peu la forme"])
+		_corners[cell] = [houses, zones.filter(func(z_: Array) -> bool: return c.distance_to(z_[0]) < 5.7 + float(z_[1]))]
+	return _corners[cell]
+
+
 func _firm_why(q: Vector2) -> String:
 	## Bâtiments, rues, repères et abords des ponts : ce qui protège cet endroit, ou « ». Chaque point n'est regardé qu'une fois.
-	var D := main.world.data
-	var k := D.node(q.x, q.y)
+	var k := main.world.data.node(q.x, q.y)
 	if _firm.has(k):
 		return _firm[k]
+	var near := _corner(q)
 	var no := ""
-	if main.batiments.covers(q.x, q.y, 1.0):
-		no = "Trop près d'un bâtiment : éloigne un peu la forme"
-	elif _street(k):
+	for o: Dictionary in near[0]:
+		if Batiments.spans(o, q, 1.0):
+			no = "Trop près d'un bâtiment : éloigne un peu la forme"
+			break
+	if no == "" and _street(k):
 		no = "Une rue passe ici : garde-la libre"
 	if no == "":
-		for z_ in main.places.keep_clear():
-			if q.distance_to(z_[0]) < float(z_[1]) + 0.9:
-				no = "Cet endroit reste comme il est : essaie un peu plus loin"
+		for z_: Array in near[1]:
+			if q.distance_to(z_[0]) < float(z_[1]):
+				no = z_[2]
 				break
-	if no == "":
-		for id in Jeu.monde.ponts:
-			var o: Dictionary = Jeu.monde.ponts[id]
-			if q.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 1.6:
-				no = "Trop près d'un pont : éloigne un peu la forme"
-				break
-	if no == "":
-		for s in main.systems:
-			if s.has_method("covers") and not s is Fouilles and not s is Potager and s.covers(q.x, q.y):
-				no = "Tes animaux habitent ici : déplace d'abord leur maison"      # un endroit à creuser suit le sol ; un potager aussi, ou revient dans la réserve
-				break
+	if no == "" and _pens.any(func(s: Object) -> bool: return s.covers(q.x, q.y)):
+		no = "Tes animaux habitent ici : déplace d'abord leur maison"
 	_firm[k] = no
 	return no
 
@@ -2265,8 +2350,7 @@ func _street(k: int) -> bool:
 	## La grand-rue du village passe-t-elle à cet endroit, ou juste à côté ? Personne ne la coupe. Les allées, elles, savent passer ailleurs (_reroute).
 	var n := main.world.data.n
 	for o: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-		var v := int(Jeu.monde.chemins.get("%d,%d" % [k % n + o.x, k / n + o.y], -1))
-		if v < 0 and main.terrain._zones0[k + o.y * n + o.x] == IslandData.Zone.CHEMIN:
+		if main.terrain._zones0[k + o.y * n + o.x] == IslandData.Zone.CHEMIN and int(Jeu.monde.chemins.get("%d,%d" % [k % n + o.x, k / n + o.y], -1)) < 0:
 			return true
 	return false
 
@@ -2399,12 +2483,13 @@ func _land(wide: float) -> void:
 		away = _tidy(_stroke_box.grow(wide + 2.2))
 		if not away.is_empty():
 			_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ce qui tenait un bout de terre debout n'est plus là
+	_settle(_stroke_box, wide + 4.4)     # d'abord la carte des passages : tout le reste demande si une place est libre
+	if land:
 		_follow_ground(_stroke_box.grow(wide + 2.2))
 		main.terrain.settle_water()
 		if not _cur.eau.is_empty():
 			main.fishing.water_changed()
 		_reroute(_stroke_box.grow(wide + 2.2))
-	_settle(_stroke_box, wide + 2.4)
 	var shaped: bool = land or not _cur.chemins.is_empty()
 	_commit()
 	if shaped:
@@ -2425,7 +2510,8 @@ func _reroute(area: Rect2) -> int:
 	if not Voirie.wanted():
 		return 0
 	var D := main.world.data
-	var cut := false
+	var cut := PackedStringArray()
+	var spots := PackedVector2Array()
 	for key: String in Jeu.monde.chemins.keys():
 		if int(Jeu.monde.chemins[key]) < Voirie.AUTO:
 			continue
@@ -2435,11 +2521,12 @@ func _reroute(area: Rect2) -> int:
 		if not _cur.chemins.has(key):
 			_cur.chemins[key] = int(Jeu.monde.chemins[key])
 		main.terrain.set_cell(key, -1)
-		cut = true
-	if not cut:
+		cut.append(key)
+		spots.append(p)
+	if cut.is_empty():
 		return 0
-	main.terrain.repaint_all()
-	main.walk.build_grid()
+	main.terrain.repaint_keys(cut)
+	_settle_spots(spots, 1.0)            # seulement là : refaire toute la carte figeait l'image plusieurs secondes
 	return _alley(Vector2.INF)
 
 
@@ -2462,7 +2549,7 @@ func _follow_ground(area: Rect2) -> void:
 			if area.has_point(Vector2(o.x, o.z)):
 				_hide(list, id)
 				_show(list, id)
-	main.pickups.refresh()
+	main.pickups.follow(area)
 	for s in main.systems:
 		if s.has_method("follow_ground"):
 			s.follow_ground(area)

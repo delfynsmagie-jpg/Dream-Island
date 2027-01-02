@@ -3492,6 +3492,173 @@ func t_falaise_nette() -> void:
 	W.root.queue_free()
 
 
+func t_planchers() -> void:
+	## Les planchers rangés par carrés répondent exactement comme si on les relisait tous ; un obstacle retiré ne laisse rien derrière lui.
+	var w := WalkMap.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var all := []
+	for k in 90:
+		var y := rng.randf_range(0.2, 4.0)
+		all.append(w.add_floor(rng.randf_range(-60, 60), rng.randf_range(-60, 60), rng.randf_range(0.5, 7.0), rng.randf_range(0.5, 7.0), rng.randf() * TAU, func(lx: float, _z: float) -> float: return y + lx * 0.05))
+	for k in 30:
+		w.remove_floor(all.pop_at(rng.randi_range(0, all.size() - 1)))
+	var wrong := 0
+	var on := 0
+	for k in 6000:
+		var p := Vector2(rng.randf_range(-70, 70), rng.randf_range(-70, 70))
+		var want := -INF
+		for f: Dictionary in w.floors:
+			var l := (p - (f.c as Vector2)).rotated(f.rot)
+			if absf(l.x) <= f.hw and absf(l.y) <= f.hd:
+				want = f.y.call(l.x, l.y)
+				break
+		on += 1 if want > -100.0 else 0
+		wrong += 0 if want == w.floor_at(p.x, p.y) else 1
+	check("les planchers ranges par carres repondent pareil (%d erreurs, %d fois sur un plancher)" % [wrong, on], wrong == 0 and on > 300)
+	check("il reste %d planchers" % w.floors.size(), w.floors.size() == 60)
+	for tour in 200:
+		var a := w.add_circle(3.0, 4.0, 0.6)
+		var b := w.add_box(5.0, 4.0, 1.2, 0.5, 0.4)
+		w.remove_shape(a)
+		w.remove_shape(b)
+		w.remove_shape(a)                # deux fois : sans effet
+	var left := 0
+	for l: Array in w._hash.values():
+		left += l.size()
+	check("un obstacle retire ne laisse rien dans le classement (%d)" % left, left == 0)
+	var c := w.add_circle(3.0, 4.0, 0.6)
+	check("un obstacle pose au meme endroit se touche", w.touches(Vector2(3.2, 4.1), 0.2))
+	w.remove_shape(c)
+	check("puis plus rien", not w.touches(Vector2(3.2, 4.1), 0.2))
+
+
+func t_coins() -> void:
+	## Ce qui est posé, rangé par carrés, répond comme si l'on relisait toute l'île ; et ce que l'on vient d'enlever ou de poser compte aussitôt.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var m: Dictionary = Jeu.monde
+	m.ponts["pt"] = {"s": "pont_bois", "x": 20.0, "z": 6.0, "r": 30.0, "l": 9.0, "y": 1.1}
+	var naive := func(p: Vector2) -> bool:
+		for list: String in ["poses", "arbres", "buissons", "rochers", "fleurs", "batiments", "ponts"]:
+			for o: Dictionary in m.get(list, {}).values():
+				if o.has("x") and p.distance_to(Vector2(o.x, o.z)) < (4.6 if list == "batiments" else float(o.l) * 0.5 + 1.0 if list == "ponts" else 1.0):
+					return true
+		return false
+	var planted := func(k: int, to: float) -> bool:
+		var p := te.pos_of(Vector2i(k % te.data.n, k / te.data.n))
+		var house := Batiments.at(p, 0.35)
+		if not house.is_empty():
+			return te._leaves(k, to, te.data.height(house.x, house.z))
+		for o: Dictionary in m.ponts.values():
+			if p.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 0.9:
+				return te._leaves(k, to, float(o.y) - 0.06)
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var wrong := 0
+	var busy := 0
+	te._list_things()
+	for k in 9000:
+		var p := Vector2(rng.randf_range(-80, 80), rng.randf_range(-80, 80))
+		var want: bool = naive.call(p)
+		busy += 1 if want else 0
+		wrong += 0 if te._busy_spot(p) == want else 1
+		var n := te.data.node(p.x, p.y)
+		var to := rng.randf_range(0.0, 8.0)
+		wrong += 0 if te._planted(n, false, to) == (planted.call(n, to) as bool) else 1
+	check("ce qui est pose, range par carres, repond pareil (%d erreurs, %d endroits pris)" % [wrong, busy], wrong == 0 and busy > 400)
+	var q := Vector2(60.0, 60.0)
+	m.rochers["essai"] = {"x": q.x, "z": q.y, "r": 0.0, "t": "rocher1"}
+	te._list_things()
+	check("un rocher pose compte", te._busy_spot(q))
+	m.rochers.erase("essai")
+	te._list_things()
+	check("retire, il ne compte plus", not te._busy_spot(q))
+
+
+func t_points_rabot() -> void:
+	## La liste des points à raboter : la même qu'en étendant chaque point un par un.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var wrong := 0
+	var most := 0
+	for tour in 6:
+		for c in 5:
+			var at := Vector2i(rng.randi_range(60, D.n - 60), rng.randi_range(60, D.n - 60))
+			var r := rng.randi_range(0, 9)
+			for i in range(-r, r + 1):
+				for j in range(-r, r + 1):
+					if i * i + j * j <= r * r and rng.randf() < 0.93:
+						D.heights[(at.y + j) * D.n + at.x + i] += 1.0
+		var box := Rect2(Vector2(-D.size, -D.size) * 0.5, Vector2(D.size, D.size)) if tour % 2 == 0 else Rect2(-30.0, -40.0, 55.0, 60.0)
+		var lo := te.node_at(box.position)
+		var hi := te.node_at(box.end)
+		var want := {}
+		for i in range(maxi(lo.x, 5), mini(hi.x, D.n - 6) + 1):
+			for j in range(maxi(lo.y, 5), mini(hi.y, D.n - 6) + 1):
+				var k := j * D.n + i
+				if absf(D.heights[k] - te._base[k]) < 0.004 and absf(D.water[k] - te._water0[k]) < 0.004:
+					continue
+				for a in range(-3, 4):
+					for b in range(-3, 4):
+						want[k + b * D.n + a] = true
+		var got := te._reworked(box)
+		most = maxi(most, want.size())
+		wrong += 0 if got.size() == want.size() and want.has_all(got.keys()) else 1
+	check("les points a raboter (%d erreurs, jusqu'a %d points)" % [wrong, most], wrong == 0 and most > 1000)
+
+
+func t_reseau() -> void:
+	## Suivre les rues par rangées entières donne exactement le même réseau que de regarder les huit voisins de chaque point, un par un.
+	var D := IslandData.load_default().frozen()
+	var slow := func(seeds: PackedInt32Array) -> PackedByteArray:
+		var n := D.n
+		var seen := PackedByteArray()
+		seen.resize(n * n)
+		var todo := Array(seeds)
+		for k: int in seeds:
+			seen[k] = 1
+		while not todo.is_empty():
+			var k: int = todo.pop_back()
+			for o: int in [1, -1, n, -n, n + 1, n - 1, 1 - n, -1 - n]:
+				if seen[k + o] == 0 and D.zones[k + o] == IslandData.Zone.CHEMIN:
+					seen[k + o] = 1
+					todo.append(k + o)
+		return seen
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var wrong := 0
+	var most := 0
+	for tour in 14:
+		# des chemins au hasard : des traits, des places, des points isolés, des diagonales
+		D.zones.fill(IslandData.Zone.HERBE)
+		for k in 80 + tour * 45:
+			var c := Vector2i(rng.randi_range(20, D.n - 21), rng.randi_range(20, D.n - 21))
+			var dir := Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))
+			for s in rng.randi_range(1, 90):
+				c = (c + dir).clamp(Vector2i(4, 4), Vector2i(D.n - 5, D.n - 5))
+				D.zones[c.y * D.n + c.x] = IslandData.Zone.CHEMIN
+				if tour % 3 == 0:
+					D.zones[c.y * D.n + c.x + 1] = IslandData.Zone.CHEMIN
+		var paths := PackedInt32Array()
+		for k in D.zones.size():
+			if D.zones[k] == IslandData.Zone.CHEMIN:
+				paths.append(k)
+		var first := paths[rng.randi_range(0, paths.size() - 1)]
+		var fast := PackedByteArray()
+		fast.resize(D.n * D.n)
+		fast[first] = 1
+		Voirie._follow(D, fast, PackedInt32Array([first]), [])
+		var want: PackedByteArray = slow.call(PackedInt32Array([first]))
+		most = maxi(most, want.count(1))
+		wrong += 0 if fast == want else 1
+	check("le reseau des rues, par rangees : pareil que point par point (%d erreurs, jusqu'a %d points)" % [wrong, most], wrong == 0 and most > 500)
+
+
 func t_rabot() -> void:
 	## Ni pic, ni bout de falaise oublié, ni langue de terre en pointe : au chargement d'une vieille partie, puis à la fin de chaque geste.
 	var W := _world()

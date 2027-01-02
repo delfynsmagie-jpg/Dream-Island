@@ -36,25 +36,57 @@ static func wanted() -> bool:
 
 static func network(D: IslandData, w: Dictionary, root := ROOT) -> PackedByteArray:
 	## 1 pour chaque point de chemin relié à la place, en passant les ponts. Tableau vide s'il n'y a aucun chemin.
-	var n := D.n
 	var seen := PackedByteArray()
-	seen.resize(n * n)
-	var todo := PackedInt32Array()
+	seen.resize(D.n * D.n)
 	var first := _nearest(D, root, 24.0)
 	if first < 0:
 		return PackedByteArray()
 	seen[first] = 1
-	todo.append(first)
-	var bridges := _bridges(D, w)
+	_follow(D, seen, PackedInt32Array([first]), _bridges(D, w))
+	return seen
+
+
+static func _join(D: IslandData, w: Dictionary, seen: PackedByteArray, keys: Array) -> void:
+	## Une allée vient d'être tracée : le réseau s'agrandit d'elle, et de tout ce qu'elle relie. Inutile de tout suivre depuis la place.
+	var n := D.n
+	var todo := PackedInt32Array()
+	for key: String in keys:
+		var k := int(key.get_slice(",", 1)) * n + int(key.get_slice(",", 0))
+		if seen[k] == 1 or D.zones[k] != IslandData.Zone.CHEMIN:
+			continue
+		for o: int in [1, -1, n, -n, n + 1, n - 1, 1 - n, -1 - n]:
+			if seen[k + o] == 1:
+				seen[k] = 1
+				todo.append(k)
+				break
+	_follow(D, seen, todo, _bridges(D, w))
+
+
+static func _follow(D: IslandData, seen: PackedByteArray, todo: PackedInt32Array, bridges: Array) -> void:
+	## Suit les chemins de proche en proche, diagonales comprises, depuis ces points déjà marqués, et passe les ponts.
+	## On avance par rangées entières : chaque point n'est lu que deux ou trois fois, au lieu de huit.
+	var n := D.n
+	var zones := D.zones
 	while not todo.is_empty():
 		while not todo.is_empty():
-			var k := todo[todo.size() - 1]
+			var a := todo[todo.size() - 1]
 			todo.remove_at(todo.size() - 1)
-			for o: int in [1, -1, n, -n, n + 1, n - 1, 1 - n, -1 - n]:
-				var q := k + o
-				if q >= 0 and q < seen.size() and seen[q] == 0 and D.zones[q] == IslandData.Zone.CHEMIN:
-					seen[q] = 1
-					todo.append(q)
+			var b := a
+			while a > 0 and seen[a - 1] == 0 and zones[a - 1] == IslandData.Zone.CHEMIN:
+				a -= 1
+				seen[a] = 1
+			while b < seen.size() - 1 and seen[b + 1] == 0 and zones[b + 1] == IslandData.Zone.CHEMIN:
+				b += 1
+				seen[b] = 1
+			for o: int in [-n, n]:
+				var on := false                # au milieu d'une rangée déjà notée : elle s'étendra toute seule
+				for q in range(maxi(a + o - 1, 0), mini(b + o + 2, seen.size())):
+					if seen[q] == 1 or zones[q] != IslandData.Zone.CHEMIN:
+						on = false
+					elif not on:
+						on = true
+						seen[q] = 1
+						todo.append(q)
 		for i in range(bridges.size() - 1, -1, -1):
 			for side in 2:
 				if not near(D, seen, bridges[i][side], 2.6):
@@ -65,7 +97,6 @@ static func network(D: IslandData, w: Dictionary, root := ROOT) -> PackedByteArr
 						todo.append(q)
 				bridges.remove_at(i)
 				break
-	return seen
 
 
 static func _bridges(D: IslandData, w: Dictionary) -> Array:
@@ -232,7 +263,7 @@ static func refresh(main: Node, w: Dictionary, moved := Vector2.INF) -> Dictiona
 	if moved != Vector2.INF:
 		all.cases = erase(main.terrain, w, moved)
 		if not all.cases.is_empty():
-			main.terrain.repaint_all()
+			main.terrain.repaint_keys(all.cases.keys())
 	var net := network(main.world.data, w)
 	var ids: Array = w.batiments.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return door_of(w.batiments[a]).distance_squared_to(ROOT) < door_of(w.batiments[b]).distance_squared_to(ROOT))
@@ -244,6 +275,6 @@ static func refresh(main: Node, w: Dictionary, moved := Vector2.INF) -> Dictiona
 			if not all.cases.has(k):
 				all.cases[k] = r.cases[k]
 		all.trace.append_array(r.trace)
-		main.terrain.repaint_all()
-		net = network(main.world.data, w)      # la nouvelle allée sert aussi aux suivantes
+		main.terrain.repaint_keys(r.cases.keys())
+		_join(main.world.data, w, net, r.cases.keys())      # la nouvelle allée sert aussi aux suivantes
 	return all
