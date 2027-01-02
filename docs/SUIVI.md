@@ -365,6 +365,13 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - `Relief.wall` : une paroi de pierre seulement là où la marche est nette. Ailleurs, un versant d'un seul tenant : plus d'éclats de roche séparés par des bandes d'herbe, ni de sable sur une pente raide.
 - Essais : `t_falaise_nette`, `t_piquets`, `t_rabot`, et, dans le parcours, `modeler_dessins` (six dessins qu'un joueur ferait) et `modeler_hasard` (des centaines de gestes au hasard).
 
+*Construire sans attendre* : ce qui est posé, planté ou bâti est rangé par carrés de huit mètres, au lieu d'être relu en entier à chaque question
+- `Chantier._close_to`, `_corner`, `Terrain._things_near`, `WalkMap._decks` : lâcher une maison sur une autre demandait treize secondes sur l'île terminée, il en faut une demie ; un trait ou une forme, deux à trois fois moins.
+- `WalkMap.rebuild_box`, `Terrain.repaint_keys`, `Pickups.follow`, `Voirie._follow` : après un geste, on ne refait que l'endroit touché.
+- `WalkMap.build_aside(true)` : quand toute l'île change d'un coup (« Tout enlever », « Remettre comme avant »), la carte des passages se refait sur un autre cœur, et l'ancienne sert en attendant.
+- `IslandData.TERRE` : les bornes de la grande île, pour la vue en construction. Un essai (`t_terre`) vérifie qu'elles suivent l'île, un autre (`vue_partout`) y va au doigt.
+- Mesures : `modeler_vitesse` et `poids` dans le parcours, `quoi=acoups` dans `tests/audit.gd`. Ils ne font pas partie des essais en ligne : une machine partagée n'a pas toujours la même vitesse.
+
 *Les quatorze maisons de Belle-Étoile* : `scripts/maisons/`, `scripts/systemes/maisons.gd`, `data/maisons.json`
 - `jeu_maison.gd` porte ce qui est commun : inviter, compléter avec des habitants, tenir le classement, continuer quand celui qui avait ouvert s'en va, récompenser.
 - `core/appart.gd` et `systemes/immeuble.gd` : l'appartement ; `systemes/monument.gd` et `serveur/src/chantier.js` : le grand chantier, le même pour toute la ville.
@@ -459,6 +466,14 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Sur une île bien remplie, lâcher une maison sur une autre figeait l'image jusqu'à treize secondes, un meuble ou un rocher, deux secondes | Trouvé par l'audit et corrigé avant la mise en ligne de la 0.27 : `Chantier._close_to`, `Batiments.searching` |
+| Certains jours, dont le 2 janvier, le grand labyrinthe demandait plus de six secondes de calcul en ouvrant sa fenêtre | Dans la 0.26. Trouvé par l'audit et corrigé dans la 0.27 : `Dedale._furnish`, une recherche par dalle au lieu d'une par paire ; au pire 0,14 s sur toute une année |
+| En construction, la vue s'arrêtait aux bords de l'ancienne île : on ne pouvait rien bâtir sur les terres du nord, ni tout à l'est et à l'ouest | Trouvé par l'audit et corrigé avant la mise en ligne de la 0.27 : `IslandData.TERRE`, essais `t_terre` et `vue_partout`. L'hélicoptère s'y pose aussi |
+| Une maison qui s'efface devant la caméra restait à moitié invisible si l'un de ses morceaux (une fumée, un fanion) venait de disparaître | Trouvé par le joueur au hasard et corrigé avant la mise en ligne de la 0.27 : `Degage._wear`. Le même piège a été retiré de vingt-trois autres endroits |
+| « Tout enlever » et « Remettre comme avant » figeaient l'image plusieurs secondes sur la grande île, chez soi comme chez les amis | Trouvé par l'audit et corrigé avant la mise en ligne de la 0.27 : `WalkMap.build_aside(true)` |
+| Un port lâché loin d'une plage glissait parfois hors de l'image, et le bouton vert se dérobait sous le doigt pendant qu'il glissait | Trouvé par l'audit et corrigé avant la mise en ligne de la 0.27 : `Chantier._keep_in_sight`, `ChantierUI._process` |
+| Après un trait de « Modeler », un arbre tout proche pouvait rester en l'air | Trouvé par les gestes au hasard et corrigé avant la mise en ligne de la 0.27 : `Chantier._land` |
+| Un obstacle retiré restait dans le classement des obstacles : à force de déplacer des choses, tout devenait un peu plus lent | Trouvé par relecture et corrigé dans la 0.27 : `WalkMap._unregister`, essai `t_planchers` |
 | Les plantes en pot n'avaient pas de rayon dans la maison, ni les tapis dehors : on les achetait sans pouvoir les poser | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `ChantierUI.CATS`, rayon « Plantes » ; l'essai `t_rayons` passe chaque objet en revue |
 | Le sac plein, la graine du Grand Soleil allait dans la réserve et ne germait jamais : la quête attendait pour toujours | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Nuages.at_home`. Le phare compte aussi les verres polis de la réserve |
 | Le ventre vide, on courait moins vite dans les jeux aussi : certains sauts du Grand Parcours devenaient impossibles | Trouvé par le joueur automatique et corrigé avant la mise en ligne de la 0.26 : `Repas.tick` et `PartieRecre.go`, dans un jeu tout le monde court à la même vitesse |
@@ -628,7 +643,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 - Pas encore essayé sur un vrai téléphone : la fluidité, la chauffe et l'autonomie restent à mesurer.
 - Les reflets de la mer sont simulés par la couleur du ciel, à tous les niveaux graphiques.
 - Le premier lancement est plus long que les suivants : le téléphone prépare les graphismes une fois pour toutes.
-- Île vitrine (20 bâtiments, 16 habitants dehors, 187 objets) : 295 000 triangles et 406 appels de dessin au plus, qualité économique.
+- Île terminée (34 bâtiments, 16 habitants dehors, 500 objets), qualité économique : 277 000 triangles et 340 appels de dessin en moyenne, 645 000 et 623 au plus, vers les bords chargés de bâtiments. Une île neuve : 200 000 à 240 000. La ville : 173 000 en moyenne, 290 000 au plus.
 
 ## Décisions techniques
 

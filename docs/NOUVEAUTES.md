@@ -36,6 +36,7 @@ Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à p
 - **« Tout enlever »**, dans Construire : tous tes objets vont dans ta réserve. Le jeu te demande d'abord si tu es sûr, et l'on peut tout remettre comme avant.
 - **Plus de décor ajouté par le jeu**, sauf pendant les fêtes : ce qu'il avait posé est dans ta réserve. Tu décores de A à Z.
 - **Modeler l'île** : plus de puits, de mottes, de piquets de pierre ni de bords qui dépassent, même après des milliers de gestes.
+- **Construire répond tout de suite**, même sur une île très remplie. Lâcher une maison sur une place déjà prise pouvait bloquer l'image plusieurs secondes.
 - **De vraies cascades** : trace une rivière par-dessus la grande falaise, et elle tombe d'un seul coup. Au pied, un petit bassin se creuse tout seul.
 - **La lave** de l'île du Volcan et de la Forge coule pour de vrai. **Le Palais de glace** a une vraie porte, et l'on glisse sur sa glace.
 
@@ -53,6 +54,8 @@ Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à p
 - « Jours sur l'île » compte de vrais jours.
 - Chaque bâtiment a son propre décor autour de lui, à l'intérieur.
 - La scène de concert et cinquante autres modèles sont pleins de tous les côtés.
+- Le grand labyrinthe du jour s'ouvre sans attendre. Certains matins, il bloquait l'image.
+- Le bouton Discord mène au nouveau serveur.
 - Le jeu entier est traduit en anglais et en espagnol, maisons comprises.
 
 ## 0.26
