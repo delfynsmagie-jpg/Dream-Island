@@ -97,8 +97,8 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if _frame_at > 0:
 		_frame = maxi(_frame, now - _frame_at)
-		if now - _frame_at > 1200 and main and main.mode != Main.Mode.CHARGEMENT:
-			log_line("image figee %d ms (%s, etape %s)" % [now - _frame_at, main.room.lieu if main.inside and main.room else "dehors", main.share.stage if main.share else ""])
+		if now - _frame_at > 250 and main and main.mode != Main.Mode.CHARGEMENT:
+			log_line("%.2f image figee %d ms (%s, etape %s)" % [fmod(Time.get_unix_time_from_system(), 10000.0), now - _frame_at, main.room.lieu if main.inside and main.room else "dehors", main.share.stage if main.share else ""])
 	_frame_at = now
 	var a := friend() if main and main.share else null
 	if a == null or a._buf.is_empty():
