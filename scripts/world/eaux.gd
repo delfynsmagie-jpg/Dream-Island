@@ -5,10 +5,12 @@ extends RefCounted
 const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang", "large": "le large", "geant": "les eaux sombres"}
 
 const DOUCE := ["riviere", "lac", "etang"]      ## celles que l'on peut boire
+const TOUT_AUTOUR := [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1)]
 const LARGE := -2.3                  ## profondeur à partir de laquelle ce n'est plus le bord de mer
 
 var data: IslandData
 var points := {"mer": [], "riviere": [], "lac": [], "etang": []}      ## endroits assez profonds pour un poisson
+var rives := {}                      ## sorte d'eau -> où poser les pieds au bord, tous les deux mètres environ (voir Peche.bank)
 var cover := Callable()              ## y a-t-il un plancher, un pont ou un bateau au-dessus de ce point d'eau ?
 var afloat := false                  ## on regarde la mer depuis son bateau : loin du bord, c'est le large, et d'autres poissons
 
@@ -36,6 +38,31 @@ func _init(d: IslandData) -> void:
 			if k == "mer" and h < -2.1:
 				continue
 			points[k].append(p)
+	for k: String in points:
+		rives[k] = _banks(points[k])
+
+
+func _banks(l: Array) -> PackedVector2Array:
+	## La terre ferme, à un ou deux pas de ces points d'eau.
+	var wet_ := {}
+	for p: Vector2 in l:
+		wet_[p] = true
+	var out := PackedVector2Array()
+	var seen := {}
+	for p: Vector2 in l:
+		for a: Vector2 in TOUT_AUTOUR:
+			var q := p + a
+			if wet_.has(q):
+				continue
+			if kind(q) != "":                # un peu d'eau trop basse, puis la berge
+				q += a
+				if wet_.has(q) or kind(q) != "":
+					continue
+			var cell := Vector2i((q * 0.5).floor())
+			if not seen.has(cell):
+				seen[cell] = true
+				out.append(q)
+	return out
 
 
 func wet(p: Vector2) -> bool:

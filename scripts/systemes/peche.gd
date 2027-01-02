@@ -67,7 +67,7 @@ var _shader: Shader = preload("res://shaders/ombre_poisson.gdshader")
 var _deep := 0.0                     ## secondes passées dans les eaux sombres, ce tour-ci
 var _deep_turn := -1
 var _met := -1                       ## tour où un géant est déjà venu
-var _bank := []                      ## la dernière berge montrée : eau douce ou non, l'inventaire des eaux, jusqu'où elle vaut, où elle est
+var _bank := []                      ## la dernière berge montrée : eau douce ou non, l'inventaire des eaux, jusqu'où elle vaut, où elle est, et jusqu'à quand
 var _tug := 0.0                      ## prochain moment où l'on dit aux amis où en est la ligne
 
 
@@ -117,50 +117,49 @@ func bank(fresh := false) -> Vector2:
 	if _water == null and _job >= 0 and not WorkerThreadPool.is_task_completed(_job):
 		return Vector2.INF               # l'inventaire des eaux se dresse encore : on redemandera dans une seconde, sans faire attendre l'image
 	var p := main.player.pos2()
-	if not _bank.is_empty() and _bank[0] == fresh and _bank[1] == water and p.distance_to(_bank[3]) < float(_bank[2]) and _dry(_bank[3]):
+	var now := Time.get_ticks_msec()
+	if not _bank.is_empty() and _bank[0] == fresh and _bank[1] == water and _dry(_bank[3]) and (p.distance_to(_bank[3]) < float(_bank[2]) or now < int(_bank[4])):
 		return _bank[3]                  # on garde la même tant que l'on marche vers elle
-	var rings := {}                      # les points d'eau, rangés par distance
-	for k: String in (Eaux.DOUCE if fresh else water.points.keys()):
-		for q: Vector2 in water.points[k]:
-			rings.get_or_add(int(q.distance_to(p) * 0.5), []).append(q)
-	var order := rings.keys()
-	order.sort()
-	var seen: Array[Vector2] = []
 	var best := Vector2.INF
+	var first := Vector2.INF
 	var short := 1e9
-	for r: int in order:
-		if r * 2.0 > short or seen.size() >= 8:
+	var no: Array[Vector3] = []          # déjà regardées, et tout ce qui les touche : x, z, rayon
+	for n in 12:
+		var b := _closest_bank(p, fresh, no)
+		if b == Vector2.INF or p.distance_to(b) > short:
 			break
-		for q: Vector2 in rings[r]:
-			var b := _stand(q)
-			if b == Vector2.INF or seen.any(func(o: Vector2) -> bool: return o.distance_to(b) < 6.0):
-				continue
-			seen.append(b)
-			var l := main.walk.path_length(p, b)
-			if l >= 0.0 and l < short:
-				short = l
-				best = b
-			if seen.size() >= 8:
-				break
-	if best == Vector2.INF and not seen.is_empty():
-		best = seen[0]                   # aucune n'est à portée de marche : on montre au moins la direction
+		if not _dry(b):
+			no.append(Vector3(b.x, b.y, 0.5))      # un arbre ou un mur juste là : un pas plus loin
+			continue
+		first = b if first == Vector2.INF else first
+		no.append(Vector3(b.x, b.y, 6.0))
+		var l := main.walk.path_length(p, b)
+		if l >= 0.0 and l < short:
+			short = l
+			best = b
+			if l < p.distance_to(b) * 1.3 + 2.0:
+				break                    # presque tout droit : inutile de chercher mieux
+	if best == Vector2.INF:
+		best = first                     # aucune n'est à portée de marche : on montre au moins la direction
 	if best != Vector2.INF:
-		_bank = [fresh, water, p.distance_to(best) + 5.0, best]
+		_bank = [fresh, water, p.distance_to(best) + 5.0, best, now + 3000]
+	return best
+
+
+func _closest_bank(p: Vector2, fresh: bool, no: Array[Vector3]) -> Vector2:
+	var best := Vector2.INF
+	var bd := INF
+	for k: String in (Eaux.DOUCE if fresh else water.rives.keys()):
+		for b: Vector2 in water.rives[k]:
+			var d := p.distance_squared_to(b)
+			if d < bd and not no.any(func(o: Vector3) -> bool: return Vector2(o.x, o.y).distance_to(b) < o.z):
+				bd = d
+				best = b
 	return best
 
 
 func _dry(b: Vector2) -> bool:
 	return water.kind(b) == "" and not main.walk.blocked(b, 0.3) and main.walk.ground_ok(b.x, b.y)
-
-
-func _stand(q: Vector2) -> Vector2:
-	## Où poser les pieds pour avoir ce point d'eau juste devant soi.
-	for d: float in [1.0, 1.5]:
-		for k in 8:
-			var b := q + Vector2.from_angle(k * TAU / 8.0) * d
-			if _dry(b):
-				return b
-	return Vector2.INF
 
 
 func _finish() -> void:
