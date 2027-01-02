@@ -55,18 +55,14 @@ func _banks(l: Array) -> PackedVector2Array:
 				continue
 			var d := a.normalized()
 			var cell := Vector2i(((p + d * 1.5) * 0.5).floor())
-			if seen.has(cell):
+			if seen.has(cell) or kind(p + d * 2.25) != "":      # de l'eau encore là-bas : ce côté-là mène au large
 				continue
-			var deep := 0.0                  # jusqu'où il y a de quoi puiser
-			var s := 0.25
-			while s < 2.3 and kind(p + d * s) != "":
-				if depth(p + d * s) > 0.18:
-					deep = s
-				s += 0.25
-			s += 0.25                        # un petit pas en retrait
-			if s < 2.5 and s - deep < 1.15 and kind(p + d * s) == "":
+			var s := 2.0
+			while s > 0.0 and kind(p + d * s) == "":
+				s -= 0.25                    # de la terre, on recule jusqu'à l'eau
+			if depth(p + d * maxf(s - 0.6, 0.0)) > 0.18:      # et il y a de quoi puiser à un pas du bord
 				seen[cell] = true
-				out.append(p + d * s)
+				out.append(p + d * (s + 0.4))
 	return out
 
 
