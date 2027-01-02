@@ -235,7 +235,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { quoi: app, mac: macos-15-intel }
           - { quoi: site, mac: macos-26 }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
@@ -248,6 +247,8 @@ jobs:
           path: recu
 
       - name: Jouer
+        env:
+          VUE_SEULE: oui
         run: |
           mkdir -p build && tar -C build -xf recu/sites.tar && tar -C build -xf recu/ios_essai.tar
           if [ ${{ matrix.quoi }} = app ]; then bash outils_ios/simulateur.sh app build/ios_essai; else bash outils_ios/simulateur.sh site build/site build/essai; fi

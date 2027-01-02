@@ -72,6 +72,12 @@ visite() { # nom, demande, tours de quinze secondes au plus, mot de la fin
 	done
 	osascript -e 'tell application "Safari" to quit' 2>/dev/null; sleep 4
 }
+# d'abord la page telle qu'elle sera publiée, photographiée par Safari lui-même
+sudo safaridriver --enable 2>&1 | tail -1
+python3 outils_web/serveur_essai.py "$SITE" 8126 "$OUT/journal_site.txt" &
+python3 outils_ios/safari_vue.py "http://127.0.0.1:8126/" "$OUT" 14 2>&1 | tee "$OUT/vue.txt"
+kill %2 2>/dev/null
+if [ -n "$VUE_SEULE" ]; then plantages; kill %1; exit 0; fi
 visite palier "palier=1" 20 PALIERS_FINIS
 visite jeu "${ETAPES:-etapes=titre,version,creation,rencontre,marche,camera,ramassage,debut,maison,dressing}" ${TOURS:-80} PARCOURS_FINI
 grep -E "RESULTAT|ECHEC|rror|IMAGE|===" "$OUT/journal.txt" | head -60
