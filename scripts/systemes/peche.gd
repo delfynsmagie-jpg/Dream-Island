@@ -114,6 +114,8 @@ func _brew() -> void:
 
 func bank(fresh := false) -> Vector2:
 	## La berge la plus proche à pied, pour pêcher ou pour boire (eau douce seulement) : c'est là que mène « Me guider ».
+	if _water == null and _job >= 0 and not WorkerThreadPool.is_task_completed(_job):
+		return Vector2.INF               # l'inventaire des eaux se dresse encore : on redemandera dans une seconde, sans faire attendre l'image
 	var p := main.player.pos2()
 	if not _bank.is_empty() and _bank[0] == fresh and _bank[1] == water and p.distance_to(_bank[3]) < float(_bank[2]) and _dry(_bank[3]):
 		return _bank[3]                  # on garde la même tant que l'on marche vers elle

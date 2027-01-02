@@ -762,20 +762,26 @@ func e_marche() -> void:
 	await check("le personnage s'arrete quand on relache", main.player.speed < 0.2)
 	p = main.player.pos2()
 	# un bout de sol libre, sans personne ni porte tout près : toucher quelqu'un, c'est aller le voir
-	var g := Vector3.INF
-	for k in 16:
-		var a := Vector2(main.walk.nearest_free(main.player.pos2() + Vector2.from_angle(TAU * k / 16.0) * 2.4))
-		var spot := Vector3(a.x, main.walk.height(a.x, a.y), a.y)
-		if a.distance_to(main.player.pos2()) > 1.2 and main._spots().pick(main.cam.cam, screen_of(spot), spot, 90.0) == null:
-			g = spot
-			break
+	var free_ground := func() -> Vector3:
+		for k in 16:
+			var a := Vector2(main.walk.nearest_free(main.player.pos2() + Vector2.from_angle(TAU * k / 16.0) * 2.4))
+			var spot := Vector3(a.x, main.walk.height(a.x, a.y), a.y)
+			if a.distance_to(main.player.pos2()) > 1.2 and main._spots().pick(main.cam.cam, screen_of(spot), spot, 90.0) == null:
+				return spot
+		return Vector3.INF
+	var g: Vector3 = free_ground.call()
 	await check("a la manette par defaut", int(Settings.get_v("control")) == 1)
 	await tap(screen_of(g))
 	await pause(1.2)
 	await check("toucher le sol ne fait plus marcher", main.player.pos2().distance_to(p) < 0.05)
 	Settings.set_v("control", 0)
-	await tap(screen_of(g))
-	var moved := await wait(func(): return main.player.pos2().distance_to(Vector2(g.x, g.z)) < 0.5, 8.0)
+	var moved := false
+	for k in 3:                          # un papillon peut passer juste sous le doigt : c'est alors lui que l'on va voir
+		g = free_ground.call()
+		await tap(screen_of(g))
+		moved = await wait(func(): return main.player.pos2().distance_to(Vector2(g.x, g.z)) < 0.5, 8.0)
+		if moved:
+			break
 	await check("sauf si on le redemande dans les reglages", moved)
 	Settings.set_v("control", 1)
 	await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
