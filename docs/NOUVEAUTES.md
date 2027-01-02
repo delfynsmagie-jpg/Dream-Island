@@ -48,6 +48,9 @@ Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à p
 - **La piscine** : on monte sur la terrasse et l'on en redescend de tous les côtés.
 - **Au stade**, on tire en courant. Cinquante matchs gagnés, et **le ballon d'or** est à toi, à sortir sur ton île.
 
+- **« Me guider »** mène jusqu'à l'eau pour pêcher, boire ou plonger. Et l'on boit aussi au lac.
+- **Chez Maître Rébus**, le symbole caché se voit toujours : parfois, c'était une plume invisible.
+
 **À plusieurs, plus d'à-coups**
 
 - **L'image ne se fige plus** quand un ami arrive ou quand tu cherches une partie sur le même Wi-Fi.

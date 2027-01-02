@@ -35,6 +35,7 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 - En construction, la vue s'arrêtait aux bords de l'ancienne île : plus du tiers des terres était hors d'atteinte (`IslandData.TERRE`).
 - « Tout enlever » et « Remettre comme avant » figeaient l'image plusieurs secondes sur la grande île (`WalkMap.build_aside`).
 - Un port lâché loin d'une plage glissait parfois hors de l'image, et le bouton vert se dérobait sous le doigt.
+- « Me guider » ne montrait aucun chemin pour pêcher, boire ou plonger tant que l'on n'était pas déjà au bord de l'eau : il y mène maintenant, d'où que l'on soit. Et l'on boit aussi au lac.
 - Au skatepark, la caméra était tenue par le jeu et tournait toute seule : c'est maintenant celle du joueur, et le manche suit ce que l'on voit.
 
 ### 2. Le monde : l'île, la ville, les autres îles
@@ -86,6 +87,8 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 - Les enseignes étaient creuses de dos : une bande brune flottait au-dessus des portes. Elles ont un dos en bois.
 - Dans les jeux de la ville, les noms des joueurs s'écrivaient par-dessus les scores : ils passent derrière.
 - Un mot d'aide au-dessus du manche pouvait être coupé au bord de l'écran.
+- Chez Maître Rébus, le symbole à trouver était parfois une plume qui n'existait pas : l'énigme ne montrait rien. Trois idées du jour n'avaient pas d'image non plus. Une image manquante fait maintenant échouer tous les essais.
+- La caméra ne peut plus se perdre si on lui demande de montrer un endroit disparu.
 - La lave, la porte du Palais de glace et le tour de chaque pièce ont été refaits.
 
 ### 6. La vitesse
