@@ -32,6 +32,10 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 - « Parler » disparaissait quand un trésor était enterré à côté de la personne (`PAR_TERRE`).
 - Se baigner restait « en cours » si l'on était emmené ailleurs, et plus rien ne répondait.
 - Le voleur du jeu « Qui a volé le chapeau ? » pouvait chercher une cachette sans fin : sa recherche a maintenant une limite.
+- En construction, la vue s'arrêtait aux bords de l'ancienne île : plus du tiers des terres était hors d'atteinte (`IslandData.TERRE`).
+- « Tout enlever » et « Remettre comme avant » figeaient l'image plusieurs secondes sur la grande île (`WalkMap.build_aside`).
+- Un port lâché loin d'une plage glissait parfois hors de l'image, et le bouton vert se dérobait sous le doigt.
+- Au skatepark, la caméra était tenue par le jeu et tournait toute seule : c'est maintenant celle du joueur, et le manche suit ce que l'on voit.
 
 ### 2. Le monde : l'île, la ville, les autres îles
 
@@ -42,6 +46,7 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 - Un arbre tout près d'une falaise que l'on vient de tailler pouvait flotter à soixante centimètres : il suit le sol jusqu'au dernier changement.
 - Ce qui se ramasse par terre suit le sol remodelé, et ne reste plus au fond d'une rivière toute neuve.
 - Une rue qui suivait un port déplacé pouvait passer dans l'eau ou dans la roche : elle les contourne.
+- Au départ de la régate, un bateau pouvait toucher les flotteurs d'un aéroport construit sur cette côte : la ligne de départ se place là où l'eau est libre (`Regate._free_line`).
 - Chaque endroit de l'île se charge par morceaux ; les dessins du sol sont à la bonne taille pour chaque île.
 
 ### 3. À plusieurs
@@ -49,6 +54,9 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 *Regardé* : 17 lots de scènes, à deux, trois, cinq, six, douze et vingt joueurs : visites, parties privées, tous les donjons, toutes les courses, les jeux de la ville, les coupures de réseau, les départs et les retours. 249 600 messages absurdes envoyés pendant les jeux.
 
 *Réparé*
+- **La recherche d'amis sur le Wi-Fi figeait l'image, d'une seconde et demie à trois secondes**, chez celui qui reçoit comme chez celui qui cherche. C'était là depuis les toutes premières versions à plusieurs, et cela expliquait bien des choses : des fruits perdus, un objet refusé, une fin d'histoire qui n'arrivait pas. Le système refuse d'envoyer plus d'environ 250 appels d'un coup vers des adresses vides, et le jeu attendait. Il les répartit maintenant, et n'attend plus jamais (`Recherche._call`, essai `t_recherche`).
+- Chez un ami au téléphone lent, ramasser pouvait être refusé parce que son téléphone nous croyait encore loin ; et un refus pouvait quand même donner les fruits. Il regarde maintenant la dernière position reçue, patiente un instant, et un refus ne donne rien (`Partage._grant`, `Partage._answer`).
+- Certains jours, le grand labyrinthe demandait jusqu'à quatorze secondes de calcul en s'ouvrant : au plus un cinquième de seconde maintenant (`Dedale._furnish`).
 - Un message abîmé pouvait arrêter le labyrinthe ; trois autres jeux les lisaient sans les vérifier.
 - À la lumière de minuit, un ami dont la lumière n'était pas encore allumée restait derrière : il part toujours avec les autres.
 - La grande ville accueille vingt joueurs au lieu de douze, avec des places gardées pour les amis, et l'on change de ville tous ensemble quand elle est pleine.
@@ -74,6 +82,10 @@ Le jeu est fait avec Godot 4.7.2 (pas Unity). J'ai gardé ce moteur : le refaire
 - Un toit pouvait remplir l'écran, et le Grand Soleil des nuages se mettait devant nous : ils s'effacent le temps de passer.
 - La caméra tournait toute seule près des bâtiments : elle ne bouge plus que sous ton doigt.
 - Les arcs de la Boule à Neige coupaient la vue du joueur.
+- Une maison qui s'efface devant la caméra restait parfois à moitié visible, et laissait un cadre sombre sur le sol : tout part ensemble, puis revient (`Degage`, `sol.gdshader`).
+- Les enseignes étaient creuses de dos : une bande brune flottait au-dessus des portes. Elles ont un dos en bois.
+- Dans les jeux de la ville, les noms des joueurs s'écrivaient par-dessus les scores : ils passent derrière.
+- Un mot d'aide au-dessus du manche pouvait être coupé au bord de l'écran.
 - La lave, la porte du Palais de glace et le tour de chaque pièce ont été refaits.
 
 ### 6. La vitesse

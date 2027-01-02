@@ -44,9 +44,14 @@ Toutes les maisons vides ont ouvert. On y joue seul, avec des habitants, ou à p
 
 - **La caméra ne bouge plus toute seule.** C'est toi qui la tournes. Un bâtiment collé devant ton personnage s'efface le temps de passer.
 - **Au restaurant**, tu cuisines pour de vrai : couper, mélanger, faire cuire. Puis tu t'approches du client, et il est servi. La caméra ne recule plus.
-- **Le skatepark est libre** : arrive en roulant et fais tes figures. À pied, on te prête une planche.
+- **Le skatepark est libre** : arrive en roulant et fais tes figures, avec ta caméra à toi. À pied, on te prête une planche.
 - **La piscine** : on monte sur la terrasse et l'on en redescend de tous les côtés.
 - **Au stade**, on tire en courant. Cinquante matchs gagnés, et **le ballon d'or** est à toi, à sortir sur ton île.
+
+**À plusieurs, plus d'à-coups**
+
+- **L'image ne se fige plus** quand un ami arrive ou quand tu cherches une partie sur le même Wi-Fi.
+- **Ramasser chez un ami marche à chaque fois**, même si son téléphone est lent.
 
 **Et aussi**
 
